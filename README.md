@@ -1,8 +1,8 @@
-# booking-hotel-fe-v1
+# wecamp-fe
 
 ## Project Overview
 
-`booking-hotel-fe-v1` is the frontend application for a hotel booking system. It currently includes a dashboard layout, a sample users data table, authentication route scaffolding, API/token handling, and English/Vietnamese localization.
+`wecamp-fe` currently includes a dashboard layout, a sample users data table, authentication route scaffolding, API/token handling, and English/Vietnamese localization.
 
 ### Main Technologies
 
@@ -29,7 +29,7 @@ If pnpm is not installed, follow the official guide: https://pnpm.io/installatio
 
 ```bash
 git clone <repository-url>
-cd booking-hotel-fe-v1
+cd wecamp-fe
 pnpm i
 ```
 
