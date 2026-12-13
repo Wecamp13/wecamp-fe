@@ -1,4 +1,14 @@
 {
+  "pets": {
+    "title": "Thú cưng của tôi",
+    "loading": "Đang tải danh sách thú cưng…",
+    "empty": "Bạn chưa có thú cưng nào.",
+    "sign_in_required": "Hãy đăng nhập bằng tài khoản khách hàng để xem thú cưng của bạn.",
+    "forbidden": "Chỉ tài khoản khách hàng có thể xem trang này.",
+    "load_error": "Không thể tải danh sách thú cưng. Vui lòng thử lại.",
+    "retry": "Thử lại",
+    "species_and_breed": "{species} · {breed}"
+  },
   "index": {
     "home_page": "Trang chủ",
     "footer": {

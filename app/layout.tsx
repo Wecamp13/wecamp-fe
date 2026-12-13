@@ -4,8 +4,7 @@ import "./globals.css";
 import { getLocale } from "next-intl/server";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { Suspense } from "react";
-import { QueryClientProvider } from "@tanstack/react-query";
-import queryClient from "@/api/query-client";
+import QueryProvider from "@/components/providers/query-provider";
 import RequestLocaleProvider from "@/components/providers/request-locale-provider";
 import { Toaster } from "@/components/ui/toast";
 
@@ -43,10 +42,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         >
           <Suspense fallback={null}>
             <RequestLocaleProvider>
-              <QueryClientProvider client={queryClient}>
+              <QueryProvider>
                 {children}
                 <Toaster />
-              </QueryClientProvider>
+              </QueryProvider>
             </RequestLocaleProvider>
           </Suspense>
         </ThemeProvider>

@@ -1,4 +1,14 @@
 {
+  "pets": {
+    "title": "My Pets",
+    "loading": "Loading pets…",
+    "empty": "You don’t have any pets yet.",
+    "sign_in_required": "Sign in with a customer account to view your pets.",
+    "forbidden": "Only customer accounts can view this page.",
+    "load_error": "We couldn’t load your pets. Please try again.",
+    "retry": "Try again",
+    "species_and_breed": "{species} · {breed}"
+  },
   "index": {
     "home_page": "Home Page",
     "footer": {
