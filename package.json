@@ -8,8 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "prepare": "husky",
+    "typegen": "next typegen",
     "type-check": "tsc --noEmit",
-    "check:ci": "pnpm install --frozen-lockfile && pnpm lint && pnpm type-check && pnpm build && git diff --check"
+    "check:ci": "pnpm install --frozen-lockfile && pnpm lint && pnpm typegen && pnpm type-check && pnpm build && git diff --check"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

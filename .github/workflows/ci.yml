@@ -44,6 +44,9 @@ jobs:
       - name: Run ESLint
         run: pnpm lint
 
+      - name: Generate Next.js Types
+        run: pnpm typegen
+
       - name: TypeScript Check
         run: pnpm type-check
 
