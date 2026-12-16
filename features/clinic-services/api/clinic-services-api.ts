@@ -10,6 +10,16 @@ export interface ClinicService {
   is_active: boolean;
 }
 
+export interface ClinicServicesPage {
+  items: ClinicService[];
+  meta: {
+    page: number;
+    limit: number;
+    total: number;
+    total_pages: number;
+  };
+}
+
 interface ApiResponse<T> {
   code: number;
   message: string;
@@ -18,9 +28,12 @@ interface ApiResponse<T> {
 
 export async function fetchClinicServices(
   clinicId: string,
-): Promise<ClinicService[]> {
-  const { data } = await axiosClient.get<ApiResponse<ClinicService[]>>(
+  page: number,
+  limit: number,
+): Promise<ClinicServicesPage> {
+  const { data } = await axiosClient.get<ApiResponse<ClinicServicesPage>>(
     `/api/clinics/${encodeURIComponent(clinicId)}/services`,
+    { params: { page, limit } },
   );
 
   return data.data;

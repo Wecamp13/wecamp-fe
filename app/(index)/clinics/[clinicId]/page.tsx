@@ -22,7 +22,7 @@ export default async function ClinicDetailsPage({
           {t("clinicId")}: <code>{clinicId}</code>
         </p>
       </header>
-      <ClinicServiceList clinicId={clinicId} />
+      <ClinicServiceList key={clinicId} clinicId={clinicId} />
     </div>
   );
 }

@@ -48,13 +48,20 @@
   },
   "clinicServices": {
     "listLabel": "Dịch vụ phòng khám",
+    "serviceName": "Tên dịch vụ",
     "loading": "Đang tải dịch vụ phòng khám",
     "price": "Giá",
     "duration": "Thời lượng",
+    "status": "Trạng thái",
+    "active": "Đang hoạt động",
     "minutes": "{count} phút",
     "empty": "Phòng khám hiện chưa có dịch vụ nào.",
     "invalidClinic": "Không tìm thấy phòng khám. Vui lòng kiểm tra lại đường dẫn.",
     "loadError": "Không thể tải dịch vụ phòng khám. Vui lòng thử lại.",
-    "retry": "Thử lại"
+    "retry": "Thử lại",
+    "pagination": "Các trang dịch vụ phòng khám",
+    "previous": "Trang trước",
+    "next": "Trang sau",
+    "pageStatus": "Trang {page}/{total}"
   }
 }

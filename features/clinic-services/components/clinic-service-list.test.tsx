@@ -1,10 +1,13 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import messages from "@/messages/vi.json";
 import { ApiError } from "@/lib/errors";
-import type { ClinicService } from "../api/clinic-services-api";
+import type {
+  ClinicService,
+  ClinicServicesPage,
+} from "../api/clinic-services-api";
 import { fetchClinicServices } from "../api/clinic-services-api";
 import { ClinicServiceList } from "./clinic-service-list";
 
@@ -64,11 +67,18 @@ describe("ClinicServiceList", () => {
   });
 
   it("renders service details, VND prices, and durations while omitting null descriptions", async () => {
-    fetchClinicServicesMock.mockResolvedValue(services);
+    fetchClinicServicesMock.mockResolvedValue({
+      items: services,
+      meta: { page: 1, limit: 10, total: 2, total_pages: 1 },
+    });
 
     renderServiceList();
 
     expect(await screen.findByText("Khám tổng quát")).toBeInTheDocument();
+    expect(screen.getByRole("table")).toBeInTheDocument();
+    expect(
+      screen.getAllByText(messages.clinicServices.active),
+    ).toHaveLength(2);
     expect(screen.getByText("Kiểm tra sức khỏe ban đầu")).toBeInTheDocument();
     expect(screen.getByText("Tiêm phòng")).toBeInTheDocument();
     expect(screen.getByText("30 phút")).toBeInTheDocument();
@@ -76,7 +86,32 @@ describe("ClinicServiceList", () => {
     expect(screen.getByText(/150\.000.*₫/)).toBeInTheDocument();
     expect(screen.getByText(/89\.000.*₫/)).toBeInTheDocument();
     expect(screen.queryByText("null")).not.toBeInTheDocument();
-    expect(fetchClinicServicesMock).toHaveBeenCalledWith(clinicId);
+    expect(fetchClinicServicesMock).toHaveBeenCalledWith(clinicId, 1, 10);
+  });
+
+  it("loads another page and provides previous/next controls", async () => {
+    fetchClinicServicesMock.mockImplementation(
+      async (_requestedClinicId, page): Promise<ClinicServicesPage> => ({
+        items: page === 1 ? [services[0]] : [services[1]],
+        meta: { page, limit: 10, total: 11, total_pages: 2 },
+      }),
+    );
+
+    renderServiceList();
+
+    expect(await screen.findByText("Khám tổng quát")).toBeInTheDocument();
+    expect(screen.getByText("Trang 1/2")).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: messages.clinicServices.next }),
+    );
+
+    expect(await screen.findByText("Tiêm phòng")).toBeInTheDocument();
+    expect(screen.getByText("Trang 2/2")).toBeInTheDocument();
+    expect(fetchClinicServicesMock).toHaveBeenLastCalledWith(clinicId, 2, 10);
+    expect(
+      screen.getByRole("button", { name: messages.clinicServices.next }),
+    ).toBeDisabled();
   });
 
   it("shows a loading skeleton while the request is pending", () => {
@@ -92,7 +127,10 @@ describe("ClinicServiceList", () => {
   });
 
   it("shows an empty state for an empty service list", async () => {
-    fetchClinicServicesMock.mockResolvedValue([]);
+    fetchClinicServicesMock.mockResolvedValue({
+      items: [],
+      meta: { page: 1, limit: 10, total: 0, total_pages: 0 },
+    });
 
     renderServiceList();
 

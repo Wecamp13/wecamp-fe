@@ -1,17 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ApiError } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useClinicServices } from "../hooks/use-clinic-services";
+
+const PAGE_SIZE = 10;
 
 function formatPrice(price: number, locale: string) {
   return new Intl.NumberFormat(locale === "vi" ? "vi-VN" : "en-US", {
@@ -24,8 +20,9 @@ function formatPrice(price: number, locale: string) {
 export function ClinicServiceList({ clinicId }: { clinicId: string }) {
   const t = useTranslations("clinicServices");
   const locale = useLocale();
+  const [page, setPage] = useState(1);
   const { data, error, isError, isPending, refetch } =
-    useClinicServices(clinicId);
+    useClinicServices(clinicId, page, PAGE_SIZE);
 
   if (!clinicId.trim()) {
     return (
@@ -41,19 +38,18 @@ export function ClinicServiceList({ clinicId }: { clinicId: string }) {
         role="status"
         aria-label={t("loading")}
         aria-busy="true"
-        className="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
+        className="overflow-hidden rounded-2xl border border-[#E8DEE4] bg-white"
       >
         {Array.from({ length: 3 }, (_, index) => (
-          <Card key={index}>
-            <CardHeader className="gap-3">
-              <Skeleton className="h-5 w-2/3" />
-              <Skeleton className="h-4 w-full" />
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <Skeleton className="h-4 w-1/2" />
-              <Skeleton className="h-4 w-1/3" />
-            </CardContent>
-          </Card>
+          <div
+            key={index}
+            className="grid min-w-[760px] grid-cols-[minmax(0,1fr)_160px_130px_180px] items-center gap-6 border-b border-[#E8DEE4] px-6 py-5 last:border-b-0"
+          >
+            <Skeleton className="h-5 w-2/3" />
+            <Skeleton className="ml-auto h-5 w-24" />
+            <Skeleton className="ml-auto h-5 w-16" />
+            <Skeleton className="h-7 w-28 rounded-full" />
+          </div>
         ))}
       </div>
     );
@@ -67,53 +63,133 @@ export function ClinicServiceList({ clinicId }: { clinicId: string }) {
     return (
       <div
         role="alert"
-        className="flex flex-col items-start gap-3 rounded-lg border border-destructive/30 p-4"
+        className="flex flex-col items-start gap-4 rounded-2xl border border-[#E8DEE4] bg-white px-6 py-5"
       >
-        <p>{invalidClinic ? t("invalidClinic") : t("loadError")}</p>
-        <Button type="button" variant="outline" onClick={() => void refetch()}>
+        <p className="text-sm text-[#665B66]">
+          {invalidClinic ? t("invalidClinic") : t("loadError")}
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          className="border-[#8F7D88] text-[#291F2B] hover:bg-[#F7E6EB] hover:text-[#853653]"
+          onClick={() => void refetch()}
+        >
           {t("retry")}
         </Button>
       </div>
     );
   }
 
-  if (!data?.length) {
+  if (!data?.items.length) {
     return (
-      <p className="rounded-lg border border-dashed p-6 text-center text-muted-foreground">
+      <div className="rounded-2xl border border-dashed border-[#E8DEE4] bg-white px-6 py-12 text-center text-sm text-[#665B66]">
         {t("empty")}
-      </p>
+      </div>
     );
   }
 
   return (
-    <ul
+    <section
       aria-label={t("listLabel")}
-      className="grid list-none gap-4 p-0 md:grid-cols-2 xl:grid-cols-3"
+      className="overflow-hidden rounded-2xl border border-[#E8DEE4] bg-white"
     >
-      {data.map((service) => (
-        <li key={service.id}>
-          <Card className="h-full">
-            <CardHeader>
-              <CardTitle>{service.name}</CardTitle>
-              {service.description ? (
-                <CardDescription>{service.description}</CardDescription>
-              ) : null}
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <div className="flex items-center justify-between gap-4">
-                <span className="text-muted-foreground">{t("price")}</span>
-                <span className="font-semibold">
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[760px] border-collapse text-left">
+          <thead className="bg-[#FBF8F5]">
+            <tr>
+              <th
+                scope="col"
+                className="px-6 py-3.5 text-sm font-medium text-[#665B66]"
+              >
+                {t("serviceName")}
+              </th>
+              <th
+                scope="col"
+                className="px-6 py-3.5 text-right text-sm font-medium text-[#665B66]"
+              >
+                {t("price")}
+              </th>
+              <th
+                scope="col"
+                className="px-6 py-3.5 text-right text-sm font-medium text-[#665B66]"
+              >
+                {t("duration")}
+              </th>
+              <th
+                scope="col"
+                className="px-6 py-3.5 text-left text-sm font-medium text-[#665B66]"
+              >
+                {t("status")}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.items.map((service) => (
+              <tr
+                key={service.id}
+                className="border-t border-[#E8DEE4] transition-colors hover:bg-[#FBF8F5]"
+              >
+                <td className="min-w-0 px-6 py-5">
+                  <span className="block truncate font-semibold text-[#291F2B]">
+                    {service.name}
+                  </span>
+                  {service.description ? (
+                    <span className="mt-1 block text-sm text-[#665B66]">
+                      {service.description}
+                    </span>
+                  ) : null}
+                </td>
+                <td className="px-6 py-5 text-right text-[#291F2B] tabular-nums">
                   {formatPrice(service.price, locale)}
-                </span>
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <span className="text-muted-foreground">{t("duration")}</span>
-                <span>{t("minutes", { count: service.duration_minutes })}</span>
-              </div>
-            </CardContent>
-          </Card>
-        </li>
-      ))}
-    </ul>
+                </td>
+                <td className="px-6 py-5 text-right text-[#291F2B] tabular-nums">
+                  {t("minutes", { count: service.duration_minutes })}
+                </td>
+                <td className="px-6 py-5">
+                  <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#E4F3EA] px-3 py-1 text-sm font-medium text-[#20543E]">
+                    <span
+                      aria-hidden="true"
+                      className="h-2 w-2 rounded-full bg-[#20543E]"
+                    />
+                    {t("active")}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {data.meta.total_pages > 1 ? (
+        <nav
+          aria-label={t("pagination")}
+          className="flex flex-wrap items-center justify-center gap-4 border-t border-[#E8DEE4] px-6 py-4"
+        >
+          <Button
+            type="button"
+            variant="outline"
+            className="border-[#8F7D88] text-[#291F2B] hover:bg-[#F7E6EB] hover:text-[#853653]"
+            disabled={page <= 1}
+            onClick={() => setPage((currentPage) => currentPage - 1)}
+          >
+            {t("previous")}
+          </Button>
+          <span aria-live="polite" className="text-sm text-[#665B66]">
+            {t("pageStatus", {
+              page: data.meta.page,
+              total: data.meta.total_pages,
+            })}
+          </span>
+          <Button
+            type="button"
+            variant="outline"
+            className="border-[#8F7D88] text-[#291F2B] hover:bg-[#F7E6EB] hover:text-[#853653]"
+            disabled={page >= data.meta.total_pages}
+            onClick={() => setPage((currentPage) => currentPage + 1)}
+          >
+            {t("next")}
+          </Button>
+        </nav>
+      ) : null}
+    </section>
   );
 }
