@@ -40,5 +40,21 @@
     "system_theme": "System",
 
     "dashboard": "Dashboard"
+  },
+  "clinicDetails": {
+    "title": "Clinic details",
+    "servicesHeading": "Services",
+    "clinicId": "Clinic ID"
+  },
+  "clinicServices": {
+    "listLabel": "Clinic services",
+    "loading": "Loading clinic services",
+    "price": "Price",
+    "duration": "Duration",
+    "minutes": "{count} minutes",
+    "empty": "No services are available for this clinic yet.",
+    "invalidClinic": "We couldn't find this clinic. Check that the clinic link is correct.",
+    "loadError": "We couldn't load clinic services. Please try again.",
+    "retry": "Try again"
   }
 }
