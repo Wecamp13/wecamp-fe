@@ -1,0 +1,353 @@
+"use client";
+
+import {
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+} from "react";
+import { useTranslations } from "next-intl";
+import { AuthService } from "@/api/auth-service";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { ApiError } from "@/lib/errors";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import type {
+  ClinicService,
+  UpdateClinicServiceRequest,
+} from "../api/clinic-services-api";
+import { useUpdateClinicService } from "../hooks/use-clinic-services";
+
+type FieldErrors = Partial<
+  Record<"name" | "price" | "durationMinutes", string>
+>;
+
+const SERVICE_MANAGER_ROLES = ["ADMIN", "CLINIC_ADMIN"] as const;
+
+function subscribeToAuthChanges() {
+  return () => {};
+}
+
+function getCanManageServices() {
+  return AuthService.hasAnyRole(SERVICE_MANAGER_ROLES);
+}
+
+export function EditClinicServiceForm({
+  clinicId,
+  service,
+}: {
+  clinicId: string;
+  service: ClinicService;
+}) {
+  const t = useTranslations("clinicServices.editForm");
+  const canManageServices = useSyncExternalStore(
+    subscribeToAuthChanges,
+    getCanManageServices,
+    () => false,
+  );
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState(service.name);
+  const [description, setDescription] = useState(service.description ?? "");
+  const [price, setPrice] = useState(String(service.price));
+  const [durationMinutes, setDurationMinutes] = useState(
+    String(service.duration_minutes),
+  );
+  const [isActive, setIsActive] = useState(service.is_active);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [updated, setUpdated] = useState(false);
+  const submitLock = useRef(false);
+  const updateMutation = useUpdateClinicService(clinicId, service.id);
+
+  function getSubmitError(error: unknown) {
+    if (error instanceof ApiError) {
+      if (error.statusCode === 400) {
+        return t("invalidData");
+      }
+      if (error.statusCode === 403) {
+        return t("forbidden");
+      }
+      if (error.statusCode === 404) {
+        return t("notFound");
+      }
+    }
+
+    return t("error");
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (submitLock.current || updateMutation.isPending) {
+      return;
+    }
+
+    const errors: FieldErrors = {};
+    const parsedPrice = Number(price);
+    const parsedDuration = Number(durationMinutes);
+
+    if (!name.trim()) {
+      errors.name = t("nameRequired");
+    }
+    if (!price.trim() || !Number.isFinite(parsedPrice) || parsedPrice < 0) {
+      errors.price = t("priceInvalid");
+    }
+    if (
+      !durationMinutes.trim() ||
+      !Number.isInteger(parsedDuration) ||
+      parsedDuration <= 0
+    ) {
+      errors.durationMinutes = t("durationInvalid");
+    }
+
+    setFieldErrors(errors);
+    setSubmitError(null);
+
+    if (Object.keys(errors).length > 0) {
+      return;
+    }
+
+    const request: UpdateClinicServiceRequest = {};
+    if (name.trim() !== service.name) {
+      request.name = name.trim();
+    }
+
+    const nextDescription = description.trim() || null;
+    if (nextDescription !== service.description) {
+      request.description = nextDescription;
+    }
+    if (parsedPrice !== service.price) {
+      request.price = parsedPrice;
+    }
+    if (parsedDuration !== service.duration_minutes) {
+      request.duration_minutes = parsedDuration;
+    }
+    if (isActive !== service.is_active) {
+      request.is_active = isActive;
+    }
+
+    if (Object.keys(request).length === 0) {
+      setSubmitError(t("noChanges"));
+      return;
+    }
+
+    submitLock.current = true;
+
+    try {
+      await updateMutation.mutateAsync(request);
+      setUpdated(true);
+      setOpen(false);
+    } catch (error) {
+      setSubmitError(getSubmitError(error));
+    } finally {
+      submitLock.current = false;
+    }
+  }
+
+  function handleOpenChange(nextOpen: boolean) {
+    if (updateMutation.isPending) {
+      return;
+    }
+
+    setOpen(nextOpen);
+    if (nextOpen) {
+      setUpdated(false);
+      setSubmitError(null);
+      setFieldErrors({});
+      setName(service.name);
+      setDescription(service.description ?? "");
+      setPrice(String(service.price));
+      setDurationMinutes(String(service.duration_minutes));
+      setIsActive(service.is_active);
+    }
+  }
+
+  if (!canManageServices || !clinicId.trim()) {
+    return null;
+  }
+
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <Button
+        type="button"
+        variant="outline"
+        className="border-[#8F7D88] text-[#291F2B] hover:bg-[#F7E6EB] hover:text-[#853653]"
+        onClick={() => handleOpenChange(true)}
+      >
+        {t("openButton")}
+      </Button>
+      {updated ? (
+        <p role="status" className="text-sm font-medium text-[#20543E]">
+          {t("success")}
+        </p>
+      ) : null}
+      <Dialog open={open} onOpenChange={handleOpenChange}>
+        <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto rounded-2xl border border-[#E8DEE4] bg-white p-6 text-[#291F2B]">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold text-[#291F2B]">
+              {t("title")}
+            </DialogTitle>
+            <DialogDescription className="text-[#665B66]">
+              {t("description")}
+            </DialogDescription>
+          </DialogHeader>
+          <form className="space-y-5" onSubmit={handleSubmit} noValidate>
+            <div className="space-y-2">
+              <label
+                htmlFor={`clinic-service-${service.id}-name`}
+                className="text-sm font-medium text-[#291F2B]"
+              >
+                {t("name")}
+              </label>
+              <Input
+                id={`clinic-service-${service.id}-name`}
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                aria-required="true"
+                aria-invalid={Boolean(fieldErrors.name)}
+                aria-describedby={
+                  fieldErrors.name
+                    ? `clinic-service-${service.id}-name-error`
+                    : undefined
+                }
+              />
+              {fieldErrors.name ? (
+                <p
+                  id={`clinic-service-${service.id}-name-error`}
+                  className="text-sm text-destructive"
+                >
+                  {fieldErrors.name}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="space-y-2">
+              <label
+                htmlFor={`clinic-service-${service.id}-description`}
+                className="text-sm font-medium text-[#291F2B]"
+              >
+                {t("descriptionLabel")}
+              </label>
+              <Textarea
+                id={`clinic-service-${service.id}-description`}
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+                rows={4}
+                className="min-h-24"
+              />
+            </div>
+
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div className="space-y-2">
+                <label
+                  htmlFor={`clinic-service-${service.id}-price`}
+                  className="text-sm font-medium text-[#291F2B]"
+                >
+                  {t("price")}
+                </label>
+                <Input
+                  id={`clinic-service-${service.id}-price`}
+                  type="number"
+                  inputMode="decimal"
+                  step="any"
+                  value={price}
+                  onChange={(event) => setPrice(event.target.value)}
+                  aria-required="true"
+                  aria-invalid={Boolean(fieldErrors.price)}
+                  aria-describedby={
+                    fieldErrors.price
+                      ? `clinic-service-${service.id}-price-error`
+                      : undefined
+                  }
+                />
+                {fieldErrors.price ? (
+                  <p
+                    id={`clinic-service-${service.id}-price-error`}
+                    className="text-sm text-destructive"
+                  >
+                    {fieldErrors.price}
+                  </p>
+                ) : null}
+              </div>
+
+              <div className="space-y-2">
+                <label
+                  htmlFor={`clinic-service-${service.id}-duration`}
+                  className="text-sm font-medium text-[#291F2B]"
+                >
+                  {t("duration")}
+                </label>
+                <Input
+                  id={`clinic-service-${service.id}-duration`}
+                  type="number"
+                  inputMode="numeric"
+                  step="1"
+                  value={durationMinutes}
+                  onChange={(event) => setDurationMinutes(event.target.value)}
+                  aria-required="true"
+                  aria-invalid={Boolean(fieldErrors.durationMinutes)}
+                  aria-describedby={
+                    fieldErrors.durationMinutes
+                      ? `clinic-service-${service.id}-duration-error`
+                      : undefined
+                  }
+                />
+                {fieldErrors.durationMinutes ? (
+                  <p
+                    id={`clinic-service-${service.id}-duration-error`}
+                    className="text-sm text-destructive"
+                  >
+                    {fieldErrors.durationMinutes}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+
+            <label className="flex items-center gap-3 text-sm text-[#291F2B]">
+              <input
+                type="checkbox"
+                checked={isActive}
+                onChange={(event) => setIsActive(event.target.checked)}
+                className="size-4 accent-[#853653]"
+              />
+              {t("isActive")}
+            </label>
+
+            {submitError ? (
+              <p role="alert" className="text-sm text-destructive">
+                {submitError}
+              </p>
+            ) : null}
+
+            <DialogFooter className="-mx-6 -mb-6 mt-6 rounded-b-2xl border-[#E8DEE4] bg-[#FBF8F5] p-5">
+              <Button
+                type="button"
+                variant="outline"
+                className="border-[#8F7D88] text-[#291F2B] hover:bg-[#F7E6EB]"
+                disabled={updateMutation.isPending}
+                onClick={() => handleOpenChange(false)}
+              >
+                {t("cancel")}
+              </Button>
+              <Button
+                type="submit"
+                className="bg-[#853653] text-white hover:bg-[#6F2D45]"
+                disabled={updateMutation.isPending}
+              >
+                {updateMutation.isPending ? t("submitting") : t("submit")}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

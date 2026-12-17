@@ -98,6 +98,28 @@
       "forbidden": "You don't have permission to add a service to this clinic.",
       "clinicNotFound": "This clinic could not be found.",
       "error": "We couldn't create the service. Please try again."
+    },
+    "editForm": {
+      "openButton": "Edit",
+      "title": "Edit clinic service",
+      "description": "Update this veterinary service's details.",
+      "name": "Service name",
+      "nameRequired": "Enter a service name.",
+      "descriptionLabel": "Description",
+      "price": "Price",
+      "priceInvalid": "Price must be a number greater than or equal to zero.",
+      "duration": "Duration (minutes)",
+      "durationInvalid": "Duration must be a positive whole number.",
+      "isActive": "Available to customers",
+      "cancel": "Cancel",
+      "submit": "Save changes",
+      "submitting": "Saving...",
+      "success": "Service updated successfully.",
+      "noChanges": "There are no changes to save.",
+      "invalidData": "Check the service details and try again.",
+      "forbidden": "You don't have permission to edit this service.",
+      "notFound": "This service could not be found or is no longer available.",
+      "error": "We couldn't update the service. Please try again."
     }
   }
 }
