@@ -181,6 +181,21 @@
       "forbidden": "Bạn không có quyền chỉnh sửa dịch vụ này.",
       "notFound": "Không tìm thấy hoặc dịch vụ này không còn khả dụng.",
       "error": "Không thể cập nhật dịch vụ. Vui lòng thử lại."
+    },
+    "deleteModal": {
+      "openButton": "Xóa",
+      "title": "Xóa dịch vụ phòng khám?",
+      "confirmation": "Xóa “{name}” khỏi danh mục dịch vụ của phòng khám?",
+      "historyPreserved": "Dịch vụ sẽ không còn hiển thị trong danh mục phòng khám. Lịch sử các cuộc hẹn trước đây vẫn được giữ nguyên.",
+      "cancel": "Giữ lại",
+      "confirm": "Xóa dịch vụ",
+      "deleting": "Đang xóa...",
+      "success": "Đã xóa “{name}” khỏi danh mục. Lịch sử cuộc hẹn vẫn được giữ nguyên.",
+      "invalidRequest": "Yêu cầu xóa không hợp lệ. Vui lòng tải lại trang và thử lại.",
+      "forbidden": "Bạn không có quyền xóa dịch vụ này.",
+      "notFound": "Dịch vụ đã bị xóa hoặc không còn khả dụng.",
+      "scheduledAppointments": "Không thể xóa dịch vụ khi vẫn có cuộc hẹn sắp tới. Vui lòng xử lý các cuộc hẹn đó trước.",
+      "error": "Không thể xóa dịch vụ. Vui lòng thử lại."
     }
   }
 }

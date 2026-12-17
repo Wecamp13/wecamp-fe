@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createClinicService,
+  deleteClinicService,
   fetchClinicServiceDetails,
   fetchClinicServices,
   type CreateClinicServiceRequest,
@@ -78,6 +79,45 @@ export function useUpdateClinicService(clinicId: string, serviceId: string) {
           };
         },
       );
+
+      await queryClient.invalidateQueries({ queryKey: listQueryKey });
+    },
+  });
+}
+
+export function useDeleteClinicService(clinicId: string, serviceId: string) {
+  const queryClient = useQueryClient();
+  const detailQueryKey = clinicServiceKeys.detail(clinicId, serviceId);
+  const listQueryKey = clinicServiceKeys.lists(clinicId);
+
+  return useMutation({
+    mutationFn: () => deleteClinicService(clinicId, serviceId),
+    onSuccess: async () => {
+      queryClient.setQueriesData<ClinicServicesPage>(
+        { queryKey: listQueryKey },
+        (currentPage) => {
+          if (!currentPage) {
+            return currentPage;
+          }
+
+          const total = Math.max(0, currentPage.meta.total - 1);
+          return {
+            ...currentPage,
+            items: currentPage.items.filter(
+              (service) => service.id !== serviceId,
+            ),
+            meta: {
+              ...currentPage.meta,
+              total,
+              total_pages: Math.ceil(total / currentPage.meta.limit),
+            },
+          };
+        },
+      );
+      queryClient.removeQueries({
+        queryKey: detailQueryKey,
+        exact: true,
+      });
 
       await queryClient.invalidateQueries({ queryKey: listQueryKey });
     },
