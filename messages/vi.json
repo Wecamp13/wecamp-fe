@@ -159,6 +159,28 @@
       "forbidden": "Bạn không có quyền thêm dịch vụ cho phòng khám này.",
       "clinicNotFound": "Không tìm thấy phòng khám này.",
       "error": "Không thể tạo dịch vụ. Vui lòng thử lại."
+    },
+    "editForm": {
+      "openButton": "Chỉnh sửa",
+      "title": "Chỉnh sửa dịch vụ",
+      "description": "Cập nhật thông tin dịch vụ thú y này.",
+      "name": "Tên dịch vụ",
+      "nameRequired": "Vui lòng nhập tên dịch vụ.",
+      "descriptionLabel": "Mô tả",
+      "price": "Giá",
+      "priceInvalid": "Giá phải là số lớn hơn hoặc bằng 0.",
+      "duration": "Thời lượng (phút)",
+      "durationInvalid": "Thời lượng phải là số nguyên dương.",
+      "isActive": "Cho phép khách hàng đặt dịch vụ",
+      "cancel": "Hủy",
+      "submit": "Lưu thay đổi",
+      "submitting": "Đang lưu...",
+      "success": "Cập nhật dịch vụ thành công.",
+      "noChanges": "Không có thay đổi nào cần lưu.",
+      "invalidData": "Vui lòng kiểm tra thông tin dịch vụ và thử lại.",
+      "forbidden": "Bạn không có quyền chỉnh sửa dịch vụ này.",
+      "notFound": "Không tìm thấy hoặc dịch vụ này không còn khả dụng.",
+      "error": "Không thể cập nhật dịch vụ. Vui lòng thử lại."
     }
   }
 }

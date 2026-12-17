@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useClinicServices } from "../hooks/use-clinic-services";
 import { formatClinicServicePrice } from "../utils/format-clinic-service-price";
+import { EditClinicServiceForm } from "./edit-clinic-service-form";
 
 const PAGE_SIZE = 10;
 
@@ -154,13 +155,19 @@ export function ClinicServiceList({ clinicId }: { clinicId: string }) {
                     {t("active")}
                   </span>
                 </td>
-                <td className="px-6 py-5 text-right">
-                  <Link
-                    href={`/clinics/${encodeURIComponent(clinicId)}/services/${encodeURIComponent(service.id)}`}
-                    className="font-medium text-[#665B66] transition-colors hover:text-[#853653] hover:underline"
-                  >
-                    {t("details")}
-                  </Link>
+                <td className="px-6 py-5">
+                  <div className="flex flex-wrap items-center justify-end gap-3">
+                    <Link
+                      href={`/clinics/${encodeURIComponent(clinicId)}/services/${encodeURIComponent(service.id)}`}
+                      className="font-medium text-[#665B66] transition-colors hover:text-[#853653] hover:underline"
+                    >
+                      {t("details")}
+                    </Link>
+                    <EditClinicServiceForm
+                      clinicId={clinicId}
+                      service={service}
+                    />
+                  </div>
                 </td>
               </tr>
             ))}

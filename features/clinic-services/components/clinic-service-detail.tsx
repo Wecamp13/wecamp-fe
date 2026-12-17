@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ApiError } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EditClinicServiceForm } from "./edit-clinic-service-form";
 import { useClinicServiceDetails } from "../hooks/use-clinic-services";
 import { formatClinicServicePrice } from "../utils/format-clinic-service-price";
 
@@ -103,23 +104,26 @@ export function ClinicServiceDetail({
         <h2 className="text-2xl font-bold leading-9 text-[#291F2B] md:text-[32px]">
           {data.name}
         </h2>
-        <span
-          className={
-            data.is_active
-              ? "inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#E4F3EA] px-3 py-1 text-sm font-medium text-[#20543E]"
-              : "inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#F0EDF2] px-3 py-1 text-sm font-medium text-[#504858]"
-          }
-        >
+        <div className="flex flex-wrap items-center gap-3">
           <span
-            aria-hidden="true"
             className={
               data.is_active
-                ? "h-2 w-2 rounded-full bg-[#20543E]"
-                : "h-2 w-2 rounded-full bg-[#504858]"
+                ? "inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#E4F3EA] px-3 py-1 text-sm font-medium text-[#20543E]"
+                : "inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#F0EDF2] px-3 py-1 text-sm font-medium text-[#504858]"
             }
-          />
-          {data.is_active ? t("active") : t("inactive")}
-        </span>
+          >
+            <span
+              aria-hidden="true"
+              className={
+                data.is_active
+                  ? "h-2 w-2 rounded-full bg-[#20543E]"
+                  : "h-2 w-2 rounded-full bg-[#504858]"
+              }
+            />
+            {data.is_active ? t("active") : t("inactive")}
+          </span>
+          <EditClinicServiceForm clinicId={clinicId} service={data} />
+        </div>
       </div>
 
       <section aria-labelledby="service-description-heading" className="space-y-2">

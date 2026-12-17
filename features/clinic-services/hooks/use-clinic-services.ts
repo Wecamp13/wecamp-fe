@@ -6,12 +6,19 @@ import {
   fetchClinicServiceDetails,
   fetchClinicServices,
   type CreateClinicServiceRequest,
+  type UpdateClinicServiceRequest,
+  type ClinicServiceDetails,
+  type ClinicServicesPage,
+  type ClinicService,
+  updateClinicService,
 } from "../api/clinic-services-api";
 
 export const clinicServiceKeys = {
   clinic: (clinicId: string) => ["clinic-services", clinicId] as const,
+  lists: (clinicId: string) =>
+    [...clinicServiceKeys.clinic(clinicId), "list"] as const,
   list: (clinicId: string, page: number, limit: number) =>
-    ["clinic-services", clinicId, page, limit] as const,
+    [...clinicServiceKeys.lists(clinicId), page, limit] as const,
   detail: (clinicId: string, serviceId: string) =>
     ["clinic-services", clinicId, "detail", serviceId] as const,
 };
@@ -38,6 +45,42 @@ export function useCreateClinicService(clinicId: string) {
       queryClient.invalidateQueries({
         queryKey: clinicServiceKeys.clinic(clinicId),
       }),
+  });
+}
+
+export function useUpdateClinicService(clinicId: string, serviceId: string) {
+  const queryClient = useQueryClient();
+  const detailQueryKey = clinicServiceKeys.detail(clinicId, serviceId);
+  const listQueryKey = clinicServiceKeys.lists(clinicId);
+
+  return useMutation({
+    mutationFn: (request: UpdateClinicServiceRequest) =>
+      updateClinicService(clinicId, serviceId, request),
+    onSuccess: async (updatedService) => {
+      queryClient.setQueryData<ClinicServiceDetails>(
+        detailQueryKey,
+        updatedService,
+      );
+      queryClient.setQueriesData<ClinicServicesPage>(
+        { queryKey: listQueryKey },
+        (currentPage) => {
+          if (!currentPage) {
+            return currentPage;
+          }
+
+          return {
+            ...currentPage,
+            items: currentPage.items.map((service): ClinicService =>
+              service.id === updatedService.id
+                ? updatedService
+                : service,
+            ),
+          };
+        },
+      );
+
+      await queryClient.invalidateQueries({ queryKey: listQueryKey });
+    },
   });
 }
 

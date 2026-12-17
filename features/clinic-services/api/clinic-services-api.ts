@@ -23,6 +23,14 @@ export interface CreateClinicServiceRequest {
   is_active: boolean;
 }
 
+export interface UpdateClinicServiceRequest {
+  name?: string;
+  description?: string | null;
+  price?: number;
+  duration_minutes?: number;
+  is_active?: boolean;
+}
+
 export interface ClinicServicesPage {
   items: ClinicService[];
   meta: {
@@ -58,6 +66,19 @@ export async function createClinicService(
 ): Promise<ClinicServiceDetails> {
   const { data } = await axiosClient.post<ApiResponse<ClinicServiceDetails>>(
     `/api/clinics/${encodeURIComponent(clinicId)}/services`,
+    request,
+  );
+
+  return data.data;
+}
+
+export async function updateClinicService(
+  clinicId: string,
+  serviceId: string,
+  request: UpdateClinicServiceRequest,
+): Promise<ClinicServiceDetails> {
+  const { data } = await axiosClient.patch<ApiResponse<ClinicServiceDetails>>(
+    `/api/clinics/${encodeURIComponent(clinicId)}/services/${encodeURIComponent(serviceId)}`,
     request,
   );
 
