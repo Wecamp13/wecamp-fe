@@ -1,13 +1,42 @@
 {
   "pets": {
+    "nav": "Pets",
     "title": "My Pets",
-    "loading": "Loading pets…",
-    "empty": "You don’t have any pets yet.",
+    "description": "Check each pet’s details at a glance.",
+    "loading": "Loading your pets…",
+    "empty": "You don’t have any pets yet",
+    "empty_hint": "Your pet profiles will appear here once you add them.",
     "sign_in_required": "Sign in with a customer account to view your pets.",
-    "forbidden": "Only customer accounts can view this page.",
+    "forbidden": "This account cannot access personal pet profiles.",
     "load_error": "We couldn’t load your pets. Please try again.",
     "retry": "Try again",
-    "species_and_breed": "{species} · {breed}"
+    "results": "{total, plural, one {# pet} other {# pets}}, page {page}",
+    "species": {
+      "Dog": "Dog",
+      "Cat": "Cat",
+      "Rabbit": "Rabbit",
+      "Hamster": "Hamster",
+      "Bird": "Bird",
+      "Fish": "Fish"
+    },
+    "age": {
+      "years": "{count, plural, one {# year old} other {# years old}}",
+      "months": "{count, plural, one {# month old} other {# months old}}",
+      "newborn": "Under 1 month old"
+    },
+    "search": {
+      "label": "Search pets by name",
+      "clear": "Clear search",
+      "empty": "No pets match your search."
+    },
+    "pagination": {
+      "label": "Pet list pages",
+      "range": "Showing {from}–{to} of {total} pets",
+      "go": "Page {page}",
+      "position": "Page {page}/{pages}",
+      "previous": "Previous page",
+      "next": "Next page"
+    }
   },
   "index": {
     "home_page": "Home Page",

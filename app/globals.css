@@ -128,3 +128,37 @@
     @apply font-sans;
   }
 }
+
+/* PetCare customer pages. Keep the shared dark palette and staff themes intact. */
+.customer-shell {
+  --pet-lavender: var(--accent);
+  --pet-hover: var(--primary);
+  font-family: var(--font-geist-sans), var(--font-be-vietnam), sans-serif;
+}
+
+.customer-shell:not(.dark *) {
+  --background: #fbf8f5;
+  --card: #ffffff;
+  --foreground: #291f2b;
+  --card-foreground: var(--foreground);
+  --primary: #853653;
+  --primary-foreground: #ffffff;
+  --pet-hover: #702844;
+  --secondary: #f7e6eb;
+  --pet-lavender: #ede8f8;
+  --muted: var(--background);
+  --muted-foreground: #665b66;
+  --border: #e8dee4;
+  --input: #8f7d88;
+  --ring: #623e98;
+}
+
+.customer-shell :is(h1, h2, header > div > a) {
+  font-family: var(--font-be-vietnam), sans-serif;
+}
+
+.customer-shell :focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+  box-shadow: none;
+}

@@ -1,18 +1,12 @@
-export interface PetListItem {
-  id: string;
-  name: string;
-  species: string;
-  breed: string | null;
-  gender: string | null;
-  date_of_birth: string | null;
-  weight: number | null;
-  color: string | null;
-  notes: string | null;
-  avatar_url: string | null;
+import type { z } from "zod";
+import type { petListSchema } from "../schemas/pet-list.schema";
+
+export interface PetListParams {
+  page: number;
+  limit: number;
+  search?: string;
 }
 
-export interface PetListResponse {
-  code: number;
-  message: string;
-  data: PetListItem[];
-}
+export type PetListResponse = z.infer<typeof petListSchema>;
+export type PetListItem = PetListResponse["data"]["items"][number];
+export type PetListMeta = PetListResponse["data"]["meta"];
