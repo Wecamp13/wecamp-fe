@@ -76,6 +76,28 @@
     "pagination": "Clinic service pages",
     "previous": "Previous",
     "next": "Next",
-    "pageStatus": "Page {page} of {total}"
+    "pageStatus": "Page {page} of {total}",
+    "createForm": {
+      "openButton": "Add service",
+      "title": "Create clinic service",
+      "description": "Enter the details for the new veterinary service.",
+      "name": "Service name",
+      "nameRequired": "Enter a service name.",
+      "descriptionLabel": "Description",
+      "price": "Price",
+      "priceRequired": "Enter a price.",
+      "priceInvalid": "Price must be a number greater than or equal to zero.",
+      "duration": "Duration (minutes)",
+      "durationInvalid": "Duration must be a positive whole number.",
+      "isActive": "Available to customers",
+      "cancel": "Cancel",
+      "submit": "Create service",
+      "submitting": "Creating...",
+      "success": "Service created successfully.",
+      "invalidData": "Check the service details and try again.",
+      "forbidden": "You don't have permission to add a service to this clinic.",
+      "clinicNotFound": "This clinic could not be found.",
+      "error": "We couldn't create the service. Please try again."
+    }
   }
 }
