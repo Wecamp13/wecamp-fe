@@ -10,6 +10,11 @@ export interface ClinicService {
   is_active: boolean;
 }
 
+export interface ClinicServiceDetails extends ClinicService {
+  created_at: string;
+  updated_at: string;
+}
+
 export interface ClinicServicesPage {
   items: ClinicService[];
   meta: {
@@ -34,6 +39,17 @@ export async function fetchClinicServices(
   const { data } = await axiosClient.get<ApiResponse<ClinicServicesPage>>(
     `/api/clinics/${encodeURIComponent(clinicId)}/services`,
     { params: { page, limit } },
+  );
+
+  return data.data;
+}
+
+export async function fetchClinicServiceDetails(
+  clinicId: string,
+  serviceId: string,
+): Promise<ClinicServiceDetails> {
+  const { data } = await axiosClient.get<ApiResponse<ClinicServiceDetails>>(
+    `/api/clinics/${encodeURIComponent(clinicId)}/services/${encodeURIComponent(serviceId)}`,
   );
 
   return data.data;

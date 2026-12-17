@@ -85,6 +85,14 @@ describe("ClinicServiceList", () => {
     expect(screen.getByText("15 phút")).toBeInTheDocument();
     expect(screen.getByText(/150\.000.*₫/)).toBeInTheDocument();
     expect(screen.getByText(/89\.000.*₫/)).toBeInTheDocument();
+    expect(
+      screen.getAllByRole("link", {
+        name: messages.clinicServices.details,
+      })[0],
+    ).toHaveAttribute(
+      "href",
+      `/clinics/${clinicId}/services/${services[0].id}`,
+    );
     expect(screen.queryByText("null")).not.toBeInTheDocument();
     expect(fetchClinicServicesMock).toHaveBeenCalledWith(clinicId, 1, 10);
   });
