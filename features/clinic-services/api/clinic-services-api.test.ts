@@ -1,13 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  deleteClinicService,
   fetchClinicServiceDetails,
   fetchClinicServices,
 } from "./clinic-services-api";
 
-const { getMock } = vi.hoisted(() => ({ getMock: vi.fn() }));
+const { deleteMock, getMock } = vi.hoisted(() => ({
+  deleteMock: vi.fn(),
+  getMock: vi.fn(),
+}));
 
 vi.mock("@/api/axios-client", () => ({
-  default: { get: getMock },
+  default: { delete: deleteMock, get: getMock },
 }));
 
 describe("fetchClinicServices", () => {
@@ -65,4 +69,26 @@ describe("fetchClinicServices", () => {
       `/api/clinics/${clinicId}/services/${serviceId}`,
     );
   });
+});
+
+describe("deleteClinicService", () => {
+  beforeEach(() => {
+    deleteMock.mockReset();
+  });
+
+  it.each([200, 204])(
+    "accepts HTTP %i without requiring a response body",
+    async (status) => {
+      const clinicId = "10000000-0000-4000-8000-000000000001";
+      const serviceId = "20000000-0000-4000-8000-000000000001";
+      deleteMock.mockResolvedValue({ status, data: undefined });
+
+      await expect(
+        deleteClinicService(clinicId, serviceId),
+      ).resolves.toBeUndefined();
+      expect(deleteMock).toHaveBeenCalledWith(
+        `/api/clinics/${clinicId}/services/${serviceId}`,
+      );
+    },
+  );
 });

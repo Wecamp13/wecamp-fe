@@ -85,6 +85,15 @@ export async function updateClinicService(
   return data.data;
 }
 
+export async function deleteClinicService(
+  clinicId: string,
+  serviceId: string,
+): Promise<void> {
+  await axiosClient.delete(
+    `/api/clinics/${encodeURIComponent(clinicId)}/services/${encodeURIComponent(serviceId)}`,
+  );
+}
+
 export async function fetchClinicServiceDetails(
   clinicId: string,
   serviceId: string,

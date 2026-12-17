@@ -120,6 +120,21 @@
       "forbidden": "You don't have permission to edit this service.",
       "notFound": "This service could not be found or is no longer available.",
       "error": "We couldn't update the service. Please try again."
+    },
+    "deleteModal": {
+      "openButton": "Delete",
+      "title": "Remove clinic service?",
+      "confirmation": "Remove “{name}” from this clinic's service catalog?",
+      "historyPreserved": "The service will no longer appear in the clinic catalog. Past appointment records will be preserved.",
+      "cancel": "Keep service",
+      "confirm": "Remove service",
+      "deleting": "Removing...",
+      "success": "“{name}” was removed from the clinic catalog. Past appointments are unchanged.",
+      "invalidRequest": "The delete request is invalid. Refresh the page and try again.",
+      "forbidden": "You don't have permission to remove this service.",
+      "notFound": "This service has already been removed or is no longer available.",
+      "scheduledAppointments": "This service can't be removed while upcoming appointments are scheduled. Update those appointments first.",
+      "error": "We couldn't remove this service. Please try again."
     }
   }
 }
