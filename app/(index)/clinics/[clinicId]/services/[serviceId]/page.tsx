@@ -1,0 +1,31 @@
+import { getTranslations } from "next-intl/server";
+import { ClinicServiceDetail } from "@/features/clinic-services/components/clinic-service-detail";
+
+type ClinicServiceDetailsPageProps = {
+  params: Promise<{ clinicId: string; serviceId: string }>;
+};
+
+export const instant = false;
+
+export default async function ClinicServiceDetailsPage({
+  params,
+}: ClinicServiceDetailsPageProps) {
+  const [{ clinicId, serviceId }, t] = await Promise.all([
+    params,
+    getTranslations("clinicServices"),
+  ]);
+
+  return (
+    <div className="-mx-4 -my-4 min-h-full bg-[#FBF8F5] px-4 py-8 text-[#291F2B] md:-mx-6 md:-my-6 md:px-8 md:py-12">
+      <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-6">
+        <header className="space-y-2">
+          <p className="text-sm text-[#665B66]">{t("detailEyebrow")}</p>
+          <h1 className="text-2xl font-bold leading-10 text-[#291F2B] md:text-[32px]">
+            {t("detailTitle")}
+          </h1>
+        </header>
+        <ClinicServiceDetail clinicId={clinicId} serviceId={serviceId} />
+      </div>
+    </div>
+  );
+}

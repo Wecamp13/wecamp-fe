@@ -1,21 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { ApiError } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useClinicServices } from "../hooks/use-clinic-services";
+import { formatClinicServicePrice } from "../utils/format-clinic-service-price";
 
 const PAGE_SIZE = 10;
-
-function formatPrice(price: number, locale: string) {
-  return new Intl.NumberFormat(locale === "vi" ? "vi-VN" : "en-US", {
-    style: "currency",
-    currency: "VND",
-    maximumFractionDigits: 0,
-  }).format(price);
-}
 
 export function ClinicServiceList({ clinicId }: { clinicId: string }) {
   const t = useTranslations("clinicServices");
@@ -94,7 +88,7 @@ export function ClinicServiceList({ clinicId }: { clinicId: string }) {
       className="overflow-hidden rounded-2xl border border-[#E8DEE4] bg-white"
     >
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] border-collapse text-left">
+        <table className="w-full min-w-[900px] border-collapse text-left">
           <thead className="bg-[#FBF8F5]">
             <tr>
               <th
@@ -121,6 +115,12 @@ export function ClinicServiceList({ clinicId }: { clinicId: string }) {
               >
                 {t("status")}
               </th>
+              <th
+                scope="col"
+                className="px-6 py-3.5 text-right text-sm font-medium text-[#665B66]"
+              >
+                {t("actions")}
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -140,7 +140,7 @@ export function ClinicServiceList({ clinicId }: { clinicId: string }) {
                   ) : null}
                 </td>
                 <td className="px-6 py-5 text-right text-[#291F2B] tabular-nums">
-                  {formatPrice(service.price, locale)}
+                  {formatClinicServicePrice(service.price, locale)}
                 </td>
                 <td className="px-6 py-5 text-right text-[#291F2B] tabular-nums">
                   {t("minutes", { count: service.duration_minutes })}
@@ -153,6 +153,14 @@ export function ClinicServiceList({ clinicId }: { clinicId: string }) {
                     />
                     {t("active")}
                   </span>
+                </td>
+                <td className="px-6 py-5 text-right">
+                  <Link
+                    href={`/clinics/${encodeURIComponent(clinicId)}/services/${encodeURIComponent(service.id)}`}
+                    className="font-medium text-[#665B66] transition-colors hover:text-[#853653] hover:underline"
+                  >
+                    {t("details")}
+                  </Link>
                 </td>
               </tr>
             ))}
