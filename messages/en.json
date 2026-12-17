@@ -79,5 +79,27 @@
     "system_theme": "System",
 
     "dashboard": "Dashboard"
+  },
+  "auth_login": {
+    "title": "Sign in",
+    "description": "Sign in to continue to your account.",
+    "email": {
+      "label": "Email address",
+      "placeholder": "Enter your email address"
+    },
+    "password": {
+      "label": "Password",
+      "placeholder": "Enter your password",
+      "show": "Show password",
+      "hide": "Hide password"
+    },
+    "submit": "Sign in",
+    "submitting": "Signing in...",
+    "separator": "or use one of these options",
+    "google": "Continue with Google",
+    "register": {
+      "description": "Don't have an account?",
+      "link": "Create one"
+    }
   }
 }

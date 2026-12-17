@@ -192,6 +192,7 @@ import { AuthService } from "./auth-service";
 
 import { useLangStore } from "@/stores/use-lang-store";
 import { ApiError } from "@/lib/errors";
+import { toast } from "@/components/ui/toast";
 
 // ========================
 // TYPES
@@ -302,11 +303,74 @@ const getRequestAccessToken = (
   return authorization.replace(/^Bearer\s+/i, "");
 };
 
+// const parseErrorMessage = (error: AxiosError): string => {
+//   const rawData = error.response?.data;
+
+//   if (typeof rawData === "string") {
+//     return rawData;
+//   }
+
+//   if (typeof rawData === "object" && rawData !== null) {
+//     const data = rawData as {
+//       message?: string | string[];
+//       error?: string;
+//     };
+
+//     if (Array.isArray(data.message)) {
+//       return data.message.join(", ");
+//     }
+
+//     if (data.message) {
+//       return data.message;
+//     }
+
+//     if (data.error) {
+//       return data.error;
+//     }
+//   }
+
+//   return error.message || "Error occurred";
+// };
+
+const getFallbackErrorMessage = (status?: number): string => {
+  switch (status) {
+    case 400:
+      return "Invalid request. Please check your information.";
+    case 401:
+      return "Unauthorized. Please sign in again.";
+    case 403:
+      return "You do not have permission to perform this action.";
+    case 404:
+      return "The requested API endpoint was not found.";
+    case 409:
+      return "This request conflicts with the current data.";
+    case 422:
+      return "The submitted information is invalid.";
+    case 500:
+    case 502:
+    case 503:
+    case 504:
+      return "Something went wrong on the server. Please try again later.";
+    default:
+      return "An unexpected error occurred. Please try again.";
+  }
+};
+
 const parseErrorMessage = (error: AxiosError): string => {
   const rawData = error.response?.data;
+  const status = error.response?.status;
+  const contentType = error.response?.headers?.["content-type"] ?? "";
 
   if (typeof rawData === "string") {
-    return rawData;
+    const isHtml =
+      (typeof contentType === "string" && contentType.includes("text/html")) ||
+      /<!doctype html|<html[\s>]/i.test(rawData);
+
+    if (isHtml) {
+      return getFallbackErrorMessage(status);
+    }
+
+    return rawData.trim() || getFallbackErrorMessage(status);
   }
 
   if (typeof rawData === "object" && rawData !== null) {
@@ -328,7 +392,7 @@ const parseErrorMessage = (error: AxiosError): string => {
     }
   }
 
-  return error.message || "Error occurred";
+  return getFallbackErrorMessage(status);
 };
 
 // ========================
@@ -495,7 +559,17 @@ axiosClient.interceptors.response.use(
     // PARSE API ERROR
     // ========================
 
-    return Promise.reject(new ApiError(parseErrorMessage(error), status));
+    const message = parseErrorMessage(error);
+
+    toast.add({
+      type: "error",
+      description: message,
+      priority: "high",
+    });
+
+    return Promise.reject(new ApiError(message, status));
+
+    // return Promise.reject(new ApiError(parseErrorMessage(error), status));
   }
 );
 

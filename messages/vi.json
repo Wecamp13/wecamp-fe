@@ -79,5 +79,27 @@
     "system_theme": "Theo hệ thống",
 
     "dashboard": "Trang chủ"
+  },
+  "auth_login": {
+    "title": "Đăng nhập",
+    "description": "Đăng nhập để tiếp tục sử dụng tài khoản của bạn.",
+    "email": {
+      "label": "Địa chỉ email",
+      "placeholder": "Nhập địa chỉ email của bạn"
+    },
+    "password": {
+      "label": "Mật khẩu",
+      "placeholder": "Nhập mật khẩu của bạn",
+      "show": "Hiện mật khẩu",
+      "hide": "Ẩn mật khẩu"
+    },
+    "submit": "Đăng nhập",
+    "submitting": "Đang đăng nhập...",
+    "separator": "hoặc sử dụng một trong các tùy chọn sau",
+    "google": "Tiếp tục với Google",
+    "register": {
+      "description": "Bạn chưa có tài khoản?",
+      "link": "Tạo tài khoản"
+    }
   }
 }
