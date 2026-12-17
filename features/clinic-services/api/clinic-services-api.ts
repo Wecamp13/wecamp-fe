@@ -15,6 +15,14 @@ export interface ClinicServiceDetails extends ClinicService {
   updated_at: string;
 }
 
+export interface CreateClinicServiceRequest {
+  name: string;
+  description?: string;
+  price: number;
+  duration_minutes: number;
+  is_active: boolean;
+}
+
 export interface ClinicServicesPage {
   items: ClinicService[];
   meta: {
@@ -39,6 +47,18 @@ export async function fetchClinicServices(
   const { data } = await axiosClient.get<ApiResponse<ClinicServicesPage>>(
     `/api/clinics/${encodeURIComponent(clinicId)}/services`,
     { params: { page, limit } },
+  );
+
+  return data.data;
+}
+
+export async function createClinicService(
+  clinicId: string,
+  request: CreateClinicServiceRequest,
+): Promise<ClinicServiceDetails> {
+  const { data } = await axiosClient.post<ApiResponse<ClinicServiceDetails>>(
+    `/api/clinics/${encodeURIComponent(clinicId)}/services`,
+    request,
   );
 
   return data.data;

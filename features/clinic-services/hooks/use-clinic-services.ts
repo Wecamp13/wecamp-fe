@@ -1,12 +1,15 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  createClinicService,
   fetchClinicServiceDetails,
   fetchClinicServices,
+  type CreateClinicServiceRequest,
 } from "../api/clinic-services-api";
 
 export const clinicServiceKeys = {
+  clinic: (clinicId: string) => ["clinic-services", clinicId] as const,
   list: (clinicId: string, page: number, limit: number) =>
     ["clinic-services", clinicId, page, limit] as const,
   detail: (clinicId: string, serviceId: string) =>
@@ -22,6 +25,19 @@ export function useClinicServices(
     queryKey: clinicServiceKeys.list(clinicId, page, limit),
     queryFn: () => fetchClinicServices(clinicId, page, limit),
     enabled: clinicId.trim().length > 0,
+  });
+}
+
+export function useCreateClinicService(clinicId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (request: CreateClinicServiceRequest) =>
+      createClinicService(clinicId, request),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: clinicServiceKeys.clinic(clinicId),
+      }),
   });
 }
 
