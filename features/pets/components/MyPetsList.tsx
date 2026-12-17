@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { PawPrint, Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useProfileIdentity } from "@/features/profile/hooks/use-profile-identity";
-import { ApiError } from "@/lib/errors";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { PetCustomer, RequestError } from "./PetCustomer";
 import { usePets } from "../hooks/use-pets";
 import { PetListItem } from "./PetListItem";
 import { PetListPagination } from "./PetListPagination";
@@ -16,34 +17,25 @@ const limit = 5;
 const searchThreshold = 6;
 const panel = "rounded-2xl border bg-card p-6 text-center sm:p-12";
 
-function RequestError({ error, retry }: { error: Error; retry: () => void }) {
-  const t = useTranslations("pets");
-  const status = error instanceof ApiError ? error.statusCode : undefined;
-  const message = status === 401 ? "sign_in_required" : status === 403 ? "forbidden" : "load_error";
+export function MyPetsList({ heading }: { heading: React.ReactNode }) {
+  const t = useTranslations("pets.create");
+  const { bfcacheId } = useRouter();
   return (
-    <div className={panel}>
-      <p role="alert">{t(message)}</p>
-      {message === "load_error" && (
-        <Button className="mt-4 min-h-11 rounded-xl hover:bg-(--pet-hover)" onClick={retry}>
-          {t("retry")}
-        </Button>
+    <PetCustomer fallback={<PetListSkeleton />}>
+      {(id, checking) => (
+        <>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            {heading}
+            <Link href="/customer/pets/new"
+              className={buttonVariants({ className: "min-h-11 rounded-xl px-5 hover:bg-(--pet-hover)" })}>
+              {t("title")}
+            </Link>
+          </div>
+          <CustomerPets key={id + bfcacheId} userId={id} checking={checking} />
+        </>
       )}
-    </div>
+    </PetCustomer>
   );
-}
-
-export function MyPetsList() {
-  const t = useTranslations("pets");
-  const profile = useProfileIdentity();
-  if (profile.isPending || (profile.isError && profile.isFetching)) return <PetListSkeleton />;
-  if (profile.isError) return <RequestError error={profile.error} retry={() => void profile.refetch()} />;
-
-  const { id, roles } = profile.data;
-  // GET /pets gives ADMIN precedence, even for accounts with both roles.
-  if (!roles.includes("CUSTOMER") || roles.includes("ADMIN")) {
-    return <p role="alert" className={panel}>{t("forbidden")}</p>;
-  }
-  return <CustomerPets key={id} userId={id} checking={profile.isFetching} />;
 }
 
 function CustomerPets({ userId, checking }: { userId: string; checking: boolean }) {
@@ -129,7 +121,12 @@ function CustomerPets({ userId, checking }: { userId: string; checking: boolean 
                 {t("search.clear")}
               </Button>
             ) : (
-              <p className="mt-2 text-sm text-muted-foreground">{t("empty_hint")}</p>
+              <>
+                <p className="mt-2 text-sm text-muted-foreground">{t("empty_hint")}</p>
+                <Link href="/customer/pets/new" className="mt-2 inline-flex min-h-11 items-center font-medium text-primary hover:underline">
+                  {t("create.first")}
+                </Link>
+              </>
             )}
           </div>
         ) : (
