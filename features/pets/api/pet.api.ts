@@ -1,6 +1,7 @@
 import axiosClient from "@/api/axios-client";
 import { petListSchema } from "../schemas/pet-list.schema";
-import type { PetListParams, PetListResponse } from "../types/pet.types";
+import { petDetailsSchema, petIdSchema } from "../schemas/pet.schema";
+import type { PetDetails, PetListParams, PetListResponse } from "../types/pet.types";
 
 export async function getMyPets(
   params: PetListParams,
@@ -8,4 +9,14 @@ export async function getMyPets(
 ): Promise<PetListResponse["data"]> {
   const { data } = await axiosClient.get<unknown>("/api/pets", { params, signal });
   return petListSchema.parse(data).data;
+}
+
+export async function getPetById(id: string, signal: AbortSignal): Promise<PetDetails> {
+  const petId = petIdSchema.parse(id).toLowerCase();
+  const { data } = await axiosClient.get<unknown>(`/api/pets/${petId}`, { signal });
+  const response = petDetailsSchema.parse(data);
+  if (response.data.id.toLowerCase() !== petId) {
+    throw new Error("Unexpected pet ID in response");
+  }
+  return response.data;
 }

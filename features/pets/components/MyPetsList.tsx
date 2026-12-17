@@ -5,8 +5,8 @@ import { PawPrint, Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useProfileIdentity } from "@/features/profile/hooks/use-profile-identity";
-import { ApiError } from "@/lib/errors";
+import { useRouter } from "next/navigation";
+import { PetAccessGuard, PetRequestError } from "./PetAccessGuard";
 import { usePets } from "../hooks/use-pets";
 import { PetListItem } from "./PetListItem";
 import { PetListPagination } from "./PetListPagination";
@@ -16,34 +16,16 @@ const limit = 5;
 const searchThreshold = 6;
 const panel = "rounded-2xl border bg-card p-6 text-center sm:p-12";
 
-function RequestError({ error, retry }: { error: Error; retry: () => void }) {
-  const t = useTranslations("pets");
-  const status = error instanceof ApiError ? error.statusCode : undefined;
-  const message = status === 401 ? "sign_in_required" : status === 403 ? "forbidden" : "load_error";
-  return (
-    <div className={panel}>
-      <p role="alert">{t(message)}</p>
-      {message === "load_error" && (
-        <Button className="mt-4 min-h-11 rounded-xl hover:bg-(--pet-hover)" onClick={retry}>
-          {t("retry")}
-        </Button>
-      )}
-    </div>
-  );
-}
-
 export function MyPetsList() {
-  const t = useTranslations("pets");
-  const profile = useProfileIdentity();
-  if (profile.isPending || (profile.isError && profile.isFetching)) return <PetListSkeleton />;
-  if (profile.isError) return <RequestError error={profile.error} retry={() => void profile.refetch()} />;
-
-  const { id, roles } = profile.data;
-  // GET /pets gives ADMIN precedence, even for accounts with both roles.
-  if (!roles.includes("CUSTOMER") || roles.includes("ADMIN")) {
-    return <p role="alert" className={panel}>{t("forbidden")}</p>;
-  }
-  return <CustomerPets key={id} userId={id} checking={profile.isFetching} />;
+  // Fresh Link navigations reset filters. Browser Back/Forward retains its own entry.
+  const { bfcacheId } = useRouter();
+  return (
+    <PetAccessGuard view="list" fallback={<PetListSkeleton />}>
+      {(userId, checking) => (
+        <CustomerPets key={`${userId}:${bfcacheId}`} userId={userId} checking={checking} />
+      )}
+    </PetAccessGuard>
+  );
 }
 
 function CustomerPets({ userId, checking }: { userId: string; checking: boolean }) {
@@ -117,7 +99,7 @@ function CustomerPets({ userId, checking }: { userId: string; checking: boolean 
         {checking || isPending || (isError && isFetching) ? (
           <PetListSkeleton />
         ) : isError ? (
-          <RequestError error={error} retry={() => void query.refetch()} />
+          <PetRequestError view="list" error={error} retry={() => void query.refetch()} />
         ) : data.items.length === 0 ? (
           <div className={panel}>
             <PawPrint aria-hidden className="mx-auto mb-4 size-8 text-primary" />
