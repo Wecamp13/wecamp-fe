@@ -11,7 +11,10 @@ import { Button } from "@/components/ui/button";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useLangStore } from "@/stores/use-lang-store";
 
-export function DashboardHeader() {
+export function DashboardHeader({
+  title = "Workspace",
+  showSidebar = true,
+}: { title?: string; showSidebar?: boolean } = {}) {
   const router = useRouter();
   const t = useTranslations("index");
 
@@ -41,11 +44,13 @@ export function DashboardHeader() {
     <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b px-4">
       {/* Left */}
       <div className="flex min-w-0 items-center gap-2">
-        <SidebarTrigger />
-
-        <div className="hidden h-5 w-px bg-border sm:block" />
-
-        <span className="truncate text-sm font-medium">Workspace</span>
+        {showSidebar && (
+          <>
+            <SidebarTrigger />
+            <div className="hidden h-5 w-px bg-border sm:block" />
+          </>
+        )}
+        <span className="truncate text-sm font-medium">{title}</span>
       </div>
 
       {/* Right */}

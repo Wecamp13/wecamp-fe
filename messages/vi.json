@@ -1,4 +1,43 @@
 {
+  "pets": {
+    "nav": "Thú cưng",
+    "title": "Thú cưng của tôi",
+    "description": "Theo dõi thông tin của từng bé trong danh sách của bạn.",
+    "loading": "Đang tải danh sách thú cưng…",
+    "empty": "Bạn chưa có thú cưng nào",
+    "empty_hint": "Hồ sơ sẽ xuất hiện ở đây sau khi bạn thêm thú cưng.",
+    "sign_in_required": "Hãy đăng nhập bằng tài khoản khách hàng để xem thú cưng của bạn.",
+    "forbidden": "Tài khoản này không có quyền xem trang thú cưng cá nhân.",
+    "load_error": "Không thể tải danh sách thú cưng. Vui lòng thử lại.",
+    "retry": "Thử lại",
+    "results": "{total} thú cưng, trang {page}",
+    "species": {
+      "Dog": "Chó",
+      "Cat": "Mèo",
+      "Rabbit": "Thỏ",
+      "Hamster": "Chuột Hamster",
+      "Bird": "Chim",
+      "Fish": "Cá"
+    },
+    "age": {
+      "years": "{count} tuổi",
+      "months": "{count} tháng tuổi",
+      "newborn": "Dưới 1 tháng tuổi"
+    },
+    "search": {
+      "label": "Tìm theo tên thú cưng",
+      "clear": "Xóa tìm kiếm",
+      "empty": "Không tìm thấy thú cưng phù hợp."
+    },
+    "pagination": {
+      "label": "Phân trang thú cưng",
+      "range": "Hiển thị {from}–{to} trong {total} thú cưng",
+      "go": "Trang {page}",
+      "position": "Trang {page}/{pages}",
+      "previous": "Trang trước",
+      "next": "Trang sau"
+    }
+  },
   "index": {
     "home_page": "Trang chủ",
     "footer": {
