@@ -101,5 +101,28 @@
       "description": "Don't have an account?",
       "link": "Create one"
     }
+  },
+  "clinicDetails": {
+    "title": "Clinic details",
+    "servicesHeading": "Services",
+    "clinicId": "Clinic ID"
+  },
+  "clinicServices": {
+    "listLabel": "Clinic services",
+    "serviceName": "Service name",
+    "loading": "Loading clinic services",
+    "price": "Price",
+    "duration": "Duration",
+    "status": "Status",
+    "active": "Active",
+    "minutes": "{count} minutes",
+    "empty": "No services are available for this clinic yet.",
+    "invalidClinic": "We couldn't find this clinic. Check that the clinic link is correct.",
+    "loadError": "We couldn't load clinic services. Please try again.",
+    "retry": "Try again",
+    "pagination": "Clinic service pages",
+    "previous": "Previous",
+    "next": "Next",
+    "pageStatus": "Page {page} of {total}"
   }
 }

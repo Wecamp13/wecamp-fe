@@ -8,9 +8,11 @@
     "start": "next start",
     "lint": "eslint",
     "prepare": "husky",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "typegen": "next typegen",
     "type-check": "tsc --noEmit",
-    "check:ci": "pnpm install --frozen-lockfile && pnpm lint && pnpm typegen && pnpm type-check && pnpm build && git diff --check"
+    "check:ci": "pnpm install --frozen-lockfile && pnpm lint && pnpm typegen && pnpm type-check && pnpm test && pnpm build && git diff --check"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -39,15 +41,19 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
     "@types/js-cookie": "^3.0.6",
-    "@types/node": "^20",
+    "@types/node": "^22.20.8",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "husky": "^9.1.7",
+    "jsdom": "^31.3.0",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@10.30.2"
 }
