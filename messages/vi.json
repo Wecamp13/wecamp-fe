@@ -108,5 +108,61 @@
     "system_theme": "Theo hệ thống",
 
     "dashboard": "Trang chủ"
+  },
+  "auth_login": {
+    "title": "Đăng nhập",
+    "description": "Đăng nhập để tiếp tục sử dụng tài khoản của bạn",
+    "email": {
+      "label": "Địa chỉ email",
+      "placeholder": "Nhập địa chỉ email của bạn"
+    },
+    "password": {
+      "label": "Mật khẩu",
+      "placeholder": "Nhập mật khẩu của bạn",
+      "show": "Hiện mật khẩu",
+      "hide": "Ẩn mật khẩu"
+    },
+    "submit": "Đăng nhập",
+    "submitting": "Đang đăng nhập...",
+    "separator": "hoặc sử dụng một trong các tùy chọn sau",
+    "google": "Tiếp tục với Google",
+    "register": {
+      "description": "Bạn chưa có tài khoản?",
+      "link": "Tạo tài khoản"
+    }
+  },
+  "auth_register": {
+    "title": "Tạo tài khoản",
+    "full_name": {
+      "label": "Họ và tên",
+      "placeholder": "Nhập họ và tên của bạn"
+    },
+    "email": {
+      "label": "Địa chỉ email",
+      "placeholder": "Nhập địa chỉ email của bạn"
+    },
+    "phone": {
+      "label": "Số điện thoại",
+      "placeholder": "Nhập số điện thoại của bạn"
+    },
+    "password": {
+      "label": "Mật khẩu",
+      "placeholder": "Nhập mật khẩu của bạn",
+      "show": "Hiện mật khẩu",
+      "hide": "Ẩn mật khẩu"
+    },
+    "confirm_password": {
+      "label": "Xác nhận mật khẩu",
+      "placeholder": "Nhập lại mật khẩu của bạn",
+      "show": "Hiện xác nhận mật khẩu",
+      "hide": "Ẩn xác nhận mật khẩu"
+    },
+    "submit": "Tạo tài khoản",
+    "submitting": "Đang tạo tài khoản...",
+    "login": {
+      "description": "Đã có tài khoản?",
+      "link": "Đăng nhập"
+    },
+    "success": "Tạo tài khoản thành công."
   }
 }
