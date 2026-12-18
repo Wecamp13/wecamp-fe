@@ -14,3 +14,9 @@ export const petListSchema = z.object({
     }),
   }),
 });
+
+export const createdPetSchema = z.object({
+  code: z.literal(201),
+  message: z.string(),
+  data: petSchema,
+});
