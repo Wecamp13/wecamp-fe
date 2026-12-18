@@ -7,7 +7,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { PetCustomer, RequestError } from "./PetCustomer";
+import { PetAccessGuard, PetRequestError } from "./PetAccessGuard";
 import { usePets } from "../hooks/use-pets";
 import { PetListItem } from "./PetListItem";
 import { PetListPagination } from "./PetListPagination";
@@ -21,7 +21,7 @@ export function MyPetsList({ heading }: { heading: React.ReactNode }) {
   const t = useTranslations("pets.create");
   const { bfcacheId } = useRouter();
   return (
-    <PetCustomer fallback={<PetListSkeleton />}>
+    <PetAccessGuard view="list" fallback={<PetListSkeleton />}>
       {(id, checking) => (
         <>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -34,7 +34,7 @@ export function MyPetsList({ heading }: { heading: React.ReactNode }) {
           <CustomerPets key={id + bfcacheId} userId={id} checking={checking} />
         </>
       )}
-    </PetCustomer>
+    </PetAccessGuard>
   );
 }
 
@@ -109,7 +109,7 @@ function CustomerPets({ userId, checking }: { userId: string; checking: boolean 
         {checking || isPending || (isError && isFetching) ? (
           <PetListSkeleton />
         ) : isError ? (
-          <RequestError error={error} retry={() => void query.refetch()} />
+          <PetRequestError view="list" error={error} retry={() => void query.refetch()} />
         ) : data.items.length === 0 ? (
           <div className={panel}>
             <PawPrint aria-hidden className="mx-auto mb-4 size-8 text-primary" />

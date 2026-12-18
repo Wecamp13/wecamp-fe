@@ -27,7 +27,7 @@ export function CustomerHeader() {
         <nav>
           <Link
             href="/customer/pets"
-            aria-current={pathname === "/customer/pets" || pathname.startsWith("/customer/pets/") ? "page" : undefined}
+            aria-current={(pathname === "/customer/pets" || pathname.startsWith("/customer/pets/")) ? "page" : undefined}
             className="flex min-h-11 items-center rounded-xl px-2 text-sm font-medium hover:bg-muted aria-[current=page]:bg-secondary aria-[current=page]:text-primary sm:px-4"
           >
             {pets("nav")}

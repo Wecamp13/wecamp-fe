@@ -1,5 +1,22 @@
 import { z } from "zod";
+import type { AxiosResponse } from "axios";
+
 import axiosClient from "@/api/axios-client";
+import { UploadImageRequest, UploadImageResponse } from "../types/media.types";
+
+export const MediaApi = {
+  uploadImage: async ({
+    file,
+    purpose,
+  }: UploadImageRequest): Promise<AxiosResponse<UploadImageResponse>> => {
+    const formData = new FormData();
+
+    formData.append("purpose", purpose);
+    formData.append("file", file);
+
+    return axiosClient.post<UploadImageResponse>("/api/media/images", formData);
+  },
+};
 
 const imageResponse = z.object({
   code: z.literal(201),
@@ -7,9 +24,6 @@ const imageResponse = z.object({
 });
 
 export async function uploadPetAvatar(file: File) {
-  const body = new FormData();
-  body.append("file", file);
-  body.append("purpose", "AVATAR_PET");
-  const { data } = await axiosClient.post<unknown>("/api/media/images", body);
+  const { data } = await MediaApi.uploadImage({ file, purpose: "AVATAR_PET" });
   return imageResponse.parse(data).data.fileId;
 }

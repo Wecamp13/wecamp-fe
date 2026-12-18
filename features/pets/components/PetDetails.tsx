@@ -1,0 +1,106 @@
+"use client";
+
+import { useFormatter, useTranslations } from "next-intl";
+import { usePetDetails } from "../hooks/use-pet-details";
+import { usePetSummary } from "../hooks/use-pet-summary";
+import { petIdSchema } from "../schemas/pet.schema";
+import type { PetDetails as Profile } from "../types/pet.types";
+import { PetAccessGuard, PetRequestError } from "./PetAccessGuard";
+import { PetAvatar } from "./PetAvatar";
+import { PetDetailsSkeleton } from "./PetDetailsSkeleton";
+
+export function PetDetails({ petId }: { petId: string }) {
+  const t = useTranslations("pets.details");
+  if (!petIdSchema.safeParse(petId).success) {
+    return <p role="alert" className="rounded-2xl border bg-card p-6">{t("invalid_id")}</p>;
+  }
+
+  return (
+    <PetAccessGuard view="details" fallback={<PetDetailsSkeleton />}>
+      {(userId, checking) => (
+        <PetDetailsQuery userId={userId} petId={petId} checking={checking} />
+      )}
+    </PetAccessGuard>
+  );
+}
+
+function PetDetailsQuery({ userId, petId, checking }: { userId: string; petId: string; checking: boolean }) {
+  const query = usePetDetails(userId, petId);
+  if (checking || query.isPending || query.isFetching) return <PetDetailsSkeleton />;
+  if (query.isError) {
+    return <PetRequestError view="details" error={query.error} retry={() => void query.refetch()} />;
+  }
+  return <PetProfile pet={query.data} />;
+}
+
+function InfoGroup({ title, rows }: {
+  title: string;
+  rows: [string, string | null][];
+}) {
+  const t = useTranslations("pets.details");
+  return (
+    <section className="min-w-0 space-y-4">
+      <h2 className="text-2xl leading-8 font-semibold">{title}</h2>
+      <dl className="divide-y rounded-2xl border bg-card">
+        {rows.map(([label, value]) => (
+          <div
+            key={label}
+            className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-center gap-4 px-4 py-4 [overflow-wrap:anywhere] sm:px-6"
+          >
+            <dt className="text-sm leading-[21px] text-muted-foreground">{label}</dt>
+            <dd className={`text-right leading-[25px] ${value ? "font-medium" : "text-muted-foreground"}`}>
+              {value || t("not_provided")}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+function PetProfile({ pet }: { pet: Profile }) {
+  const t = useTranslations("pets.details");
+  const format = useFormatter();
+  const { species, identity, age, weight } = usePetSummary(pet, new Date());
+  const gender = pet.gender;
+  const genderLabel = gender === "Male" || gender === "Female" || gender === "Unknown"
+    ? t(`gender.${gender}`) : gender;
+  // A birth date is a calendar day. Use UTC on both sides of the conversion.
+  const birthday = age && pet.date_of_birth
+    ? format.dateTime(new Date(pet.date_of_birth), {
+        day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC",
+      })
+    : null;
+
+  return (
+    <article className="space-y-8 [overflow-wrap:anywhere]">
+      <header className="flex items-center gap-4 sm:gap-6">
+        <PetAvatar pet={pet} large />
+        <div className="min-w-0 space-y-1">
+          <h1 className="text-[2rem] leading-10 font-bold">{pet.name}</h1>
+          <p className="leading-[25px] text-muted-foreground">{identity}</p>
+        </div>
+      </header>
+      <div className="grid gap-6 md:grid-cols-2">
+        <InfoGroup title={t("identity")} rows={[
+          [t("fields.name"), pet.name],
+          [t("fields.species"), species],
+          [t("fields.breed"), pet.breed],
+          [t("fields.gender"), genderLabel],
+        ]} />
+        <InfoGroup title={t("physical")} rows={[
+          [t("fields.birth"), birthday],
+          [t("fields.age"), age || t("gender.Unknown")],
+          [t("fields.weight"), weight],
+          [t("fields.color"), pet.color],
+        ]} />
+      </div>
+      <section className="space-y-4">
+        <h2 className="text-2xl leading-8 font-semibold">{t("notes")}</h2>
+        <p className={`rounded-2xl border bg-card p-4 leading-[25px] whitespace-pre-wrap sm:p-6 ${pet.notes?.trim() ? "" : "text-muted-foreground"}`}>
+          {pet.notes?.trim() || t("no_notes")}
+        </p>
+      </section>
+    </article>
+  );
+}
