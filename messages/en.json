@@ -1,4 +1,155 @@
 {
+  "pets": {
+    "edit": {
+      "action": "Edit profile",
+      "title": "Edit profile for {name}",
+      "back": "Back to {name}’s profile",
+      "description": "Fields marked * are required. Clear an optional field to remove its saved value.",
+      "save": "Save changes",
+      "success": "Updated the profile for {name}.",
+      "discard": "Your changes to {name}’s profile will be lost.",
+      "continue": "Keep editing",
+      "denied": "You do not have permission to edit this profile.",
+      "uploadFailed": "Photo upload failed. The profile was not updated. Try again or restore the original photo.",
+      "invalid": "Check the details and selected photo before saving again.",
+      "failed": "We could not confirm the update. Check the profile before trying again.",
+      "restore": "Restore original photo",
+      "undo": "Cancel photo selection",
+      "weight": "Weight"
+    },
+    "delete": {
+      "heading": "Delete pet profile",
+      "hint": "This removes {name} from My Pets. You cannot restore the profile yourself.",
+      "trigger": "Delete profile for {name}",
+      "title": "Delete the profile for {name}?",
+      "description": "{name} will no longer appear in My Pets. Appointments, medical records and care history will be kept. You cannot restore the profile yourself.",
+      "cancel": "Cancel",
+      "confirm": "Delete profile",
+      "pending": "Deleting…",
+      "success": "Deleted the profile for {name}.",
+      "failed": "Could not delete the profile. Please try again later.",
+      "unconfirmed": "We could not confirm the deletion. Check My Pets before trying again.",
+      "denied": "You do not have permission to delete this profile."
+    },
+    "create": {
+      "title": "Add a pet",
+      "first": "Add your first pet",
+      "description": "Complete the fields marked * to create a pet profile.",
+      "back": "Back to My Pets",
+      "photo": "Profile photo",
+      "preview": "Selected pet photo",
+      "choose": "Choose photo",
+      "change": "Change photo",
+      "remove": "Remove photo",
+      "photoHint": "JPEG, PNG or WebP · Up to 10 MB",
+      "imageType": "Choose a valid JPEG, PNG or WebP image.",
+      "imageSize": "This photo exceeds 10 MB. Choose a smaller image.",
+      "name": "Pet name",
+      "example": "For example, Milo or Luna",
+      "species": "Species",
+      "pick": "Select species",
+      "Other": "Other",
+      "species_other": "Other species name",
+      "additional": "Additional information (optional)",
+      "gender": "Gender",
+      "Male": "Male",
+      "Female": "Female",
+      "Unknown": "Unknown",
+      "unset": "Not selected",
+      "breed": "Breed",
+      "weight": "Weight (kg)",
+      "color": "Color",
+      "date_of_birth": "Date of birth",
+      "notes": "Notes",
+      "requiredName": "Enter your pet’s name.",
+      "requiredSpecies": "Select a species.",
+      "requiredOther": "Enter your pet’s species.",
+      "invalidWeight": "Enter a weight greater than 0, for example 4.2.",
+      "invalidDate": "Enter a valid date of birth no later than today.",
+      "profileError": "Could not check your account. Please try again.",
+      "checking": "Checking your account…",
+      "save": "Save pet",
+      "saving": "Saving…",
+      "uploading": "Uploading photo…",
+      "cancel": "Cancel",
+      "discardTitle": "Discard your changes?",
+      "discardDescription": "Leaving this page will discard your entries and selected photo.",
+      "continue": "Keep editing",
+      "discard": "Discard changes",
+      "expired": "Your session has expired. Please sign in again.",
+      "denied": "Your account cannot perform this action.",
+      "invalid": "Check the details and selected photo before saving.",
+      "uploadFailed": "Photo upload failed. Try again or remove the photo to save without it.",
+      "failed": "We could not confirm whether the profile was saved. Check My Pets before trying again.",
+      "success": "Added {name} to My Pets."
+    },
+    "details": {
+      "view": "View profile",
+      "view_named": "View profile for {name}",
+      "back": "Back to My Pets",
+      "loading": "Loading pet profile…",
+      "identity": "Pet identity",
+      "physical": "Physical details",
+      "notes": "Owner notes",
+      "not_provided": "Not provided",
+      "no_notes": "No notes yet",
+      "invalid_id": "This pet profile link is invalid.",
+      "not_found": "This pet no longer exists or you don’t have access to its profile.",
+      "load_error": "We couldn’t load this pet profile. Please try again.",
+      "gender": {
+        "Male": "Male",
+        "Female": "Female",
+        "Unknown": "Unknown"
+      },
+      "fields": {
+        "name": "Pet name",
+        "species": "Species",
+        "breed": "Breed",
+        "gender": "Gender",
+        "birth": "Date of birth",
+        "age": "Age",
+        "weight": "Weight",
+        "color": "Color"
+      }
+    },
+    "nav": "Pets",
+    "title": "My Pets",
+    "description": "Check each pet’s details at a glance.",
+    "loading": "Loading your pets…",
+    "empty": "You don’t have any pets yet",
+    "empty_hint": "Your pet profiles will appear here once you add them.",
+    "sign_in_required": "Sign in with a customer account to view your pets.",
+    "forbidden": "This account cannot access personal pet profiles.",
+    "load_error": "We couldn’t load your pets. Please try again.",
+    "retry": "Try again",
+    "results": "{total, plural, one {# pet} other {# pets}}, page {page}",
+    "species": {
+      "Dog": "Dog",
+      "Cat": "Cat",
+      "Rabbit": "Rabbit",
+      "Hamster": "Hamster",
+      "Bird": "Bird",
+      "Fish": "Fish"
+    },
+    "age": {
+      "years": "{count, plural, one {# year old} other {# years old}}",
+      "months": "{count, plural, one {# month old} other {# months old}}",
+      "newborn": "Under 1 month old"
+    },
+    "search": {
+      "label": "Search pets by name",
+      "clear": "Clear search",
+      "empty": "No pets match your search."
+    },
+    "pagination": {
+      "label": "Pet list pages",
+      "range": "Showing {from}–{to} of {total} pets",
+      "go": "Page {page}",
+      "position": "Page {page}/{pages}",
+      "previous": "Previous page",
+      "next": "Next page"
+    }
+  },
   "index": {
     "home_page": "Home Page",
     "footer": {
@@ -18,7 +169,6 @@
     "create": "Create",
     "sort": "Sort",
     "selected": "selected",
-
     "id": "ID",
     "name": "Name",
     "username": "Username",
@@ -29,16 +179,174 @@
     "updated_at": "Updated at",
     "status": "Status",
     "action": "Action",
-
     "language_english": "English",
     "language_vietnamese": "Vietnamese",
     "switch_language_to": "Switch language to {language}",
     "toggle_theme": "Toggle theme",
-
     "light_mode": "Light mode",
     "dark_mode": "Dark mode",
     "system_theme": "System",
-
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "notifications": "Notifications"
+  },
+  "auth_login": {
+    "title": "Sign in",
+    "description": "Sign in to continue to your account",
+    "email": {
+      "label": "Email address",
+      "placeholder": "Enter your email address"
+    },
+    "password": {
+      "label": "Password",
+      "placeholder": "Enter your password",
+      "show": "Show password",
+      "hide": "Hide password"
+    },
+    "submit": "Sign in",
+    "submitting": "Signing in...",
+    "separator": "or use one of these options",
+    "google": "Continue with Google",
+    "register": {
+      "description": "Don't have an account?",
+      "link": "Create one"
+    }
+  },
+  "auth_register": {
+    "title": "Create an account",
+    "full_name": {
+      "label": "Full name",
+      "placeholder": "Enter your full name"
+    },
+    "email": {
+      "label": "Email address",
+      "placeholder": "Enter your email address"
+    },
+    "phone": {
+      "label": "Phone number",
+      "placeholder": "Enter your phone number"
+    },
+    "password": {
+      "label": "Password",
+      "placeholder": "Enter your password",
+      "show": "Show password",
+      "hide": "Hide password"
+    },
+    "confirm_password": {
+      "label": "Confirm password",
+      "placeholder": "Re-enter your password",
+      "show": "Show confirm password",
+      "hide": "Hide confirm password"
+    },
+    "submit": "Create account",
+    "submitting": "Creating account...",
+    "login": {
+      "description": "Already have an account?",
+      "link": "Sign in"
+    },
+    "success": "Your account has been created successfully."
+  },
+  "profile": {
+    "title": "My Profile",
+    "subtitle": "Manage your account settings and preferences.",
+    "overview": "Profile Overview",
+    "personal_information": "Personal Information",
+    "personal_info_description": "Your account details and contact information.",
+    "security": "Security & Password",
+    "security_description": "Keep your account secure by updating your password regularly.",
+    "logout_title": "Sign out of your account",
+    "logout_description": "You can sign out of your PetCare account on this device.",
+    "edit_profile": "Edit Profile",
+    "change_password": "Change Password",
+    "logout": "Log Out",
+    "verified": "Verified",
+    "unverified": "Not verified",
+    "not_available": "Not available",
+    "retry": "Try Again",
+    "loading": "Loading profile...",
+    "load_error": "We couldn't load your profile. Please try again.",
+    "load_error_description": "Unable to load your profile data. Please try again.",
+    "full_name": "Full Name",
+    "email": "Email",
+    "phone": "Phone Number",
+    "account_status": "Account Status",
+    "email_verification": "Email Verification",
+    "created_at": "Account Created",
+    "updated_at": "Last Updated",
+    "avatar_alt": "User avatar",
+    "roles": {
+      "customer": "Customer",
+      "system_admin": "System Admin",
+      "clinic_admin": "Clinic Admin"
+    },
+    "back_to_profile": "Back to Profile",
+    "edit_profile_title": "Edit Profile",
+    "edit_profile_description": "Update your avatar and personal contact information.",
+    "avatar_section_title": "Avatar",
+    "avatar_section_description": "Upload a new profile picture. Supported formats: JPG, PNG, WebP. Maximum file size: 5MB.",
+    "avatar_change": "Change Avatar",
+    "avatar_uploading": "Uploading...",
+    "avatar_hint": "Click to upload a new avatar image",
+    "avatar_invalid_type": "Invalid file type. Please upload a JPG, PNG, or WebP image.",
+    "avatar_max_size": "File size exceeds the maximum limit of {size}.",
+    "avatar_upload_success": "Avatar uploaded successfully.",
+    "avatar_upload_error": "Failed to upload avatar. Please try again.",
+    "full_name_placeholder": "Enter your full name",
+    "phone_placeholder": "Enter your phone number",
+    "email_readonly_hint": "Email cannot be changed. Contact support if you need to update it.",
+    "role": "Role",
+    "cancel": "Cancel",
+    "save_changes": "Save Changes",
+    "saving": "Saving...",
+    "update_success": "Profile updated successfully.",
+    "update_error": "Failed to update profile. Please try again.",
+    "change_password_description": "Update the password for your PetCare account.",
+    "old_password": "Current Password",
+    "new_password": "New Password",
+    "confirm_password": "Confirm New Password",
+    "old_password_placeholder": "Enter your current password",
+    "new_password_placeholder": "At least 8 characters",
+    "confirm_password_placeholder": "Enter your new password again",
+    "password_show": "Show password",
+    "password_hide": "Hide password",
+    "password_tips_title": "Password Security Tips",
+    "password_tip_min_length": "Use at least 8 characters.",
+    "password_tip_mix_case": "Combine uppercase letters, lowercase letters, and numbers.",
+    "password_tip_different": "Choose a password different from your current password.",
+    "changing_password": "Changing Password...",
+    "change_password_success": "Password changed successfully.",
+    "change_password_error": "Failed to change password. Please try again."
+  },
+  "roles": {
+    "title": "Roles",
+    "description": "Administrators can manage system roles.",
+    "columns": {
+      "name": "Role name",
+      "description": "Description",
+      "created_at": "Created at",
+      "updated_at": "Updated at"
+    },
+    "search": "Search roles",
+    "search_placeholder": "Search by role name...",
+    "clear": "Clear",
+    "empty": "No roles found.",
+    "empty_search": "No roles match your search.",
+    "not_available": "Not available",
+    "loading": "Loading roles...",
+    "error": "Failed to load roles. Please try again.",
+    "retry": "Try again",
+    "sort_by": "Sort by",
+    "sort_order": "Sort order",
+    "sort_options": {
+      "name": "Name",
+      "created_at": "Created at",
+      "updated_at": "Updated at",
+      "ASC": "Ascending",
+      "DESC": "Descending"
+    }
+  },
+  "common": {
+    "table": {
+      "no_results": "No results"
+    }
   }
 }
