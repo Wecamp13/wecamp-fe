@@ -30,3 +30,6 @@ export interface AuthLoginResponseData {
 }
 
 export type AuthLoginResponse = DataResponse<AuthLoginResponseData>;
+
+// POST /api/auth/register
+export type AuthRegisterResponse = DataResponse<AuthUser>;
