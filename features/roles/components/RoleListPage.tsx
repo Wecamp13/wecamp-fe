@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useCallback } from "react";
 import { useTranslations } from "next-intl";
 import { Search, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { UpdateRoleDialog } from "./UpdateRoleDialog";
 import {
   Select,
   SelectContent,
@@ -38,7 +39,7 @@ const SORT_ORDER_OPTIONS = [
 export default function RoleListPage() {
   const t = useTranslations("roles");
 
-  const { useGetRoles } = useRole();
+  const { useRoleList } = useRole();
 
   // Sort state
   const [sortBy, setSortBy] = useState(DEFAULT_SORT_BY);
@@ -49,6 +50,15 @@ export default function RoleListPage() {
     name: "",
   });
 
+  // Update dialog state
+  const [open, setOpen] = useState(false);
+  const [selectedRole, setSelectedRole] = useState<Role | null>(null);
+
+  const handleUpdate = useCallback((role: Role) => {
+    setSelectedRole(role);
+    setOpen(true);
+  }, []);
+
   // Query state
   const [query, setQuery] = useState<QueryListUser>({
     page: 1,
@@ -58,14 +68,14 @@ export default function RoleListPage() {
   });
 
   // API
-  const { data, isLoading, isFetching } = useGetRoles(query);
+  const { data, isLoading, isFetching } = useRoleList(query);
 
   // Response mapping
   const items = data?.items ?? [];
   const total = data?.meta?.total ?? 0;
 
   // Table columns
-  const columns = useMemo(() => getRoleColumns({ t }), [t]);
+  const columns = useMemo(() => getRoleColumns({ t, onUpdate: handleUpdate }), [t, handleUpdate]);
 
   // Search
   const handleSearch = () => {
@@ -232,6 +242,16 @@ export default function RoleListPage() {
           allowDelete={false}
         />
       </div>
+
+      {/* Update role dialog */}
+      <UpdateRoleDialog
+        role={selectedRole}
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next);
+          if (!next) setSelectedRole(null);
+        }}
+      />
     </div>
   );
 }

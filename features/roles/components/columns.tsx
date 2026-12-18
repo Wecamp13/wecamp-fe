@@ -1,24 +1,56 @@
 "use client";
 
-import type { ColumnDef } from "@tanstack/react-table";
+import type { ColumnDef, Row } from "@tanstack/react-table";
 import type { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import { ShieldUser } from "lucide-react";
 
 import { tableFeaturesConfig } from "@/components/table/config/table-features";
 import type { Role } from "../types/role.types";
+import { Button } from "@/components/ui/button";
 
 type TFunction = ReturnType<typeof useTranslations>;
 
 interface RoleColumnsOptions {
   t: TFunction;
+  onUpdate: (role: Role) => void;
 }
 
 const formatDate = (value: string) =>
   dayjs(value).isValid() ? dayjs(value).format("DD/MM/YYYY HH:mm") : "—";
 
+// Actions
+function RoleActionsCell({
+  role,
+  t,
+  onUpdate,
+}: {
+  role: Role;
+  t: TFunction;
+  onUpdate: (role: Role) => void;
+}) {
+  const handleUpdate = () => {
+    onUpdate(role);
+  };
+
+  return (
+    <div className="flex w-full">
+      <Button
+        type="button"
+        variant="editBtn"
+        size="sm"
+        className="cursor-pointer"
+        onClick={handleUpdate}
+      >
+        {t("actions.update")}
+      </Button>
+    </div>
+  );
+}
+
 export const getRoleColumns = ({
   t,
+  onUpdate,
 }: RoleColumnsOptions): ColumnDef<typeof tableFeaturesConfig, Role>[] => [
   // Role name
   {
@@ -67,6 +99,14 @@ export const getRoleColumns = ({
       <span className="text-sm text-muted-foreground">
         {formatDate(row.original.updated_at)}
       </span>
+    ),
+  },
+  // Actions
+  {
+    id: "actions",
+    header: () => t("columns.action"),
+    cell: ({ row }) => (
+      <RoleActionsCell role={row.original} t={t} onUpdate={onUpdate} />
     ),
   },
 ];

@@ -323,7 +323,11 @@
       "name": "Tên vai trò",
       "description": "Mô tả",
       "created_at": "Ngày tạo",
-      "updated_at": "Ngày cập nhật"
+      "updated_at": "Ngày cập nhật",
+      "action": "Thao tác"
+    },
+    "actions": {
+      "update": "Cập nhật"
     },
     "search": "Tìm vai trò",
     "search_placeholder": "Tìm theo tên vai trò...",
@@ -342,6 +346,23 @@
       "updated_at": "Ngày cập nhật",
       "ASC": "Tăng dần",
       "DESC": "Giảm dần"
+    },
+    "dialog": {
+      "title": "Cập nhật vai trò",
+      "description": "Chỉnh sửa thông tin vai trò bên dưới.",
+      "success_title": "Cập nhật thành công.",
+      "success_description": "Vai trò đã được cập nhật.",
+      "error_title": "Cập nhật thất bại.",
+      "error_description": "Không thể cập nhật vai trò. Vui lòng thử lại."
+    },
+    "fields": {
+      "description": "Mô tả",
+      "description_placeholder": "Nhập mô tả..."
+    },
+    "buttons": {
+      "save": "Lưu",
+      "cancel": "Hủy",
+      "saving": "Đang lưu..."
     }
   },
   "common": {
