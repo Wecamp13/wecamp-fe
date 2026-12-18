@@ -1,5 +1,6 @@
 import Link from "next/link";
 import RegisterForm from "./RegisterForm";
+import { PawPrint } from "lucide-react";
 
 const PETCARE_PRIMARY = "#8B3657";
 
@@ -35,10 +36,15 @@ export default function RegisterPage() {
         <div className="mx-auto flex h-14 max-w-5xl items-center px-4">
           <Link
             href="/"
-            className="text-2xl font-bold tracking-tight text-white"
+            className="flex shrink-0 items-center gap-1.5 text-xl font-bold tracking-tight sm:text-2xl"
+            aria-label="PetCare - Home"
           >
-            <span className="text-[#FBF8F5]">Pet</span>
-            <span className="text-[#F3C6D5]">Care</span>
+            <PawPrint
+              aria-hidden="true"
+              className="size-5 text-white sm:size-6"
+            />
+            <span className="text-[#f7f0f3]">Pet</span>
+            <span className="-ml-1.5 text-[#f3c6d5]">Care</span>
           </Link>
         </div>
       </header>

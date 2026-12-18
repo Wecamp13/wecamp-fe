@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { PawPrint, Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PetAccessGuard, PetRequestError } from "./PetAccessGuard";
 import { usePets } from "../hooks/use-pets";
@@ -16,13 +17,22 @@ const limit = 5;
 const searchThreshold = 6;
 const panel = "rounded-2xl border bg-card p-6 text-center sm:p-12";
 
-export function MyPetsList() {
-  // Fresh Link navigations reset filters. Browser Back/Forward retains its own entry.
+export function MyPetsList({ heading }: { heading: React.ReactNode }) {
+  const t = useTranslations("pets.create");
   const { bfcacheId } = useRouter();
   return (
     <PetAccessGuard view="list" fallback={<PetListSkeleton />}>
-      {(userId, checking) => (
-        <CustomerPets key={`${userId}:${bfcacheId}`} userId={userId} checking={checking} />
+      {(id, checking) => (
+        <>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            {heading}
+            <Link href="/customer/pets/new"
+              className={buttonVariants({ className: "min-h-11 rounded-xl px-5 hover:bg-(--pet-hover)" })}>
+              {t("title")}
+            </Link>
+          </div>
+          <CustomerPets key={id + bfcacheId} userId={id} checking={checking} />
+        </>
       )}
     </PetAccessGuard>
   );
@@ -111,7 +121,12 @@ function CustomerPets({ userId, checking }: { userId: string; checking: boolean 
                 {t("search.clear")}
               </Button>
             ) : (
-              <p className="mt-2 text-sm text-muted-foreground">{t("empty_hint")}</p>
+              <>
+                <p className="mt-2 text-sm text-muted-foreground">{t("empty_hint")}</p>
+                <Link href="/customer/pets/new" className="mt-2 inline-flex min-h-11 items-center font-medium text-primary hover:underline">
+                  {t("create.first")}
+                </Link>
+              </>
             )}
           </div>
         ) : (

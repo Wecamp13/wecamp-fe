@@ -1,5 +1,6 @@
 import axiosClient from "@/api/axios-client";
-import { petListSchema } from "../schemas/pet-list.schema";
+import type { CreatePetPayload } from "../schemas/create-pet.schema";
+import { createdPetSchema, petListSchema } from "../schemas/pet-list.schema";
 import { deletePetSchema, petDetailsSchema, petIdSchema } from "../schemas/pet.schema";
 import type { PetDetails, PetListParams, PetListResponse } from "../types/pet.types";
 
@@ -19,6 +20,11 @@ export async function getPetById(id: string, signal: AbortSignal): Promise<PetDe
     throw new Error("Unexpected pet ID in response");
   }
   return response.data;
+}
+
+export async function createPet(payload: CreatePetPayload) {
+  const { data } = await axiosClient.post<unknown>("/api/pets", payload);
+  return createdPetSchema.parse(data).data;
 }
 
 export async function deletePet(id: string): Promise<void> {
