@@ -107,7 +107,8 @@
     "dark_mode": "Giao diện tối",
     "system_theme": "Theo hệ thống",
 
-    "dashboard": "Trang chủ"
+    "dashboard": "Trang chủ",
+    "notifications": "Thông báo"
   },
   "auth_login": {
     "title": "Đăng nhập",
@@ -164,5 +165,60 @@
       "link": "Đăng nhập"
     },
     "success": "Tạo tài khoản thành công."
+  },
+  "profile": {
+    "title": "Hồ sơ của tôi",
+    "subtitle": "Quản lý cài đặt và tùy chọn tài khoản của bạn.",
+    "overview": "Tổng quan hồ sơ",
+    "personal_information": "Thông tin cá nhân",
+    "personal_info_description": "Chi tiết tài khoản và thông tin liên hệ của bạn.",
+    "security": "Bảo mật & Mật khẩu",
+    "security_description": "Giữ tài khoản an toàn bằng cách cập nhật mật khẩu thường xuyên.",
+    "logout_title": "Đăng xuất khỏi tài khoản",
+    "logout_description": "Bạn có thể đăng xuất khỏi tài khoản PetCare trên thiết bị này.",
+    "edit_profile": "Chỉnh sửa hồ sơ",
+    "change_password": "Đổi mật khẩu",
+    "logout": "Đăng xuất",
+    "verified": "Đã xác thực",
+    "unverified": "Chưa xác thực",
+    "not_available": "Không có sẵn",
+    "retry": "Thử lại",
+    "loading": "Đang tải hồ sơ...",
+    "load_error": "Không thể tải hồ sơ của bạn. Vui lòng thử lại.",
+    "load_error_description": "Không thể tải dữ liệu hồ sơ. Vui lòng thử lại.",
+    "full_name": "Họ và tên",
+    "email": "Email",
+    "phone": "Số điện thoại",
+    "account_status": "Trạng thái tài khoản",
+    "email_verification": "Xác thực email",
+    "created_at": "Ngày tạo tài khoản",
+    "updated_at": "Cập nhật lần cuối",
+    "avatar_alt": "Ảnh đại diện người dùng",
+    "roles": {
+      "customer": "Khách hàng",
+      "system_admin": "Quản trị viên hệ thống",
+      "clinic_admin": "Quản trị viên phòng khám"
+    },
+    "back_to_profile": "Quay lại hồ sơ",
+    "edit_profile_title": "Chỉnh sửa hồ sơ",
+    "edit_profile_description": "Cập nhật ảnh đại diện và thông tin liên hệ cá nhân của bạn.",
+    "avatar_section_title": "Ảnh đại diện",
+    "avatar_section_description": "Tải lên ảnh đại diện mới. Định dạng hỗ trợ: JPG, PNG, WebP. Kích thước tối đa: 5MB.",
+    "avatar_change": "Thay đổi ảnh đại diện",
+    "avatar_uploading": "Đang tải lên...",
+    "avatar_hint": "Nhấn để tải lên ảnh đại diện mới",
+    "avatar_invalid_type": "Định dạng tệp không hợp lệ. Vui lòng tải lên hình ảnh JPG, PNG hoặc WebP.",
+    "avatar_max_size": "Kích thước tệp vượt quá giới hạn tối đa {size}.",
+    "avatar_upload_success": "Tải ảnh đại diện lên thành công.",
+    "avatar_upload_error": "Không thể tải lên ảnh đại diện. Vui lòng thử lại.",
+    "full_name_placeholder": "Nhập họ và tên của bạn",
+    "phone_placeholder": "Nhập số điện thoại của bạn",
+    "email_readonly_hint": "Email không thể thay đổi. Liên hệ hỗ trợ nếu bạn cần cập nhật.",
+    "role": "Vai trò",
+    "cancel": "Hủy",
+    "save_changes": "Lưu thay đổi",
+    "saving": "Đang lưu...",
+    "update_success": "Cập nhật hồ sơ thành công.",
+    "update_error": "Không thể cập nhật hồ sơ. Vui lòng thử lại."
   }
 }
