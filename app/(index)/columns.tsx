@@ -11,6 +11,7 @@ import TableHeaderLeftColumn from "@/components/table/TableHeaderLeftColumn";
 
 function ActionsCell({ user }: { user: UserData }) {
   const t = useTranslations("index");
+  console.log(user);
 
   return (
     <div className="flex items-center justify-center space-x-1 md:space-x-2">

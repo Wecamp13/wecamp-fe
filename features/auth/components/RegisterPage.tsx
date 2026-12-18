@@ -1,0 +1,59 @@
+import Link from "next/link";
+import RegisterForm from "./RegisterForm";
+
+const PETCARE_PRIMARY = "#8B3657";
+
+const BACKGROUND_IMAGE =
+  "https://images.squarespace-cdn.com/content/v1/666a4396f64a621de2d5e7da/3ca5ccab-0552-4359-ba03-cd6ae424f91f/1210-WyndhamVet_Banner-Homepage-Double.png?format=1500w";
+
+export default function RegisterPage() {
+  return (
+    <div className="relative isolate flex min-h-dvh flex-col overflow-hidden">
+      {/* bg */}
+      <div
+        aria-hidden
+        className="absolute -inset-4 -z-10 bg-cover bg-center blur-[6px]"
+        style={{ backgroundImage: `url(${BACKGROUND_IMAGE})` }}
+      />
+
+      {/* overlay */}
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-10"
+        style={{
+          background: `linear-gradient(
+            to bottom,
+            ${PETCARE_PRIMARY}e6 0%,
+            ${PETCARE_PRIMARY}99 40%,
+            ${PETCARE_PRIMARY}b3 100%
+          )`,
+        }}
+      />
+
+      {/* header */}
+      <header className="w-full">
+        <div className="mx-auto flex h-14 max-w-5xl items-center px-4">
+          <Link
+            href="/"
+            className="text-2xl font-bold tracking-tight text-white"
+          >
+            <span className="text-[#FBF8F5]">Pet</span>
+            <span className="text-[#F3C6D5]">Care</span>
+          </Link>
+        </div>
+      </header>
+
+      {/* content */}
+      <main className="flex flex-1 items-center justify-center px-4 py-4">
+        <div className="w-full max-w-[400px] bg-white p-6 rounded-sm shadow-[0_8px_32px_rgba(0,0,0,0.2)]">
+          <RegisterForm />
+        </div>
+      </main>
+
+      {/* footer */}
+      <footer className="px-4 pb-3 text-center text-xs text-white/80">
+        Copyright ©2027 PetCare. All rights reserved.
+      </footer>
+    </div>
+  );
+}

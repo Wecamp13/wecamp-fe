@@ -1,0 +1,178 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
+import { Eye, EyeOff } from "lucide-react";
+
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import ErrorInput from "@/components/ErrorInput";
+
+import useAuth from "../hooks/use-auth";
+import { AuthLoginSchema } from "../schemas/auth.schemas";
+import type { AuthLoginFormValues } from "../schemas/auth.schemas";
+import { AuthService } from "@/api/auth-service";
+import { useRouter } from "next/navigation";
+
+// const
+const PETCARE_PRIMARY = "#8B3657";
+const PETCARE_PRIMARY_HOVER = "#6F2945";
+
+export default function LoginForm() {
+  const t = useTranslations("auth_login");
+  const router = useRouter();
+
+  const [showPassword, setShowPassword] = useState(false);
+
+  const { useAuthLogin } = useAuth();
+  const { mutate: login, isPending } = useAuthLogin();
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    reset,
+  } = useForm<AuthLoginFormValues>({
+    resolver: zodResolver(AuthLoginSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
+
+  // login
+  const onSubmit = (data: AuthLoginFormValues) => {
+    login(data, {
+      onSuccess: (response) => {
+        const { access_token, refresh_token } = response.data;
+        AuthService.saveTokens(access_token, refresh_token);
+        reset();
+        router.replace("/");
+      },
+    });
+  };
+
+  return (
+    <>
+      <h1 className="text-2xl font-bold text-[#1a1a1a]">{t("title")}</h1>
+
+      <p className="mt-1 text-sm text-[#595959]">{t("description")}</p>
+
+      <form
+        noValidate
+        onSubmit={handleSubmit(onSubmit)}
+        className="mt-4 space-y-3"
+      >
+        {/* email */}
+        <div className="space-y-1.5">
+          <Label htmlFor="email" className="text-sm font-semibold">
+            {t("email.label")}
+          </Label>
+
+          <Input
+            id="email"
+            type="email"
+            placeholder={t("email.placeholder")}
+            autoComplete="email"
+            {...register("email")}
+          />
+
+          <ErrorInput inputError={errors.email} />
+        </div>
+
+        {/* pass */}
+        <div className="space-y-1.5">
+          <Label htmlFor="password" className="text-sm font-semibold">
+            {t("password.label")}
+          </Label>
+
+          <div className="relative">
+            <Input
+              id="password"
+              type={showPassword ? "text" : "password"}
+              placeholder={t("password.placeholder")}
+              autoComplete="current-password"
+              className="pr-11"
+              {...register("password")}
+            />
+
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#595959] hover:text-[#1a1a1a]"
+              aria-label={
+                showPassword ? t("password.hide") : t("password.show")
+              }
+            >
+              {showPassword ? (
+                <EyeOff className="h-5 w-5" />
+              ) : (
+                <Eye className="h-5 w-5" />
+              )}
+            </button>
+          </div>
+
+          <ErrorInput inputError={errors.password} />
+        </div>
+
+        {/* login btn */}
+        <Button
+          type="submit"
+          disabled={isPending}
+          className="w-full text-base font-semibold"
+          style={{ backgroundColor: PETCARE_PRIMARY }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundColor = PETCARE_PRIMARY_HOVER;
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = PETCARE_PRIMARY;
+          }}
+        >
+          {isPending ? t("submitting") : t("submit")}
+        </Button>
+      </form>
+
+      {/* separator */}
+      <div className="my-4 flex items-center gap-3">
+        <div className="h-px flex-1 bg-[#e7e7e7]" />
+
+        <span className="text-xs text-[#595959]">{t("separator")}</span>
+
+        <div className="h-px flex-1 bg-[#e7e7e7]" />
+      </div>
+
+      {/* google */}
+      <Button
+        type="button"
+        variant="outline"
+        disabled
+        className="flex w-full items-center justify-center gap-2"
+      >
+        <Image
+          src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+          alt="Google"
+          width={18}
+          height={18}
+        />
+        {t("google")}
+      </Button>
+
+      {/* register */}
+      <div className="mt-4 border-t border-[#e7e7e7] pt-4 text-center text-sm text-[#595959]">
+        {t("register.description")}{" "}
+        <Link
+          href="/register"
+          className="font-semibold hover:underline"
+          style={{ color: PETCARE_PRIMARY }}
+        >
+          {t("register.link")}
+        </Link>
+      </div>
+    </>
+  );
+}
