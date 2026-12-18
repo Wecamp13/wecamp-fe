@@ -78,7 +78,8 @@
     "dark_mode": "Dark mode",
     "system_theme": "System",
 
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "clinic_services": "Clinic Services"
   },
   "auth_login": {
     "title": "Sign in",

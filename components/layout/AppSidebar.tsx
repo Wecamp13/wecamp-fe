@@ -13,6 +13,7 @@ import {
   Settings,
   Settings2,
   Star,
+  Stethoscope,
   Users,
 } from "lucide-react";
 
@@ -42,6 +43,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 import type { LucideIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
@@ -68,6 +70,9 @@ type NavItem = {
 // Navigation Data
 // ============================================================
 
+const CLINIC_SERVICES_HREF =
+  "/clinics/10000000-0000-4000-8000-000000000001";
+
 const navMain: NavItem[] = [
   {
     title: "Dashboard",
@@ -90,6 +95,11 @@ const navMain: NavItem[] = [
         icon: Star,
       },
     ],
+  },
+  {
+    title: "Clinic Services",
+    href: CLINIC_SERVICES_HREF,
+    icon: Stethoscope,
   },
   {
     title: "Models",
@@ -214,6 +224,7 @@ type AppSidebarProps = {
 export function AppSidebar({ user = defaultUser }: AppSidebarProps) {
   const pathname = usePathname();
   const { isMobile, setOpenMobile } = useSidebar();
+  const t = useTranslations("index");
 
   const handleNavigate = () => {
     if (isMobile) {
@@ -259,24 +270,36 @@ export function AppSidebar({ user = defaultUser }: AppSidebarProps) {
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
-              {navMain.map((item) =>
-                item.items ? (
-                  <NavCollapsibleItem key={item.href} item={item} />
-                ) : (
+              {navMain.map((item) => {
+                if (item.items) {
+                  return <NavCollapsibleItem key={item.href} item={item} />;
+                }
+
+                const isClinicServicesItem =
+                  item.href === CLINIC_SERVICES_HREF;
+                const title = isClinicServicesItem
+                  ? t("clinic_services")
+                  : item.title;
+                const isActive =
+                  pathname === item.href ||
+                  (isClinicServicesItem &&
+                    pathname.startsWith(`${item.href}/`));
+
+                return (
                   <SidebarMenuItem key={item.href}>
                     <SidebarMenuButton
-                      tooltip={item.title}
+                      tooltip={title}
                       render={<Link href={item.href} />}
-                      isActive={pathname === item.href}
+                      isActive={isActive}
                       onClick={handleNavigate}
                     >
                       <item.icon />
 
-                      <span>{item.title}</span>
+                      <span>{title}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
-                )
-              )}
+                );
+              })}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

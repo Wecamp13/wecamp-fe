@@ -157,23 +157,23 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
     <div className="flex flex-col items-start gap-2">
       <Button
         type="button"
-        className="rounded-xl bg-[#853653] text-white hover:bg-[#6F2D45]"
+        className="rounded-xl bg-[#853653] text-white hover:bg-[#6F2D45] dark:bg-[#A34D6C] dark:hover:bg-[#B45D7B]"
         onClick={() => handleOpenChange(true)}
       >
         {t("openButton")}
       </Button>
       {created ? (
-        <p role="status" className="text-sm font-medium text-[#20543E]">
+        <p role="status" className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
           {t("success")}
         </p>
       ) : null}
       <Dialog open={open} onOpenChange={handleOpenChange}>
-        <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto rounded-2xl border border-[#E8DEE4] bg-white p-6 text-[#291F2B]">
+        <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto rounded-2xl border border-[#E8DEE4] bg-white p-6 text-[#291F2B] dark:border-border dark:bg-card dark:text-card-foreground">
           <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-[#291F2B]">
+            <DialogTitle className="text-xl font-bold text-[#291F2B] dark:text-foreground">
               {t("title")}
             </DialogTitle>
-            <DialogDescription className="text-[#665B66]">
+            <DialogDescription className="text-[#665B66] dark:text-muted-foreground">
               {t("description")}
             </DialogDescription>
           </DialogHeader>
@@ -181,7 +181,7 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
             <div className="space-y-2">
               <label
                 htmlFor="clinic-service-name"
-                className="text-sm font-medium text-[#291F2B]"
+                className="text-sm font-medium text-[#291F2B] dark:text-foreground"
               >
                 {t("name")}
               </label>
@@ -208,7 +208,7 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
             <div className="space-y-2">
               <label
                 htmlFor="clinic-service-description"
-                className="text-sm font-medium text-[#291F2B]"
+                className="text-sm font-medium text-[#291F2B] dark:text-foreground"
               >
                 {t("descriptionLabel")}
               </label>
@@ -225,7 +225,7 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
               <div className="space-y-2">
                 <label
                   htmlFor="clinic-service-price"
-                  className="text-sm font-medium text-[#291F2B]"
+                  className="text-sm font-medium text-[#291F2B] dark:text-foreground"
                 >
                   {t("price")}
                 </label>
@@ -255,7 +255,7 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
               <div className="space-y-2">
                 <label
                   htmlFor="clinic-service-duration"
-                  className="text-sm font-medium text-[#291F2B]"
+                  className="text-sm font-medium text-[#291F2B] dark:text-foreground"
                 >
                   {t("duration")}
                 </label>
@@ -287,7 +287,7 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
               </div>
             </div>
 
-            <label className="flex items-center gap-3 text-sm text-[#291F2B]">
+            <label className="flex items-center gap-3 text-sm text-[#291F2B] dark:text-foreground">
               <input
                 type="checkbox"
                 checked={isActive}
@@ -303,11 +303,11 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
               </p>
             ) : null}
 
-            <DialogFooter className="-mx-6 -mb-6 mt-6 rounded-b-2xl border-[#E8DEE4] bg-[#FBF8F5] p-5">
+            <DialogFooter className="-mx-6 -mb-6 mt-6 rounded-b-2xl border-[#E8DEE4] bg-[#FBF8F5] p-5 dark:border-border dark:bg-muted">
               <Button
                 type="button"
                 variant="outline"
-                className="border-[#8F7D88] text-[#291F2B] hover:bg-[#F7E6EB]"
+                className="border-[#8F7D88] text-[#291F2B] hover:bg-[#F7E6EB] dark:border-input dark:text-foreground dark:hover:bg-accent dark:hover:text-accent-foreground"
                 disabled={createMutation.isPending}
                 onClick={() => handleOpenChange(false)}
               >
@@ -315,7 +315,7 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
               </Button>
               <Button
                 type="submit"
-                className="bg-[#853653] text-white hover:bg-[#6F2D45]"
+                className="bg-[#853653] text-white hover:bg-[#6F2D45] dark:bg-[#A34D6C] dark:hover:bg-[#B45D7B]"
                 disabled={createMutation.isPending}
               >
                 {createMutation.isPending ? t("submitting") : t("submit")}

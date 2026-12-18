@@ -16,11 +16,11 @@ export default async function ClinicServiceDetailsPage({
   ]);
 
   return (
-    <div className="-mx-4 -my-4 min-h-full bg-[#FBF8F5] px-4 py-8 text-[#291F2B] md:-mx-6 md:-my-6 md:px-8 md:py-12">
+    <div className="customer-shell -mx-4 -my-4 min-h-full bg-background px-4 py-8 text-foreground md:-mx-6 md:-my-6 md:px-8 md:py-12">
       <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-6">
         <header className="space-y-2">
-          <p className="text-sm text-[#665B66]">{t("detailEyebrow")}</p>
-          <h1 className="text-2xl font-bold leading-10 text-[#291F2B] md:text-[32px]">
+          <p className="text-sm text-muted-foreground">{t("detailEyebrow")}</p>
+          <h1 className="text-2xl font-bold leading-10 text-foreground md:text-[32px]">
             {t("detailTitle")}
           </h1>
         </header>

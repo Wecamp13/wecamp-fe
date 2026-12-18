@@ -109,13 +109,13 @@ export function DeleteClinicServiceModal({
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogContent
         showCloseButton={!deleteMutation.isPending}
-        className="max-w-lg rounded-2xl border border-[#E8DEE4] bg-white p-6 text-[#291F2B]"
+        className="max-w-lg rounded-2xl border border-[#E8DEE4] bg-white p-6 text-[#291F2B] dark:border-border dark:bg-card dark:text-card-foreground"
       >
         <DialogHeader>
-          <DialogTitle className="text-xl font-bold text-[#291F2B]">
+          <DialogTitle className="text-xl font-bold text-[#291F2B] dark:text-foreground">
             {t("title")}
           </DialogTitle>
-          <DialogDescription className="space-y-3 text-[#665B66]">
+          <DialogDescription className="space-y-3 text-[#665B66] dark:text-muted-foreground">
             <span className="block">
               {t("confirmation", { name: service.name })}
             </span>
@@ -129,11 +129,11 @@ export function DeleteClinicServiceModal({
           </p>
         ) : null}
 
-        <DialogFooter className="-mx-6 -mb-6 mt-4 rounded-b-2xl border-[#E8DEE4] bg-[#FBF8F5] p-5">
+        <DialogFooter className="-mx-6 -mb-6 mt-4 rounded-b-2xl border-[#E8DEE4] bg-[#FBF8F5] p-5 dark:border-border dark:bg-muted">
           <Button
             type="button"
             variant="outline"
-            className="border-[#8F7D88] text-[#291F2B] hover:bg-[#F7E6EB]"
+            className="border-[#8F7D88] text-[#291F2B] hover:bg-[#F7E6EB] dark:border-input dark:text-foreground dark:hover:bg-accent dark:hover:text-accent-foreground"
             disabled={deleteMutation.isPending}
             onClick={onClose}
           >

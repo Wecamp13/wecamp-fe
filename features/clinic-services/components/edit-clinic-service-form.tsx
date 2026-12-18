@@ -179,23 +179,23 @@ export function EditClinicServiceForm({
       <Button
         type="button"
         variant="outline"
-        className="border-[#8F7D88] text-[#291F2B] hover:bg-[#F7E6EB] hover:text-[#853653]"
+        className="border-input text-foreground hover:bg-secondary hover:text-secondary-foreground"
         onClick={() => handleOpenChange(true)}
       >
         {t("openButton")}
       </Button>
       {updated ? (
-        <p role="status" className="text-sm font-medium text-[#20543E]">
+        <p role="status" className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
           {t("success")}
         </p>
       ) : null}
       <Dialog open={open} onOpenChange={handleOpenChange}>
-        <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto rounded-2xl border border-[#E8DEE4] bg-white p-6 text-[#291F2B]">
+        <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto rounded-2xl border border-[#E8DEE4] bg-white p-6 text-[#291F2B] dark:border-border dark:bg-card dark:text-card-foreground">
           <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-[#291F2B]">
+            <DialogTitle className="text-xl font-bold text-[#291F2B] dark:text-foreground">
               {t("title")}
             </DialogTitle>
-            <DialogDescription className="text-[#665B66]">
+            <DialogDescription className="text-[#665B66] dark:text-muted-foreground">
               {t("description")}
             </DialogDescription>
           </DialogHeader>
@@ -203,7 +203,7 @@ export function EditClinicServiceForm({
             <div className="space-y-2">
               <label
                 htmlFor={`clinic-service-${service.id}-name`}
-                className="text-sm font-medium text-[#291F2B]"
+                className="text-sm font-medium text-[#291F2B] dark:text-foreground"
               >
                 {t("name")}
               </label>
@@ -232,7 +232,7 @@ export function EditClinicServiceForm({
             <div className="space-y-2">
               <label
                 htmlFor={`clinic-service-${service.id}-description`}
-                className="text-sm font-medium text-[#291F2B]"
+                className="text-sm font-medium text-[#291F2B] dark:text-foreground"
               >
                 {t("descriptionLabel")}
               </label>
@@ -249,7 +249,7 @@ export function EditClinicServiceForm({
               <div className="space-y-2">
                 <label
                   htmlFor={`clinic-service-${service.id}-price`}
-                  className="text-sm font-medium text-[#291F2B]"
+                  className="text-sm font-medium text-[#291F2B] dark:text-foreground"
                 >
                   {t("price")}
                 </label>
@@ -281,7 +281,7 @@ export function EditClinicServiceForm({
               <div className="space-y-2">
                 <label
                   htmlFor={`clinic-service-${service.id}-duration`}
-                  className="text-sm font-medium text-[#291F2B]"
+                  className="text-sm font-medium text-[#291F2B] dark:text-foreground"
                 >
                   {t("duration")}
                 </label>
@@ -311,7 +311,7 @@ export function EditClinicServiceForm({
               </div>
             </div>
 
-            <label className="flex items-center gap-3 text-sm text-[#291F2B]">
+            <label className="flex items-center gap-3 text-sm text-[#291F2B] dark:text-foreground">
               <input
                 type="checkbox"
                 checked={isActive}
@@ -327,11 +327,11 @@ export function EditClinicServiceForm({
               </p>
             ) : null}
 
-            <DialogFooter className="-mx-6 -mb-6 mt-6 rounded-b-2xl border-[#E8DEE4] bg-[#FBF8F5] p-5">
+            <DialogFooter className="-mx-6 -mb-6 mt-6 rounded-b-2xl border-[#E8DEE4] bg-[#FBF8F5] p-5 dark:border-border dark:bg-muted">
               <Button
                 type="button"
                 variant="outline"
-                className="border-[#8F7D88] text-[#291F2B] hover:bg-[#F7E6EB]"
+                className="border-[#8F7D88] text-[#291F2B] hover:bg-[#F7E6EB] dark:border-input dark:text-foreground dark:hover:bg-accent dark:hover:text-accent-foreground"
                 disabled={updateMutation.isPending}
                 onClick={() => handleOpenChange(false)}
               >
@@ -339,7 +339,7 @@ export function EditClinicServiceForm({
               </Button>
               <Button
                 type="submit"
-                className="bg-[#853653] text-white hover:bg-[#6F2D45]"
+                className="bg-[#853653] text-white hover:bg-[#6F2D45] dark:bg-[#A34D6C] dark:hover:bg-[#B45D7B]"
                 disabled={updateMutation.isPending}
               >
                 {updateMutation.isPending ? t("submitting") : t("submit")}

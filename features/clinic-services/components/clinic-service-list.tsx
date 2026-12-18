@@ -56,12 +56,12 @@ export function ClinicServiceList({ clinicId }: { clinicId: string }) {
         role="status"
         aria-label={t("loading")}
         aria-busy="true"
-        className="overflow-hidden rounded-2xl border border-[#E8DEE4] bg-white"
+        className="overflow-hidden rounded-2xl border border-border bg-card"
       >
         {Array.from({ length: 3 }, (_, index) => (
           <div
             key={index}
-            className="grid min-w-[760px] grid-cols-[minmax(0,1fr)_160px_130px_180px] items-center gap-6 border-b border-[#E8DEE4] px-6 py-5 last:border-b-0"
+            className="grid min-w-[760px] grid-cols-[minmax(0,1fr)_160px_130px_180px] items-center gap-6 border-b border-border px-6 py-5 last:border-b-0"
           >
             <Skeleton className="h-5 w-2/3" />
             <Skeleton className="ml-auto h-5 w-24" />
@@ -81,15 +81,15 @@ export function ClinicServiceList({ clinicId }: { clinicId: string }) {
     return (
       <div
         role="alert"
-        className="flex flex-col items-start gap-4 rounded-2xl border border-[#E8DEE4] bg-white px-6 py-5"
+        className="flex flex-col items-start gap-4 rounded-2xl border border-border bg-card px-6 py-5"
       >
-        <p className="text-sm text-[#665B66]">
+        <p className="text-sm text-muted-foreground">
           {invalidClinic ? t("invalidClinic") : t("loadError")}
         </p>
         <Button
           type="button"
           variant="outline"
-          className="border-[#8F7D88] text-[#291F2B] hover:bg-[#F7E6EB] hover:text-[#853653]"
+          className="border-input text-foreground hover:bg-secondary hover:text-secondary-foreground"
           onClick={() => void refetch()}
         >
           {t("retry")}
@@ -102,11 +102,11 @@ export function ClinicServiceList({ clinicId }: { clinicId: string }) {
     return (
       <div className="space-y-4">
         {deletedServiceName ? (
-          <p role="status" className="text-sm font-medium text-[#20543E]">
+          <p role="status" className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
             {t("deleteModal.success", { name: deletedServiceName })}
           </p>
         ) : null}
-        <div className="rounded-2xl border border-dashed border-[#E8DEE4] bg-white px-6 py-12 text-center text-sm text-[#665B66]">
+        <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center text-sm text-muted-foreground">
           {t("empty")}
         </div>
       </div>
@@ -116,45 +116,45 @@ export function ClinicServiceList({ clinicId }: { clinicId: string }) {
   return (
     <section
       aria-label={t("listLabel")}
-      className="overflow-hidden rounded-2xl border border-[#E8DEE4] bg-white"
+      className="overflow-hidden rounded-2xl border border-border bg-card text-card-foreground"
     >
       {deletedServiceName ? (
-        <p role="status" className="text-sm font-medium text-[#20543E]">
+        <p role="status" className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
           {t("deleteModal.success", { name: deletedServiceName })}
         </p>
       ) : null}
 
       <div className="overflow-x-auto">
         <table className="w-full min-w-[900px] border-collapse text-left">
-          <thead className="bg-[#FBF8F5]">
+          <thead className="bg-muted">
             <tr>
               <th
                 scope="col"
-                className="px-6 py-3.5 text-sm font-medium text-[#665B66]"
+                className="px-6 py-3.5 text-sm font-medium text-muted-foreground"
               >
                 {t("serviceName")}
               </th>
               <th
                 scope="col"
-                className="px-6 py-3.5 text-right text-sm font-medium text-[#665B66]"
+                className="px-6 py-3.5 text-right text-sm font-medium text-muted-foreground"
               >
                 {t("price")}
               </th>
               <th
                 scope="col"
-                className="px-6 py-3.5 text-right text-sm font-medium text-[#665B66]"
+                className="px-6 py-3.5 text-right text-sm font-medium text-muted-foreground"
               >
                 {t("duration")}
               </th>
               <th
                 scope="col"
-                className="px-6 py-3.5 text-left text-sm font-medium text-[#665B66]"
+                className="px-6 py-3.5 text-left text-sm font-medium text-muted-foreground"
               >
                 {t("status")}
               </th>
               <th
                 scope="col"
-                className="px-6 py-3.5 text-right text-sm font-medium text-[#665B66]"
+                className="px-6 py-3.5 text-right text-sm font-medium text-muted-foreground"
               >
                 {t("actions")}
               </th>
@@ -164,29 +164,29 @@ export function ClinicServiceList({ clinicId }: { clinicId: string }) {
             {data.items.map((service) => (
               <tr
                 key={service.id}
-                className="border-t border-[#E8DEE4] transition-colors hover:bg-[#FBF8F5]"
+                className="border-t border-border transition-colors hover:bg-muted"
               >
                 <td className="min-w-0 px-6 py-5">
-                  <span className="block truncate font-semibold text-[#291F2B]">
+                  <span className="block truncate font-semibold text-foreground">
                     {service.name}
                   </span>
                   {service.description ? (
-                    <span className="mt-1 block text-sm text-[#665B66]">
+                    <span className="mt-1 block text-sm text-muted-foreground">
                       {service.description}
                     </span>
                   ) : null}
                 </td>
-                <td className="px-6 py-5 text-right text-[#291F2B] tabular-nums">
+                <td className="px-6 py-5 text-right text-foreground tabular-nums">
                   {formatClinicServicePrice(service.price, locale)}
                 </td>
-                <td className="px-6 py-5 text-right text-[#291F2B] tabular-nums">
+                <td className="px-6 py-5 text-right text-foreground tabular-nums">
                   {t("minutes", { count: service.duration_minutes })}
                 </td>
                 <td className="px-6 py-5">
-                  <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#E4F3EA] px-3 py-1 text-sm font-medium text-[#20543E]">
+                  <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-emerald-100 px-3 py-1 text-sm font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
                     <span
                       aria-hidden="true"
-                      className="h-2 w-2 rounded-full bg-[#20543E]"
+                      className="h-2 w-2 rounded-full bg-emerald-700 dark:bg-emerald-300"
                     />
                     {t("active")}
                   </span>
@@ -195,7 +195,7 @@ export function ClinicServiceList({ clinicId }: { clinicId: string }) {
                   <div className="flex flex-wrap items-center justify-end gap-3">
                     <Link
                       href={`/clinics/${encodeURIComponent(clinicId)}/services/${encodeURIComponent(service.id)}`}
-                      className="font-medium text-[#665B66] transition-colors hover:text-[#853653] hover:underline"
+                      className="font-medium text-muted-foreground transition-colors hover:text-primary hover:underline"
                     >
                       {t("details")}
                     </Link>
@@ -230,18 +230,18 @@ export function ClinicServiceList({ clinicId }: { clinicId: string }) {
       {data.meta.total_pages > 1 ? (
         <nav
           aria-label={t("pagination")}
-          className="flex flex-wrap items-center justify-center gap-4 border-t border-[#E8DEE4] px-6 py-4"
+          className="flex flex-wrap items-center justify-center gap-4 border-t border-border px-6 py-4"
         >
           <Button
             type="button"
             variant="outline"
-            className="border-[#8F7D88] text-[#291F2B] hover:bg-[#F7E6EB] hover:text-[#853653]"
+            className="border-input text-foreground hover:bg-secondary hover:text-secondary-foreground"
             disabled={page <= 1}
             onClick={() => setPage((currentPage) => currentPage - 1)}
           >
             {t("previous")}
           </Button>
-          <span aria-live="polite" className="text-sm text-[#665B66]">
+          <span aria-live="polite" className="text-sm text-muted-foreground">
             {t("pageStatus", {
               page: data.meta.page,
               total: data.meta.total_pages,
@@ -250,7 +250,7 @@ export function ClinicServiceList({ clinicId }: { clinicId: string }) {
           <Button
             type="button"
             variant="outline"
-            className="border-[#8F7D88] text-[#291F2B] hover:bg-[#F7E6EB] hover:text-[#853653]"
+            className="border-input text-foreground hover:bg-secondary hover:text-secondary-foreground"
             disabled={page >= data.meta.total_pages}
             onClick={() => setPage((currentPage) => currentPage + 1)}
           >

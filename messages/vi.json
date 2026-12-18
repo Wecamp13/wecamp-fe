@@ -78,7 +78,8 @@
     "dark_mode": "Giao diện tối",
     "system_theme": "Theo hệ thống",
 
-    "dashboard": "Trang chủ"
+    "dashboard": "Trang chủ",
+    "clinic_services": "Dịch vụ phòng khám"
   },
   "auth_login": {
     "title": "Đăng nhập",

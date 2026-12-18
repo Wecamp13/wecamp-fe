@@ -35,7 +35,7 @@ export function ClinicServiceDetail({
   if (!clinicId.trim() || !serviceId.trim()) {
     return (
       <div className="space-y-4">
-        <div role="alert" className="text-sm text-[#665B66]">
+        <div role="alert" className="text-sm text-muted-foreground">
           {t("invalidServiceRequest")}
         </div>
         <BackLink href={backHref} label={t("backToServices")} />
@@ -49,7 +49,7 @@ export function ClinicServiceDetail({
         role="status"
         aria-label={t("detailLoading")}
         aria-busy="true"
-        className="space-y-6 rounded-2xl border border-[#E8DEE4] bg-white p-6 md:p-8"
+        className="space-y-6 rounded-2xl border border-border bg-card p-6 text-card-foreground md:p-8"
       >
         <Skeleton className="h-8 w-2/3" />
         <Skeleton className="h-24 w-full" />
@@ -74,15 +74,15 @@ export function ClinicServiceDetail({
     return (
       <div
         role="alert"
-        className="space-y-5 rounded-2xl border border-[#E8DEE4] bg-white p-6 md:p-8"
+        className="space-y-5 rounded-2xl border border-border bg-card p-6 text-card-foreground md:p-8"
       >
-        <p className="text-sm leading-6 text-[#665B66]">{message}</p>
+        <p className="text-sm leading-6 text-muted-foreground">{message}</p>
         <div className="flex flex-wrap gap-3">
           {!unavailable ? (
             <Button
               type="button"
               variant="outline"
-              className="border-[#8F7D88] text-[#291F2B] hover:bg-[#F7E6EB] hover:text-[#853653]"
+              className="border-input text-foreground hover:bg-secondary hover:text-secondary-foreground"
               onClick={() => void refetch()}
             >
               {t("retry")}
@@ -99,25 +99,25 @@ export function ClinicServiceDetail({
   }
 
   return (
-    <article className="space-y-8 rounded-2xl border border-[#E8DEE4] bg-white p-6 md:p-8">
+    <article     className="space-y-8 rounded-2xl border border-border bg-card p-6 text-card-foreground md:p-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <h2 className="text-2xl font-bold leading-9 text-[#291F2B] md:text-[32px]">
+        <h2 className="text-2xl font-bold leading-9 text-foreground md:text-[32px]">
           {data.name}
         </h2>
         <div className="flex flex-wrap items-center gap-3">
           <span
             className={
               data.is_active
-                ? "inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#E4F3EA] px-3 py-1 text-sm font-medium text-[#20543E]"
-                : "inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#F0EDF2] px-3 py-1 text-sm font-medium text-[#504858]"
+                ? "inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-emerald-100 px-3 py-1 text-sm font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+                : "inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-muted px-3 py-1 text-sm font-medium text-muted-foreground"
             }
           >
             <span
               aria-hidden="true"
               className={
                 data.is_active
-                  ? "h-2 w-2 rounded-full bg-[#20543E]"
-                  : "h-2 w-2 rounded-full bg-[#504858]"
+                  ? "h-2 w-2 rounded-full bg-emerald-700 dark:bg-emerald-300"
+                  : "h-2 w-2 rounded-full bg-muted-foreground"
               }
             />
             {data.is_active ? t("active") : t("inactive")}
@@ -129,11 +129,11 @@ export function ClinicServiceDetail({
       <section aria-labelledby="service-description-heading" className="space-y-2">
         <h3
           id="service-description-heading"
-          className="text-sm font-medium text-[#665B66]"
+          className="text-sm font-medium text-muted-foreground"
         >
           {t("description")}
         </h3>
-        <p className="whitespace-pre-wrap break-words text-base leading-7 text-[#291F2B]">
+        <p className="whitespace-pre-wrap break-words text-base leading-7 text-foreground">
           {data.description ?? t("descriptionUnavailable")}
         </p>
       </section>
@@ -153,7 +153,7 @@ export function ClinicServiceDetail({
         </DetailItem>
       </dl>
 
-      <div className="border-t border-[#E8DEE4] pt-5">
+      <div className="border-t border-border pt-5">
         <BackLink href={backHref} label={t("backToServices")} />
       </div>
     </article>
@@ -168,9 +168,9 @@ function DetailItem({
   children: ReactNode;
 }) {
   return (
-    <div className="space-y-1 rounded-xl bg-[#FBF8F5] p-4">
-      <dt className="text-sm text-[#665B66]">{label}</dt>
-      <dd className="break-words font-medium text-[#291F2B]">{children}</dd>
+    <div className="space-y-1 rounded-xl bg-muted p-4">
+      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dd className="break-words font-medium text-foreground">{children}</dd>
     </div>
   );
 }
@@ -179,7 +179,7 @@ function BackLink({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
-      className="inline-flex h-10 items-center justify-center rounded-xl border border-[#8F7D88] bg-white px-4 text-sm font-medium text-[#291F2B] transition-colors hover:bg-[#F7E6EB] hover:text-[#853653] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#623E98]"
+      className="inline-flex h-10 items-center justify-center rounded-xl border border-input bg-card px-4 text-sm font-medium text-card-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
       {label}
     </Link>
