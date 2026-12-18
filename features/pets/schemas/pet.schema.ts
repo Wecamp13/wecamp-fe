@@ -22,3 +22,9 @@ export const petDetailsSchema = z.object({
   message: z.string(),
   data: petSchema,
 });
+
+export const deletePetSchema = z.object({
+  code: z.literal(200),
+  message: z.string(),
+  data: z.null(),
+});
