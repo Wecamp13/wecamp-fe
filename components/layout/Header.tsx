@@ -1,6 +1,6 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
+import { Bell, Moon, Sun } from "lucide-react";
 import { CircleFlag } from "react-circle-flags";
 import { useTheme } from "next-themes";
 import { useTranslations } from "next-intl";
@@ -55,6 +55,18 @@ export function DashboardHeader({
 
       {/* Right */}
       <div className="flex shrink-0 items-center gap-1">
+        {/* notif */}
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-lg"
+          className="size-10 text-muted-foreground hover:text-foreground"
+          aria-label={t("notifications")}
+          title={t("notifications")}
+        >
+          <Bell className="size-4" aria-hidden="true" />
+        </Button>
+
         {/* Theme Toggle */}
         <Button
           type="button"
