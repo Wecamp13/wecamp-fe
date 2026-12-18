@@ -169,7 +169,6 @@
     "create": "Tạo",
     "sort": "Sắp xếp",
     "selected": "đã chọn",
-
     "id": "ID",
     "name": "Tên",
     "username": "Tên đăng nhập",
@@ -180,16 +179,13 @@
     "updated_at": "Ngày cập nhật",
     "status": "Trạng thái",
     "action": "Thao tác",
-
     "language_english": "Tiếng Anh",
     "language_vietnamese": "Tiếng Việt",
     "switch_language_to": "Chuyển ngôn ngữ sang {language}",
     "toggle_theme": "Thay đổi giao diện",
-
     "light_mode": "Giao diện sáng",
     "dark_mode": "Giao diện tối",
     "system_theme": "Theo hệ thống",
-
     "dashboard": "Trang chủ",
     "notifications": "Thông báo"
   },
@@ -319,5 +315,38 @@
     "changing_password": "Đang đổi mật khẩu...",
     "change_password_success": "Đổi mật khẩu thành công.",
     "change_password_error": "Không thể đổi mật khẩu. Vui lòng thử lại."
+  },
+  "roles": {
+    "title": "Vai trò",
+    "description": "Quản trị viên có thể quản lý các vai trò hệ thống.",
+    "columns": {
+      "name": "Tên vai trò",
+      "description": "Mô tả",
+      "created_at": "Ngày tạo",
+      "updated_at": "Ngày cập nhật"
+    },
+    "search": "Tìm vai trò",
+    "search_placeholder": "Tìm theo tên vai trò...",
+    "clear": "Xóa",
+    "empty": "Không tìm thấy vai trò nào.",
+    "empty_search": "Không có vai trò phù hợp với tìm kiếm.",
+    "not_available": "Không có sẵn",
+    "loading": "Đang tải vai trò...",
+    "error": "Không thể tải danh sách vai trò. Vui lòng thử lại.",
+    "retry": "Thử lại",
+    "sort_by": "Sắp xếp theo",
+    "sort_order": "Thứ tự sắp xếp",
+    "sort_options": {
+      "name": "Tên vai trò",
+      "created_at": "Ngày tạo",
+      "updated_at": "Ngày cập nhật",
+      "ASC": "Tăng dần",
+      "DESC": "Giảm dần"
+    }
+  },
+  "common": {
+    "table": {
+      "no_results": "Không có dữ liệu"
+    }
   }
 }
