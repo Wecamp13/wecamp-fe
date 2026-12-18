@@ -164,5 +164,38 @@
       "link": "Sign in"
     },
     "success": "Your account has been created successfully."
+  },
+  "profile": {
+    "title": "My Profile",
+    "subtitle": "Manage your account settings and preferences.",
+    "overview": "Profile Overview",
+    "personal_information": "Personal Information",
+    "personal_info_description": "Your account details and contact information.",
+    "security": "Security & Password",
+    "security_description": "Keep your account secure by updating your password regularly.",
+    "logout_title": "Sign out of your account",
+    "logout_description": "You can sign out of your PetCare account on this device.",
+    "edit_profile": "Edit Profile",
+    "change_password": "Change Password",
+    "logout": "Log Out",
+    "verified": "Verified",
+    "unverified": "Not verified",
+    "not_available": "Not available",
+    "retry": "Try Again",
+    "loading": "Loading profile...",
+    "load_error": "We couldn't load your profile. Please try again.",
+    "full_name": "Full Name",
+    "email": "Email",
+    "phone": "Phone Number",
+    "account_status": "Account Status",
+    "email_verification": "Email Verification",
+    "created_at": "Account Created",
+    "updated_at": "Last Updated",
+    "avatar_alt": "User avatar",
+    "roles": {
+      "customer": "Customer",
+      "system_admin": "System Admin",
+      "clinic_admin": "Clinic Admin"
+    }
   }
 }

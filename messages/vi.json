@@ -164,5 +164,38 @@
       "link": "Đăng nhập"
     },
     "success": "Tạo tài khoản thành công."
+  },
+  "profile": {
+    "title": "Hồ sơ của tôi",
+    "subtitle": "Quản lý cài đặt và tùy chọn tài khoản của bạn.",
+    "overview": "Tổng quan hồ sơ",
+    "personal_information": "Thông tin cá nhân",
+    "personal_info_description": "Chi tiết tài khoản và thông tin liên hệ của bạn.",
+    "security": "Bảo mật & Mật khẩu",
+    "security_description": "Giữ tài khoản an toàn bằng cách cập nhật mật khẩu thường xuyên.",
+    "logout_title": "Đăng xuất khỏi tài khoản",
+    "logout_description": "Bạn có thể đăng xuất khỏi tài khoản PetCare trên thiết bị này.",
+    "edit_profile": "Chỉnh sửa hồ sơ",
+    "change_password": "Đổi mật khẩu",
+    "logout": "Đăng xuất",
+    "verified": "Đã xác thực",
+    "unverified": "Chưa xác thực",
+    "not_available": "Không có sẵn",
+    "retry": "Thử lại",
+    "loading": "Đang tải hồ sơ...",
+    "load_error": "Không thể tải hồ sơ của bạn. Vui lòng thử lại.",
+    "full_name": "Họ và tên",
+    "email": "Email",
+    "phone": "Số điện thoại",
+    "account_status": "Trạng thái tài khoản",
+    "email_verification": "Xác thực email",
+    "created_at": "Ngày tạo tài khoản",
+    "updated_at": "Cập nhật lần cuối",
+    "avatar_alt": "Ảnh đại diện người dùng",
+    "roles": {
+      "customer": "Khách hàng",
+      "system_admin": "Quản trị viên hệ thống",
+      "clinic_admin": "Quản trị viên phòng khám"
+    }
   }
 }
