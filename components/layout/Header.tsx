@@ -1,6 +1,6 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
+import { Bell, Moon, Sun } from "lucide-react";
 import { CircleFlag } from "react-circle-flags";
 import { useTheme } from "next-themes";
 import { useTranslations } from "next-intl";
@@ -11,7 +11,10 @@ import { Button } from "@/components/ui/button";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useLangStore } from "@/stores/use-lang-store";
 
-export function DashboardHeader() {
+export function DashboardHeader({
+  title = "Workspace",
+  showSidebar = true,
+}: { title?: string; showSidebar?: boolean } = {}) {
   const router = useRouter();
   const t = useTranslations("index");
 
@@ -41,15 +44,29 @@ export function DashboardHeader() {
     <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b px-4">
       {/* Left */}
       <div className="flex min-w-0 items-center gap-2">
-        <SidebarTrigger />
-
-        <div className="hidden h-5 w-px bg-border sm:block" />
-
-        <span className="truncate text-sm font-medium">Workspace</span>
+        {showSidebar && (
+          <>
+            <SidebarTrigger />
+            <div className="hidden h-5 w-px bg-border sm:block" />
+          </>
+        )}
+        <span className="truncate text-sm font-medium">{title}</span>
       </div>
 
       {/* Right */}
       <div className="flex shrink-0 items-center gap-1">
+        {/* notif */}
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-lg"
+          className="size-10 text-muted-foreground hover:text-foreground"
+          aria-label={t("notifications")}
+          title={t("notifications")}
+        >
+          <Bell className="size-4" aria-hidden="true" />
+        </Button>
+
         {/* Theme Toggle */}
         <Button
           type="button"
