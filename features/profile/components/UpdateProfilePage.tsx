@@ -401,7 +401,7 @@ export default function UpdateProfilePage() {
               <Button
                 type="submit"
                 disabled={updateProfileMutation.isPending || isUploadingAvatar}
-                className="h-10 px-6 text-base font-semibold"
+                className="h-10 px-4 text-sm font-medium whitespace-nowrap"
                 style={{ backgroundColor: PETCARE_PRIMARY }}
                 onMouseEnter={(e) => {
                   if (!e.currentTarget.disabled) {

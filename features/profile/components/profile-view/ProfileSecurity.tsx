@@ -33,7 +33,7 @@ export default function ProfileSecurity() {
           </p>
 
           <Button
-            onClick={() => router.push("/account/change-password")}
+            onClick={() => router.push("/profile/change-password")}
             variant="default"
             className="w-full sm:w-auto"
             style={{ backgroundColor: PETCARE_PRIMARY }}

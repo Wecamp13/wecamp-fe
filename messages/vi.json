@@ -219,6 +219,22 @@
     "save_changes": "Lưu thay đổi",
     "saving": "Đang lưu...",
     "update_success": "Cập nhật hồ sơ thành công.",
-    "update_error": "Không thể cập nhật hồ sơ. Vui lòng thử lại."
+    "update_error": "Không thể cập nhật hồ sơ. Vui lòng thử lại.",
+    "change_password_description": "Cập nhật mật khẩu cho tài khoản PetCare của bạn.",
+    "old_password": "Mật khẩu hiện tại",
+    "new_password": "Mật khẩu mới",
+    "confirm_password": "Xác nhận mật khẩu mới",
+    "old_password_placeholder": "Nhập mật khẩu hiện tại của bạn",
+    "new_password_placeholder": "Ít nhất 8 ký tự",
+    "confirm_password_placeholder": "Nhập lại mật khẩu mới của bạn",
+    "password_show": "Hiển thị mật khẩu",
+    "password_hide": "Ẩn mật khẩu",
+    "password_tips_title": "Mẹo bảo mật mật khẩu",
+    "password_tip_min_length": "Sử dụng ít nhất 8 ký tự.",
+    "password_tip_mix_case": "Kết hợp chữ hoa, chữ thường và số.",
+    "password_tip_different": "Chọn mật khẩu khác với mật khẩu hiện tại.",
+    "changing_password": "Đang đổi mật khẩu...",
+    "change_password_success": "Đổi mật khẩu thành công.",
+    "change_password_error": "Không thể đổi mật khẩu. Vui lòng thử lại."
   }
 }
