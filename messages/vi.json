@@ -1,4 +1,23 @@
 {
+  "clinicServices": {
+    "status": {
+      "active": "Đang hoạt động",
+      "inactive": "Ngừng hoạt động",
+      "activate": "Kích hoạt",
+      "deactivate": "Ngừng hoạt động",
+      "saving": "Đang lưu…",
+      "confirmTitle": "Ngừng cung cấp dịch vụ này?",
+      "confirmDescription": "Cần xử lý lịch hẹn đang chờ hoặc đã xác nhận trước khi ngừng dịch vụ {name}. Sau khi ngừng, khách hàng sẽ không thể đặt dịch vụ này.",
+      "confirmDeactivate": "Ngừng dịch vụ",
+      "cancel": "Giữ hoạt động",
+      "permissionError": "Bạn không có quyền thay đổi dịch vụ này.",
+      "appointmentConflict": "Dịch vụ đang có lịch hẹn nên chưa thể ngừng hoạt động.",
+      "notFoundError": "Không tìm thấy dịch vụ này tại phòng khám đã chọn.",
+      "saveError": "Không thể cập nhật trạng thái dịch vụ. Vui lòng thử lại.",
+      "activateService": "Kích hoạt {name}",
+      "deactivateService": "Ngừng hoạt động dịch vụ {name}"
+    }
+  },
   "pets": {
     "edit": {
       "action": "Chỉnh sửa hồ sơ",
