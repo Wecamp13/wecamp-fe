@@ -107,7 +107,8 @@
     "dark_mode": "Dark mode",
     "system_theme": "System",
 
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "notifications": "Notifications"
   },
   "auth_login": {
     "title": "Sign in",
@@ -184,6 +185,7 @@
     "retry": "Try Again",
     "loading": "Loading profile...",
     "load_error": "We couldn't load your profile. Please try again.",
+    "load_error_description": "Unable to load your profile data. Please try again.",
     "full_name": "Full Name",
     "email": "Email",
     "phone": "Phone Number",
@@ -196,6 +198,27 @@
       "customer": "Customer",
       "system_admin": "System Admin",
       "clinic_admin": "Clinic Admin"
-    }
+    },
+    "back_to_profile": "Back to Profile",
+    "edit_profile_title": "Edit Profile",
+    "edit_profile_description": "Update your avatar and personal contact information.",
+    "avatar_section_title": "Avatar",
+    "avatar_section_description": "Upload a new profile picture. Supported formats: JPG, PNG, WebP. Maximum file size: 5MB.",
+    "avatar_change": "Change Avatar",
+    "avatar_uploading": "Uploading...",
+    "avatar_hint": "Click to upload a new avatar image",
+    "avatar_invalid_type": "Invalid file type. Please upload a JPG, PNG, or WebP image.",
+    "avatar_max_size": "File size exceeds the maximum limit of {size}.",
+    "avatar_upload_success": "Avatar uploaded successfully.",
+    "avatar_upload_error": "Failed to upload avatar. Please try again.",
+    "full_name_placeholder": "Enter your full name",
+    "phone_placeholder": "Enter your phone number",
+    "email_readonly_hint": "Email cannot be changed. Contact support if you need to update it.",
+    "role": "Role",
+    "cancel": "Cancel",
+    "save_changes": "Save Changes",
+    "saving": "Saving...",
+    "update_success": "Profile updated successfully.",
+    "update_error": "Failed to update profile. Please try again."
   }
 }
