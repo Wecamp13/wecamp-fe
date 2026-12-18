@@ -7,8 +7,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { genders, species, type PetFormValues } from "../schemas/create-pet.schema";
 
-export function PetField({ name }: { name: keyof PetFormValues }) {
+export function PetField({ name, unit }: { name: keyof PetFormValues; unit?: string }) {
   const t = useTranslations("pets.create");
+  const edit = useTranslations("pets.edit");
   const labels = useTranslations("pets.species");
   const { control, register, resetField, formState: { errors } } = useFormContext<PetFormValues>();
   const required = name === "name" || name === "species" || name === "species_other";
@@ -23,7 +24,7 @@ export function PetField({ name }: { name: keyof PetFormValues }) {
 
   return (
     <Field className="gap-2">
-      <FieldLabel htmlFor={name}>{t(name)}{required && <span aria-hidden className="text-primary">*</span>}</FieldLabel>
+      <FieldLabel htmlFor={name}>{unit ? edit("weight") : t(name)}{required && <span aria-hidden className="text-primary">*</span>}</FieldLabel>
       {name === "species" || name === "gender" ? (
         <Controller name={name} control={control} render={({ field }) => {
           const options = name === "species" ? species : ["", ...genders];
@@ -44,6 +45,12 @@ export function PetField({ name }: { name: keyof PetFormValues }) {
             </Select>
           );
         }} />
+      ) : unit ? (
+        <div className="relative">
+          <Input {...props} {...register(name)} inputMode="decimal" aria-label={t(name)}
+            className="min-h-11 rounded-xl pr-12 text-base" />
+          <span aria-hidden className="pointer-events-none absolute top-3 right-4 text-sm text-muted-foreground">{unit}</span>
+        </div>
       ) : name === "notes" ? (
         <Textarea {...props} rows={3} {...register(name)} />
       ) : (

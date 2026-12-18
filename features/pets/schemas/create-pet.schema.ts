@@ -9,7 +9,7 @@ export function avatarError(file: File) {
   if (file.size > 10 * 1024 * 1024) return "imageSize";
 }
 
-export const createPetSchema = z.object({
+export const petFormSchema = z.object({
   name: z.string().trim().min(1, "requiredName"),
   species: z.enum(species, { error: "requiredSpecies" }),
   species_other: z.string().trim(),
@@ -28,7 +28,9 @@ export const createPetSchema = z.object({
   notes: z.string().trim(),
 }).refine((values) => values.species !== "Other" || !!values.species_other, {
   path: ["species_other"], message: "requiredOther",
-}).transform(({ name, species, species_other, gender, breed, date_of_birth, weight, color, notes }) => ({
+});
+
+export const createPetSchema = petFormSchema.transform(({ name, species, species_other, gender, breed, date_of_birth, weight, color, notes }) => ({
   name,
   species,
   ...(species === "Other" && { species_other }),

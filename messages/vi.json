@@ -1,5 +1,22 @@
 {
   "pets": {
+    "edit": {
+      "action": "Chỉnh sửa hồ sơ",
+      "title": "Chỉnh sửa hồ sơ {name}",
+      "back": "Quay lại hồ sơ {name}",
+      "description": "Các trường có dấu * là bắt buộc. Để trống trường tùy chọn nếu bạn muốn xóa thông tin đã lưu.",
+      "save": "Lưu thay đổi",
+      "success": "Đã cập nhật hồ sơ {name}.",
+      "discard": "Những thay đổi trên hồ sơ {name} sẽ không được lưu.",
+      "continue": "Tiếp tục chỉnh sửa",
+      "denied": "Bạn không có quyền chỉnh sửa hồ sơ này.",
+      "uploadFailed": "Không thể tải ảnh lên. Hồ sơ chưa thay đổi. Hãy thử lại hoặc khôi phục ảnh ban đầu.",
+      "invalid": "Hãy kiểm tra thông tin và ảnh đã chọn trước khi lưu lại.",
+      "failed": "Chưa xác nhận được thay đổi. Hãy kiểm tra hồ sơ trước khi thử lại.",
+      "restore": "Khôi phục ảnh ban đầu",
+      "undo": "Hủy chọn ảnh",
+      "weight": "Cân nặng"
+    },
     "create": {
       "title": "Thêm thú cưng",
       "first": "Thêm thú cưng đầu tiên",

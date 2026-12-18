@@ -1,5 +1,22 @@
 {
   "pets": {
+    "edit": {
+      "action": "Edit profile",
+      "title": "Edit profile for {name}",
+      "back": "Back to {name}’s profile",
+      "description": "Fields marked * are required. Clear an optional field to remove its saved value.",
+      "save": "Save changes",
+      "success": "Updated the profile for {name}.",
+      "discard": "Your changes to {name}’s profile will be lost.",
+      "continue": "Keep editing",
+      "denied": "You do not have permission to edit this profile.",
+      "uploadFailed": "Photo upload failed. The profile was not updated. Try again or restore the original photo.",
+      "invalid": "Check the details and selected photo before saving again.",
+      "failed": "We could not confirm the update. Check the profile before trying again.",
+      "restore": "Restore original photo",
+      "undo": "Cancel photo selection",
+      "weight": "Weight"
+    },
     "create": {
       "title": "Add a pet",
       "first": "Add your first pet",

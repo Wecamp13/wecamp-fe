@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import { useFormatter, useTranslations } from "next-intl";
 import { usePetDetails } from "../hooks/use-pet-details";
 import { usePetSummary } from "../hooks/use-pet-summary";
@@ -61,6 +63,7 @@ function InfoGroup({ title, rows }: {
 function PetProfile({ pet }: { pet: Profile }) {
   const t = useTranslations("pets.details");
   const format = useFormatter();
+  const edit = useTranslations("pets.edit");
   const { species, identity, age, weight } = usePetSummary(pet, new Date());
   const gender = pet.gender;
   const genderLabel = gender === "Male" || gender === "Female" || gender === "Unknown"
@@ -74,12 +77,16 @@ function PetProfile({ pet }: { pet: Profile }) {
 
   return (
     <article className="space-y-8 [overflow-wrap:anywhere]">
-      <header className="flex items-center gap-4 sm:gap-6">
+      <header className="flex flex-wrap items-center gap-4 sm:gap-6">
         <PetAvatar pet={pet} large />
-        <div className="min-w-0 space-y-1">
+        <div className="min-w-0 flex-1 space-y-1">
           <h1 className="text-[2rem] leading-10 font-bold">{pet.name}</h1>
           <p className="leading-[25px] text-muted-foreground">{identity}</p>
         </div>
+        <Link href={`/customer/pets/${pet.id}/edit`}
+          className={buttonVariants({ className: "min-h-11 w-full rounded-xl px-5 hover:bg-(--pet-hover) sm:w-auto" })}>
+          {edit("action")}
+        </Link>
       </header>
       <div className="grid gap-6 md:grid-cols-2">
         <InfoGroup title={t("identity")} rows={[
