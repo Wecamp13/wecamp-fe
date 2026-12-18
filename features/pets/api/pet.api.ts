@@ -1,3 +1,4 @@
+import type { UpdatePetPayload } from "../schemas/update-pet.schema";
 import axiosClient from "@/api/axios-client";
 import type { CreatePetPayload } from "../schemas/create-pet.schema";
 import { createdPetSchema, petListSchema } from "../schemas/pet-list.schema";
@@ -25,6 +26,15 @@ export async function getPetById(id: string, signal: AbortSignal): Promise<PetDe
 export async function createPet(payload: CreatePetPayload) {
   const { data } = await axiosClient.post<unknown>("/api/pets", payload);
   return createdPetSchema.parse(data).data;
+}
+
+export async function updatePet(id: string, changes: UpdatePetPayload): Promise<PetDetails> {
+  const petId = petIdSchema.parse(id).toLowerCase();
+  if (!Object.keys(changes).length) throw new Error("Empty pet update");
+  const { data } = await axiosClient.patch<unknown>(`/api/pets/${petId}`, changes);
+  const updated = petDetailsSchema.parse(data).data;
+  if (updated.id.toLowerCase() !== petId) throw new Error("Unexpected pet ID in response");
+  return updated;
 }
 
 export async function deletePet(id: string): Promise<void> {
