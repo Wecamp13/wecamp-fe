@@ -323,7 +323,11 @@
       "name": "Role name",
       "description": "Description",
       "created_at": "Created at",
-      "updated_at": "Updated at"
+      "updated_at": "Updated at",
+      "action": "Action"
+    },
+    "actions": {
+      "update": "Update"
     },
     "search": "Search roles",
     "search_placeholder": "Search by role name...",
@@ -342,6 +346,23 @@
       "updated_at": "Updated at",
       "ASC": "Ascending",
       "DESC": "Descending"
+    },
+    "dialog": {
+      "title": "Update Role",
+      "description": "Edit the role's information below.",
+      "success_title": "Role updated.",
+      "success_description": "The role has been updated successfully.",
+      "error_title": "Update failed.",
+      "error_description": "Failed to update the role. Please try again."
+    },
+    "fields": {
+      "description": "Description",
+      "description_placeholder": "Enter description..."
+    },
+    "buttons": {
+      "save": "Save",
+      "cancel": "Cancel",
+      "saving": "Saving..."
     }
   },
   "common": {
