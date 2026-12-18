@@ -1,5 +1,34 @@
 {
   "pets": {
+    "details": {
+      "view": "Xem hồ sơ",
+      "view_named": "Xem hồ sơ của {name}",
+      "back": "Quay lại Thú cưng của tôi",
+      "loading": "Đang tải hồ sơ thú cưng…",
+      "identity": "Thông tin nhận diện",
+      "physical": "Thông tin thể trạng",
+      "notes": "Ghi chú của chủ nuôi",
+      "not_provided": "Chưa cập nhật",
+      "no_notes": "Chưa có ghi chú",
+      "invalid_id": "Đường dẫn hồ sơ không hợp lệ.",
+      "not_found": "Thú cưng không còn tồn tại hoặc bạn không có quyền truy cập.",
+      "load_error": "Không thể tải hồ sơ thú cưng. Vui lòng thử lại.",
+      "gender": {
+        "Male": "Đực",
+        "Female": "Cái",
+        "Unknown": "Chưa xác định"
+      },
+      "fields": {
+        "name": "Tên thú cưng",
+        "species": "Loài",
+        "breed": "Giống",
+        "gender": "Giới tính",
+        "birth": "Ngày sinh",
+        "age": "Tuổi",
+        "weight": "Cân nặng",
+        "color": "Màu sắc"
+      }
+    },
     "nav": "Thú cưng",
     "title": "Thú cưng của tôi",
     "description": "Theo dõi thông tin của từng bé trong danh sách của bạn.",
