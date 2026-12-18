@@ -1,6 +1,9 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
+import { ApiError } from "@/lib/errors";
+import { useDeletePet } from "../hooks/use-delete-pet";
+import { DeletePetDialog } from "./DeletePetDialog";
 import { usePetDetails } from "../hooks/use-pet-details";
 import { usePetSummary } from "../hooks/use-pet-summary";
 import { petIdSchema } from "../schemas/pet.schema";
@@ -18,7 +21,7 @@ export function PetDetails({ petId }: { petId: string }) {
   return (
     <PetAccessGuard view="details" fallback={<PetDetailsSkeleton />}>
       {(userId, checking) => (
-        <PetDetailsQuery userId={userId} petId={petId} checking={checking} />
+        <PetDetailsQuery key={userId + petId} userId={userId} petId={petId} checking={checking} />
       )}
     </PetAccessGuard>
   );
@@ -26,11 +29,27 @@ export function PetDetails({ petId }: { petId: string }) {
 
 function PetDetailsQuery({ userId, petId, checking }: { userId: string; petId: string; checking: boolean }) {
   const query = usePetDetails(userId, petId);
-  if (checking || query.isPending || query.isFetching) return <PetDetailsSkeleton />;
+  const deletion = useDeletePet(userId, petId);
+  const t = useTranslations("pets.delete");
+  if (deletion.error instanceof ApiError) {
+    const status = deletion.error.statusCode;
+    if (status === 403) return <p role="alert">{t("denied")}</p>;
+    if ([400, 401, 404].includes(status)) {
+      return <PetRequestError view="details" error={deletion.error} retry={() => deletion.reset()} />;
+    }
+  }
+  if (deletion.isSuccess || query.isPending || ((checking || query.isFetching) && !deletion.isPending)) {
+    return <PetDetailsSkeleton />;
+  }
   if (query.isError) {
     return <PetRequestError view="details" error={query.error} retry={() => void query.refetch()} />;
   }
-  return <PetProfile pet={query.data} />;
+  return (
+    <div className="space-y-8 [overflow-wrap:anywhere]">
+      <PetProfile pet={query.data} />
+      <DeletePetDialog name={query.data.name} deletion={deletion} />
+    </div>
+  );
 }
 
 function InfoGroup({ title, rows }: {

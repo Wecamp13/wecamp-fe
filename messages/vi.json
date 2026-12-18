@@ -1,5 +1,19 @@
 {
   "pets": {
+    "delete": {
+      "heading": "Xóa hồ sơ thú cưng",
+      "hint": "Sau khi xóa, {name} sẽ không còn trong danh sách thú cưng. Bạn không thể tự khôi phục hồ sơ.",
+      "trigger": "Xóa hồ sơ {name}",
+      "title": "Xóa hồ sơ {name}?",
+      "description": "{name} sẽ không còn xuất hiện trong danh sách thú cưng. Lịch hẹn, bệnh án và lịch sử chăm sóc vẫn được giữ lại. Bạn không thể tự khôi phục hồ sơ sau khi xóa.",
+      "cancel": "Hủy",
+      "confirm": "Xóa hồ sơ",
+      "pending": "Đang xóa…",
+      "success": "Đã xóa hồ sơ {name}.",
+      "failed": "Không thể xóa hồ sơ. Vui lòng thử lại sau.",
+      "unconfirmed": "Chưa xác nhận được kết quả. Hãy kiểm tra danh sách thú cưng trước khi thử lại.",
+      "denied": "Bạn không có quyền xóa hồ sơ này."
+    },
     "details": {
       "view": "Xem hồ sơ",
       "view_named": "Xem hồ sơ của {name}",

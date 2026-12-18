@@ -1,5 +1,19 @@
 {
   "pets": {
+    "delete": {
+      "heading": "Delete pet profile",
+      "hint": "This removes {name} from My Pets. You cannot restore the profile yourself.",
+      "trigger": "Delete profile for {name}",
+      "title": "Delete the profile for {name}?",
+      "description": "{name} will no longer appear in My Pets. Appointments, medical records and care history will be kept. You cannot restore the profile yourself.",
+      "cancel": "Cancel",
+      "confirm": "Delete profile",
+      "pending": "Deleting…",
+      "success": "Deleted the profile for {name}.",
+      "failed": "Could not delete the profile. Please try again later.",
+      "unconfirmed": "We could not confirm the deletion. Check My Pets before trying again.",
+      "denied": "You do not have permission to delete this profile."
+    },
     "details": {
       "view": "View profile",
       "view_named": "View profile for {name}",
