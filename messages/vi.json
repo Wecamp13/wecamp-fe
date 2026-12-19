@@ -188,7 +188,8 @@
     "system_theme": "Theo hệ thống",
     "dashboard": "Trang chủ",
     "notifications": "Thông báo",
-    "clinic_services": "Dịch vụ phòng khám"
+    "clinic_services": "Dịch vụ phòng khám",
+    "clinic_service_details": "Chi tiết dịch vụ"
   },
   "auth_login": {
     "title": "Đăng nhập",

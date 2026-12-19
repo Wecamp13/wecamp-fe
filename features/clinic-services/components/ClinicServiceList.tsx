@@ -194,7 +194,7 @@ export function ClinicServiceList({ clinicId }: { clinicId: string }) {
                 <td className="px-6 py-5">
                   <div className="flex flex-wrap items-center justify-end gap-3">
                     <Link
-                      href={`/clinics/${encodeURIComponent(clinicId)}/services/${encodeURIComponent(service.id)}`}
+                      href={`/admin/clinics/${encodeURIComponent(clinicId)}/services/${encodeURIComponent(service.id)}`}
                       className="font-medium text-muted-foreground transition-colors hover:text-primary hover:underline"
                     >
                       {t("details")}

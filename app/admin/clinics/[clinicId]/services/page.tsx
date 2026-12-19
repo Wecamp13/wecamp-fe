@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
+import BreadCrumb from "@/components/BreadCrumb";
 import { CreateClinicServiceForm } from "@/features/clinic-services/components/CreateClinicServiceForm";
 import { ClinicServiceList } from "@/features/clinic-services/components/ClinicServiceList";
 
@@ -26,6 +27,7 @@ async function ClinicDetailsContent({ params }: ClinicDetailsPageProps) {
   return (
     <div className="customer-shell -mx-4 -my-4 min-h-full bg-background px-4 py-8 text-foreground md:-mx-6 md:-my-6 md:px-8 md:py-12">
       <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-8">
+        <BreadCrumb items={[{ text: "clinic_services" }]} />
         <header className="flex flex-wrap items-end justify-between gap-5">
           <div className="flex flex-col gap-2">
             <h1 className="text-2xl font-bold leading-10 text-foreground md:text-[32px]">

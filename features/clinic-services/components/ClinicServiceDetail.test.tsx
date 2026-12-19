@@ -131,7 +131,7 @@ describe("ClinicServiceDetail", () => {
         screen.getByRole("link", {
           name: messages.clinicServices.backToServices,
         }),
-      ).toHaveAttribute("href", `/clinics/${clinicId}`);
+      ).toHaveAttribute("href", `/admin/clinics/${clinicId}/services`);
       expect(
         screen.queryByRole("button", {
           name: messages.clinicServices.retry,
@@ -163,7 +163,7 @@ describe("ClinicServiceDetail", () => {
         screen.getByRole("link", {
           name: messages.clinicServices.backToServices,
         }),
-      ).toHaveAttribute("href", `/clinics/${clinicId}`);
+      ).toHaveAttribute("href", `/admin/clinics/${clinicId}/services`);
     },
   );
 

@@ -188,7 +188,8 @@
     "system_theme": "System",
     "dashboard": "Dashboard",
     "notifications": "Notifications",
-    "clinic_services": "Clinic Services"
+    "clinic_services": "Clinic Services",
+    "clinic_service_details": "Service Details"
   },
   "auth_login": {
     "title": "Sign in",

@@ -9,6 +9,7 @@ import {
 import Cookies from "js-cookie";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { toast } from "@/components/ui/toast";
 import messages from "@/messages/vi.json";
 import { ApiError } from "@/lib/errors";
 import {
@@ -22,6 +23,10 @@ import { clinicServiceKeys } from "../hooks/use-clinic-services";
 import { ClinicServiceList } from "./ClinicServiceList";
 import { EditClinicServiceForm } from "./EditClinicServiceForm";
 
+vi.mock("@/components/ui/toast", () => ({
+  toast: { add: vi.fn() },
+}));
+
 vi.mock("../api/clinic-services-api", () => ({
   createClinicService: vi.fn(),
   fetchClinicServiceDetails: vi.fn(),
@@ -31,6 +36,7 @@ vi.mock("../api/clinic-services-api", () => ({
 
 const fetchClinicServicesMock = vi.mocked(fetchClinicServices);
 const updateClinicServiceMock = vi.mocked(updateClinicService);
+const toastAddMock = vi.mocked(toast.add);
 const clinicId = "10000000-0000-4000-8000-000000000001";
 const service: ClinicService = {
   id: "20000000-0000-4000-8000-000000000001",
@@ -100,6 +106,7 @@ describe("EditClinicServiceForm", () => {
     Cookies.set("accessToken", tokenWithRoles(["ADMIN"]));
     fetchClinicServicesMock.mockReset();
     updateClinicServiceMock.mockReset();
+    toastAddMock.mockReset();
   });
 
   afterEach(() => {
@@ -147,11 +154,14 @@ describe("EditClinicServiceForm", () => {
       );
     });
     await waitFor(() => {
-      expect(
-        screen.queryByText(messages.clinicServices.editForm.success) ??
-          screen.queryByRole("alert"),
-      ).not.toBeNull();
+      expect(toastAddMock).toHaveBeenCalledWith({
+        type: "success",
+        title: messages.clinicServices.editForm.success,
+      });
     });
+    expect(
+      screen.queryByText(messages.clinicServices.editForm.success),
+    ).not.toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });

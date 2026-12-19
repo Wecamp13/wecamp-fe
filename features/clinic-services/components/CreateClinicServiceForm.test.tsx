@@ -9,6 +9,7 @@ import {
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Cookies from "js-cookie";
+import { toast } from "@/components/ui/toast";
 import messages from "@/messages/vi.json";
 import { ApiError } from "@/lib/errors";
 import {
@@ -19,6 +20,10 @@ import {
 import { ClinicServiceList } from "./ClinicServiceList";
 import { CreateClinicServiceForm } from "./CreateClinicServiceForm";
 
+vi.mock("@/components/ui/toast", () => ({
+  toast: { add: vi.fn() },
+}));
+
 vi.mock("../api/clinic-services-api", () => ({
   createClinicService: vi.fn(),
   fetchClinicServiceDetails: vi.fn(),
@@ -27,6 +32,7 @@ vi.mock("../api/clinic-services-api", () => ({
 
 const createClinicServiceMock = vi.mocked(createClinicService);
 const fetchClinicServicesMock = vi.mocked(fetchClinicServices);
+const toastAddMock = vi.mocked(toast.add);
 const clinicId = "10000000-0000-4000-8000-000000000001";
 
 const createdService: ClinicServiceDetails = {
@@ -103,6 +109,7 @@ describe("CreateClinicServiceForm", () => {
     Cookies.set("accessToken", tokenWithRoles(["ADMIN"]));
     createClinicServiceMock.mockReset();
     fetchClinicServicesMock.mockReset();
+    toastAddMock.mockReset();
   });
 
   afterEach(() => {
@@ -228,9 +235,15 @@ describe("CreateClinicServiceForm", () => {
         is_active: true,
       });
     });
+    await waitFor(() => {
+      expect(toastAddMock).toHaveBeenCalledWith({
+        type: "success",
+        title: messages.clinicServices.createForm.success,
+      });
+    });
     expect(
-      await screen.findByRole("status"),
-    ).toHaveTextContent(messages.clinicServices.createForm.success);
+      screen.queryByText(messages.clinicServices.createForm.success),
+    ).not.toBeInTheDocument();
     await waitFor(() => {
       expect(fetchClinicServicesMock.mock.calls.length).toBeGreaterThan(1);
     });
@@ -298,8 +311,11 @@ describe("CreateClinicServiceForm", () => {
       expect(createClinicServiceMock).toHaveBeenCalledTimes(1);
     });
     resolveCreate(createdService);
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      messages.clinicServices.createForm.success,
-    );
+    await waitFor(() => {
+      expect(toastAddMock).toHaveBeenCalledWith({
+        type: "success",
+        title: messages.clinicServices.createForm.success,
+      });
+    });
   });
 });

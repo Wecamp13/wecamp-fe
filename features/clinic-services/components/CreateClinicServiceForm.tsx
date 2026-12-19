@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError } from "@/lib/errors";
+import { toast } from "@/components/ui/toast";
 import {
   Dialog,
   DialogContent,
@@ -51,7 +52,6 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
   const [isActive, setIsActive] = useState(true);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [created, setCreated] = useState(false);
   const submitLock = useRef(false);
   const createMutation = useCreateClinicService(clinicId);
 
@@ -73,7 +73,6 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
     setOpen(nextOpen);
 
     if (nextOpen) {
-      setCreated(false);
       setSubmitError(null);
     }
   }
@@ -140,7 +139,7 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
       });
 
       resetForm();
-      setCreated(true);
+      toast.add({ type: "success", title: t("success") });
       setOpen(false);
     } catch (error) {
       setSubmitError(getSubmitError(error));
@@ -162,11 +161,6 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
       >
         {t("openButton")}
       </Button>
-      {created ? (
-        <p role="status" className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
-          {t("success")}
-        </p>
-      ) : null}
       <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto rounded-2xl border border-[#E8DEE4] bg-white p-6 text-[#291F2B] dark:border-border dark:bg-card dark:text-card-foreground">
           <DialogHeader>

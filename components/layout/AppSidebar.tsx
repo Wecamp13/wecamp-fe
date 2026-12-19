@@ -71,7 +71,7 @@ type NavItem = {
 // ============================================================
 
 const CLINIC_SERVICES_HREF =
-  "/clinics/10000000-0000-4000-8000-000000000001";
+  "/admin/clinics/10000000-0000-4000-8000-000000000001/services";
 
 const navMain: NavItem[] = [
   {

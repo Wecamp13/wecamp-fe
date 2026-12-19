@@ -91,7 +91,7 @@ describe("ClinicServiceList", () => {
       })[0],
     ).toHaveAttribute(
       "href",
-      `/clinics/${clinicId}/services/${services[0].id}`,
+      `/admin/clinics/${clinicId}/services/${services[0].id}`,
     );
     expect(screen.queryByText("null")).not.toBeInTheDocument();
     expect(fetchClinicServicesMock).toHaveBeenCalledWith(clinicId, 1, 10);

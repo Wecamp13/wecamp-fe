@@ -28,7 +28,7 @@ export function ClinicServiceDetail({
 }: ClinicServiceDetailProps) {
   const t = useTranslations("clinicServices");
   const locale = useLocale();
-  const backHref = `/clinics/${encodeURIComponent(clinicId)}`;
+  const backHref = `/admin/clinics/${encodeURIComponent(clinicId)}/services`;
   const { data, error, isError, isPending, refetch } =
     useClinicServiceDetails(clinicId, serviceId);
 
