@@ -1,9 +1,11 @@
 import axiosClient from "@/api/axios-client";
 import {
+  CreateUserResponse,
   QueryListUser,
   UserDetailResponse,
   UserListResponse,
 } from "../types/user.types";
+import { CreateUserFormValues } from "../schemas/user.schemas";
 
 const userApi = {
   // GET /api/users
@@ -18,6 +20,15 @@ const userApi = {
   detail: async (id: string): Promise<UserDetailResponse> => {
     const response = await axiosClient.get<UserDetailResponse>(
       `/api/users/${id}`
+    );
+    return response.data;
+  },
+
+  // POST /api/users
+  create: async (data: CreateUserFormValues): Promise<CreateUserResponse> => {
+    const response = await axiosClient.post<CreateUserResponse>(
+      "/api/users",
+      data
     );
     return response.data;
   },

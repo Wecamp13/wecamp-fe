@@ -1,7 +1,8 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import userApi from "../api/user.api";
 import { QueryListUser } from "../types/user.types";
+import { CreateUserFormValues } from "../schemas/user.schemas";
 
 const USER_QUERY_KEY = ["users"];
 
@@ -27,9 +28,22 @@ const useUser = () => {
     });
   };
 
+  // POST /api/users
+  const useUserCreate = () => {
+    return useMutation({
+      mutationFn: (data: CreateUserFormValues) => userApi.create(data),
+      onSuccess: () => {
+        queryClient.invalidateQueries({
+          queryKey: USER_QUERY_KEY,
+        });
+      },
+    });
+  };
+
   return {
     useUserList,
     useUserDetail,
+    useUserCreate,
   };
 };
 

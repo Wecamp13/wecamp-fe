@@ -38,3 +38,6 @@ export type UserListResponse = TableResponse<User>;
 
 // GET /api/users/{id}
 export type UserDetailResponse = DataResponse<User>;
+
+// POST /api/users
+export type CreateUserResponse = DataResponse<User>;

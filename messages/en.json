@@ -513,7 +513,79 @@
     "retry": "Try again",
     "search_name_placeholder": "Search by full name...",
     "search_email_placeholder": "Search by email...",
-    "search_phone_placeholder": "Search by phone number..."
+    "search_phone_placeholder": "Search by phone number...",
+    "create": {
+      "title": "Create New User",
+      "description": "Administrators can create a user account and assign its permitted roles.",
+      "back": "Back to Users",
+      "fields": {
+        "full_name": {
+          "label": "Full Name",
+          "placeholder": "Enter full name"
+        },
+        "email": {
+          "label": "Email",
+          "placeholder": "Enter email address"
+        },
+        "password": {
+          "label": "Password",
+          "placeholder": "Enter your password",
+          "show": "Show password",
+          "hide": "Hide password"
+        },
+        "phone": {
+          "label": "Phone Number",
+          "placeholder": "Enter phone number"
+        },
+        "avatar_url": {
+          "label": "Avatar URL",
+          "placeholder": "https://example.com/avatar.jpg",
+          "avatar_alt": "User avatar",
+          "upload": "Upload avatar",
+          "uploading": "Uploading avatar...",
+          "helper": "Supported formats: JPG, PNG, WebP. Maximum file size: 5 MB.",
+          "invalid_type": "Invalid file type. Please upload a JPG, PNG, or WebP image.",
+          "max_size": "File size exceeds the maximum limit of {size}.",
+          "upload_success": "Avatar uploaded successfully.",
+          "upload_error": "Failed to upload avatar. Please try again."
+        },
+        "roles": {
+          "label": "Roles",
+          "placeholder": "Select roles",
+          "loading": "Loading roles...",
+          "empty": "No roles available.",
+          "helper": "Permissions are inherited from the assigned system roles."
+        }
+      },
+      "buttons": {
+        "cancel": "Cancel",
+        "create_user": "Create User",
+        "creating": "Creating...",
+        "create_another_user": "Create a new user"
+      },
+      "guidance": {
+        "title": "Account Setup Guidance",
+        "description": "Next steps update based on the roles selected for this account.",
+        "general": {
+          "title": "General Guidance",
+          "description": "Additional setup instructions may appear depending on the roles you select. Complete the user information and roles to create the account.",
+          "selected_description": "The selected roles use the standard account setup and do not require clinic assignment. After creating the account, you will be redirected to the Users list."
+        },
+        "clinic": {
+          "title": "Clinic Assignment",
+          "description": "This account has the Clinic Admin role. Clinic assignment must be completed after the account is created.",
+          "next_step": "After creating the account, you can either create a new clinic or assign this account to an existing clinic.",
+          "not_assigned": "Creating the user does not automatically assign them to a clinic.",
+          "success": {
+            "title": "Clinic Admin Created",
+            "description": "Account {email} was created successfully, but it has not been assigned to a clinic yet.",
+            "button": "Continue to Clinic Management"
+          }
+        }
+      },
+      "success": "User created successfully.",
+      "error": "Failed to create user. Please try again."
+    }
   },
   "common": {
     "table": {
