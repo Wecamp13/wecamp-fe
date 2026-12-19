@@ -189,7 +189,9 @@
     "dashboard": "Dashboard",
     "notifications": "Notifications",
     "clinic_services": "Clinic Services",
-    "clinic_service_details": "Service Details"
+    "clinic_service_details": "Service Details",
+    "logout": "Log out",
+    "logging_out": "Logging out..."
   },
   "auth_login": {
     "title": "Sign in",

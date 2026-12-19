@@ -33,3 +33,8 @@ export type AuthLoginResponse = DataResponse<AuthLoginResponseData>;
 
 // POST /api/auth/register
 export type AuthRegisterResponse = DataResponse<AuthUser>;
+
+// POST /api/auth/logout
+// res
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type LogoutResponse = DataResponse<any>;

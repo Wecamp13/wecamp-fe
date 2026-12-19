@@ -46,8 +46,10 @@ import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 
 import type { LucideIcon } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
+import useAuth from "@/features/auth/hooks/use-auth";
+import { AuthService } from "@/api/auth-service";
 
 // ============================================================
 // Types
@@ -223,13 +225,42 @@ type AppSidebarProps = {
 
 export function AppSidebar({ user = defaultUser }: AppSidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const { isMobile, setOpenMobile } = useSidebar();
   const t = useTranslations("index");
+
+  const { useAuthLogout } = useAuth();
+  const { mutate: logout, isPending: isLoggingOut } = useAuthLogout();
 
   const handleNavigate = () => {
     if (isMobile) {
       setOpenMobile(false);
     }
+  };
+
+  const handleLogout = () => {
+    const refreshToken = AuthService.getRefreshToken();
+
+    if (!refreshToken) {
+      AuthService.clearTokens();
+      router.replace("/login");
+      return;
+    }
+
+    logout(
+      { refresh_token: refreshToken },
+      {
+        onSuccess: () => {
+          AuthService.clearTokens();
+          router.replace("/login");
+        },
+        onError: () => {
+          // Clear local authentication even if the logout API fails.
+          AuthService.clearTokens();
+          router.replace("/login");
+        },
+      }
+    );
   };
 
   return (
@@ -275,8 +306,7 @@ export function AppSidebar({ user = defaultUser }: AppSidebarProps) {
                   return <NavCollapsibleItem key={item.href} item={item} />;
                 }
 
-                const isClinicServicesItem =
-                  item.href === CLINIC_SERVICES_HREF;
+                const isClinicServicesItem = item.href === CLINIC_SERVICES_HREF;
                 const title = isClinicServicesItem
                   ? t("clinic_services")
                   : item.title;
@@ -353,12 +383,11 @@ export function AppSidebar({ user = defaultUser }: AppSidebarProps) {
 
                 <DropdownMenuItem
                   variant="destructive"
-                  onClick={() => {
-                    // TODO: Integrate your logout mutation here.
-                  }}
+                  disabled={isLoggingOut}
+                  onClick={handleLogout}
                 >
                   <LogOut />
-                  Log out
+                  {isLoggingOut ? t("logging_out") : t("logout")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

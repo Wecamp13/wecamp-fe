@@ -2,8 +2,13 @@ import axiosClient from "@/api/axios-client";
 import {
   AuthLoginFormValues,
   AuthRegisterFormValues,
+  LogoutFormValues,
 } from "../schemas/auth.schemas";
-import { AuthLoginResponse, AuthRegisterResponse } from "../types/auth.types";
+import {
+  AuthLoginResponse,
+  AuthRegisterResponse,
+  LogoutResponse,
+} from "../types/auth.types";
 
 const authApi = {
   // POST /api/auth/login
@@ -21,6 +26,16 @@ const authApi = {
   ): Promise<AuthRegisterResponse> => {
     const { data } = await axiosClient.post<AuthRegisterResponse>(
       "/api/auth/register",
+      payload
+    );
+
+    return data;
+  },
+
+  // POST /api/auth/logout
+  logout: async (payload: LogoutFormValues): Promise<LogoutResponse> => {
+    const { data } = await axiosClient.post<LogoutResponse>(
+      "/api/auth/logout",
       payload
     );
 

@@ -19,3 +19,10 @@ export const AuthRegisterSchema = z.object({
 });
 
 export type AuthRegisterFormValues = z.infer<typeof AuthRegisterSchema>;
+
+// POST /api/auth/logout
+export const logoutSchema = z.object({
+  refresh_token: z.string().min(1),
+});
+
+export type LogoutFormValues = z.infer<typeof logoutSchema>;
