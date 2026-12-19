@@ -482,7 +482,8 @@
       "phone": "Phone Number",
       "roles": "Roles",
       "status": "Status",
-      "created_at": "Created At"
+      "created_at": "Created At",
+      "action": "Actions"
     },
     "status": {
       "active": "Active",
@@ -585,6 +586,100 @@
       },
       "success": "User created successfully.",
       "error": "Failed to create user. Please try again."
+    },
+    "actions": {
+      "menu": "User actions",
+      "edit": "Edit user",
+      "activate": "Activate user",
+      "deactivate": "Deactivate user",
+      "delete": "Delete user"
+    },
+    "update": {
+      "title": "Update User",
+      "description": "Update the user's information below. Leave the password blank to keep the current one.",
+      "back": "Back to Users",
+      "loading": "Loading user...",
+      "not_found": "User not found.",
+      "error": "Failed to load user. Please try again.",
+      "retry": "Try again",
+      "success": "User updated successfully.",
+      "submit_error": "Failed to update user. Please try again.",
+      "no_changes": "There are no changes to save.",
+      "fields": {
+        "full_name": {
+          "label": "Full Name",
+          "placeholder": "Enter full name"
+        },
+        "email": {
+          "label": "Email",
+          "placeholder": "Enter email address"
+        },
+        "password": {
+          "label": "Password",
+          "placeholder": "Leave blank to keep current password",
+          "show": "Show password",
+          "hide": "Hide password",
+          "helper": "Leave blank to keep the current password. If provided, it must be 8-72 characters."
+        },
+        "phone": {
+          "label": "Phone Number",
+          "placeholder": "Enter phone number"
+        },
+        "avatar_url": {
+          "label": "Avatar",
+          "avatar_alt": "User avatar",
+          "upload": "Upload avatar",
+          "uploading": "Uploading avatar...",
+          "helper": "Supported formats: JPG, PNG, WebP. Maximum file size: 5 MB.",
+          "invalid_type": "Invalid file type. Please upload a JPG, PNG, or WebP image.",
+          "max_size": "File size exceeds the maximum limit of {size}.",
+          "upload_success": "Avatar uploaded successfully.",
+          "upload_error": "Failed to upload avatar. Please try again."
+        },
+        "roles": {
+          "label": "Roles",
+          "placeholder": "Select roles",
+          "loading": "Loading roles...",
+          "empty": "No roles available.",
+          "helper": "Permissions are inherited from the assigned system roles."
+        }
+      },
+      "buttons": {
+        "cancel": "Cancel",
+        "save": "Save changes",
+        "saving": "Saving..."
+      }
+    },
+    "delete": {
+      "title": "Delete User",
+      "description": "Are you sure you want to delete \"{name}\"? This action cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete user",
+      "pending": "Deleting...",
+      "success_title": "User deleted",
+      "success_description": "The user has been deleted successfully.",
+      "error_title": "Delete failed",
+      "error_description": "Failed to delete the user. Please try again."
+    },
+    "statusDialog": {
+      "cancel": "Cancel",
+      "pending": "Updating...",
+      "error_title": "Update failed",
+      "error_description": "Failed to change the user status. Please try again.",
+      "activate": {
+        "title": "Activate User",
+        "description": "{name} will be able to use the system again.",
+        "confirm": "Activate user",
+        "success_title": "User activated",
+        "success_description": "The user can now use the system again."
+      },
+      "deactivate": {
+        "title": "Deactivate User",
+        "description": "{name} will no longer be able to use the system.",
+        "confirm": "Deactivate user",
+        "success_title": "User deactivated",
+        "success_description": "The user can no longer use the system."
+      }
     }
   },
   "common": {

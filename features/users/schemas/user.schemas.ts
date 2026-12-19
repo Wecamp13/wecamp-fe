@@ -11,3 +11,15 @@ export const createUserSchema = z.object({
 });
 
 export type CreateUserFormValues = z.infer<typeof createUserSchema>;
+
+// PATCH /api/users/{id}
+export const updateUserSchema = createUserSchema.partial();
+
+export type UpdateUserFormValues = z.infer<typeof updateUserSchema>;
+
+// PATCH /api/users/{id}/status
+export const changeUserStatusSchema = z.object({
+  is_active: z.boolean(),
+});
+
+export type ChangeUserStatusFormValues = z.infer<typeof changeUserStatusSchema>;

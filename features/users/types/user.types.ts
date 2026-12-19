@@ -41,3 +41,12 @@ export type UserDetailResponse = DataResponse<User>;
 
 // POST /api/users
 export type CreateUserResponse = DataResponse<User>;
+
+// PATCH /api/users/{id}
+export type UpdateUserResponse = DataResponse<User>;
+
+// DELETE /api/users/{id}
+export type DeleteUserResponse = DataResponse<string | null>;
+
+// PATCH /api/users/{id}/status
+export type ChangeUserStatusResponse = DataResponse<User>;

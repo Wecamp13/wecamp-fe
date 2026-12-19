@@ -482,7 +482,8 @@
       "phone": "Số điện thoại",
       "roles": "Vai trò",
       "status": "Trạng thái",
-      "created_at": "Ngày tạo"
+      "created_at": "Ngày tạo",
+      "action": "Thao tác"
     },
     "status": {
       "active": "Hoạt động",
@@ -585,6 +586,100 @@
       },
       "success": "Tạo người dùng thành công.",
       "error": "Không thể tạo người dùng. Vui lòng thử lại."
+    },
+    "actions": {
+      "menu": "Thao tác người dùng",
+      "edit": "Chỉnh sửa người dùng",
+      "activate": "Kích hoạt người dùng",
+      "deactivate": "Tạm ngừng hoạt động người dùng",
+      "delete": "Xóa người dùng"
+    },
+    "update": {
+      "title": "Cập nhật người dùng",
+      "description": "Cập nhật thông tin người dùng bên dưới. Để trống mật khẩu để giữ mật khẩu hiện tại.",
+      "back": "Quay lại Người dùng",
+      "loading": "Đang tải người dùng...",
+      "not_found": "Không tìm thấy người dùng.",
+      "error": "Không thể tải người dùng. Vui lòng thử lại.",
+      "retry": "Thử lại",
+      "success": "Cập nhật người dùng thành công.",
+      "submit_error": "Không thể cập nhật người dùng. Vui lòng thử lại.",
+      "no_changes": "Không có thay đổi nào để lưu.",
+      "fields": {
+        "full_name": {
+          "label": "Họ và tên",
+          "placeholder": "Nhập họ và tên"
+        },
+        "email": {
+          "label": "Email",
+          "placeholder": "Nhập địa chỉ email"
+        },
+        "password": {
+          "label": "Mật khẩu",
+          "placeholder": "Để trống để giữ mật khẩu hiện tại",
+          "show": "Hiện mật khẩu",
+          "hide": "Ẩn mật khẩu",
+          "helper": "Để trống để giữ mật khẩu hiện tại. Nếu cung cấp, mật khẩu phải có 8-72 ký tự."
+        },
+        "phone": {
+          "label": "Số điện thoại",
+          "placeholder": "Nhập số điện thoại"
+        },
+        "avatar_url": {
+          "label": "Ảnh đại diện",
+          "avatar_alt": "Ảnh đại diện người dùng",
+          "upload": "Tải ảnh đại diện",
+          "uploading": "Đang tải ảnh đại diện...",
+          "helper": "Định dạng hỗ trợ: JPG, PNG, WebP. Kích thước tệp tối đa: 5 MB.",
+          "invalid_type": "Định dạng tệp không hợp lệ. Vui lòng tải lên hình ảnh JPG, PNG hoặc WebP.",
+          "max_size": "Kích thước tệp vượt quá giới hạn tối đa {size}.",
+          "upload_success": "Tải ảnh đại diện lên thành công.",
+          "upload_error": "Không thể tải lên ảnh đại diện. Vui lòng thử lại."
+        },
+        "roles": {
+          "label": "Vai trò",
+          "placeholder": "Chọn vai trò",
+          "loading": "Đang tải danh sách vai trò...",
+          "empty": "Không có vai trò nào.",
+          "helper": "Quyền hạn được kế thừa từ các vai trò hệ thống được gán."
+        }
+      },
+      "buttons": {
+        "cancel": "Hủy",
+        "save": "Lưu thay đổi",
+        "saving": "Đang lưu..."
+      }
+    },
+    "delete": {
+      "title": "Xóa người dùng",
+      "description": "Bạn có chắc chắn muốn xóa \"{name}\"? Hành động này không thể hoàn tác.",
+      "cancel": "Hủy",
+      "confirm": "Xóa người dùng",
+      "pending": "Đang xóa...",
+      "success_title": "Đã xóa người dùng",
+      "success_description": "Đã xóa người dùng thành công.",
+      "error_title": "Xóa thất bại",
+      "error_description": "Không thể xóa người dùng. Vui lòng thử lại."
+    },
+    "statusDialog": {
+      "cancel": "Hủy",
+      "pending": "Đang cập nhật...",
+      "error_title": "Cập nhật thất bại",
+      "error_description": "Không thể thay đổi trạng thái người dùng. Vui lòng thử lại.",
+      "activate": {
+        "title": "Kích hoạt người dùng",
+        "description": "{name} sẽ có thể sử dụng hệ thống lại.",
+        "confirm": "Kích hoạt người dùng",
+        "success_title": "Đã kích hoạt người dùng",
+        "success_description": "Người dùng có thể sử dụng hệ thống lại."
+      },
+      "deactivate": {
+        "title": "Tạm ngừng hoạt động người dùng",
+        "description": "{name} sẽ không thể sử dụng hệ thống nữa.",
+        "confirm": "Tạm ngừng hoạt động",
+        "success_title": "Đã tạm ngừng hoạt động người dùng",
+        "success_description": "Người dùng không thể sử dụng hệ thống nữa."
+      }
     }
   },
   "common": {

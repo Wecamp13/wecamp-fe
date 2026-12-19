@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Inbox, Search, X } from "lucide-react";
 
@@ -17,6 +18,8 @@ import { DataTable } from "@/components/table/DataTable";
 
 import useUser from "../hooks/use-user";
 import useRole from "@/features/roles/hooks/use-roles";
+import ChangeUserStatusDialog from "./ChangeUserStatusDialog";
+import DeleteUserDialog from "./DeleteUserDialog";
 
 import type { QueryListUser, User } from "../types/user.types";
 import { getUserColumns } from "./columns";
@@ -36,6 +39,7 @@ const SORT_ORDER_OPTIONS = [{ value: "ASC" }, { value: "DESC" }];
 
 export default function UserListPage() {
   const t = useTranslations("users");
+  const router = useRouter();
 
   const { useUserList } = useUser();
   const { useRoleList } = useRole();
@@ -60,6 +64,14 @@ export default function UserListPage() {
     sort_order: DEFAULT_SORT_ORDER,
   });
 
+  // Dialog state (single dialog at a time)
+  const [dialog, setDialog] = useState<{
+    type: "delete" | "status";
+    user: User;
+  } | null>(null);
+
+  const closeDialog = () => setDialog(null);
+
   // API
   const { data, isLoading, isFetching, error, refetch } = useUserList(query);
 
@@ -77,7 +89,16 @@ export default function UserListPage() {
   const roles = rolesData?.items ?? [];
 
   // Table columns
-  const columns = useMemo(() => getUserColumns({ t }), [t]);
+  const columns = useMemo(
+    () =>
+      getUserColumns({
+        t,
+        onEdit: (user) => router.push(`/admin/users/${user.id}`),
+        onDelete: (user) => setDialog({ type: "delete", user }),
+        onChangeStatus: (user) => setDialog({ type: "status", user }),
+      }),
+    [t, router]
+  );
 
   // Search
   const handleSearch = useCallback(() => {
@@ -370,6 +391,22 @@ export default function UserListPage() {
           />
         </div>
       )}
+
+      <DeleteUserDialog
+        open={dialog?.type === "delete"}
+        user={dialog?.type === "delete" ? dialog.user : null}
+        onOpenChange={(next) => {
+          if (!next) closeDialog();
+        }}
+      />
+
+      <ChangeUserStatusDialog
+        open={dialog?.type === "status"}
+        user={dialog?.type === "status" ? dialog.user : null}
+        onOpenChange={(next) => {
+          if (!next) closeDialog();
+        }}
+      />
     </div>
   );
 }
