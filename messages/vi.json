@@ -365,6 +365,58 @@
       "saving": "Đang lưu..."
     }
   },
+  "users": {
+    "title": "Người dùng",
+    "description": "Quản lý tài khoản người dùng và thông tin của họ.",
+    "sort_by": "Sắp xếp theo",
+    "sort_order": "Thứ tự sắp xếp",
+    "sort_options": {
+      "full_name": "Họ và tên",
+      "created_at": "Ngày tạo",
+      "updated_at": "Ngày cập nhật",
+      "ASC": "Tăng dần",
+      "DESC": "Giảm dần"
+    },
+    "columns": {
+      "user": "Người dùng",
+      "full_name": "Họ và tên",
+      "email": "Email",
+      "phone": "Số điện thoại",
+      "roles": "Vai trò",
+      "status": "Trạng thái",
+      "created_at": "Ngày tạo"
+    },
+    "status": {
+      "active": "Hoạt động",
+      "inactive": "Không hoạt động"
+    },
+    "roles": {
+      "customer": "Khách hàng",
+      "admin": "Quản trị viên hệ thống",
+      "system_admin": "Quản trị viên hệ thống",
+      "clinic_admin": "Quản trị viên phòng khám"
+    },
+    "not_available": "Không có sẵn",
+    "search": "Tìm người dùng",
+    "search_placeholder": "Tìm theo tên hoặc email...",
+    "clear": "Xóa",
+    "filter": {
+      "status": "Trạng thái",
+      "all": "Tất cả",
+      "active": "Hoạt động",
+      "inactive": "Không hoạt động",
+      "role": "Lọc theo vai trò",
+      "loading_roles": "Đang tải danh sách vai trò..."
+    },
+    "empty": "Không tìm thấy người dùng nào.",
+    "empty_search": "Không tìm thấy người dùng phù hợp.",
+    "loading": "Đang tải danh sách người dùng...",
+    "error": "Không thể tải danh sách người dùng. Vui lòng thử lại.",
+    "retry": "Thử lại",
+    "search_name_placeholder": "Tìm theo họ và tên...",
+    "search_email_placeholder": "Tìm theo email...",
+    "search_phone_placeholder": "Tìm theo số điện thoại..."
+  },
   "common": {
     "table": {
       "no_results": "Không có dữ liệu"
