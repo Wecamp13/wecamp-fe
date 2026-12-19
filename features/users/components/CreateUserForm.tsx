@@ -1,7 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useForm, Controller, useWatch, type FieldError } from "react-hook-form";
+import {
+  useForm,
+  Controller,
+  useWatch,
+  type FieldError,
+} from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -389,7 +394,7 @@ export default function CreateUserForm({
             </div>
 
             {/* roles */}
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 col-span-2">
               <Label htmlFor="roles" className="text-sm font-semibold">
                 {t("create.fields.roles.label")}
                 <span className="text-destructive ml-1" aria-hidden="true">
@@ -417,6 +422,7 @@ export default function CreateUserForm({
                         }
                       >
                         <ComboboxInput
+                          className="h-11"
                           placeholder={
                             isRolesLoading
                               ? t("create.fields.roles.loading")
@@ -428,7 +434,11 @@ export default function CreateUserForm({
                         <ComboboxContent>
                           <ComboboxList>
                             {roles.map((role) => (
-                              <ComboboxItem key={role.id} value={role.id}>
+                              <ComboboxItem
+                                key={role.id}
+                                value={role.id}
+                                className="h-8"
+                              >
                                 {t(`roles.${role.name.toLowerCase()}`)}
                               </ComboboxItem>
                             ))}
@@ -438,7 +448,11 @@ export default function CreateUserForm({
                       {selectedRoles.length > 0 && (
                         <div className="flex flex-wrap gap-1.5 mt-2">
                           {selectedRoles.map((role) => (
-                            <Badge key={role.id} variant="outline">
+                            <Badge
+                              key={role.id}
+                              variant="outline"
+                              className="p-4"
+                            >
                               {t(`roles.${role.name.toLowerCase()}`)}
                             </Badge>
                           ))}
