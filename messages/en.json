@@ -365,6 +365,58 @@
       "saving": "Saving..."
     }
   },
+  "users": {
+    "title": "Users",
+    "description": "Manage user accounts and their information.",
+    "sort_by": "Sort by",
+    "sort_order": "Sort order",
+    "sort_options": {
+      "full_name": "Full Name",
+      "created_at": "Created at",
+      "updated_at": "Updated at",
+      "ASC": "Ascending",
+      "DESC": "Descending"
+    },
+    "columns": {
+      "user": "User",
+      "full_name": "Full Name",
+      "email": "Email",
+      "phone": "Phone Number",
+      "roles": "Roles",
+      "status": "Status",
+      "created_at": "Created At"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "roles": {
+      "customer": "Customer",
+      "admin": "System Admin",
+      "system_admin": "System Admin",
+      "clinic_admin": "Clinic Admin"
+    },
+    "not_available": "Not available",
+    "search": "Search users",
+    "search_placeholder": "Search by name or email...",
+    "clear": "Clear",
+    "filter": {
+      "status": "Status",
+      "all": "All",
+      "active": "Active",
+      "inactive": "Inactive",
+      "role": "Filter by role",
+      "loading_roles": "Loading roles..."
+    },
+    "empty": "No users found.",
+    "empty_search": "No users match your search.",
+    "loading": "Loading users...",
+    "error": "Failed to load users. Please try again.",
+    "retry": "Try again",
+    "search_name_placeholder": "Search by full name...",
+    "search_email_placeholder": "Search by email...",
+    "search_phone_placeholder": "Search by phone number..."
+  },
   "common": {
     "table": {
       "no_results": "No results"

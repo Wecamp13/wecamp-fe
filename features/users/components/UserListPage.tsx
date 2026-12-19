@@ -1,0 +1,375 @@
+"use client";
+
+import { useCallback, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
+import { Inbox, Search, X } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { DataTable } from "@/components/table/DataTable";
+
+import useUser from "../hooks/use-user";
+import useRole from "@/features/roles/hooks/use-roles";
+
+import type { QueryListUser, User } from "../types/user.types";
+import { getUserColumns } from "./columns";
+
+const USERS_URI = "/admin/users";
+
+const DEFAULT_SORT_BY = "created_at";
+const DEFAULT_SORT_ORDER = "DESC";
+
+const SORT_BY_OPTIONS = [
+  { value: "full_name" },
+  { value: "created_at" },
+  { value: "updated_at" },
+];
+
+const SORT_ORDER_OPTIONS = [{ value: "ASC" }, { value: "DESC" }];
+
+export default function UserListPage() {
+  const t = useTranslations("users");
+
+  const { useUserList } = useUser();
+  const { useRoleList } = useRole();
+
+  // Sort state
+  const [sortBy, setSortBy] = useState(DEFAULT_SORT_BY);
+  const [sortOrder, setSortOrder] = useState(DEFAULT_SORT_ORDER);
+
+  // Filter state
+  const [filter, setFilter] = useState({
+    full_name: "",
+    email: "",
+    phone: "",
+    role: "all",
+  });
+
+  // Query state
+  const [query, setQuery] = useState<QueryListUser>({
+    page: 1,
+    limit: 10,
+    sort_by: DEFAULT_SORT_BY,
+    sort_order: DEFAULT_SORT_ORDER,
+  });
+
+  // API
+  const { data, isLoading, isFetching, error, refetch } = useUserList(query);
+
+  // Fetch roles for role filter
+  const { data: rolesData, isLoading: isRolesLoading } = useRoleList({
+    page: 1,
+    limit: 100,
+    sort_by: "created_at",
+    sort_order: "DESC",
+  });
+
+  // Response mapping
+  const items = data?.items ?? [];
+  const total = data?.meta?.total ?? 0;
+  const roles = rolesData?.items ?? [];
+
+  // Table columns
+  const columns = useMemo(() => getUserColumns({ t }), [t]);
+
+  // Search
+  const handleSearch = useCallback(() => {
+    setQuery((prev) => ({
+      ...prev,
+      page: 1,
+      sort_by: sortBy,
+      sort_order: sortOrder,
+      full_name: filter.full_name.trim() || undefined,
+      email: filter.email.trim() || undefined,
+      phone: filter.phone.trim() || undefined,
+      role:
+        filter.role === "all"
+          ? undefined
+          : (filter.role as QueryListUser["role"]),
+    }));
+  }, [sortBy, sortOrder, filter]);
+
+  // Clear filters
+  const handleClearFilters = useCallback(() => {
+    setFilter({
+      full_name: "",
+      email: "",
+      phone: "",
+      role: "all",
+    });
+
+    setSortBy(DEFAULT_SORT_BY);
+    setSortOrder(DEFAULT_SORT_ORDER);
+
+    setQuery((prev) => ({
+      ...prev,
+      page: 1,
+      sort_by: DEFAULT_SORT_BY,
+      sort_order: DEFAULT_SORT_ORDER,
+      full_name: undefined,
+      email: undefined,
+      phone: undefined,
+      role: undefined,
+    }));
+  }, []);
+
+  // Pagination
+  const handlePageChange = (page: number) => {
+    setQuery((prev) => ({
+      ...prev,
+      page,
+    }));
+  };
+
+  const handleLimitChange = (limit: number) => {
+    setQuery((prev) => ({
+      ...prev,
+      page: 1,
+      limit,
+    }));
+  };
+
+  const hasFilter =
+    filter.full_name.trim() !== "" ||
+    filter.email.trim() !== "" ||
+    filter.phone.trim() !== "" ||
+    filter.role !== "all";
+
+  const hasActiveSearch =
+    hasFilter || sortBy !== DEFAULT_SORT_BY || sortOrder !== DEFAULT_SORT_ORDER;
+
+  const isLoadingState = isLoading || isFetching;
+
+  return (
+    <div className="w-full min-w-0 space-y-5 p-3">
+      {/* Page heading */}
+      <div>
+        <h1 className="text-xl font-bold text-[#853653] dark:text-[#F7E6EB] sm:text-2xl">
+          {t("title")}
+        </h1>
+
+        <p className="mt-1 text-sm text-muted-foreground">{t("description")}</p>
+      </div>
+
+      {/* Filter section */}
+      <div className="rounded-lg border border-[#8F7D88]/30 bg-white p-3 shadow-sm dark:border-white/10 dark:bg-[#1c1f26] sm:p-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {/* Sort by */}
+          <Select
+            value={sortBy}
+            onValueChange={(value) => setSortBy(value || DEFAULT_SORT_BY)}
+          >
+            <SelectTrigger className="h-11 w-full border-[#8F7D88]/40 focus:ring-[#853653]/30 dark:border-white/15">
+              <SelectValue placeholder={t("sort_by")}>
+                {t(`sort_options.${sortBy}`)}
+              </SelectValue>
+            </SelectTrigger>
+
+            <SelectContent>
+              {SORT_BY_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {t(`sort_options.${option.value}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          {/* Sort order */}
+          <Select
+            value={sortOrder}
+            onValueChange={(value) => setSortOrder(value || DEFAULT_SORT_ORDER)}
+          >
+            <SelectTrigger className="h-11 w-full border-[#8F7D88]/40 focus:ring-[#853653]/30 dark:border-white/15">
+              <SelectValue placeholder={t("sort_order")}>
+                {t(`sort_options.${sortOrder}`)}
+              </SelectValue>
+            </SelectTrigger>
+
+            <SelectContent>
+              {SORT_ORDER_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {t(`sort_options.${option.value}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          {/* Role filter */}
+          <Select
+            value={filter.role}
+            onValueChange={(value) =>
+              setFilter((prev) => ({
+                ...prev,
+                role: value ?? "all",
+              }))
+            }
+            disabled={isRolesLoading}
+          >
+            <SelectTrigger className="h-11 w-full border-[#8F7D88]/40 focus:ring-[#853653]/30 dark:border-white/15">
+              <SelectValue
+                placeholder={
+                  isRolesLoading ? t("filter.loading_roles") : t("filter.role")
+                }
+              >
+                {filter.role === "all"
+                  ? t("filter.all")
+                  : t(
+                      `roles.${
+                        filter.role.toLowerCase() === "admin"
+                          ? "system_admin"
+                          : filter.role.toLowerCase()
+                      }`
+                    )}
+              </SelectValue>
+            </SelectTrigger>
+
+            <SelectContent>
+              <SelectItem value="all">{t("filter.all")}</SelectItem>
+
+              {roles.map((role) => (
+                <SelectItem key={role.id} value={role.name}>
+                  {t(
+                    `roles.${
+                      role.name.toLowerCase() === "admin"
+                        ? "system_admin"
+                        : role.name.toLowerCase()
+                    }`
+                  )}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          {/* full name */}
+          <div className="relative min-w-0">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8F7D88]" />
+
+            <Input
+              value={filter.full_name}
+              onChange={(event) =>
+                setFilter((prev) => ({
+                  ...prev,
+                  full_name: event.target.value,
+                }))
+              }
+              onKeyDown={(event) => {
+                if (event.key === "Enter") handleSearch();
+              }}
+              placeholder={t("search_name_placeholder")}
+              className="h-11 border-[#8F7D88]/40 pl-9 focus-visible:ring-[#853653]/30 dark:border-white/15"
+            />
+          </div>
+
+          {/* email */}
+          <div className="relative min-w-0">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8F7D88]" />
+
+            <Input
+              value={filter.email}
+              onChange={(event) =>
+                setFilter((prev) => ({
+                  ...prev,
+                  email: event.target.value,
+                }))
+              }
+              onKeyDown={(event) => {
+                if (event.key === "Enter") handleSearch();
+              }}
+              placeholder={t("search_email_placeholder")}
+              className="h-11 border-[#8F7D88]/40 pl-9 focus-visible:ring-[#853653]/30 dark:border-white/15"
+            />
+          </div>
+
+          {/* phone */}
+          <div className="relative min-w-0">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8F7D88]" />
+
+            <Input
+              value={filter.phone}
+              onChange={(event) =>
+                setFilter((prev) => ({
+                  ...prev,
+                  phone: event.target.value,
+                }))
+              }
+              onKeyDown={(event) => {
+                if (event.key === "Enter") handleSearch();
+              }}
+              placeholder={t("search_phone_placeholder")}
+              className="h-11 border-[#8F7D88]/40 pl-9 focus-visible:ring-[#853653]/30 dark:border-white/15"
+            />
+          </div>
+        </div>
+
+        {/* Actions */}
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:justify-end">
+          <Button
+            type="button"
+            onClick={handleSearch}
+            className="h-11 rounded-md bg-[#853653] px-5 text-white hover:bg-[#71304A] dark:hover:bg-[#9B4968]"
+          >
+            <Search className="mr-2 h-4 w-4" />
+            {t("search")}
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleClearFilters}
+            disabled={!hasActiveSearch}
+            className="h-11 rounded-md border-[#8F7D88]/60 px-4 text-[#853653] hover:bg-[#F7E6EB] hover:text-[#853653] disabled:opacity-40 dark:border-[#8F7D88] dark:text-[#F7E6EB] dark:hover:bg-[#853653]/20"
+          >
+            <X className="mr-2 h-4 w-4" />
+            {t("clear")}
+          </Button>
+        </div>
+      </div>
+
+      {/* Data table / states */}
+      {error ? (
+        <div className="rounded-lg border border-[#8F7D88]/40 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#1c1f26]">
+          <div className="flex flex-col items-center justify-center gap-2 text-[#8F7D88] dark:text-gray-400">
+            <span className="text-sm">{t("error")}</span>
+
+            <Button type="button" onClick={() => refetch()}>
+              {t("retry")}
+            </Button>
+          </div>
+        </div>
+      ) : items.length === 0 && !isLoadingState ? (
+        <div className="rounded-lg border border-[#8F7D88]/40 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#1c1f26]">
+          <div className="flex flex-col items-center justify-center gap-2 text-[#8F7D88] dark:text-gray-400">
+            <Inbox className="h-8 w-8 text-[#853653]" />
+
+            <span className="text-sm">
+              {hasFilter ? t("empty_search") : t("empty")}
+            </span>
+          </div>
+        </div>
+      ) : (
+        <div className="w-full min-w-0 overflow-hidden">
+          <DataTable<User>
+            columns={columns}
+            data={items}
+            uri={USERS_URI}
+            page={query.page}
+            limit={query.limit}
+            total={total}
+            onPageChange={handlePageChange}
+            onLimitChange={handleLimitChange}
+            loading={isLoadingState}
+            allowAdd={true}
+            allowDelete={false}
+          />
+        </div>
+      )}
+    </div>
+  );
+}

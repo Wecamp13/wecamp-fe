@@ -26,7 +26,9 @@ export function TableToolbar({
       <div className="space-x-2">
         {allowAdd && (
           <Link href={`${uri}/create`}>
-            <Button variant="addBtn">{t("add")}</Button>
+            <Button variant="addBtn" className="w-40">
+              {t("add")}
+            </Button>
           </Link>
         )}
         {allowDelete && ( // guard
