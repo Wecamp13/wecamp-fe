@@ -14,21 +14,43 @@ import {
 import { Button } from "@/components/ui/button";
 import { AuthService } from "@/api/auth-service";
 import { toast } from "@/components/ui/toast";
+import useAuth from "@/features/auth/hooks/use-auth";
 
 export default function ProfileLogout() {
   const t = useTranslations("profile");
+  const tIndex = useTranslations("index");
   const router = useRouter();
 
+  const { useAuthLogout } = useAuth();
+  const { mutate: logout, isPending: isLoggingOut } = useAuthLogout();
+
   const handleLogout = () => {
-    AuthService.clearTokens();
+    const refreshToken = AuthService.getRefreshToken();
 
-    toast.add({
-      type: "info",
-      description: t("logout"),
-      priority: "high",
-    });
+    const redirectToLogin = () => {
+      AuthService.clearTokens();
 
-    router.push("/login");
+      toast.add({
+        type: "info",
+        description: t("logout"),
+        priority: "high",
+      });
+
+      router.replace("/login");
+    };
+
+    if (!refreshToken) {
+      redirectToLogin();
+      return;
+    }
+
+    logout(
+      { refresh_token: refreshToken },
+      {
+        onSuccess: redirectToLogin,
+        onError: redirectToLogin,
+      }
+    );
   };
 
   return (
@@ -45,9 +67,14 @@ export default function ProfileLogout() {
       </CardHeader>
 
       <CardContent className="pt-0">
-        <Button onClick={handleLogout} variant="destructive" className="w-full">
+        <Button
+          onClick={handleLogout}
+          variant="destructive"
+          className="w-full"
+          disabled={isLoggingOut}
+        >
           <LogOut className="h-4 w-4 mr-2" aria-hidden="true" />
-          {t("logout")}
+          {isLoggingOut ? tIndex("logging_out") : tIndex("logout")}
         </Button>
       </CardContent>
     </Card>
