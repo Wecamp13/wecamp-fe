@@ -415,7 +415,79 @@
     "retry": "Thử lại",
     "search_name_placeholder": "Tìm theo họ và tên...",
     "search_email_placeholder": "Tìm theo email...",
-    "search_phone_placeholder": "Tìm theo số điện thoại..."
+    "search_phone_placeholder": "Tìm theo số điện thoại...",
+    "create": {
+      "title": "Tạo người dùng mới",
+      "description": "Quản trị viên có thể tạo tài khoản người dùng và phân quyền vai trò.",
+      "back": "Quay lại danh sách người dùng",
+      "fields": {
+        "full_name": {
+          "label": "Họ và tên",
+          "placeholder": "Nhập họ và tên"
+        },
+        "email": {
+          "label": "Email",
+          "placeholder": "Nhập địa chỉ email"
+        },
+        "password": {
+          "label": "Mật khẩu",
+          "placeholder": "Nhập mật khẩu",
+          "show": "Hiện mật khẩu",
+          "hide": "Ẩn mật khẩu"
+        },
+        "phone": {
+          "label": "Số điện thoại",
+          "placeholder": "Nhập số điện thoại"
+        },
+        "avatar_url": {
+          "label": "URL ảnh đại diện",
+          "placeholder": "https://example.com/avatar.jpg",
+          "avatar_alt": "Ảnh đại diện người dùng",
+          "upload": "Tải ảnh đại diện",
+          "uploading": "Đang tải ảnh đại diện...",
+          "helper": "Định dạng hỗ trợ: JPG, PNG, WebP. Kích thước tệp tối đa: 5 MB.",
+          "invalid_type": "Định dạng tệp không hợp lệ. Vui lòng tải lên hình ảnh JPG, PNG hoặc WebP.",
+          "max_size": "Kích thước tệp vượt quá giới hạn tối đa {size}.",
+          "upload_success": "Tải ảnh đại diện lên thành công.",
+          "upload_error": "Không thể tải lên ảnh đại diện. Vui lòng thử lại."
+        },
+        "roles": {
+          "label": "Vai trò",
+          "placeholder": "Chọn vai trò",
+          "loading": "Đang tải danh sách vai trò...",
+          "empty": "Không có vai trò nào.",
+          "helper": "Quyền hạn được kế thừa từ các vai trò hệ thống được gán."
+        }
+      },
+      "buttons": {
+        "cancel": "Hủy",
+        "create_user": "Tạo người dùng",
+        "creating": "Đang tạo...",
+        "create_another_user": "Tạo người dùng mới"
+      },
+      "guidance": {
+        "title": "Hướng dẫn thiết lập tài khoản",
+        "description": "Các bước tiếp theo sẽ thay đổi tùy theo vai trò được chọn cho tài khoản này.",
+        "general": {
+          "title": "Hướng dẫn chung",
+          "description": "Hướng dẫn thiết lập bổ sung có thể xuất hiện tùy theo vai trò bạn chọn. Hãy hoàn tất thông tin người dùng và vai trò để tạo tài khoản.",
+          "selected_description": "Các vai trò được chọn sử dụng quy trình thiết lập tài khoản tiêu chuẩn và không yêu cầu gán phòng khám. Sau khi tạo tài khoản, bạn sẽ được chuyển đến danh sách người dùng."
+        },
+        "clinic": {
+          "title": "Gán phòng khám",
+          "description": "Tài khoản này có vai trò Quản trị viên phòng khám. Việc gán phòng khám phải được hoàn tất sau khi tài khoản được tạo.",
+          "next_step": "Sau khi tạo tài khoản, bạn có thể tạo phòng khám mới hoặc gán tài khoản này vào một phòng khám hiện có.",
+          "not_assigned": "Việc tạo người dùng không tự động gán họ vào phòng khám.",
+          "success": {
+            "title": "Đã tạo Quản trị viên phòng khám",
+            "description": "Tài khoản {email} đã được tạo thành công nhưng chưa được gán vào phòng khám nào.",
+            "button": "Tiếp tục đến quản lý phòng khám"
+          }
+        }
+      },
+      "success": "Tạo người dùng thành công.",
+      "error": "Không thể tạo người dùng. Vui lòng thử lại."
+    }
   },
   "common": {
     "table": {
