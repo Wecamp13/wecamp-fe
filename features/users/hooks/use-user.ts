@@ -1,8 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import userApi from "../api/user.api";
+import {
+  ChangeUserStatusFormValues,
+  CreateUserFormValues,
+  UpdateUserFormValues,
+} from "../schemas/user.schemas";
 import { QueryListUser } from "../types/user.types";
-import { CreateUserFormValues } from "../schemas/user.schemas";
 
 const USER_QUERY_KEY = ["users"];
 
@@ -31,10 +35,66 @@ const useUser = () => {
   // POST /api/users
   const useUserCreate = () => {
     return useMutation({
-      mutationFn: (data: CreateUserFormValues) => userApi.create(data),
+      mutationFn: (payload: CreateUserFormValues) => userApi.create(payload),
       onSuccess: () => {
         queryClient.invalidateQueries({
           queryKey: USER_QUERY_KEY,
+        });
+      },
+    });
+  };
+
+  // PATCH /api/users/{id}
+  const useUserUpdate = () => {
+    return useMutation({
+      mutationFn: ({
+        id,
+        payload,
+      }: {
+        id: string;
+        payload: UpdateUserFormValues;
+      }) => userApi.update(id, payload),
+      onSuccess: (_, variables) => {
+        queryClient.invalidateQueries({
+          queryKey: USER_QUERY_KEY,
+        });
+
+        queryClient.invalidateQueries({
+          queryKey: [...USER_QUERY_KEY, "detail", variables.id],
+        });
+      },
+    });
+  };
+
+  // DELETE /api/users/{id}
+  const useUserDelete = () => {
+    return useMutation({
+      mutationFn: (id: string) => userApi.delete(id),
+      onSuccess: () => {
+        queryClient.invalidateQueries({
+          queryKey: USER_QUERY_KEY,
+        });
+      },
+    });
+  };
+
+  // PATCH /api/users/{id}/status
+  const useUserChangeStatus = () => {
+    return useMutation({
+      mutationFn: ({
+        id,
+        payload,
+      }: {
+        id: string;
+        payload: ChangeUserStatusFormValues;
+      }) => userApi.changeStatus(id, payload),
+      onSuccess: (_, variables) => {
+        queryClient.invalidateQueries({
+          queryKey: USER_QUERY_KEY,
+        });
+
+        queryClient.invalidateQueries({
+          queryKey: [...USER_QUERY_KEY, "detail", variables.id],
         });
       },
     });
@@ -44,6 +104,9 @@ const useUser = () => {
     useUserList,
     useUserDetail,
     useUserCreate,
+    useUserUpdate,
+    useUserDelete,
+    useUserChangeStatus,
   };
 };
 
