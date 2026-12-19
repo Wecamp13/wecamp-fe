@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import Link from "next/link";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -21,8 +22,9 @@ export type BreadCrumbProps = {
 
 export default function BreadCrumb(props?: BreadCrumbProps) {
   const t = useTranslations("index");
+  const items = props?.items ?? [];
   // neu rong --> mac dinh page dashboard
-  if (props?.items?.length === 0)
+  if (items.length === 0)
     return (
       <Breadcrumb className="pb-4">
         <BreadcrumbList>
@@ -36,20 +38,27 @@ export default function BreadCrumb(props?: BreadCrumbProps) {
     <Breadcrumb className="pb-4">
       <BreadcrumbList>
         <BreadcrumbItem>
-          <BreadcrumbLink href="/dashboard">{t("dashboard")}</BreadcrumbLink>
+          <BreadcrumbLink render={<Link href="/dashboard" />}>
+            {t("dashboard")}
+          </BreadcrumbLink>
         </BreadcrumbItem>
-        {props?.items?.map((item, index) => (
-          <React.Fragment key={index + 1}>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              {index + 1 == props.items?.length || 0 ? (
-                <BreadcrumbPage>{t(item.text)}</BreadcrumbPage>
-              ) : (
-                <BreadcrumbLink href={item.uri}>{t(item.text)}</BreadcrumbLink>
-              )}
-            </BreadcrumbItem>
-          </React.Fragment>
-        ))}
+        {items.map((item, index) => {
+          const isLast = index === items.length - 1;
+          return (
+            <React.Fragment key={`${item.uri ?? item.text}-${index}`}>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                {isLast || !item.uri ? (
+                  <BreadcrumbPage>{t(item.text)}</BreadcrumbPage>
+                ) : (
+                  <BreadcrumbLink render={<Link href={item.uri} />}>
+                    {t(item.text)}
+                  </BreadcrumbLink>
+                )}
+              </BreadcrumbItem>
+            </React.Fragment>
+          );
+        })}
       </BreadcrumbList>
     </Breadcrumb>
   );
