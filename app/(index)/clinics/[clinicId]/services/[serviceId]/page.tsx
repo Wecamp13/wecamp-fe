@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { ClinicServiceDetail } from "@/features/clinic-services/components/clinic-service-detail";
+import { ClinicServiceDetail } from "@/features/clinic-services/components/ClinicServiceDetail";
 
 type ClinicServiceDetailsPageProps = {
   params: Promise<{ clinicId: string; serviceId: string }>;

@@ -9,8 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useClinicServices } from "../hooks/use-clinic-services";
 import { formatClinicServicePrice } from "../utils/format-clinic-service-price";
-import { DeleteClinicServiceModal } from "./delete-clinic-service-modal";
-import { EditClinicServiceForm } from "./edit-clinic-service-form";
+import { DeleteClinicServiceModal } from "./DeleteClinicServiceModal";
+import { EditClinicServiceForm } from "./EditClinicServiceForm";
 
 const PAGE_SIZE = 10;
 const SERVICE_MANAGER_ROLES = ["ADMIN", "CLINIC_ADMIN"] as const;

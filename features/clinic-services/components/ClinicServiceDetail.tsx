@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ApiError } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { EditClinicServiceForm } from "./edit-clinic-service-form";
+import { EditClinicServiceForm } from "./EditClinicServiceForm";
 import { useClinicServiceDetails } from "../hooks/use-clinic-services";
 import { formatClinicServicePrice } from "../utils/format-clinic-service-price";
 

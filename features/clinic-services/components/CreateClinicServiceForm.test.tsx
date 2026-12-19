@@ -16,8 +16,8 @@ import {
   fetchClinicServices,
   type ClinicServiceDetails,
 } from "../api/clinic-services-api";
-import { ClinicServiceList } from "./clinic-service-list";
-import { CreateClinicServiceForm } from "./create-clinic-service-form";
+import { ClinicServiceList } from "./ClinicServiceList";
+import { CreateClinicServiceForm } from "./CreateClinicServiceForm";
 
 vi.mock("../api/clinic-services-api", () => ({
   createClinicService: vi.fn(),

@@ -6,7 +6,7 @@ import messages from "@/messages/vi.json";
 import { ApiError } from "@/lib/errors";
 import type { ClinicServiceDetails } from "../api/clinic-services-api";
 import { fetchClinicServiceDetails } from "../api/clinic-services-api";
-import { ClinicServiceDetail } from "./clinic-service-detail";
+import { ClinicServiceDetail } from "./ClinicServiceDetail";
 
 vi.mock("../api/clinic-services-api", () => ({
   fetchClinicServiceDetails: vi.fn(),

@@ -9,7 +9,7 @@ import type {
   ClinicServicesPage,
 } from "../api/clinic-services-api";
 import { fetchClinicServices } from "../api/clinic-services-api";
-import { ClinicServiceList } from "./clinic-service-list";
+import { ClinicServiceList } from "./ClinicServiceList";
 
 vi.mock("../api/clinic-services-api", () => ({
   fetchClinicServices: vi.fn(),

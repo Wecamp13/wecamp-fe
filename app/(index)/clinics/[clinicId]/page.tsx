@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
-import { CreateClinicServiceForm } from "@/features/clinic-services/components/create-clinic-service-form";
-import { ClinicServiceList } from "@/features/clinic-services/components/clinic-service-list";
+import { CreateClinicServiceForm } from "@/features/clinic-services/components/CreateClinicServiceForm";
+import { ClinicServiceList } from "@/features/clinic-services/components/ClinicServiceList";
 
 type ClinicDetailsPageProps = {
   params: Promise<{ clinicId: string }>;

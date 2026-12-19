@@ -19,8 +19,8 @@ import {
   type ClinicServicesPage,
 } from "../api/clinic-services-api";
 import { clinicServiceKeys } from "../hooks/use-clinic-services";
-import { ClinicServiceList } from "./clinic-service-list";
-import { EditClinicServiceForm } from "./edit-clinic-service-form";
+import { ClinicServiceList } from "./ClinicServiceList";
+import { EditClinicServiceForm } from "./EditClinicServiceForm";
 
 vi.mock("../api/clinic-services-api", () => ({
   createClinicService: vi.fn(),
