@@ -33,7 +33,7 @@ export function ClinicServiceStatusControl({
   canManage,
   onStatusChange,
 }: ClinicServiceStatusControlProps) {
-  const t = useTranslations("clinicServices.status");
+  const t = useTranslations("clinicServices.statusControl");
   const [isActive, setIsActive] = useState(initialIsActive);
   const mutation = useUpdateClinicServiceStatus(clinicId, serviceId);
   const isSaving = mutation.isPending;

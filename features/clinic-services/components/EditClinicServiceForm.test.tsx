@@ -135,10 +135,6 @@ describe("EditClinicServiceForm", () => {
     expect(
       screen.getByLabelText(messages.clinicServices.editForm.duration),
     ).toHaveValue(service.duration_minutes);
-    expect(
-      screen.getByLabelText(messages.clinicServices.editForm.isActive),
-    ).toBeChecked();
-
     fillUpdatedPrice();
     fireEvent.click(
       screen.getByRole("button", {
@@ -200,11 +196,10 @@ describe("EditClinicServiceForm", () => {
     expect(updateClinicServiceMock).not.toHaveBeenCalled();
   });
 
-  it("sends null when clearing a description and includes a changed status", async () => {
+  it("sends null when clearing a description without changing service status", async () => {
     updateClinicServiceMock.mockResolvedValue({
       ...serviceDetails,
       description: null,
-      is_active: false,
     });
 
     render(
@@ -226,9 +221,6 @@ describe("EditClinicServiceForm", () => {
     );
     await openForm();
 
-    fireEvent.click(
-      screen.getByLabelText(messages.clinicServices.editForm.isActive),
-    );
     fireEvent.change(
       screen.getByLabelText(messages.clinicServices.editForm.descriptionLabel),
       { target: { value: "" } },
@@ -243,7 +235,7 @@ describe("EditClinicServiceForm", () => {
       expect(updateClinicServiceMock).toHaveBeenCalledWith(
         clinicId,
         service.id,
-        { description: null, is_active: false },
+        { description: null },
       );
     });
   });

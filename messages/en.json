@@ -1,23 +1,4 @@
 {
-  "clinicServices": {
-    "status": {
-      "active": "Active",
-      "inactive": "Inactive",
-      "activate": "Activate",
-      "deactivate": "Deactivate",
-      "saving": "Saving…",
-      "confirmTitle": "Deactivate this service?",
-      "confirmDescription": "Pending or confirmed appointments must be resolved before {name} can be deactivated. New bookings will be unavailable after deactivation.",
-      "confirmDeactivate": "Deactivate service",
-      "cancel": "Keep active",
-      "permissionError": "You don’t have permission to change this service.",
-      "appointmentConflict": "This service has appointments and can’t be deactivated yet.",
-      "notFoundError": "This service could not be found in the selected clinic.",
-      "saveError": "Couldn’t update the service status. Please try again.",
-      "activateService": "Activate {name}",
-      "deactivateService": "Deactivate {name}"
-    }
-  },
   "pets": {
     "edit": {
       "action": "Edit profile",
@@ -240,6 +221,23 @@
     "clinicId": "Clinic ID"
   },
   "clinicServices": {
+    "statusControl": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "saving": "Saving…",
+      "confirmTitle": "Deactivate this service?",
+      "confirmDescription": "Pending or confirmed appointments must be resolved before {name} can be deactivated. New bookings will be unavailable after deactivation.",
+      "confirmDeactivate": "Deactivate service",
+      "cancel": "Keep active",
+      "permissionError": "You don’t have permission to change this service.",
+      "appointmentConflict": "This service has appointments and can’t be deactivated yet.",
+      "notFoundError": "This service could not be found in the selected clinic.",
+      "saveError": "Couldn’t update the service status. Please try again.",
+      "activateService": "Activate {name}",
+      "deactivateService": "Deactivate {name}"
+    },
     "listLabel": "Clinic services",
     "actions": "Actions",
     "details": "Details",
@@ -303,7 +301,6 @@
       "priceInvalid": "Price must be a number greater than or equal to zero.",
       "duration": "Duration (minutes)",
       "durationInvalid": "Duration must be a positive whole number.",
-      "isActive": "Available to customers",
       "cancel": "Cancel",
       "submit": "Save changes",
       "submitting": "Saving...",

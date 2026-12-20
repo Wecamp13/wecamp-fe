@@ -13,7 +13,7 @@ import axiosClient from "@/api/axios-client";
 import en from "@/messages/en.json";
 import { ApiError } from "@/lib/errors";
 import { ClinicServiceStatusControl } from "./ClinicServiceStatusControl";
-import { clinicServiceQueryKeys } from "../hooks/use-update-clinic-service-status";
+import { clinicServiceKeys } from "@/features/clinic-services/hooks/use-clinic-services";
 import type { ApiResponse, ClinicService } from "../types/clinic-service.types";
 
 describe("ClinicServiceStatusControl", () => {
@@ -88,7 +88,7 @@ describe("ClinicServiceStatusControl", () => {
   it("asks for confirmation before deactivation and updates the detail cache on success", async () => {
     const queryClient = renderControl();
     succeedWith(false);
-    queryClient.setQueryData(clinicServiceQueryKeys.lists(clinicId), {
+    queryClient.setQueryData(clinicServiceKeys.lists(clinicId), {
       items: [service(true)],
     });
 
@@ -106,11 +106,11 @@ describe("ClinicServiceStatusControl", () => {
     );
     expect(
       queryClient.getQueryData(
-        clinicServiceQueryKeys.detail(clinicId, serviceId),
+        clinicServiceKeys.detail(clinicId, serviceId),
       ),
     ).toEqual(service(false));
     expect(
-      queryClient.getQueryState(clinicServiceQueryKeys.lists(clinicId))
+      queryClient.getQueryState(clinicServiceKeys.lists(clinicId))
         ?.isInvalidated,
     ).toBe(true);
   });

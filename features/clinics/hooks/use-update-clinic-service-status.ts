@@ -1,11 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateClinicServiceStatus } from "../api/clinic-services.api";
-
-export const clinicServiceQueryKeys = {
-  lists: (clinicId: string) => ["clinic-services", clinicId] as const,
-  detail: (clinicId: string, serviceId: string) =>
-    ["clinic-service", clinicId, serviceId] as const,
-};
+import { clinicServiceKeys } from "@/features/clinic-services/hooks/use-clinic-services";
 
 export function useUpdateClinicServiceStatus(
   clinicId: string,
@@ -18,11 +13,11 @@ export function useUpdateClinicServiceStatus(
       updateClinicServiceStatus({ clinicId, serviceId, isActive }),
     onSuccess: async (service) => {
       queryClient.setQueryData(
-        clinicServiceQueryKeys.detail(clinicId, serviceId),
+        clinicServiceKeys.detail(clinicId, serviceId),
         service,
       );
       await queryClient.invalidateQueries({
-        queryKey: clinicServiceQueryKeys.lists(clinicId),
+        queryKey: clinicServiceKeys.lists(clinicId),
       });
     },
   });

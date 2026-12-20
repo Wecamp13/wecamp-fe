@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useClinicServices } from "../hooks/use-clinic-services";
 import { formatClinicServicePrice } from "../utils/format-clinic-service-price";
+import { ClinicServiceStatusControl } from "@/features/clinics/components/ClinicServiceStatusControl";
 import { DeleteClinicServiceModal } from "./DeleteClinicServiceModal";
 import { EditClinicServiceForm } from "./EditClinicServiceForm";
 
@@ -183,13 +184,13 @@ export function ClinicServiceList({ clinicId }: { clinicId: string }) {
                   {t("minutes", { count: service.duration_minutes })}
                 </td>
                 <td className="px-6 py-5">
-                  <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-emerald-100 px-3 py-1 text-sm font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                    <span
-                      aria-hidden="true"
-                      className="h-2 w-2 rounded-full bg-emerald-700 dark:bg-emerald-300"
-                    />
-                    {t("active")}
-                  </span>
+                  <ClinicServiceStatusControl
+                    clinicId={clinicId}
+                    serviceId={service.id}
+                    serviceName={service.name}
+                    initialIsActive={service.is_active}
+                    canManage={canManageServices}
+                  />
                 </td>
                 <td className="px-6 py-5">
                   <div className="flex flex-wrap items-center justify-end gap-3">
