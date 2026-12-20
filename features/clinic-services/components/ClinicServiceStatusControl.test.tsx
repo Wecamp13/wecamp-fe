@@ -88,8 +88,10 @@ describe("ClinicServiceStatusControl", () => {
   it("asks for confirmation before deactivation and updates the detail cache on success", async () => {
     const queryClient = renderControl();
     succeedWith(false);
-    queryClient.setQueryData(clinicServiceKeys.lists(clinicId), {
+    const listQueryKey = clinicServiceKeys.list(clinicId, 1, 10);
+    queryClient.setQueryData(listQueryKey, {
       items: [service(true)],
+      meta: { page: 1, limit: 10, total: 1, total_pages: 1 },
     });
 
     fireEvent.click(screen.getByRole("button", { name: "Deactivate Wellness check" }));
@@ -109,10 +111,37 @@ describe("ClinicServiceStatusControl", () => {
         clinicServiceKeys.detail(clinicId, serviceId),
       ),
     ).toEqual(service(false));
+    expect(queryClient.getQueryData(listQueryKey)).toEqual({
+      items: [service(false)],
+      meta: { page: 1, limit: 10, total: 1, total_pages: 1 },
+    });
     expect(
-      queryClient.getQueryState(clinicServiceKeys.lists(clinicId))
-        ?.isInvalidated,
+      queryClient.getQueryState(listQueryKey)?.isInvalidated,
     ).toBe(true);
+  });
+
+  it("updates the status without waiting for list refetching", async () => {
+    const queryClient = renderControl();
+    const listQueryKey = clinicServiceKeys.list(clinicId, 1, 10);
+    queryClient.setQueryData(listQueryKey, {
+      items: [service(true)],
+      meta: { page: 1, limit: 10, total: 1, total_pages: 1 },
+    });
+    vi.spyOn(queryClient, "invalidateQueries").mockImplementation(
+      () => new Promise(() => {}),
+    );
+    succeedWith(false);
+
+    fireEvent.click(screen.getByRole("button", { name: "Deactivate Wellness check" }));
+    fireEvent.click(screen.getByRole("button", { name: "Deactivate service" }));
+
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Activate Wellness check" })).toBeTruthy(),
+    );
+    expect(
+      queryClient.getQueryData<{ items: ClinicService[] }>(listQueryKey)?.items[0]
+        .is_active,
+    ).toBe(false);
   });
 
   it("disables the control while the request is pending", async () => {

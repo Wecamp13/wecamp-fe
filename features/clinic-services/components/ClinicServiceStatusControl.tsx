@@ -23,6 +23,7 @@ interface ClinicServiceStatusControlProps {
   initialIsActive: boolean;
   canManage: boolean;
   onStatusChange?: (isActive: boolean) => void;
+  showStatusBadge?: boolean;
 }
 
 export function ClinicServiceStatusControl({
@@ -32,6 +33,7 @@ export function ClinicServiceStatusControl({
   initialIsActive,
   canManage,
   onStatusChange,
+  showStatusBadge = true,
 }: ClinicServiceStatusControlProps) {
   const t = useTranslations("clinicServices.statusControl");
   const [isActive, setIsActive] = useState(initialIsActive);
@@ -55,17 +57,22 @@ export function ClinicServiceStatusControl({
   }
 
   return (
-    <div className="flex flex-col items-start gap-2" aria-busy={isSaving}>
-      <span
-        className={
-          isActive
-            ? "inline-flex rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-800"
-            : "inline-flex rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground"
-        }
-        aria-live="polite"
-      >
-        {isActive ? t("active") : t("inactive")}
-      </span>
+    <div
+      className={showStatusBadge ? "flex flex-col items-start gap-2" : "contents"}
+      aria-busy={isSaving}
+    >
+      {showStatusBadge ? (
+        <span
+          className={
+            isActive
+              ? "inline-flex rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-800"
+              : "inline-flex rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground"
+          }
+          aria-live="polite"
+        >
+          {isActive ? t("active") : t("inactive")}
+        </span>
+      ) : null}
 
       {canManage && (
         <Button

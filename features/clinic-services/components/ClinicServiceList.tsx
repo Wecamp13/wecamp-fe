@@ -184,13 +184,16 @@ export function ClinicServiceList({ clinicId }: { clinicId: string }) {
                   {t("minutes", { count: service.duration_minutes })}
                 </td>
                 <td className="px-6 py-5">
-                  <ClinicServiceStatusControl
-                    clinicId={clinicId}
-                    serviceId={service.id}
-                    serviceName={service.name}
-                    initialIsActive={service.is_active}
-                    canManage={canManageServices}
-                  />
+                  <span
+                    className={
+                      service.is_active
+                        ? "inline-flex rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-800"
+                        : "inline-flex rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground"
+                    }
+                    aria-live="polite"
+                  >
+                    {service.is_active ? t("active") : t("inactive")}
+                  </span>
                 </td>
                 <td className="px-6 py-5">
                   <div className="flex flex-wrap items-center justify-end gap-3">
@@ -200,6 +203,14 @@ export function ClinicServiceList({ clinicId }: { clinicId: string }) {
                     >
                       {t("details")}
                     </Link>
+                    <ClinicServiceStatusControl
+                      clinicId={clinicId}
+                      serviceId={service.id}
+                      serviceName={service.name}
+                      initialIsActive={service.is_active}
+                      canManage={canManageServices}
+                      showStatusBadge={false}
+                    />
                     <EditClinicServiceForm
                       clinicId={clinicId}
                       service={service}
