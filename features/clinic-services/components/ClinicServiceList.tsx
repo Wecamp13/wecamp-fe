@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useClinicServices } from "../hooks/use-clinic-services";
 import { formatClinicServicePrice } from "../utils/format-clinic-service-price";
-import { ClinicServiceStatusControl } from "@/features/clinics/components/ClinicServiceStatusControl";
+import { ClinicServiceStatusControl } from "./ClinicServiceStatusControl";
 import { DeleteClinicServiceModal } from "./DeleteClinicServiceModal";
 import { EditClinicServiceForm } from "./EditClinicServiceForm";
 

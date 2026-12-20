@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { updateClinicServiceStatus } from "../api/clinic-services.api";
+import { updateClinicServiceStatus } from "../api/clinic-services-api";
 import { clinicServiceKeys } from "@/features/clinic-services/hooks/use-clinic-services";
 
 export function useUpdateClinicServiceStatus(

@@ -14,7 +14,7 @@ import en from "@/messages/en.json";
 import { ApiError } from "@/lib/errors";
 import { ClinicServiceStatusControl } from "./ClinicServiceStatusControl";
 import { clinicServiceKeys } from "@/features/clinic-services/hooks/use-clinic-services";
-import type { ApiResponse, ClinicService } from "../types/clinic-service.types";
+import type { ApiResponse, ClinicServiceDetails as ClinicService } from "../api/clinic-services-api";
 
 describe("ClinicServiceStatusControl", () => {
   const clinicId = "f3a8c1d2-6e47-4b91-9c05-8d2e7a4b6f10";
