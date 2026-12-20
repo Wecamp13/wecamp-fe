@@ -207,7 +207,7 @@ export function ClinicServiceList({ clinicId }: { clinicId: string }) {
                       clinicId={clinicId}
                       serviceId={service.id}
                       serviceName={service.name}
-                      initialIsActive={service.is_active}
+                      isActive={service.is_active}
                       canManage={canManageServices}
                       showStatusBadge={false}
                     />

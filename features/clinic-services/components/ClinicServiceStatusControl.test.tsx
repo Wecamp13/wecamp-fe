@@ -1,4 +1,8 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  QueryClient,
+  QueryClientProvider,
+  useQuery,
+} from "@tanstack/react-query";
 import {
   cleanup,
   fireEvent,
@@ -14,7 +18,11 @@ import en from "@/messages/en.json";
 import { ApiError } from "@/lib/errors";
 import { ClinicServiceStatusControl } from "./ClinicServiceStatusControl";
 import { clinicServiceKeys } from "@/features/clinic-services/hooks/use-clinic-services";
-import type { ApiResponse, ClinicServiceDetails as ClinicService } from "../api/clinic-services-api";
+import type {
+  ApiResponse,
+  ClinicServiceDetails as ClinicService,
+  ClinicServicesPage,
+} from "../api/clinic-services-api";
 
 describe("ClinicServiceStatusControl", () => {
   const clinicId = "f3a8c1d2-6e47-4b91-9c05-8d2e7a4b6f10";
@@ -50,22 +58,51 @@ describe("ClinicServiceStatusControl", () => {
         mutations: { retry: false },
       },
     });
+    const listQueryKey = clinicServiceKeys.list(clinicId, 1, 10);
+    queryClient.setQueryData<ClinicServicesPage>(listQueryKey, {
+      items: [service(isActive)],
+      meta: { page: 1, limit: 10, total: 1, total_pages: 1 },
+    });
 
-    render(
+    const renderTree = (status: boolean) => (
       <NextIntlClientProvider locale="en" messages={en}>
         <QueryClientProvider client={queryClient}>
-          <ClinicServiceStatusControl
-            clinicId={clinicId}
-            serviceId={serviceId}
-            serviceName="Wellness check"
-            initialIsActive={isActive}
+          <StatusControlFromQuery
+            queryKey={listQueryKey}
+            fallbackIsActive={status}
             canManage={canManage}
           />
         </QueryClientProvider>
-      </NextIntlClientProvider>,
+      </NextIntlClientProvider>
     );
-
+    render(renderTree(isActive));
     return queryClient;
+  }
+
+  function StatusControlFromQuery({
+    queryKey,
+    fallbackIsActive,
+    canManage,
+  }: {
+    queryKey: ReturnType<typeof clinicServiceKeys.list>;
+    fallbackIsActive: boolean;
+    canManage: boolean;
+  }) {
+    const { data } = useQuery<ClinicServicesPage>({
+      queryKey,
+      queryFn: () => new Promise<ClinicServicesPage>(() => {}),
+      staleTime: Infinity,
+    });
+
+    return (
+      <ClinicServiceStatusControl
+        clinicId={clinicId}
+        serviceId={serviceId}
+        serviceName="Wellness check"
+        isActive={data?.items[0]?.is_active ?? fallbackIsActive}
+        canManage={canManage}
+      />
+    );
   }
 
   function succeedWith(isActive: boolean) {
@@ -118,6 +155,21 @@ describe("ClinicServiceStatusControl", () => {
     expect(
       queryClient.getQueryState(listQueryKey)?.isInvalidated,
     ).toBe(true);
+  });
+
+  it("syncs the action with status changes received from the query data", async () => {
+    const queryClient = renderControl();
+    queryClient.setQueryData<ClinicServicesPage>(
+      clinicServiceKeys.list(clinicId, 1, 10),
+      {
+        items: [service(false)],
+        meta: { page: 1, limit: 10, total: 1, total_pages: 1 },
+      },
+    );
+
+    expect(
+      await screen.findByRole("button", { name: "Activate Wellness check" }),
+    ).toBeTruthy();
   });
 
   it("updates the status without waiting for list refetching", async () => {

@@ -20,7 +20,7 @@ interface ClinicServiceStatusControlProps {
   clinicId: string;
   serviceId: string;
   serviceName: string;
-  initialIsActive: boolean;
+  isActive: boolean;
   canManage: boolean;
   onStatusChange?: (isActive: boolean) => void;
   showStatusBadge?: boolean;
@@ -30,13 +30,12 @@ export function ClinicServiceStatusControl({
   clinicId,
   serviceId,
   serviceName,
-  initialIsActive,
+  isActive,
   canManage,
   onStatusChange,
   showStatusBadge = true,
 }: ClinicServiceStatusControlProps) {
   const t = useTranslations("clinicServices.statusControl");
-  const [isActive, setIsActive] = useState(initialIsActive);
   const mutation = useUpdateClinicServiceStatus(clinicId, serviceId);
   const isSaving = mutation.isPending;
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
@@ -47,7 +46,6 @@ export function ClinicServiceStatusControl({
 
     try {
       const service = await mutation.mutateAsync(nextIsActive);
-      setIsActive(service.is_active);
       onStatusChange?.(service.is_active);
     } catch {
       // Keep the last confirmed state until the API accepts the change.
