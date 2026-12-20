@@ -28,7 +28,6 @@ export interface UpdateClinicServiceRequest {
   description?: string | null;
   price?: number;
   duration_minutes?: number;
-  is_active?: boolean;
 }
 
 export interface ClinicServicesPage {
@@ -41,7 +40,7 @@ export interface ClinicServicesPage {
   };
 }
 
-interface ApiResponse<T> {
+export interface ApiResponse<T> {
   code: number;
   message: string;
   data: T;
@@ -102,5 +101,25 @@ export async function fetchClinicServiceDetails(
     `/api/clinics/${encodeURIComponent(clinicId)}/services/${encodeURIComponent(serviceId)}`,
   );
 
+  return data.data;
+}
+
+
+export interface UpdateClinicServiceStatusInput {
+  clinicId: string;
+  serviceId: string;
+  isActive: boolean;
+}
+
+/** Updates a service's availability; the backend enforces clinic ownership. */
+export async function updateClinicServiceStatus({
+  clinicId,
+  serviceId,
+  isActive,
+}: UpdateClinicServiceStatusInput): Promise<ClinicServiceDetails> {
+  const { data } = await axiosClient.patch<ApiResponse<ClinicServiceDetails>>(
+    `/api/clinics/${encodeURIComponent(clinicId)}/services/${encodeURIComponent(serviceId)}/status`,
+    { is_active: isActive },
+  );
   return data.data;
 }

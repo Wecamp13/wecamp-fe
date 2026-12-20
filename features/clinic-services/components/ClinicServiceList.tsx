@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useClinicServices } from "../hooks/use-clinic-services";
 import { formatClinicServicePrice } from "../utils/format-clinic-service-price";
+import { ClinicServiceStatusControl } from "./ClinicServiceStatusControl";
 import { DeleteClinicServiceModal } from "./DeleteClinicServiceModal";
 import { EditClinicServiceForm } from "./EditClinicServiceForm";
 
@@ -183,12 +184,15 @@ export function ClinicServiceList({ clinicId }: { clinicId: string }) {
                   {t("minutes", { count: service.duration_minutes })}
                 </td>
                 <td className="px-6 py-5">
-                  <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-emerald-100 px-3 py-1 text-sm font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                    <span
-                      aria-hidden="true"
-                      className="h-2 w-2 rounded-full bg-emerald-700 dark:bg-emerald-300"
-                    />
-                    {t("active")}
+                  <span
+                    className={
+                      service.is_active
+                        ? "inline-flex rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-800"
+                        : "inline-flex rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground"
+                    }
+                    aria-live="polite"
+                  >
+                    {service.is_active ? t("active") : t("inactive")}
                   </span>
                 </td>
                 <td className="px-6 py-5">
@@ -199,6 +203,14 @@ export function ClinicServiceList({ clinicId }: { clinicId: string }) {
                     >
                       {t("details")}
                     </Link>
+                    <ClinicServiceStatusControl
+                      clinicId={clinicId}
+                      serviceId={service.id}
+                      serviceName={service.name}
+                      isActive={service.is_active}
+                      canManage={canManageServices}
+                      showStatusBadge={false}
+                    />
                     <EditClinicServiceForm
                       clinicId={clinicId}
                       service={service}

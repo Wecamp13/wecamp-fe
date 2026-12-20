@@ -1,6 +1,13 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
+import Cookies from "js-cookie";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import messages from "@/messages/vi.json";
 import { ApiError } from "@/lib/errors";
@@ -64,6 +71,7 @@ describe("ClinicServiceList", () => {
 
   afterEach(() => {
     cleanup();
+    Cookies.remove("accessToken");
   });
 
   it("renders service details, VND prices, and durations while omitting null descriptions", async () => {
@@ -95,6 +103,32 @@ describe("ClinicServiceList", () => {
     );
     expect(screen.queryByText("null")).not.toBeInTheDocument();
     expect(fetchClinicServicesMock).toHaveBeenCalledWith(clinicId, 1, 10);
+  });
+
+  it("places the status control in Actions and keeps the badge in Status", async () => {
+    const payload = btoa(JSON.stringify({ roles: ["ADMIN"] }));
+    Cookies.set("accessToken", `header.${payload}.signature`);
+    fetchClinicServicesMock.mockResolvedValue({
+      items: services,
+      meta: { page: 1, limit: 10, total: 2, total_pages: 1 },
+    });
+
+    renderServiceList();
+
+    await screen.findByText("Khám tổng quát");
+    const row = screen.getAllByRole("row")[1];
+    const cells = within(row).getAllByRole("cell");
+
+    expect(within(cells[3]).getByText(messages.clinicServices.active)).toBeInTheDocument();
+    expect(within(cells[3]).queryByRole("button")).not.toBeInTheDocument();
+    expect(
+      within(cells[4]).getByRole("button", {
+        name: messages.clinicServices.statusControl.deactivateService.replace(
+          "{name}",
+          services[0].name,
+        ),
+      }),
+    ).toBeInTheDocument();
   });
 
   it("loads another page and provides previous/next controls", async () => {

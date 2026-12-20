@@ -61,7 +61,6 @@ export function EditClinicServiceForm({
   const [durationMinutes, setDurationMinutes] = useState(
     String(service.duration_minutes),
   );
-  const [isActive, setIsActive] = useState(service.is_active);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const submitLock = useRef(false);
@@ -130,10 +129,6 @@ export function EditClinicServiceForm({
     if (parsedDuration !== service.duration_minutes) {
       request.duration_minutes = parsedDuration;
     }
-    if (isActive !== service.is_active) {
-      request.is_active = isActive;
-    }
-
     if (Object.keys(request).length === 0) {
       setSubmitError(t("noChanges"));
       return;
@@ -165,7 +160,6 @@ export function EditClinicServiceForm({
       setDescription(service.description ?? "");
       setPrice(String(service.price));
       setDurationMinutes(String(service.duration_minutes));
-      setIsActive(service.is_active);
     }
   }
 
@@ -304,16 +298,6 @@ export function EditClinicServiceForm({
                 ) : null}
               </div>
             </div>
-
-            <label className="flex items-center gap-3 text-sm text-[#291F2B] dark:text-foreground">
-              <input
-                type="checkbox"
-                checked={isActive}
-                onChange={(event) => setIsActive(event.target.checked)}
-                className="size-4 accent-[#853653]"
-              />
-              {t("isActive")}
-            </label>
 
             {submitError ? (
               <p role="alert" className="text-sm text-destructive">
