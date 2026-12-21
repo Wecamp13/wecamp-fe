@@ -10,6 +10,7 @@ import {
   Home,
   LayoutDashboard,
   LogOut,
+  PawPrint,
   Settings,
   Settings2,
   Star,
@@ -48,6 +49,7 @@ import { useTranslations } from "next-intl";
 import type { LucideIcon } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
+import { useProfileIdentity } from "@/features/profile/hooks/use-profile-identity";
 import useAuth from "@/features/auth/hooks/use-auth";
 import { AuthService } from "@/api/auth-service";
 
@@ -229,6 +231,10 @@ export function AppSidebar({ user = defaultUser }: AppSidebarProps) {
   const { isMobile, setOpenMobile } = useSidebar();
   const t = useTranslations("index");
 
+  const pets = useTranslations("pets.admin");
+  const profile = useProfileIdentity();
+  const showPets = profile.isSuccess && profile.data.roles.includes("ADMIN");
+
   const { useAuthLogout } = useAuth();
   const { mutate: logout, isPending: isLoggingOut } = useAuthLogout();
 
@@ -301,6 +307,19 @@ export function AppSidebar({ user = defaultUser }: AppSidebarProps) {
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
+              {showPets && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    tooltip={pets("title")}
+                    render={<Link href="/admin/pets" />}
+                    isActive={pathname === "/admin/pets" || pathname.startsWith("/admin/pets/")}
+                    onClick={handleNavigate}
+                  >
+                    <PawPrint />
+                    <span>{pets("title")}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
               {navMain.map((item) => {
                 if (item.items) {
                   return <NavCollapsibleItem key={item.href} item={item} />;

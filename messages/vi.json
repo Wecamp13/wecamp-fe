@@ -1,5 +1,29 @@
 {
   "pets": {
+    "admin": {
+      "title": "Quản lý thú cưng",
+      "description": "Chọn tên chủ nuôi để chỉ xem thú cưng của người đó.",
+      "loading": "Đang tải danh sách thú cưng…",
+      "empty": "Chưa có thú cưng nào được đăng ký.",
+      "none": "Không tìm thấy thú cưng phù hợp với bộ lọc.",
+      "forbidden": "Chỉ quản trị viên mới có quyền truy cập trang này.",
+      "invalid": "Vui lòng kiểm tra từ khóa và bộ lọc.",
+      "error": "Không thể tải danh sách thú cưng.",
+      "total": "{count, number} thú cưng",
+      "owner": "Chủ nuôi",
+      "otherSpecies": "Tên loài khác (không bắt buộc)",
+      "filterOwner": "Lọc theo chủ nuôi {name}",
+      "removeOwner": "Bỏ lọc theo chủ nuôi",
+      "search": "Tìm kiếm",
+      "hint": "Tên thú cưng, tên chủ, email hoặc số điện thoại",
+      "clear": "Đặt lại bộ lọc",
+      "all": "Tất cả",
+      "sort": "Sắp xếp theo",
+      "created": "Ngày tạo",
+      "order": "Thứ tự",
+      "asc": "Tăng dần",
+      "desc": "Giảm dần"
+    },
     "edit": {
       "action": "Chỉnh sửa hồ sơ",
       "title": "Chỉnh sửa hồ sơ {name}",

@@ -1,5 +1,29 @@
 {
   "pets": {
+    "admin": {
+      "title": "Pet Management",
+      "description": "Select an owner’s name to see only their pets.",
+      "loading": "Loading pets…",
+      "empty": "No pets have been registered yet.",
+      "none": "No pets match the current filters.",
+      "forbidden": "Only administrators can access this page.",
+      "invalid": "Check your search and filters.",
+      "error": "Could not load the pet list.",
+      "total": "{count, plural, one {# pet} other {# pets}}",
+      "owner": "Owner",
+      "otherSpecies": "Other species name (optional)",
+      "filterOwner": "Filter by owner {name}",
+      "removeOwner": "Remove owner filter",
+      "search": "Search",
+      "hint": "Pet name, owner name, email or phone",
+      "clear": "Reset filters",
+      "all": "All",
+      "sort": "Sort by",
+      "created": "Date added",
+      "order": "Order",
+      "asc": "Ascending",
+      "desc": "Descending"
+    },
     "edit": {
       "action": "Edit profile",
       "title": "Edit profile for {name}",
