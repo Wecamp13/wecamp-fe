@@ -81,10 +81,7 @@ function buildUpdatePayload(
     .map((role) => role.id)
     .sort()
     .join("\u0000");
-  const nextRoleIds = (data.role_ids ?? [])
-    .slice()
-    .sort()
-    .join("\u0000");
+  const nextRoleIds = (data.role_ids ?? []).slice().sort().join("\u0000");
 
   if (nextRoleIds !== originalRoleIds) {
     payload.role_ids = data.role_ids ?? [];
@@ -197,11 +194,6 @@ export default function UpdateUserForm({ user }: UpdateUserFormProps) {
           setAvatarPreview(user.avatar_url);
           setValue("avatar_url", user.avatar_url ?? undefined);
           event.target.value = "";
-          toast.add({
-            type: "error",
-            description: t("update.fields.avatar_url.upload_error"),
-            priority: "high",
-          });
         },
       }
     );
@@ -229,13 +221,6 @@ export default function UpdateUserForm({ user }: UpdateUserFormProps) {
             priority: "high",
           });
           router.push("/admin/users");
-        },
-        onError: () => {
-          toast.add({
-            type: "error",
-            description: t("update.submit_error"),
-            priority: "high",
-          });
         },
       }
     );
@@ -296,8 +281,7 @@ export default function UpdateUserForm({ user }: UpdateUserFormProps) {
                   className="pr-11"
                   disabled={isBusy}
                   {...register("password", {
-                    setValueAs: (value) =>
-                      value === "" ? undefined : value,
+                    setValueAs: (value) => (value === "" ? undefined : value),
                   })}
                 />
                 <button
