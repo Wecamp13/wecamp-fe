@@ -61,13 +61,6 @@ export default function ChangePasswordForm() {
         reset();
         router.push("/profile");
       },
-      onError: () => {
-        toast.add({
-          type: "error",
-          description: t("change_password_error"),
-          priority: "high",
-        });
-      },
     });
   }
 

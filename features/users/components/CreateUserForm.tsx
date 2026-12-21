@@ -157,17 +157,6 @@ export default function CreateUserForm({
             priority: "high",
           });
         },
-        onError: () => {
-          setIsUploadingAvatar(false);
-          setAvatarPreview(null);
-          setValue("avatar_url", undefined);
-          event.target.value = "";
-          toast.add({
-            type: "error",
-            description: t("create.fields.avatar_url.upload_error"),
-            priority: "high",
-          });
-        },
       }
     );
   }
@@ -198,13 +187,6 @@ export default function CreateUserForm({
         } else {
           router.push("/admin/users");
         }
-      },
-      onError: () => {
-        toast.add({
-          type: "error",
-          description: t("create.error"),
-          priority: "high",
-        });
       },
     });
   };
