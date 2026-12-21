@@ -2,7 +2,10 @@ import { useFormatter, useTranslations } from "next-intl";
 import type { PetListItem } from "../types/pet.types";
 import { knownSpecies, petAge } from "../utils/pet-format";
 
-export function usePetSummary(pet: PetListItem, today: Date) {
+export function usePetSummary(
+  pet: Pick<PetListItem, "species" | "breed" | "date_of_birth" | "weight">,
+  today: Date,
+) {
   const t = useTranslations("pets");
   const format = useFormatter();
   const known = knownSpecies(pet.species);

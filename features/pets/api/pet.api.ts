@@ -1,16 +1,27 @@
 import type { UpdatePetPayload } from "../schemas/update-pet.schema";
 import axiosClient from "@/api/axios-client";
 import type { CreatePetPayload } from "../schemas/create-pet.schema";
-import { createdPetSchema, petListSchema } from "../schemas/pet-list.schema";
+import { adminPetListSchema, createdPetSchema, petListSchema } from "../schemas/pet-list.schema";
 import { deletePetSchema, petDetailsSchema, petIdSchema } from "../schemas/pet.schema";
-import type { PetDetails, PetListParams, PetListResponse } from "../types/pet.types";
+import type { AdminPetListParams, AdminPetListResponse, PetDetails, PetListParams, PetListResponse } from "../types/pet.types";
+
+async function fetchPetList(params: PetListParams, signal: AbortSignal): Promise<unknown> {
+  const { data } = await axiosClient.get<unknown>("/api/pets", { params, signal });
+  return data;
+}
+
+export async function getAdminPets(
+  params: AdminPetListParams,
+  signal: AbortSignal,
+): Promise<AdminPetListResponse["data"]> {
+  return adminPetListSchema.parse(await fetchPetList(params, signal)).data;
+}
 
 export async function getMyPets(
   params: PetListParams,
   signal: AbortSignal,
 ): Promise<PetListResponse["data"]> {
-  const { data } = await axiosClient.get<unknown>("/api/pets", { params, signal });
-  return petListSchema.parse(data).data;
+  return petListSchema.parse(await fetchPetList(params, signal)).data;
 }
 
 export async function getPetById(id: string, signal: AbortSignal): Promise<PetDetails> {
