@@ -445,7 +445,25 @@
       "notFound": "Không tìm thấy phòng khám này.",
       "notFoundHint": "Phòng khám có thể không tồn tại, đã ngừng hoạt động, hoặc đường dẫn không đúng.",
       "loadError": "Không thể tải thông tin phòng khám. Vui lòng thử lại.",
-      "retry": "Thử lại"
+      "retry": "Thử lại",
+      "services": {
+        "heading": "Dịch vụ",
+        "loading": "Đang tải dịch vụ phòng khám…",
+        "listLabel": "Dịch vụ phòng khám",
+        "price": "Giá",
+        "duration": "Thời lượng",
+        "minutes": "{count} phút",
+        "empty": "Phòng khám này hiện chưa có dịch vụ.",
+        "emptyHint": "Các dịch vụ đang hoạt động sẽ hiện ở đây khi phòng khám công bố.",
+        "loadError": "Không thể tải dịch vụ của phòng khám. Vui lòng thử lại.",
+        "retry": "Thử lại",
+        "pagination": {
+          "label": "Phân trang dịch vụ phòng khám",
+          "previous": "Trang trước",
+          "next": "Trang sau",
+          "position": "Trang {page}/{pages}"
+        }
+      }
     }
   },
   "clinicDetails": {

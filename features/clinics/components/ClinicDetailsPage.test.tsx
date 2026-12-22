@@ -4,10 +4,12 @@ import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import axiosClient from "@/api/axios-client";
+import type { ClinicServicesPage } from "@/features/clinic-services/api/clinic-services-api";
 import { ApiError } from "@/lib/errors";
 import en from "@/messages/en.json";
 import viMessages from "@/messages/vi.json";
 
+import { PUBLIC_CLINIC_SERVICES_PAGE_SIZE } from "../constants/clinic-services";
 import type { Clinic } from "../types/clinic.types";
 import ClinicDetailsPage from "./ClinicDetailsPage";
 
@@ -33,8 +35,49 @@ const clinic: Clinic = {
   updated_at: "2026-01-02T00:00:00.000Z",
 };
 
+const emptyServices: ClinicServicesPage = {
+  items: [],
+  meta: {
+    page: 1,
+    limit: PUBLIC_CLINIC_SERVICES_PAGE_SIZE,
+    total: 0,
+    total_pages: 0,
+  },
+};
+
 function detailResponse(data: Clinic) {
   return { data: { code: 200, message: "Success", data } };
+}
+
+function servicesResponse(data: ClinicServicesPage) {
+  return { data: { code: 200, message: "Success", data } };
+}
+
+function mockClinicApis({
+  clinicResult = clinic,
+  clinicError,
+  services = emptyServices,
+  servicesError,
+}: {
+  clinicResult?: Clinic;
+  clinicError?: unknown;
+  services?: ClinicServicesPage;
+  servicesError?: unknown;
+} = {}) {
+  get.mockImplementation((url) => {
+    if (String(url).includes("/services")) {
+      if (servicesError) {
+        return Promise.reject(servicesError);
+      }
+      return Promise.resolve(servicesResponse(services));
+    }
+
+    if (clinicError) {
+      return Promise.reject(clinicError);
+    }
+
+    return Promise.resolve(detailResponse(clinicResult));
+  });
 }
 
 function show(clinicId = clinic.id, locale: "en" | "vi" = "vi") {
@@ -62,7 +105,7 @@ afterEach(() => {
 
 describe("ClinicDetailsPage", () => {
   it("loads the public clinic with skipAuth and renders real fields", async () => {
-    get.mockResolvedValue(detailResponse(clinic));
+    mockClinicApis();
     show();
 
     expect(
@@ -86,7 +129,41 @@ describe("ClinicDetailsPage", () => {
     expect(screen.queryByText("Khám tổng quát")).not.toBeInTheDocument();
   });
 
-  it("shows a not-found state for an invalid clinic id without requesting the API", () => {
+  it("fetches public services for the route clinic id after the profile loads", async () => {
+    mockClinicApis({
+      services: {
+        items: [
+          {
+            id: "20000000-0000-4000-8000-000000000006",
+            clinic_id: clinic.id,
+            name: "General Check-up",
+            description: "Routine health check and consultation",
+            price: 200_000,
+            duration_minutes: 30,
+            is_active: true,
+          },
+        ],
+        meta: {
+          page: 1,
+          limit: PUBLIC_CLINIC_SERVICES_PAGE_SIZE,
+          total: 1,
+          total_pages: 1,
+        },
+      },
+    });
+    show();
+
+    expect(
+      await screen.findByRole("heading", { name: "General Check-up" }),
+    ).toBeInTheDocument();
+    expect(get).toHaveBeenCalledWith(`/api/clinics/${clinic.id}/services`, {
+      params: { page: 1, limit: PUBLIC_CLINIC_SERVICES_PAGE_SIZE },
+      signal: expect.any(AbortSignal),
+      skipAuth: true,
+    });
+  });
+
+  it("does not request services when the clinic id is invalid", () => {
     show("not-a-clinic");
 
     expect(
@@ -99,7 +176,7 @@ describe("ClinicDetailsPage", () => {
   });
 
   it("shows a not-found state when the clinic is missing", async () => {
-    get.mockRejectedValue(new ApiError("Not found", 404));
+    mockClinicApis({ clinicError: new ApiError("Not found", 404) });
     show(clinic.id, "en");
 
     expect(
@@ -111,23 +188,27 @@ describe("ClinicDetailsPage", () => {
     expect(
       screen.queryByRole("button", { name: "Try again" }),
     ).not.toBeInTheDocument();
+    expect(get).not.toHaveBeenCalledWith(
+      `/api/clinics/${clinic.id}/services`,
+      expect.anything(),
+    );
   });
 
   it("shows an error state and retries the public clinic request", async () => {
-    get.mockRejectedValue(new ApiError("Unavailable", 500));
+    mockClinicApis({ clinicError: new ApiError("Unavailable", 500) });
     show(clinic.id, "en");
 
     expect(
       await screen.findByRole("alert", {}, { timeout: 3000 }),
     ).toHaveTextContent("We couldn’t load this clinic. Please try again.");
 
-    get.mockResolvedValue(detailResponse(clinic));
+    mockClinicApis();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
 
     expect(
       await screen.findByRole("heading", { name: clinic.name }),
     ).toBeInTheDocument();
-    expect(get).toHaveBeenLastCalledWith(`/api/clinics/${clinic.id}`, {
+    expect(get).toHaveBeenCalledWith(`/api/clinics/${clinic.id}`, {
       signal: expect.any(AbortSignal),
       skipAuth: true,
     });
