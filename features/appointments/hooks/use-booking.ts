@@ -1,0 +1,36 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  listClinics,
+  listPets,
+  listServices,
+  requestAppointment,
+} from "../api/appointments";
+
+export function useBooking(userId: string, clinicId: string) {
+  const cache = useQueryClient();
+  const pets = useQuery({
+    queryKey: ["booking-pets", userId],
+    queryFn: ({ signal }) => listPets(signal),
+    gcTime: 0,
+  });
+  const clinics = useQuery({
+    queryKey: ["booking-clinics", userId],
+    queryFn: ({ signal }) => listClinics(signal),
+  });
+  const knownClinic = clinics.data?.some((item) => item.id === clinicId);
+  const services = useQuery({
+    queryKey: ["booking-services", userId, clinicId],
+    queryFn: ({ signal }) => listServices(clinicId, signal),
+    enabled: Boolean(knownClinic),
+    retry: false,
+  });
+  const create = useMutation({
+    mutationFn: requestAppointment,
+    retry: false,
+    onSuccess: (appointment) => {
+      void cache.invalidateQueries({ queryKey: ["appointments"] });
+      cache.setQueryData(["appointments", userId, appointment.id], appointment);
+    },
+  });
+  return { pets, clinics, services, create };
+}
