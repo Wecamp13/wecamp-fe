@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { useAdminDeletePet } from "../../hooks/use-admin-delete-pet";
+import { DeletePetDialog } from "../DeletePetDialog";
 import { useAdminPetDetails } from "../../hooks/use-admin-pet-details";
 import { adminPetListSuffix } from "../../hooks/use-admin-pet-list-state";
 import { usePetSummary } from "../../hooks/use-pet-summary";
@@ -42,7 +45,7 @@ function PetDetailsQuery({ userId, petId, checking }: { userId: string; petId: s
   if (query.isError) {
     return <AdminPetError view="details" error={query.error} retry={() => void query.refetch()} />;
   }
-  return <PetProfile pet={query.data} />;
+  return <PetProfile userId={userId} pet={query.data} />;
 }
 
 const card = "min-w-0 rounded-lg border border-[#8F7D88]/30 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#1c1f26] sm:p-5";
@@ -64,9 +67,14 @@ function InfoGroup({ title, rows }: { title: string; rows: [string, string | nul
   );
 }
 
-function PetProfile({ pet }: { pet: AdminPetProfile }) {
+function PetProfile({ userId, pet }: { userId: string; pet: AdminPetProfile }) {
+  const router = useRouter();
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const deleteTrigger = useRef<HTMLButtonElement>(null);
+  const deletion = useAdminDeletePet(userId);
   const t = useTranslations("pets");
   const format = useFormatter();
+  const suffix = adminPetListSuffix(useSearchParams().toString());
   const summary = usePetSummary(pet, new Date());
   const gender = genders.find((value) => value === pet.gender);
   const birthday = summary.age && pet.date_of_birth
@@ -83,11 +91,20 @@ function PetProfile({ pet }: { pet: AdminPetProfile }) {
         <div className="w-full space-y-2 sm:w-auto">
           <div className="flex flex-wrap gap-2">
             <Button disabled variant="outline" className="min-h-11">{t("edit.action")}</Button>
-            <Button disabled variant="destructive" className="min-h-11">{t("admin.deleteAction")}</Button>
+            <Button ref={deleteTrigger} disabled={deletion.isSuccess} type="button" variant="destructive" className="min-h-11"
+              onClick={() => setConfirmDelete(true)}>
+              {t("admin.deleteAction")}
+            </Button>
           </div>
-          <p className="text-xs text-muted-foreground">{t("admin.actionsPending")}</p>
+          <p className="text-xs text-muted-foreground">{t("admin.editPending")}</p>
         </div>
       </header>
+      <DeletePetDialog name={pet.name} deletion={deletion} admin={{
+        target: confirmDelete ? { id: pet.id, ownerName: pet.owner?.full_name } : null,
+        close: () => setConfirmDelete(false),
+        onDeleted: () => router.replace("/admin/pets" + suffix),
+        returnFocus: () => deleteTrigger.current,
+      }} />
       <div className="grid items-start gap-5 lg:grid-cols-[3fr_2fr]">
         <InfoGroup title={t("admin.petInfo")} rows={[
           [t("details.fields.name"), pet.name],

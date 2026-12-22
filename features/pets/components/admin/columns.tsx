@@ -1,6 +1,7 @@
 import type { ColumnDef } from "@tanstack/react-table";
-import { Eye } from "lucide-react";
+import { Eye, Trash2 } from "lucide-react";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
 import type { tableFeaturesConfig } from "@/components/table/config/table-features";
 import { usePetSummary } from "../../hooks/use-pet-summary";
@@ -15,7 +16,7 @@ function SummaryCell({ pet, field }: { pet: AdminPet; field: "species" | "age" |
   return summary[field] ?? "—";
 }
 
-export function usePetColumns(onOwner: (owner: Owner) => void, suffix: string): ColumnDef<typeof tableFeaturesConfig, AdminPet>[] {
+export function usePetColumns(onOwner: (owner: Owner) => void, suffix: string, onDelete?: (pet: AdminPet, trigger: HTMLButtonElement) => void): ColumnDef<typeof tableFeaturesConfig, AdminPet>[] {
   const t = useTranslations("pets");
   return [
     {
@@ -72,14 +73,27 @@ export function usePetColumns(onOwner: (owner: Owner) => void, suffix: string): 
       id: "view",
       header: t("details.view"),
       cell: ({ row: { original: pet } }) => (
-        <Link
-          href={`/admin/pets/${pet.id}${suffix}`}
-          prefetch={false}
-          aria-label={t("details.view_named", { name: pet.name })}
-          className="inline-flex size-11 items-center justify-center rounded-lg text-[#853653] hover:bg-[#F7E6EB] dark:text-[#F7E6EB] dark:hover:bg-white/10"
-        >
-          <Eye aria-hidden className="size-5" />
-        </Link>
+        <div className="flex items-center gap-1">
+          <Link
+            href={`/admin/pets/${pet.id}${suffix}`}
+            prefetch={false}
+            aria-label={t("details.view_named", { name: pet.name })}
+            className="inline-flex size-11 items-center justify-center rounded-lg text-[#853653] hover:bg-[#F7E6EB] dark:text-[#F7E6EB] dark:hover:bg-white/10"
+          >
+            <Eye aria-hidden className="size-5" />
+          </Link>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            disabled={!onDelete}
+            onClick={(event) => onDelete?.(pet, event.currentTarget)}
+            aria-label={t("delete.trigger", { name: pet.name })}
+            className="size-11 text-destructive hover:bg-destructive/10 hover:text-destructive"
+          >
+            <Trash2 aria-hidden className="size-5" />
+          </Button>
+        </div>
       ),
     },
   ];
