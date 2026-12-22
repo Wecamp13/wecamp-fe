@@ -8,7 +8,7 @@
       "ownerEmail": "Email",
       "ownerPhone": "Số điện thoại",
       "deleteAction": "Xóa hồ sơ",
-      "actionsPending": "Chức năng chỉnh sửa và xóa sẽ được bổ sung sau.",
+      "deletePending": "Chức năng xóa sẽ được bổ sung sau.",
       "detailsError": "Không thể tải hồ sơ thú cưng.",
       "detailsMissing": "Hồ sơ thú cưng không tồn tại hoặc đã bị xóa.",
       "searchUnavailable": "Không thể khôi phục từ khóa trước đó trong tab này.",

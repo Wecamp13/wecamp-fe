@@ -3,14 +3,19 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { uploadPetAvatar } from "@/features/media/api/media.api";
 import { ApiError } from "@/lib/errors";
 import { updatePet } from "../api/pet.api";
+import type { AdminPetProfile } from "../schemas/pet.schema";
 import type { UpdatePetPayload } from "../schemas/update-pet.schema";
 
 export function useUpdatePet(userId: string, petId: string) {
+  return usePetUpdateMutation(petId, ["pets", "detail", userId, petId], ["pets", "mine", userId]);
+}
+
+export type PetUpdate = ReturnType<typeof usePetUpdateMutation>;
+
+export function usePetUpdateMutation(petId: string, detail: string[], list: string[], preserveOwner = false) {
   const client = useQueryClient();
   const [uploading, setUploading] = useState(false);
   const uploaded = useRef<{ file: File; id: string } | null>(null);
-  const detail = ["pets", "detail", userId, petId];
-  const list = ["pets", "mine", userId];
 
   const mutation = useMutation({
     retry: false,
@@ -31,7 +36,12 @@ export function useUpdatePet(userId: string, petId: string) {
     },
     onSuccess: async (pet) => {
       await client.cancelQueries({ queryKey: detail, exact: true });
-      client.setQueryData(detail, pet);
+      // PATCH only returns pet fields. Keep the owner from the admin detail request.
+      if (preserveOwner) {
+        client.setQueryData<AdminPetProfile>(detail, (previous) => ({ ...previous, ...pet }));
+      } else {
+        client.setQueryData(detail, pet);
+      }
       void client.invalidateQueries({ queryKey: list });
       uploaded.current = null;
     },

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { avatarError, imageTypes } from "../schemas/create-pet.schema";
 
 export function PetAvatarUpload({ name, file, onChange, error, original, removed, onRemove }: {
-  original?: PetDetails;
+  original?: Pick<PetDetails, "id" | "name" | "avatar_url">;
   removed?: boolean;
   onRemove?: () => void;
   name: string;

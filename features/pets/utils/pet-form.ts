@@ -2,7 +2,7 @@ import { genders, type PetFormValues } from "../schemas/create-pet.schema";
 import type { PetDetails } from "../types/pet.types";
 import { knownSpecies } from "./pet-format";
 
-export function petFormValues(pet: PetDetails): PetFormValues {
+export function petFormValues(pet: Omit<PetDetails, "owner">): PetFormValues {
   const species = knownSpecies(pet.species);
   return {
     name: pet.name,

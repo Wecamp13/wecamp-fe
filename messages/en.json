@@ -8,7 +8,7 @@
       "ownerEmail": "Email",
       "ownerPhone": "Phone",
       "deleteAction": "Delete profile",
-      "actionsPending": "Editing and deletion will be available later.",
+      "deletePending": "Deletion will be available later.",
       "detailsError": "Could not load the pet profile.",
       "detailsMissing": "This pet profile does not exist or has been deleted.",
       "searchUnavailable": "The previous search is unavailable in this tab.",
