@@ -2,7 +2,7 @@ import type { UpdatePetPayload } from "../schemas/update-pet.schema";
 import axiosClient from "@/api/axios-client";
 import type { CreatePetPayload } from "../schemas/create-pet.schema";
 import { adminPetListSchema, createdPetSchema, petListSchema } from "../schemas/pet-list.schema";
-import { deletePetSchema, petDetailsSchema, petIdSchema } from "../schemas/pet.schema";
+import { adminPetDetailsSchema, deletePetSchema, petDetailsSchema, petIdSchema, type AdminPetProfile } from "../schemas/pet.schema";
 import type { AdminPetListParams, AdminPetListResponse, PetDetails, PetListParams, PetListResponse } from "../types/pet.types";
 
 async function fetchPetList(params: PetListParams, signal: AbortSignal): Promise<unknown> {
@@ -24,10 +24,20 @@ export async function getMyPets(
   return petListSchema.parse(await fetchPetList(params, signal)).data;
 }
 
-export async function getPetById(id: string, signal: AbortSignal): Promise<PetDetails> {
+export function getPetById(id: string, signal: AbortSignal): Promise<PetDetails> {
+  return fetchPetById(id, signal, petDetailsSchema);
+}
+
+export function getAdminPetById(id: string, signal: AbortSignal): Promise<AdminPetProfile> {
+  return fetchPetById(id, signal, adminPetDetailsSchema);
+}
+
+async function fetchPetById<T extends { id: string }>(
+  id: string, signal: AbortSignal, schema: { parse: (data: unknown) => { data: T } },
+): Promise<T> {
   const petId = petIdSchema.parse(id).toLowerCase();
   const { data } = await axiosClient.get<unknown>(`/api/pets/${petId}`, { signal });
-  const response = petDetailsSchema.parse(data);
+  const response = schema.parse(data);
   if (response.data.id.toLowerCase() !== petId) {
     throw new Error("Unexpected pet ID in response");
   }
