@@ -431,6 +431,21 @@
       "position": "Page {page}/{pages}",
       "previous": "Previous page",
       "next": "Next page"
+    },
+    "details": {
+      "back": "Back to clinic list",
+      "loading": "Loading clinic details…",
+      "about": "About this clinic",
+      "contact": "Contact",
+      "phone": "Phone",
+      "email": "Email",
+      "address": "Address",
+      "city": "City",
+      "invalid": "This clinic link is invalid.",
+      "notFound": "This clinic is not available.",
+      "notFoundHint": "It may not exist, may no longer be active, or the link may be invalid.",
+      "loadError": "We couldn’t load this clinic. Please try again.",
+      "retry": "Try again"
     }
   },
   "clinicDetails": {

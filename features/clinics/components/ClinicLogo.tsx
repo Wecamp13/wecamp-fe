@@ -5,16 +5,32 @@ import { Stethoscope } from "lucide-react";
 
 import type { Clinic } from "../types/clinic.types";
 
+const sizes = {
+  md: {
+    box: "size-16 sm:size-20",
+    icon: "size-7 sm:size-8",
+  },
+  lg: {
+    box: "size-24 sm:size-32",
+    icon: "size-10 sm:size-12",
+  },
+} as const;
+
 export function ClinicLogo({
   clinic,
+  size = "md",
 }: {
   clinic: Pick<Clinic, "name" | "logo_url">;
+  size?: keyof typeof sizes;
 }) {
   const [failed, setFailed] = useState(false);
   const showImage = Boolean(clinic.logo_url) && !failed;
+  const { box, icon } = sizes[size];
 
   return (
-    <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-muted sm:size-20">
+    <div
+      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-muted ${box}`}
+    >
       {showImage ? (
         // Clinic logos can come from hosts outside the Next.js image allowlist.
         // eslint-disable-next-line @next/next/no-img-element
@@ -27,7 +43,7 @@ export function ClinicLogo({
       ) : (
         <Stethoscope
           aria-hidden
-          className="size-7 text-muted-foreground/50 sm:size-8"
+          className={`text-muted-foreground/50 ${icon}`}
         />
       )}
     </div>

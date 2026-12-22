@@ -431,6 +431,21 @@
       "position": "Trang {page}/{pages}",
       "previous": "Trang trước",
       "next": "Trang sau"
+    },
+    "details": {
+      "back": "Quay lại danh sách phòng khám",
+      "loading": "Đang tải thông tin phòng khám…",
+      "about": "Giới thiệu",
+      "contact": "Liên hệ",
+      "phone": "Điện thoại",
+      "email": "Email",
+      "address": "Địa chỉ",
+      "city": "Thành phố",
+      "invalid": "Đường dẫn phòng khám không hợp lệ.",
+      "notFound": "Không tìm thấy phòng khám này.",
+      "notFoundHint": "Phòng khám có thể không tồn tại, đã ngừng hoạt động, hoặc đường dẫn không đúng.",
+      "loadError": "Không thể tải thông tin phòng khám. Vui lòng thử lại.",
+      "retry": "Thử lại"
     }
   },
   "clinicDetails": {
