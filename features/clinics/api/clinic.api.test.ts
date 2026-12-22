@@ -1,9 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { getClinicById, getClinics } from "./clinic.api";
+import {
+  getClinicById,
+  getClinics,
+  getPublicClinicServices,
+} from "./clinic.api";
 import type {
   Clinic,
   ClinicListData,
   ClinicListParams,
+  ClinicServiceListData,
 } from "../types/clinic.types";
 
 const { getMock } = vi.hoisted(() => ({
@@ -119,6 +124,72 @@ describe("getClinicById", () => {
     expect(getMock).toHaveBeenCalledWith(
       `/api/clinics/${encodeURIComponent(encodedSourceId)}`,
       {
+        signal: undefined,
+        skipAuth: true,
+      },
+    );
+  });
+});
+
+describe("getPublicClinicServices", () => {
+  beforeEach(() => {
+    getMock.mockReset();
+  });
+
+  it("requests clinic services with skipAuth and returns the unwrapped page", async () => {
+    const services: ClinicServiceListData = {
+      items: [
+        {
+          id: "20000000-0000-4000-8000-000000000006",
+          clinic_id: clinic.id,
+          name: "General Check-up",
+          description: "Routine health check and consultation",
+          price: 200_000,
+          duration_minutes: 30,
+          is_active: true,
+        },
+      ],
+      meta: { page: 1, limit: 10, total: 1, total_pages: 1 },
+    };
+    const signal = new AbortController().signal;
+    getMock.mockResolvedValue({
+      data: { code: 200, message: "Success", data: services },
+    });
+
+    await expect(
+      getPublicClinicServices(
+        clinic.id,
+        { page: 1, limit: 10 },
+        { signal },
+      ),
+    ).resolves.toEqual(services);
+    expect(getMock).toHaveBeenCalledWith(
+      `/api/clinics/${clinic.id}/services`,
+      {
+        params: { page: 1, limit: 10 },
+        signal,
+        skipAuth: true,
+      },
+    );
+  });
+
+  it("encodes the clinic id on the public services request", async () => {
+    const encodedSourceId = "clinic/id";
+    const empty: ClinicServiceListData = {
+      items: [],
+      meta: { page: 1, limit: 10, total: 0, total_pages: 0 },
+    };
+    getMock.mockResolvedValue({
+      data: { code: 200, message: "Success", data: empty },
+    });
+
+    await expect(
+      getPublicClinicServices(encodedSourceId, { page: 2, limit: 10 }),
+    ).resolves.toEqual(empty);
+    expect(getMock).toHaveBeenCalledWith(
+      `/api/clinics/${encodeURIComponent(encodedSourceId)}/services`,
+      {
+        params: { page: 2, limit: 10 },
         signal: undefined,
         skipAuth: true,
       },

@@ -6,6 +6,9 @@ import type {
   ClinicListParams,
   ClinicListResponse,
   ClinicReadOptions,
+  ClinicServiceListData,
+  ClinicServiceListParams,
+  ClinicServiceListResponse,
 } from "../types/clinic.types";
 
 function toReadConfig(options?: ClinicReadOptions) {
@@ -36,6 +39,24 @@ export async function getClinicById(
   const { data } = await axiosClient.get<ClinicDetailResponse>(
     `/api/clinics/${encodeURIComponent(id)}`,
     toReadConfig(options),
+  );
+
+  return data.data;
+}
+
+// GET /api/clinics/:clinicId/services
+export async function getPublicClinicServices(
+  clinicId: string,
+  params: ClinicServiceListParams,
+  options?: Pick<ClinicReadOptions, "signal">,
+): Promise<ClinicServiceListData> {
+  const { data } = await axiosClient.get<ClinicServiceListResponse>(
+    `/api/clinics/${encodeURIComponent(clinicId)}/services`,
+    {
+      signal: options?.signal,
+      skipAuth: true,
+      params,
+    },
   );
 
   return data.data;

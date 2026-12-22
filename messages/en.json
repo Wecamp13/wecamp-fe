@@ -445,7 +445,25 @@
       "notFound": "This clinic is not available.",
       "notFoundHint": "It may not exist, may no longer be active, or the link may be invalid.",
       "loadError": "We couldn’t load this clinic. Please try again.",
-      "retry": "Try again"
+      "retry": "Try again",
+      "services": {
+        "heading": "Services",
+        "loading": "Loading clinic services…",
+        "listLabel": "Clinic services",
+        "price": "Price",
+        "duration": "Duration",
+        "minutes": "{count} minutes",
+        "empty": "This clinic has no services available yet.",
+        "emptyHint": "Active services will appear here when this clinic lists them.",
+        "loadError": "We couldn’t load this clinic’s services. Please try again.",
+        "retry": "Try again",
+        "pagination": {
+          "label": "Clinic service pages",
+          "previous": "Previous page",
+          "next": "Next page",
+          "position": "Page {page}/{pages}"
+        }
+      }
     }
   },
   "clinicDetails": {

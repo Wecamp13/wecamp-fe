@@ -12,6 +12,7 @@ import { useClinicDetails } from "../hooks/use-clinic-details";
 import type { Clinic } from "../types/clinic.types";
 import { ClinicDetailsSkeleton } from "./ClinicDetailsSkeleton";
 import { ClinicLogo } from "./ClinicLogo";
+import { PublicClinicServices } from "./PublicClinicServices";
 
 const panel = "rounded-2xl border bg-card p-6 text-center sm:p-12";
 
@@ -75,7 +76,10 @@ export default function ClinicDetailsPage({ clinicId }: { clinicId: string }) {
           </Button>
         </div>
       ) : data ? (
-        <ClinicProfile clinic={data} />
+        <>
+          <ClinicProfile clinic={data} />
+          <PublicClinicServices clinicId={clinicId} />
+        </>
       ) : null}
     </section>
   );

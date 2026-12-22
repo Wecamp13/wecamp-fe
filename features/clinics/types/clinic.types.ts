@@ -35,7 +35,24 @@ export interface ClinicReadOptions {
   signal?: AbortSignal;
 }
 
+export interface ClinicService {
+  id: string;
+  clinic_id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  duration_minutes: number;
+  is_active: boolean;
+}
+
+export interface ClinicServiceListParams {
+  page: number;
+  limit: number;
+}
+
 export type ClinicListResponse = TableResponse<Clinic>;
 export type ClinicDetailResponse = DataResponse<Clinic>;
+export type ClinicServiceListResponse = TableResponse<ClinicService>;
 export type ClinicListData = ClinicListResponse["data"];
 export type ClinicListMeta = ClinicListData["meta"];
+export type ClinicServiceListData = ClinicServiceListResponse["data"];
