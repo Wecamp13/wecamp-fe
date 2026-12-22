@@ -201,6 +201,7 @@ import { DataTablePagination } from "./DataTablePagination";
 import LoadingSpinner from "../ui/loading-spinner";
 
 interface DataTableProps<TData extends { id: string | number }> {
+  onRowClick?: (item: TData) => void;
   columns: ColumnDef<typeof tableFeaturesConfig, TData>[];
   data: TData[];
 
@@ -221,6 +222,7 @@ interface DataTableProps<TData extends { id: string | number }> {
 }
 
 export function DataTable<TData extends { id: string | number }>({
+  onRowClick,
   columns,
   data,
   uri,
@@ -336,6 +338,10 @@ export function DataTable<TData extends { id: string | number }>({
                 table.getRowModel().rows.map((row) => (
                   <TableRow
                     key={row.id}
+                    onClick={onRowClick ? (event) => {
+                      if (!(event.target as Element).closest("a,button,input")) onRowClick(row.original);
+                    } : undefined}
+                    style={onRowClick ? { cursor: "pointer" } : undefined}
                     data-state={row.getIsSelected() && "selected"}
                     className="border-b border-border/20 transition-colors hover:bg-secondary/60 data-[state=selected]:bg-secondary dark:border-border dark:hover:bg-primary/15 dark:data-[state=selected]:bg-primary/25"
                   >
