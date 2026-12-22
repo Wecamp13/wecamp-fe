@@ -156,7 +156,7 @@ export default function ClinicRegisterForm() {
       authAction = (
         <Link href="/login">
           <Button
-            className="w-full justify-center bg-[#853653] text-white hover:bg-[#6F2D45] dark:bg-[#A34D6C] dark:hover:bg-[#B45D7B]"
+            className="w-full justify-center bg-[#853653] text-white hover:bg-[#6F2D45] dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/80"
           >
             <LogIn className="h-4 w-4 mr-2" aria-hidden="true" />
             {t("access.signIn")}
@@ -186,7 +186,7 @@ export default function ClinicRegisterForm() {
   const sectionHeadingClass =
     "flex items-center gap-2 text-sm font-semibold text-foreground";
   const sectionIconClass =
-    "size-4 shrink-0 text-[#853653] dark:text-[#E7B8C8]";
+    "size-4 shrink-0 text-[#853653] dark:text-primary-foreground";
   const labelClass = "text-sm font-semibold";
 
   return (
@@ -349,7 +349,7 @@ export default function ClinicRegisterForm() {
           <Button
             type="submit"
             disabled={!canRegister || isBusy}
-            className="h-11 w-full text-base font-semibold bg-[#853653] text-white hover:bg-[#6F2D45] dark:bg-[#A34D6C] dark:hover:bg-[#B45D7B] disabled:bg-[#4D3A42] disabled:text-[#A98B94] disabled:cursor-not-allowed dark:disabled:bg-[#2A1E24] dark:disabled:text-[#7A5F6B]"
+            className="h-11 w-full text-base font-semibold bg-[#853653] text-white hover:bg-[#6F2D45] dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/80 disabled:bg-[#4D3A42] disabled:text-[#A98B94] disabled:cursor-not-allowed dark:disabled:bg-primary/50 dark:disabled:text-primary-foreground/60"
           >
             {isBusy ? (
               <>

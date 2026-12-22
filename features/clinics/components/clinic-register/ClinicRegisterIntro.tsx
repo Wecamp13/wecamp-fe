@@ -15,7 +15,7 @@ export default function ClinicRegisterIntro() {
       <div className="space-y-4">
         <Badge
           variant="secondary"
-          className="h-6 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#853653] dark:bg-[#A34D6C]/20 dark:text-[#F7E6EB]"
+          className="h-6 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#853653] dark:bg-primary/20 dark:text-primary-foreground"
         >
           {t("badge")}
         </Badge>
@@ -33,7 +33,7 @@ export default function ClinicRegisterIntro() {
         {STEPS.map((step, index) => (
           <li key={step} className="flex items-start gap-4">
             <span
-              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#F7E6EB] text-sm font-semibold text-[#853653] dark:bg-[#A34D6C]/20 dark:text-[#F7E6EB]"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#F7E6EB] text-sm font-semibold text-[#853653] dark:bg-primary/20 dark:text-primary-foreground"
               aria-hidden="true"
             >
               {index + 1}
@@ -53,7 +53,7 @@ export default function ClinicRegisterIntro() {
 
       <div className="flex items-start gap-3 rounded-xl border border-border bg-card p-4">
         <ShieldCheck
-          className="mt-0.5 size-5 shrink-0 text-[#853653] dark:text-[#E7B8C8]"
+          className="mt-0.5 size-5 shrink-0 text-[#853653] dark:text-primary-foreground"
           aria-hidden="true"
         />
         <div className="min-w-0 space-y-1">

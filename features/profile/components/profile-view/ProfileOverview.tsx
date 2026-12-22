@@ -11,7 +11,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { UserProfile } from "../../types/profile-user.types";
 import { getInitials, getRoleBadge } from "./utils/profile-view.utils";
 
-const PETCARE_PRIMARY = "#8B3657";
+const PETCARE_PRIMARY = "#853653";
 
 interface ProfileOverviewProps {
   profile: UserProfile;

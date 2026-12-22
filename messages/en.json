@@ -187,6 +187,11 @@
   },
   "index": {
     "home_page": "Home Page",
+    "hero": {
+      "heading": "Find a veterinary clinic for your pet",
+      "description": "View services before logging in. The clinic will respond after you submit your request.",
+      "cta": "Find a clinic"
+    },
     "footer": {
       "copyright": "Copyright ©{year}"
     },
@@ -226,7 +231,60 @@
     "clinic_services": "Clinic Services",
     "clinic_service_details": "Service Details",
     "logout": "Log out",
-    "logging_out": "Logging out..."
+    "logging_out": "Logging out...",
+    "cta": {
+      "badge": "Because every pet deserves the best care",
+      "heading": "Your Pet's Health Starts with the Right Care",
+      "description": "Find trusted veterinary clinics and take the next step toward better healthcare for your beloved companion.",
+      "exploreClinics": "Explore Clinics",
+      "createAccount": "Create an Account"
+    },
+    "featuredClinics": {
+      "badge": "Our Partners",
+      "heading": "Featured Veterinary Clinics",
+      "description": "Discover trusted veterinary clinics and find the right care for your beloved pets.",
+      "viewAll": "View all clinics",
+      "verified": "Verified Clinic",
+      "viewDetails": "View clinic details"
+    },
+    "howItWorks": {
+      "badge": "Simple Process",
+      "heading": "How PetCare Works",
+      "description": "Getting the right veterinary care for your pet has never been easier.",
+      "step1": {
+        "title": "Find a Clinic",
+        "description": "Explore veterinary clinics and discover the right one based on your location."
+      },
+      "step2": {
+        "title": "Book an Appointment",
+        "description": "Choose a suitable clinic and schedule an appointment for your pet."
+      },
+      "step3": {
+        "title": "Get the Care They Need",
+        "description": "Visit the clinic and give your beloved pet the professional care they deserve."
+      }
+    },
+    "whyChoosePetCare": {
+      "badge": "Why PetCare",
+      "heading": "Better Care for Your Beloved Pets",
+      "description": "We make it easier for pet owners to discover veterinary clinics and connect with the care their pets deserve.",
+      "feature1": {
+        "title": "Find Nearby Clinics",
+        "description": "Discover veterinary clinics around you and easily find the right place for your pet's needs."
+      },
+      "feature2": {
+        "title": "Easy Appointment Booking",
+        "description": "Book veterinary appointments conveniently without spending time contacting multiple clinics."
+      },
+      "feature3": {
+        "title": "Trusted Veterinary Care",
+        "description": "Connect with veterinary clinics through a platform designed to make pet healthcare more accessible."
+      },
+      "feature4": {
+        "title": "Care for Every Pet",
+        "description": "Keep your pets' healthcare journey organized and make every visit more convenient."
+      }
+    }
   },
   "auth_login": {
     "title": "Sign in",

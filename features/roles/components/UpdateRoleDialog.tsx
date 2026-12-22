@@ -116,7 +116,7 @@ export function UpdateRoleDialog({
             <Button
               type="button"
               variant="outline"
-              className="border-[#853653]/30 text-[#853653] hover:bg-[#F7E6EB] hover:text-[#853653] dark:border-[#C47794]/40 dark:text-[#C47794] dark:hover:bg-[#853653]/20 dark:hover:text-[#F7E6EB]"
+              className="border-border/30 text-primary hover:bg-secondary hover:text-primary dark:border-border/40 dark:text-secondary-foreground dark:hover:bg-primary/20 dark:hover:text-secondary-foreground"
               onClick={() => onOpenChange(false)}
               disabled={isPending}
             >
@@ -125,7 +125,7 @@ export function UpdateRoleDialog({
 
             <Button
               type="submit"
-              className="bg-[#853653] text-white hover:bg-[#702B46] dark:bg-[#C47794] dark:text-[#291F2B] dark:hover:bg-[#D18AA5]"
+              className="bg-primary text-primary-foreground hover:bg-primary/80"
               disabled={isPending || isSubmitting}
             >
               {isPending ? t("buttons.saving") : t("buttons.save")}

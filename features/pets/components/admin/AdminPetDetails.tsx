@@ -23,7 +23,7 @@ export function AdminPetDetails({ petId }: { petId: string }) {
     <div className="w-full min-w-0 space-y-5 p-3">
       <Link
         href={"/admin/pets" + adminPetListSuffix(params.toString())}
-        className="inline-flex min-h-11 items-center gap-2 rounded-lg font-medium text-[#853653] hover:underline dark:text-[#F7E6EB]"
+        className="inline-flex min-h-11 items-center gap-2 rounded-lg font-medium text-primary hover:underline"
       >
         <ArrowLeft aria-hidden className="size-4" />
         {t("admin.back")}
@@ -46,7 +46,7 @@ function PetDetailsQuery({ userId, petId, checking }: { userId: string; petId: s
   return <PetProfile pet={query.data} />;
 }
 
-const card = "min-w-0 rounded-lg border border-[#8F7D88]/30 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#1c1f26] sm:p-5";
+const card = "min-w-0 rounded-lg border border-border/30 bg-card p-4 shadow-sm dark:border-border dark:bg-card sm:p-5";
 
 function PetProfile({ pet }: { pet: AdminPetProfile }) {
   const t = useTranslations("pets");
@@ -59,10 +59,10 @@ function PetProfile({ pet }: { pet: AdminPetProfile }) {
     : null;
   return (
     <article className="space-y-5 wrap-anywhere">
-      <header className={card + " flex flex-wrap items-center gap-4 [--pet-lavender:#eee8fa] dark:[--pet-lavender:#403351]"}>
+      <header className={card + " flex flex-wrap items-center gap-4 [--pet-lavender:#eee8fa] dark:[--pet-lavender:var(--accent)]"}>
         <PetAvatar pet={pet} large />
         <div className="min-w-0 flex-1">
-          <h1 className="text-xl font-bold text-[#853653] sm:text-2xl dark:text-[#F7E6EB]">{pet.name}</h1>
+          <h1 className="text-xl font-bold text-primary sm:text-2xl">{pet.name}</h1>
           <p className="text-sm text-muted-foreground">{summary.identity}</p>
         </div>
         <div className="w-full space-y-2 sm:w-auto">

@@ -317,7 +317,7 @@ export function EditClinicServiceForm({
               </Button>
               <Button
                 type="submit"
-                className="bg-[#853653] text-white hover:bg-[#6F2D45] dark:bg-[#A34D6C] dark:hover:bg-[#B45D7B]"
+                className="bg-[#853653] text-white hover:bg-[#6F2D45] dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/80"
                 disabled={updateMutation.isPending}
               >
                 {updateMutation.isPending ? t("submitting") : t("submit")}

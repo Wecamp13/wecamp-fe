@@ -44,8 +44,8 @@ import { createUserSchema } from "../schemas/user.schemas";
 import type { CreateUserFormValues } from "../schemas/user.schemas";
 import type { User } from "../types/user.types";
 
-const PETCARE_PRIMARY = "#8B3657";
-const PETCARE_PRIMARY_HOVER = "#6F2945";
+const PETCARE_PRIMARY = "#853653";
+const PETCARE_PRIMARY_HOVER = "#6F2D45";
 const CLINIC_ADMIN_ROLE_NAME = "CLINIC_ADMIN";
 
 interface CreateUserFormProps {
@@ -260,7 +260,7 @@ export default function CreateUserForm({
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   disabled={isBusy}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#595959] hover:text-[#1a1a1a] disabled:opacity-50 disabled:pointer-events-none"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground disabled:opacity-50 disabled:pointer-events-none"
                   aria-label={
                     showPassword
                       ? t("create.fields.password.hide")

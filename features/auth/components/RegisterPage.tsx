@@ -2,7 +2,7 @@ import Link from "next/link";
 import RegisterForm from "./RegisterForm";
 import { PawPrint } from "lucide-react";
 
-const PETCARE_PRIMARY = "#8B3657";
+const PETCARE_PRIMARY = "#853653";
 
 const BACKGROUND_IMAGE =
   "https://images.squarespace-cdn.com/content/v1/666a4396f64a621de2d5e7da/3ca5ccab-0552-4359-ba03-cd6ae424f91f/1210-WyndhamVet_Banner-Homepage-Double.png?format=1500w";
@@ -51,7 +51,7 @@ export default function RegisterPage() {
 
       {/* content */}
       <main className="flex flex-1 items-center justify-center px-4 py-4">
-        <div className="w-full max-w-[400px] bg-white p-6 rounded-sm shadow-[0_8px_32px_rgba(0,0,0,0.2)]">
+        <div className="w-full max-w-[400px] bg-card p-6 rounded-sm shadow-[0_8px_32px_rgba(0,0,0,0.2)]">
           <RegisterForm />
         </div>
       </main>

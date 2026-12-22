@@ -20,8 +20,8 @@ interface ClinicAssignmentCardProps {
   createdClinicAdmin: User | null;
 }
 
-const PETCARE_PRIMARY = "#8B3657";
-const PETCARE_PRIMARY_HOVER = "#6F2945";
+const PETCARE_PRIMARY = "#853653";
+const PETCARE_PRIMARY_HOVER = "#6F2D45";
 
 export default function ClinicAssignmentCard({
   hasSelectedRoles,
@@ -85,7 +85,7 @@ export default function ClinicAssignmentCard({
               </p>
             </div>
 
-            <div className="rounded-lg border border-[#8F7D88]/40 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#1c1f26]">
+            <div className="rounded-lg border border-border/40 bg-card p-4 shadow-sm dark:border-border dark:bg-card">
               <p className="text-sm">{t("create.guidance.clinic.next_step")}</p>
               <p className="mt-3 text-sm font-medium">
                 {t("create.guidance.clinic.not_assigned")}

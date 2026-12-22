@@ -187,6 +187,11 @@
   },
   "index": {
     "home_page": "Trang chủ",
+    "hero": {
+      "heading": "Tìm phòng khám thú y cho bé",
+      "description": "Xem dịch vụ trước khi đăng nhập. Phòng khám sẽ phản hồi sau khi bạn gửi yêu cầu.",
+      "cta": "Tìm phòng khám"
+    },
     "footer": {
       "copyright": "Bản quyền ©{year}"
     },
@@ -226,7 +231,60 @@
     "clinic_services": "Dịch vụ phòng khám",
     "clinic_service_details": "Chi tiết dịch vụ",
     "logout": "Đăng xuất",
-    "logging_out": "Đang đăng xuất..."
+    "logging_out": "Đang đăng xuất...",
+    "cta": {
+      "badge": "Mọi bé cưng đều xứng đáng được chăm sóc tốt nhất",
+      "heading": "Sức khỏe của bé cưng bắt đầu từ sự chăm sóc thích hợp",
+      "description": "Tìm kiếm phòng khám thú y uy tín và tiến hành bước tiếp theo để chăm sóc sức khỏe tốt hơn cho bạn đồng hành bốn chân yêu quý của bạn.",
+      "exploreClinics": "Khám phá phòng khám",
+      "createAccount": "Tạo tài khoản"
+    },
+    "featuredClinics": {
+      "badge": "Đối tác của chúng tôi",
+      "heading": "Các phòng khám thú y nổi bật",
+      "description": "Khám phá các phòng khám thú y uy tín và tìm thấy sự chăm sóc phù hợp cho bé cưng yêu quý của bạn.",
+      "viewAll": "Xem tất cả phòng khám",
+      "verified": "Phòng khám đã xác thực",
+      "viewDetails": "Xem chi tiết phòng khám"
+    },
+    "howItWorks": {
+      "badge": "Quy trình đơn giản",
+      "heading": "PetCare hoạt động như thế nào",
+      "description": "Việc chăm sóc thú y thích hợp cho bé cưng của bạn chưa từng dễ dàng đến thế.",
+      "step1": {
+        "title": "Tìm một phòng khám",
+        "description": "Khám phá các phòng khám thú y và tìm ra cái phù hợp nhất dựa trên vị trí của bạn."
+      },
+      "step2": {
+        "title": "Đặt lịch khám",
+        "description": "Chọn một phòng khám phù hợp và đặt lịch khám cho bé cưng của bạn."
+      },
+      "step3": {
+        "title": "Nhận được sự chăm sóc mà chúng cần",
+        "description": "Đến phòng khám và mang lại cho bé cưng yêu quý của bạn sự chăm sóc chuyên nghiệp mà chúng xứng đáng."
+      }
+    },
+    "whyChoosePetCare": {
+      "badge": "Tại sao chọn PetCare",
+      "heading": "Chăm sóc tốt hơn cho bé cưng yêu quý của bạn",
+      "description": "Chúng tôi giúp chủ sở hữu thú cưng dễ dàng khám phá các phòng khám thú y và kết nối với sự chăm sóc mà bé cưng của họ xứng đáng nhận được.",
+      "feature1": {
+        "title": "Tìm phòng khám gần bạn",
+        "description": "Khám phá các phòng khám thú y gần bạn và dễ dàng tìm địa điểm phù hợp với nhu cầu của bé cưng."
+      },
+      "feature2": {
+        "title": "Đặt lịch khám dễ dàng",
+        "description": "Đặt lịch khám thú y tiện lợi mà không cần bỏ quá nhiều thời gian liên hệ với nhiều phòng khám."
+      },
+      "feature3": {
+        "title": "Dịch vụ chăm sóc thú y uy tín",
+        "description": "Kết nối với các phòng khám thú y thông qua nền tảng được thiết kế để làm cho chăm sóc sức khỏe thú cưng trở nên dễ tiếp cận hơn."
+      },
+      "feature4": {
+        "title": "Chăm sóc cho mọi con thú cưng",
+        "description": "Giữ lộ trình chăm sóc sức khỏe của bé cưng được tổ chức và làm mọi cuộc khám trở nên tiện lợi hơn."
+      }
+    }
   },
   "auth_login": {
     "title": "Đăng nhập",
