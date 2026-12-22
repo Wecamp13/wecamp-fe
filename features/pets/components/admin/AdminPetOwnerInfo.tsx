@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import type { AdminPetProfile } from "../../schemas/pet.schema";
 
-const card = "min-w-0 rounded-lg border border-[#8F7D88]/30 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#1c1f26] sm:p-5";
+const card = "min-w-0 rounded-lg border border-border/30 bg-card p-4 shadow-sm dark:border-border dark:bg-card sm:p-5";
 
 export function InfoGroup({ title, rows }: { title: string; rows: [string, string | null][] }) {
   const t = useTranslations("pets.details");

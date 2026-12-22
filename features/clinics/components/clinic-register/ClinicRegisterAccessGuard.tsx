@@ -68,7 +68,7 @@ export default function ClinicRegisterAccessGuard({
             href="/login"
             className={buttonVariants({
               className:
-                "w-full justify-center bg-[#853653] text-white hover:bg-[#6F2D45] dark:bg-[#A34D6C] dark:hover:bg-[#B45D7B]",
+                "w-full justify-center bg-[#853653] text-white hover:bg-[#6F2D45] dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/80",
             })}
           >
             {t("access.signIn")}

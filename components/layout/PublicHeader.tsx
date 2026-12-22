@@ -50,8 +50,8 @@ export function PublicHeader() {
             aria-hidden="true"
             className="size-5 text-primary sm:size-6"
           />
-          <span className="text-[#291f2b] dark:text-[#f7f0f3]">Pet</span>
-          <span className="-ml-1.5 text-[#853653] dark:text-[#c47794]">
+          <span className="text-foreground">Pet</span>
+          <span className="-ml-1.5 text-primary">
             Care
           </span>
         </Link>

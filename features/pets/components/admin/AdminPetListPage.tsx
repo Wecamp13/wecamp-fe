@@ -62,7 +62,7 @@ function PetList({ userId, checking }: { userId: string; checking: boolean }) {
   return (
     <div className="w-full min-w-0 space-y-5 p-3">
       <header>
-        <h1 ref={heading} tabIndex={-1} className="text-xl font-bold text-[#853653] sm:text-2xl dark:text-[#F7E6EB]">{t("title")}</h1>
+        <h1 ref={heading} tabIndex={-1} className="text-xl font-bold text-primary sm:text-2xl">{t("title")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t("description")}</p>
       </header>
       <DeletePetDialog

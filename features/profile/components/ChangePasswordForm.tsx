@@ -20,8 +20,8 @@ import {
   ChangePasswordFormValues,
 } from "../schemas/profile-user.schemas";
 
-const PETCARE_PRIMARY = "#8B3657";
-const PETCARE_PRIMARY_HOVER = "#6F2945";
+const PETCARE_PRIMARY = "#853653";
+const PETCARE_PRIMARY_HOVER = "#6F2D45";
 
 export default function ChangePasswordForm() {
   const t = useTranslations("profile");

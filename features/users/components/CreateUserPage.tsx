@@ -58,7 +58,7 @@ export default function CreateUserPage() {
 
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
           <div>
-            <h1 className="text-xl font-bold text-[#853653] dark:text-[#F7E6EB] sm:text-2xl">
+            <h1 className="text-xl font-bold text-primary sm:text-2xl">
               {t("create.title")}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">

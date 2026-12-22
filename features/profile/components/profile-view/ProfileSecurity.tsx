@@ -7,8 +7,8 @@ import { LockKeyhole } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
-const PETCARE_PRIMARY = "#8B3657";
-const PETCARE_PRIMARY_HOVER = "#6F2945";
+const PETCARE_PRIMARY = "#853653";
+const PETCARE_PRIMARY_HOVER = "#6F2D45";
 
 export default function ProfileSecurity() {
   const t = useTranslations("profile");

@@ -31,7 +31,7 @@ export default function UpdateUserPage() {
 
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
           <div>
-            <h1 className="text-xl font-bold text-[#853653] dark:text-[#F7E6EB] sm:text-2xl">
+            <h1 className="text-xl font-bold text-primary sm:text-2xl">
               {t("update.title")}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -42,14 +42,14 @@ export default function UpdateUserPage() {
       </div>
 
       {!id ? (
-        <div className="rounded-lg border border-[#8F7D88]/40 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#1c1f26]">
-          <div className="flex flex-col items-center justify-center gap-2 text-[#8F7D88] dark:text-gray-400">
+        <div className="rounded-lg border border-border/40 bg-card p-6 shadow-sm dark:border-border dark:bg-card">
+          <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground">
             <span className="text-sm">{t("update.not_found")}</span>
           </div>
         </div>
       ) : isLoading ? (
-        <div className="rounded-lg border border-[#8F7D88]/40 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#1c1f26]">
-          <div className="flex flex-col items-center justify-center gap-3 py-8 text-[#8F7D88] dark:text-gray-400">
+        <div className="rounded-lg border border-border/40 bg-card p-6 shadow-sm dark:border-border dark:bg-card">
+          <div className="flex flex-col items-center justify-center gap-3 py-8 text-muted-foreground">
             <Loader2
               className="h-6 w-6 animate-spin"
               aria-hidden="true"
@@ -58,8 +58,8 @@ export default function UpdateUserPage() {
           </div>
         </div>
       ) : isError || !data ? (
-        <div className="rounded-lg border border-[#8F7D88]/40 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#1c1f26]">
-          <div className="flex flex-col items-center justify-center gap-3 text-[#8F7D88] dark:text-gray-400">
+        <div className="rounded-lg border border-border/40 bg-card p-6 shadow-sm dark:border-border dark:bg-card">
+          <div className="flex flex-col items-center justify-center gap-3 text-muted-foreground">
             <span className="text-sm">{t("update.error")}</span>
             <Button type="button" onClick={() => refetch()}>
               {t("update.retry")}

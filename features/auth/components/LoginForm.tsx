@@ -21,8 +21,8 @@ import type { AuthLoginFormValues } from "../schemas/auth.schemas";
 import { AuthService } from "@/api/auth-service";
 
 // const
-const PETCARE_PRIMARY = "#8B3657";
-const PETCARE_PRIMARY_HOVER = "#6F2945";
+const PETCARE_PRIMARY = "#853653";
+const PETCARE_PRIMARY_HOVER = "#6F2D45";
 
 export default function LoginForm() {
   const t = useTranslations("auth_login");
@@ -97,9 +97,9 @@ export default function LoginForm() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold text-[#1a1a1a]">{t("title")}</h1>
+      <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
 
-      <p className="mt-1 text-sm text-[#595959]">{t("description")}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{t("description")}</p>
 
       <form
         noValidate
@@ -142,7 +142,7 @@ export default function LoginForm() {
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#595959] hover:text-[#1a1a1a]"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
               aria-label={
                 showPassword ? t("password.hide") : t("password.show")
               }
@@ -177,11 +177,11 @@ export default function LoginForm() {
 
       {/* separator */}
       <div className="my-4 flex items-center gap-3">
-        <div className="h-px flex-1 bg-[#e7e7e7]" />
+        <div className="h-px flex-1 bg-border" />
 
-        <span className="text-xs text-[#595959]">{t("separator")}</span>
+        <span className="text-xs text-muted-foreground">{t("separator")}</span>
 
-        <div className="h-px flex-1 bg-[#e7e7e7]" />
+        <div className="h-px flex-1 bg-border" />
       </div>
 
       {/* google */}
@@ -201,12 +201,11 @@ export default function LoginForm() {
       </Button>
 
       {/* register */}
-      <div className="mt-4 border-t border-[#e7e7e7] pt-4 text-center text-sm text-[#595959]">
+      <div className="mt-4 border-t border-border pt-4 text-center text-sm text-muted-foreground">
         {t("register.description")}{" "}
         <Link
           href="/register"
-          className="font-semibold hover:underline"
-          style={{ color: PETCARE_PRIMARY }}
+          className="font-semibold text-primary hover:underline"
         >
           {t("register.link")}
         </Link>

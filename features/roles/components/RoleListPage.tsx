@@ -131,7 +131,7 @@ export default function RoleListPage() {
     <div className="w-full min-w-0 space-y-5 p-3">
       {/* Page heading */}
       <div>
-        <h1 className="text-xl font-bold text-[#853653] dark:text-[#F7E6EB] sm:text-2xl">
+        <h1 className="text-xl font-bold text-primary sm:text-2xl">
           {t("title")}
         </h1>
 
@@ -139,14 +139,14 @@ export default function RoleListPage() {
       </div>
 
       {/* Filter section */}
-      <div className="rounded-lg border border-[#8F7D88]/30 bg-white p-3 shadow-sm dark:border-white/10 dark:bg-[#1c1f26] sm:p-4">
+      <div className="rounded-lg border border-border/30 bg-card p-3 shadow-sm dark:border-border dark:bg-card sm:p-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {/* Sort by */}
           <Select
             value={sortBy}
             onValueChange={(value) => setSortBy(value || DEFAULT_SORT_BY)}
           >
-            <SelectTrigger className="h-11 w-full border-[#8F7D88]/40 focus:ring-[#853653]/30 dark:border-white/15">
+            <SelectTrigger className="h-11 w-full border-border/40 focus:ring-primary/30 dark:border-border">
               <SelectValue placeholder={t("sort_by")}>
                 {t(`sort_options.${sortBy}`)}
               </SelectValue>
@@ -166,7 +166,7 @@ export default function RoleListPage() {
             value={sortOrder}
             onValueChange={(value) => setSortOrder(value || DEFAULT_SORT_ORDER)}
           >
-            <SelectTrigger className="h-11 w-full border-[#8F7D88]/40 focus:ring-[#853653]/30 dark:border-white/15">
+            <SelectTrigger className="h-11 w-full border-border/40 focus:ring-primary/30 dark:border-border">
               <SelectValue placeholder={t("sort_order")}>
                 {t(`sort_options.${sortOrder}`)}
               </SelectValue>
@@ -183,7 +183,7 @@ export default function RoleListPage() {
 
           {/* Role name */}
           <div className="relative min-w-0">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8F7D88]" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 
             <Input
               value={filter.name}
@@ -197,7 +197,7 @@ export default function RoleListPage() {
                 if (event.key === "Enter") handleSearch();
               }}
               placeholder={t("search_placeholder")}
-              className="h-11 pl-9 border-[#8F7D88]/40 focus-visible:ring-[#853653]/30 dark:border-white/15"
+              className="h-11 pl-9 border-border/40 focus-visible:ring-primary/30 dark:border-border"
             />
           </div>
         </div>
@@ -207,7 +207,7 @@ export default function RoleListPage() {
           <Button
             type="button"
             onClick={handleSearch}
-            className="h-11 rounded-md bg-[#853653] px-5 text-white hover:bg-[#71304A] dark:hover:bg-[#9B4968]"
+            className="h-11 rounded-md bg-primary px-5 text-primary-foreground"
           >
             <Search className="mr-2 h-4 w-4" />
             {t("search")}
@@ -218,7 +218,7 @@ export default function RoleListPage() {
             variant="outline"
             onClick={handleClearFilters}
             disabled={!hasActiveSearch}
-            className="h-11 rounded-md border-[#8F7D88]/60 px-4 text-[#853653] hover:bg-[#F7E6EB] hover:text-[#853653] disabled:opacity-40 dark:border-[#8F7D88] dark:text-[#F7E6EB] dark:hover:bg-[#853653]/20"
+            className="h-11 rounded-md border-border/60 px-4 text-primary hover:bg-secondary hover:text-primary disabled:opacity-40 dark:border-border dark:text-secondary-foreground dark:hover:bg-primary/20"
           >
             <X className="mr-2 h-4 w-4" />
             {t("clear")}

@@ -156,7 +156,7 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
     <div className="flex flex-col items-start gap-2">
       <Button
         type="button"
-        className="rounded-xl bg-[#853653] text-white hover:bg-[#6F2D45] dark:bg-[#A34D6C] dark:hover:bg-[#B45D7B]"
+        className="rounded-xl bg-[#853653] text-white hover:bg-[#6F2D45] dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/80"
         onClick={() => handleOpenChange(true)}
       >
         {t("openButton")}
@@ -286,7 +286,7 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
                 type="checkbox"
                 checked={isActive}
                 onChange={(event) => setIsActive(event.target.checked)}
-                className="size-4 accent-[#853653]"
+                className="size-4 accent-primary"
               />
               {t("isActive")}
             </label>
@@ -309,7 +309,7 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
               </Button>
               <Button
                 type="submit"
-                className="bg-[#853653] text-white hover:bg-[#6F2D45] dark:bg-[#A34D6C] dark:hover:bg-[#B45D7B]"
+                className="bg-[#853653] text-white hover:bg-[#6F2D45] dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/80"
                 disabled={createMutation.isPending}
               >
                 {createMutation.isPending ? t("submitting") : t("submit")}

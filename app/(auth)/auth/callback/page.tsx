@@ -85,7 +85,7 @@ export default function AuthCallback() {
 
   return (
     <div className="flex min-h-dvh items-center justify-center">
-      <p className="text-sm text-[#595959]">{t("callback_loading")}</p>
+      <p className="text-sm text-muted-foreground">{t("callback_loading")}</p>
     </div>
   );
 }

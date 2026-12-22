@@ -33,8 +33,8 @@ import {
 } from "../schemas/profile-user.schemas";
 import { MediaPurpose } from "@/features/media/types/media.types";
 
-const PETCARE_PRIMARY = "#8B3657";
-const PETCARE_PRIMARY_HOVER = "#6F2945";
+const PETCARE_PRIMARY = "#853653";
+const PETCARE_PRIMARY_HOVER = "#6F2D45";
 
 export default function UpdateProfilePage() {
   const t = useTranslations("profile");

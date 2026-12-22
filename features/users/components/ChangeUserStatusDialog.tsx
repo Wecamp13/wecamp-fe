@@ -97,7 +97,7 @@ export default function ChangeUserStatusDialog({
             className={
               isDeactivate
                 ? "bg-amber-600 text-white hover:bg-amber-700 dark:bg-amber-700 dark:hover:bg-amber-800"
-                : "bg-[#853653] text-white hover:bg-[#71304A] dark:hover:bg-[#9B4968]"
+                : "bg-[#853653] text-white hover:bg-[#71304A] dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/80"
             }
           >
             {isPending ? (

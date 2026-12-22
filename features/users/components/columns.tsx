@@ -118,7 +118,7 @@ export const getUserColumns = ({
 
       return (
         <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F7E6EB] text-[#853653] dark:bg-[#853653]/20 dark:text-[#F7E6EB]">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-primary dark:bg-primary/20 dark:text-secondary-foreground">
             <Avatar className="h-8 w-8">
               {user.avatar_url ? (
                 <AvatarImage src={user.avatar_url} alt={user.full_name} />

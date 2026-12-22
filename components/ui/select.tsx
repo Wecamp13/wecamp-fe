@@ -42,9 +42,9 @@ function SelectTrigger({
       data-size={size}
       className={cn(
         "flex w-full items-center justify-between gap-2",
-        "rounded-lg border border-[#e8d2dc]",
+        "rounded-lg border border-border",
         "bg-gradient-to-b from-white to-[#fdf4f7]",
-        "px-3 text-sm text-[#291f2b]",
+        "px-3 text-sm text-foreground",
         "shadow-[0_1px_2px_rgba(133,54,83,0.06)]",
         "outline-none transition-all duration-200",
         "hover:border-[#c77d98] hover:from-white hover:to-[#f7e6eb]",
@@ -55,14 +55,14 @@ function SelectTrigger({
         "data-placeholder:text-[#786b75]",
         "data-[size=default]:h-11",
         "data-[size=sm]:h-9",
-        "dark:border-white/15",
-        "dark:bg-gradient-to-b dark:from-[#30232d] dark:to-[#251d26]",
-        "dark:text-[#f7f0f3]",
+        "dark:border-border",
+        "dark:bg-gradient-to-b dark:from-card dark:to-muted",
+        "dark:text-foreground",
         "dark:shadow-[0_1px_2px_rgba(0,0,0,0.15)]",
-        "dark:hover:border-[#c47794] dark:hover:to-[#392630]",
-        "dark:focus-visible:border-[#c47794]",
-        "dark:focus-visible:ring-[#c47794]/20",
-        "dark:data-placeholder:text-[#b6a7b1]",
+        "dark:hover:border-primary",
+        "dark:focus-visible:border-ring",
+        "dark:focus-visible:ring-2 dark:focus-visible:ring-ring/20",
+        "dark:data-placeholder:text-muted-foreground",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-4",
         className
       )}
@@ -71,7 +71,7 @@ function SelectTrigger({
       {children}
 
       <SelectPrimitive.Icon>
-        <ChevronDownIcon className="size-4 text-[#786b75] dark:text-[#b6a7b1]" />
+        <ChevronDownIcon className="size-4 text-muted-foreground" />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   );
@@ -107,13 +107,13 @@ function SelectContent({
           className={cn(
             "relative z-50 max-h-[var(--available-height)]",
             "min-w-[var(--anchor-width)] overflow-x-hidden overflow-y-auto",
-            "rounded-lg border border-[#e8d2dc]",
-            "bg-white/95 text-[#291f2b]",
+            "rounded-lg border border-border",
+            "bg-card/95 text-foreground",
             "shadow-[0_8px_24px_rgba(112,40,68,0.12)]",
             "backdrop-blur-md outline-none",
             "data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95",
             "data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
-            "dark:border-white/10 dark:bg-[#251d26]/95 dark:text-[#f7f0f3]",
+            "dark:border-border dark:bg-card/95 dark:text-foreground",
             "dark:shadow-[0_8px_24px_rgba(0,0,0,0.3)]",
             className
           )}
@@ -140,8 +140,7 @@ function SelectLabel({
     <SelectPrimitive.GroupLabel
       data-slot="select-label"
       className={cn(
-        "px-2 py-1.5 text-xs font-medium text-[#786b75]",
-        "dark:text-[#b6a7b1]",
+        "px-2 py-1.5 text-xs font-medium text-muted-foreground",
         className
       )}
       {...props}
@@ -160,14 +159,14 @@ function SelectItem({
       className={cn(
         "relative flex w-full cursor-default items-center gap-2",
         "rounded-md px-2 py-2 pr-8",
-        "text-sm text-[#291f2b] outline-none",
+        "text-sm text-foreground outline-none",
         "select-none transition-colors duration-150",
-        "hover:bg-[#f7e6eb] hover:text-[#702844]",
-        "focus:bg-[#f7e6eb] focus:text-[#702844]",
+        "hover:bg-secondary hover:text-[#702844]",
+        "focus:bg-secondary focus:text-[#702844]",
         "data-disabled:pointer-events-none data-disabled:opacity-50",
-        "dark:text-[#f7f0f3]",
-        "dark:hover:bg-[#392630] dark:hover:text-[#f3dce5]",
-        "dark:focus:bg-[#392630] dark:focus:text-[#f3dce5]",
+        "dark:text-foreground",
+        "dark:hover:bg-secondary dark:hover:text-secondary-foreground",
+        "dark:focus:bg-secondary dark:focus:text-secondary-foreground",
         "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
         className
       )}
@@ -179,7 +178,7 @@ function SelectItem({
 
       <SelectPrimitive.ItemIndicator
         render={
-          <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center text-[#853653] dark:text-[#c47794]" />
+          <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center text-primary dark:text-primary" />
         }
       >
         <CheckIcon className="size-4" />
@@ -197,8 +196,8 @@ function SelectSeparator({
       data-slot="select-separator"
       className={cn(
         "pointer-events-none -mx-1 my-1 h-px",
-        "bg-gradient-to-r from-transparent via-[#e8d2dc] to-transparent",
-        "dark:via-white/10",
+        "bg-gradient-to-r from-transparent via-border to-transparent",
+        "dark:via-border",
         className
       )}
       {...props}
@@ -215,7 +214,7 @@ function SelectScrollUpButton({
       data-slot="select-scroll-up-button"
       className={cn(
         "top-0 z-10 flex w-full cursor-default items-center justify-center",
-        "bg-white py-1 dark:bg-[#251d26]",
+        "bg-card py-1 dark:bg-card",
         "[&_svg]:size-4",
         className
       )}
@@ -235,7 +234,7 @@ function SelectScrollDownButton({
       data-slot="select-scroll-down-button"
       className={cn(
         "bottom-0 z-10 flex w-full cursor-default items-center justify-center",
-        "bg-white py-1 dark:bg-[#251d26]",
+        "bg-card py-1 dark:bg-card",
         "[&_svg]:size-4",
         className
       )}

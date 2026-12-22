@@ -7,7 +7,7 @@ import type { PetFilters } from "../../schemas/admin-pet-filter.schema";
 import { genders, species } from "../../schemas/create-pet.schema";
 import type { Owner } from "./columns";
 
-const control = "h-11 w-full rounded-lg border border-[#8F7D88]/50 bg-background px-3 text-sm font-normal focus-visible:outline-2 focus-visible:outline-[#853653] dark:border-white/20";
+const control = "h-11 w-full rounded-lg border border-border/50 bg-background px-3 text-sm font-normal focus-visible:outline-2 focus-visible:outline-[#853653] dark:border-border";
 const label = "grid min-w-0 gap-1.5 text-sm font-medium";
 
 export function AdminPetFilters({ form, owner, apply, clear, removeOwner }: {
@@ -24,7 +24,7 @@ export function AdminPetFilters({ form, owner, apply, clear, removeOwner }: {
     <form
       role="search"
       onSubmit={handleSubmit(apply)}
-      className="space-y-4 rounded-lg border border-[#8F7D88]/30 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#1c1f26]"
+      className="space-y-4 rounded-lg border border-border/30 bg-card p-4 shadow-sm dark:border-border dark:bg-card"
     >
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <label className={label}>
@@ -74,10 +74,10 @@ export function AdminPetFilters({ form, owner, apply, clear, removeOwner }: {
           type="search"
           aria-label={t("admin.hint")}
           placeholder={t("admin.hint")}
-          className="h-11 min-w-0 flex-auto basis-72 border-[#8F7D88]/50"
+          className="h-11 min-w-0 flex-auto basis-72 border-border/50"
           {...register("search")}
         />
-        <Button type="submit" className="h-11 bg-[#853653] text-white hover:bg-[#702d46]">
+        <Button type="submit" className="h-11 bg-primary text-primary-foreground">
           <Search aria-hidden />{t("admin.search")}
         </Button>
         <Button type="button" variant="outline" className="h-11" onClick={clear}>

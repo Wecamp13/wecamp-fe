@@ -58,7 +58,7 @@ export const getRoleColumns = ({
     header: () => t("columns.name"),
     cell: ({ row }) => (
       <div className="flex items-center gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#F7E6EB] text-[#853653] dark:bg-[#853653]/20 dark:text-[#F7E6EB]">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-secondary text-primary dark:bg-primary/20 dark:text-secondary-foreground">
           <ShieldUser className="h-5 w-5" />
         </div>
 

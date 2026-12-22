@@ -23,7 +23,7 @@ export function usePetColumns(onOwner: (owner: Owner) => void, suffix: string, o
       id: "name",
       header: t("details.fields.name"),
       cell: ({ row: { original: pet } }) => (
-        <div className="flex items-center gap-3 [--pet-lavender:#eee8fa] dark:[--pet-lavender:#403351]">
+        <div className="flex items-center gap-3 [--pet-lavender:#eee8fa] dark:[--pet-lavender:var(--accent)]">
           <PetAvatar pet={pet} />
           <div className="max-w-48 whitespace-normal wrap-anywhere">
             <div className="font-semibold">{pet.name}</div>
@@ -51,7 +51,7 @@ export function usePetColumns(onOwner: (owner: Owner) => void, suffix: string, o
       cell: ({ row: { original: { owner } } }) => owner?.full_name ? (
         <button
           type="button"
-          className="min-h-11 max-w-52 cursor-pointer text-left whitespace-normal wrap-anywhere text-[#853653] underline underline-offset-4 dark:text-[#F7E6EB]"
+          className="min-h-11 max-w-52 cursor-pointer text-left whitespace-normal wrap-anywhere text-primary underline underline-offset-4"
           aria-label={t("admin.filterOwner", { name: owner.full_name })}
           onClick={() => onOwner(owner)}
         >
@@ -78,7 +78,7 @@ export function usePetColumns(onOwner: (owner: Owner) => void, suffix: string, o
             href={`/admin/pets/${pet.id}${suffix}`}
             prefetch={false}
             aria-label={t("details.view_named", { name: pet.name })}
-            className="inline-flex size-11 items-center justify-center rounded-lg text-[#853653] hover:bg-[#F7E6EB] dark:text-[#F7E6EB] dark:hover:bg-white/10"
+            className="inline-flex size-11 items-center justify-center rounded-lg text-primary hover:bg-secondary dark:text-secondary-foreground dark:hover:bg-secondary/10"
           >
             <Eye aria-hidden className="size-5" />
           </Link>
