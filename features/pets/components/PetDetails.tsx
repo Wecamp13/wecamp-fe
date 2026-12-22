@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
+import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "@/components/ui/toast";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { useFormatter, useTranslations } from "next-intl";
 import { ApiError } from "@/lib/errors";
 import { useDeletePet } from "../hooks/use-delete-pet";
@@ -31,10 +34,13 @@ export function PetDetails({ petId }: { petId: string }) {
 
 function PetDetailsQuery({ userId, petId, checking }: { userId: string; petId: string; checking: boolean }) {
   const query = usePetDetails(userId, petId);
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
   const deletion = useDeletePet(userId, petId);
   const t = useTranslations("pets.delete");
-  if (deletion.error instanceof ApiError) {
-    const status = deletion.error.statusCode;
+  const status = deletion.error instanceof ApiError ? deletion.error.statusCode : undefined;
+  if (status && deletion.error) {
     if (status === 403) return <p role="alert">{t("denied")}</p>;
     if ([400, 401, 404].includes(status)) {
       return <PetRequestError view="details" error={deletion.error} retry={() => deletion.reset()} />;
@@ -46,10 +52,44 @@ function PetDetailsQuery({ userId, petId, checking }: { userId: string; petId: s
   if (query.isError) {
     return <PetRequestError view="details" error={query.error} retry={() => void query.refetch()} />;
   }
+  const { name } = query.data;
+  const error = !status || status === 503 ? t("unconfirmed") : t("failed");
+
+  async function confirm() {
+    try {
+      await deletion.mutateAsync();
+    } catch {
+      // The mutation state supplies the error displayed above or in the dialog.
+      return;
+    }
+    toast.add({ type: "success", title: t("success", { name }) });
+    router.replace("/customer/pets");
+  }
+
   return (
     <div className="space-y-8 [overflow-wrap:anywhere]">
       <PetProfile pet={query.data} />
-      <DeletePetDialog name={query.data.name} deletion={deletion} />
+      <section className="flex flex-col gap-4 border-t pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 space-y-1">
+          <h2 className="text-lg font-semibold">{t("heading")}</h2>
+          <p className="max-w-prose text-sm leading-6 text-muted-foreground">{t("hint", { name })}</p>
+        </div>
+        <Button ref={trigger} type="button" variant="outline" onClick={() => setOpen(true)}
+          className="h-auto min-h-11 max-w-full rounded-xl border-destructive/60 text-wrap text-destructive hover:bg-destructive/10 hover:text-destructive sm:max-w-64">
+          {t("trigger", { name })}
+        </Button>
+        <DeletePetDialog
+          name={name}
+          description={t("description", { name })}
+          className="customer-shell"
+          open={open}
+          busy={deletion.isPending}
+          error={deletion.isError ? error : undefined}
+          onConfirm={confirm}
+          onClose={() => { setOpen(false); deletion.reset(); }}
+          returnFocus={() => trigger.current}
+        />
+      </section>
     </div>
   );
 }
