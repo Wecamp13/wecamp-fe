@@ -735,6 +735,99 @@
       }
     }
   },
+  "clinicRegister": {
+    "badge": "Clinic Registration",
+    "title": "Become a Clinic Partner",
+    "description": "Register your veterinary clinic on PetCare and manage your clinic information in one place.",
+    "steps": {
+      "account": {
+        "title": "Sign in to your account",
+        "description": "Your clinic registration will be linked to your existing customer account."
+      },
+      "details": {
+        "title": "Tell us about your clinic",
+        "description": "Provide your clinic name, contact information, location, and other relevant details."
+      },
+      "submit": {
+        "title": "Submit your registration",
+        "description": "Submit your clinic information to complete the registration process."
+      }
+    },
+    "notice": {
+      "title": "Customer account required",
+      "description": "You must be signed in with a CUSTOMER account to register a clinic."
+    },
+    "form": {
+      "title": "Clinic information",
+      "description": "Enter the details of your veterinary clinic.",
+      "optionalHint": "Fields marked with * are required. All other fields are optional.",
+      "sections": {
+        "basic": "Basic information",
+        "location": "Location"
+      },
+      "fields": {
+        "name": {
+          "label": "Clinic name",
+          "placeholder": "For example, Paws & Care Veterinary Clinic"
+        },
+        "phone": {
+          "label": "Phone",
+          "placeholder": "For example, 0901 234 567"
+        },
+        "email": {
+          "label": "Email",
+          "placeholder": "contact@clinic.com"
+        },
+        "logo_url": {
+          "label": "Clinic logo",
+          "placeholder": "https://example.com/logo.png",
+          "upload": "Upload logo",
+          "uploading": "Uploading...",
+          "helper": "Supported formats: JPG, PNG, WebP. Maximum file size: 5 MB.",
+          "invalid_type": "Invalid file type. Please upload a JPG, PNG, or WebP image.",
+          "max_size": "File size exceeds the maximum limit of {size}.",
+          "upload_success": "Clinic logo uploaded successfully.",
+          "upload_error": "Failed to upload clinic logo. Please try again.",
+          "remove": "Remove logo",
+          "current_url": "Current logo: {url}"
+        },
+        "description": {
+          "label": "Description",
+          "placeholder": "Tell customers about your clinic and its services"
+        },
+        "address": {
+          "label": "Address",
+          "placeholder": "Street address"
+        },
+        "city": {
+          "label": "City",
+          "placeholder": "For example, Ho Chi Minh City"
+        },
+        "location": {
+          "label": "Clinic location",
+          "description": "Select your clinic location on the map.",
+          "click_to_select": "Click on the map to select your clinic location.",
+          "map_unavailable": "Map is unavailable because the CARTO API key is not configured.",
+          "disabled": "Location selection is disabled while the form is being submitted.",
+          "latitude": "Latitude",
+          "longitude": "Longitude"
+        }
+      },
+      "submit": "Register Clinic",
+      "submitting": "Registering clinic...",
+      "confirmation": "By submitting this form, you confirm that the clinic information you provided is accurate.",
+      "success": "Clinic registered successfully. Your clinic is now linked to your account.",
+      "error": "Could not register the clinic. Check the information and try again."
+    },
+    "access": {
+      "loading": "Checking your account...",
+      "signInRequired": "Sign in with a customer account to register a clinic.",
+      "signIn": "Sign in",
+      "forbidden": "Only customer accounts can register a clinic.",
+      "loadError": "We could not load your account. Please try again.",
+      "retry": "Try again"
+    }
+  },
   "common": {
     "table": {
       "no_results": "No results"

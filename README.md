@@ -39,7 +39,10 @@ Installing dependencies also runs the `prepare` script, which installs the Husky
 
 ```env
 NEXT_PUBLIC_API_URL=<your-api-base-url>
+NEXT_PUBLIC_CARTO_API_KEY=<your-carto-api-key>
 ```
+
+See [`docs/CARTO_MAP_SETUP.md`](docs/CARTO_MAP_SETUP.md) for obtaining and configuring the CARTO Basemaps API key used by the clinic registration map.
 
 ### Run the Development Server
 
