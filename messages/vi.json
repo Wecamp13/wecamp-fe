@@ -401,6 +401,38 @@
       "link": "Tạo tài khoản"
     }
   },
+  "clinics": {
+    "title": "Tìm phòng khám phù hợp cho bé",
+    "description": "Duyệt các phòng khám đang hoạt động. Bạn có thể tìm theo tên hoặc thành phố mà không cần biết trước tên phòng khám hay đăng nhập.",
+    "listHeading": "Danh sách phòng khám",
+    "search": {
+      "name": "Tên phòng khám",
+      "namePlaceholder": "Ví dụ: An Nhiên",
+      "city": "Thành phố",
+      "cityPlaceholder": "Ví dụ: Huế",
+      "submit": "Tìm kiếm",
+      "clear": "Xóa bộ lọc"
+    },
+    "results": "{count, plural, one {# phòng khám} other {# phòng khám}}",
+    "loading": "Đang tải danh sách phòng khám…",
+    "fetching": "Đang cập nhật danh sách phòng khám…",
+    "empty": "Chưa có phòng khám nào.",
+    "emptyHint": "Danh sách sẽ hiện ở đây khi có phòng khám đang hoạt động.",
+    "emptyFiltered": "Không tìm thấy phòng khám phù hợp.",
+    "emptyFilteredHint": "Thử tên hoặc thành phố khác, hoặc xem toàn bộ danh sách.",
+    "loadError": "Không thể tải danh sách phòng khám. Vui lòng thử lại.",
+    "retry": "Thử lại",
+    "view": "Xem phòng khám",
+    "viewNamed": "Xem phòng khám {name}",
+    "pagination": {
+      "label": "Phân trang phòng khám",
+      "range": "Hiển thị {from}–{to} trong {total} phòng khám",
+      "go": "Trang {page}",
+      "position": "Trang {page}/{pages}",
+      "previous": "Trang trước",
+      "next": "Trang sau"
+    }
+  },
   "clinicDetails": {
     "title": "Thông tin phòng khám",
     "servicesHeading": "Dịch vụ",
