@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { AdminPetOwnerInfo, InfoGroup } from "./AdminPetOwnerInfo";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { useAdminPetDetails } from "../../hooks/use-admin-pet-details";
 import { adminPetListSuffix } from "../../hooks/use-admin-pet-list-state";
 import { usePetSummary } from "../../hooks/use-pet-summary";
@@ -47,26 +48,10 @@ function PetDetailsQuery({ userId, petId, checking }: { userId: string; petId: s
 
 const card = "min-w-0 rounded-lg border border-[#8F7D88]/30 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#1c1f26] sm:p-5";
 
-function InfoGroup({ title, rows }: { title: string; rows: [string, string | null][] }) {
-  const t = useTranslations("pets.details");
-  return (
-    <section className={card}>
-      <h2 className="mb-2 text-base font-semibold">{title}</h2>
-      <dl className="divide-y">
-        {rows.map(([label, value]) => (
-          <div key={label} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 py-3">
-            <dt className="text-sm text-muted-foreground">{label}</dt>
-            <dd className="text-right text-sm font-medium">{value?.trim() || t("not_provided")}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-  );
-}
-
 function PetProfile({ pet }: { pet: AdminPetProfile }) {
   const t = useTranslations("pets");
   const format = useFormatter();
+  const suffix = adminPetListSuffix(useSearchParams().toString());
   const summary = usePetSummary(pet, new Date());
   const gender = genders.find((value) => value === pet.gender);
   const birthday = summary.age && pet.date_of_birth
@@ -82,10 +67,15 @@ function PetProfile({ pet }: { pet: AdminPetProfile }) {
         </div>
         <div className="w-full space-y-2 sm:w-auto">
           <div className="flex flex-wrap gap-2">
-            <Button disabled variant="outline" className="min-h-11">{t("edit.action")}</Button>
+            <Link
+              href={`/admin/pets/${pet.id}/edit${suffix}`}
+              className={buttonVariants({ variant: "outline", className: "min-h-11" })}
+            >
+              {t("edit.action")}
+            </Link>
             <Button disabled variant="destructive" className="min-h-11">{t("admin.deleteAction")}</Button>
           </div>
-          <p className="text-xs text-muted-foreground">{t("admin.actionsPending")}</p>
+          <p className="text-xs text-muted-foreground">{t("admin.deletePending")}</p>
         </div>
       </header>
       <div className="grid items-start gap-5 lg:grid-cols-[3fr_2fr]">
@@ -100,11 +90,7 @@ function PetProfile({ pet }: { pet: AdminPetProfile }) {
           [t("details.fields.color"), pet.color],
         ]} />
         <div className="min-w-0 space-y-5">
-          {pet.owner && <InfoGroup title={t("admin.ownerInfo")} rows={[
-            [t("admin.ownerName"), pet.owner.full_name],
-            [t("admin.ownerEmail"), pet.owner.email],
-            [t("admin.ownerPhone"), pet.owner.phone],
-          ]} />}
+          {pet.owner && <AdminPetOwnerInfo owner={pet.owner} />}
           <section className={card}>
             <h2 className="mb-2 text-base font-semibold">{t("details.notes")}</h2>
             <p className="text-sm whitespace-pre-wrap">{pet.notes?.trim() || t("details.no_notes")}</p>
