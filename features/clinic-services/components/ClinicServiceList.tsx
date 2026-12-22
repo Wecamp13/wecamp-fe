@@ -37,9 +37,6 @@ export function ClinicServiceList({ clinicId }: { clinicId: string }) {
     id: string;
     name: string;
   } | null>(null);
-  const [deletedServiceName, setDeletedServiceName] = useState<string | null>(
-    null,
-  );
   const { data, error, isError, isPending, refetch } =
     useClinicServices(clinicId, page, PAGE_SIZE);
 
@@ -101,15 +98,8 @@ export function ClinicServiceList({ clinicId }: { clinicId: string }) {
 
   if (!data?.items.length) {
     return (
-      <div className="space-y-4">
-        {deletedServiceName ? (
-          <p role="status" className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
-            {t("deleteModal.success", { name: deletedServiceName })}
-          </p>
-        ) : null}
-        <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center text-sm text-muted-foreground">
-          {t("empty")}
-        </div>
+      <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center text-sm text-muted-foreground">
+        {t("empty")}
       </div>
     );
   }
@@ -119,12 +109,6 @@ export function ClinicServiceList({ clinicId }: { clinicId: string }) {
       aria-label={t("listLabel")}
       className="overflow-hidden rounded-2xl border border-border bg-card text-card-foreground"
     >
-      {deletedServiceName ? (
-        <p role="status" className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
-          {t("deleteModal.success", { name: deletedServiceName })}
-        </p>
-      ) : null}
-
       <div className="overflow-x-auto">
         <table className="w-full min-w-[900px] border-collapse text-left">
           <thead className="bg-muted">
@@ -220,13 +204,12 @@ export function ClinicServiceList({ clinicId }: { clinicId: string }) {
                         type="button"
                         variant="destructive"
                         size="sm"
-                        onClick={() => {
-                          setDeletedServiceName(null);
+                        onClick={() =>
                           setDeleteTarget({
                             id: service.id,
                             name: service.name,
-                          });
-                        }}
+                          })
+                        }
                       >
                         {t("deleteModal.openButton")}
                       </Button>
@@ -277,7 +260,6 @@ export function ClinicServiceList({ clinicId }: { clinicId: string }) {
           service={deleteTarget}
           isOpen
           onClose={() => setDeleteTarget(null)}
-          onDeleted={setDeletedServiceName}
         />
       ) : null}
     </section>
