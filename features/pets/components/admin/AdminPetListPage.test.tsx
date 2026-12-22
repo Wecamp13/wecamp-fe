@@ -8,6 +8,7 @@ import { ApiError } from "@/lib/errors";
 import en from "@/messages/en.json";
 import viMessages from "@/messages/vi.json";
 import { petListSchema } from "../../schemas/pet-list.schema";
+import { PetDetails } from "../PetDetails";
 import { AdminPetDetails } from "./AdminPetDetails";
 import { AdminPetListPage } from "./AdminPetListPage";
 
@@ -36,8 +37,9 @@ vi.mock("next/navigation", async () => {
     },
   };
 });
-vi.mock("@/api/axios-client", () => ({ default: { get: vi.fn() } }));
+vi.mock("@/api/axios-client", () => ({ default: { get: vi.fn(), delete: vi.fn() } }));
 const get = vi.mocked(axiosClient.get);
+const remove = vi.mocked(axiosClient.delete);
 const owner = { id: "10000000-0000-4000-8000-000000000001", full_name: "An" };
 const pet = {
   id: "20000000-0000-4000-8000-000000000002", name: "Mít", species: "Dog",
@@ -68,6 +70,7 @@ afterEach(() => {
   window.history.replaceState(null, "", "/admin/pets");
   sessionStorage.clear();
   get.mockReset();
+  remove.mockReset();
 });
 
 describe("Admin pet management", () => {
@@ -287,5 +290,88 @@ describe("Admin pet management", () => {
     get.mockResolvedValue({ data: empty });
     fireEvent.click(screen.getByRole("button", { name: en.pets.retry }));
     await screen.findByText(en.pets.admin.empty);
+  });
+});
+
+describe("Pet deletion", () => {
+  function showDetails(customer = false) {
+    get.mockResolvedValueOnce({ data: { data: { id: "viewer", roles: [customer ? "CUSTOMER" : "ADMIN"] } } });
+    get.mockResolvedValue({ data: { code: 200, message: "OK", data: {
+      ...pet, owner: customer ? undefined : { ...owner, email: null, phone: null },
+    } } });
+    render(
+      <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
+        <QueryClientProvider client={new QueryClient()}>
+          {customer ? <PetDetails petId={pet.id} /> : <AdminPetDetails petId={pet.id} />}
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+  }
+
+  it("cancels without deleting and deletes only the confirmed row with a duplicate name", async () => {
+    const second = { ...pet, id: owner.id, owner: { ...owner, full_name: "Bình" } };
+    get.mockResolvedValue({ data: { ...response, data: { ...response.data, items: [pet, second] } } });
+    show();
+    expect(await screen.findByText(en.pets.admin.actions)).toBeVisible();
+    const buttons = await screen.findAllByRole("button", { name: en.pets.delete.trigger.replace("{name}", pet.name) });
+    fireEvent.click(buttons[1]);
+    await screen.findByRole("alertdialog");
+    expect(screen.getByText(en.pets.admin.deleteOwner.replace("{name}", "Bình"))).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: en.pets.delete.cancel }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(remove).not.toHaveBeenCalled();
+
+    const currentButtons = await screen.findAllByRole("button", { name: en.pets.delete.trigger.replace("{name}", pet.name) });
+    fireEvent.click(currentButtons[1]);
+    remove.mockImplementation(async () => {
+      get.mockResolvedValue({ data: response });
+      return { data: { code: 200, message: "OK", data: null } };
+    });
+    const confirm = await screen.findByRole("button", { name: en.pets.delete.confirm });
+    fireEvent.click(confirm);
+    fireEvent.click(confirm);
+    await waitFor(() => expect(screen.queryByText("Bình")).toBeNull());
+    expect(remove).toHaveBeenCalledExactlyOnceWith("/api/pets/" + second.id);
+    expect(screen.getByText("Mít")).toBeVisible();
+  });
+
+  it("returns to the filtered list from admin details on success", async () => {
+    window.history.replaceState(null, "", "/admin/pets/" + pet.id + "?page=2&species=Dog");
+    showDetails();
+    remove.mockResolvedValue({ data: { code: 200, message: "OK", data: null } });
+    expect(await screen.findByRole("link", { name: en.pets.edit.action })).toHaveAttribute(
+      "href", "/admin/pets/" + pet.id + "/edit?page=2&species=Dog",
+    );
+    fireEvent.click(screen.getByRole("button", { name: en.pets.admin.deleteAction }));
+    fireEvent.click(screen.getByRole("button", { name: en.pets.delete.confirm }));
+    await waitFor(() => expect(window.location.pathname).toBe("/admin/pets"));
+    expect(window.location.search).toBe("?page=2&species=Dog");
+    expect(remove).toHaveBeenCalledExactlyOnceWith("/api/pets/" + pet.id);
+  });
+
+  it.each([
+    [400, en.pets.admin.deleteInvalid], [401, en.pets.create.expired],
+    [403, en.pets.delete.denied], [404, en.pets.admin.detailsMissing],
+    [500, en.pets.admin.deleteUnconfirmed],
+  ])("shows the appropriate error for DELETE %i without removing the row", async (status, message) => {
+    get.mockResolvedValue({ data: response });
+    remove.mockRejectedValue(new ApiError("failed", status));
+    show();
+    fireEvent.click(await screen.findByRole("button", { name: en.pets.delete.trigger.replace("{name}", pet.name) }));
+    fireEvent.click(screen.getByRole("button", { name: en.pets.delete.confirm }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(message);
+    expect(screen.getByRole("button", { name: en.pets.delete.confirm })).toBeDisabled();
+    expect(remove).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: en.pets.delete.cancel }));
+    expect(await screen.findByText(pet.name)).toBeVisible();
+  });
+
+  it("preserves the existing customer delete flow", async () => {
+    showDetails(true);
+    remove.mockResolvedValue({ data: { code: 200, message: "OK", data: null } });
+    fireEvent.click(await screen.findByRole("button", { name: en.pets.delete.trigger.replace("{name}", pet.name) }));
+    fireEvent.click(screen.getByRole("button", { name: en.pets.delete.confirm }));
+    await waitFor(() => expect(window.location.pathname).toBe("/customer/pets"));
+    expect(remove).toHaveBeenCalledExactlyOnceWith("/api/pets/" + pet.id);
   });
 });
