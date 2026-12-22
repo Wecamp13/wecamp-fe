@@ -1,6 +1,17 @@
 {
   "pets": {
     "admin": {
+      "back": "Back to Pet Management",
+      "petInfo": "Pet information",
+      "ownerInfo": "Owner information",
+      "ownerName": "Full name",
+      "ownerEmail": "Email",
+      "ownerPhone": "Phone",
+      "deleteAction": "Delete profile",
+      "actionsPending": "Editing and deletion will be available later.",
+      "detailsError": "Could not load the pet profile.",
+      "detailsMissing": "This pet profile does not exist or has been deleted.",
+      "searchUnavailable": "The previous search is unavailable in this tab.",
       "title": "Pet Management",
       "description": "Select an owner’s name to see only their pets.",
       "loading": "Loading pets…",

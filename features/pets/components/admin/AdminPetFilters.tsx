@@ -86,7 +86,7 @@ export function AdminPetFilters({ form, owner, apply, clear, removeOwner }: {
       </div>
       {owner && (
         <Button type="button" variant="secondary" className="h-auto min-h-11 max-w-full whitespace-normal" onClick={removeOwner}>
-          <span className="wrap-anywhere">{t("admin.owner")} · {owner.full_name}</span>
+          <span className="wrap-anywhere">{t("admin.owner")}{owner.full_name && " · " + owner.full_name}</span>
           <X aria-hidden /><span className="sr-only">{t("admin.removeOwner")}</span>
         </Button>
       )}
