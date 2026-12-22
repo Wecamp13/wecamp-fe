@@ -245,6 +245,8 @@
     "submitting": "Đang đăng nhập...",
     "separator": "hoặc sử dụng một trong các tùy chọn sau",
     "google": "Tiếp tục với Google",
+    "oauth_failed": "Đăng nhập Google thất bại. Vui lòng thử lại.",
+    "callback_loading": "Đang đăng nhập bằng Google...",
     "register": {
       "description": "Bạn chưa có tài khoản?",
       "link": "Tạo tài khoản"

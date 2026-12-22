@@ -2,22 +2,23 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { Eye, EyeOff } from "lucide-react";
+import { useSearchParams, useRouter } from "next/navigation";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
 import ErrorInput from "@/components/ErrorInput";
 
 import useAuth from "../hooks/use-auth";
 import { AuthLoginSchema } from "../schemas/auth.schemas";
 import type { AuthLoginFormValues } from "../schemas/auth.schemas";
 import { AuthService } from "@/api/auth-service";
-import { useRouter } from "next/navigation";
 
 // const
 const PETCARE_PRIMARY = "#8B3657";
@@ -26,11 +27,48 @@ const PETCARE_PRIMARY_HOVER = "#6F2945";
 export default function LoginForm() {
   const t = useTranslations("auth_login");
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const oauthNotified = useRef(false);
 
   const [showPassword, setShowPassword] = useState(false);
 
   const { useAuthLogin } = useAuth();
   const { mutate: login, isPending } = useAuthLogin();
+
+  useEffect(() => {
+    const oauthFailed = searchParams.get("error") === "oauth_failed";
+
+    if (!oauthFailed || oauthNotified.current) return;
+
+    oauthNotified.current = true;
+
+    toast.add({
+      type: "error",
+      description: t("oauth_failed"),
+      priority: "high",
+    });
+
+    window.history.replaceState(null, "", window.location.pathname);
+  }, [searchParams, t]);
+
+  // google
+  const handleGoogleLogin = () => {
+    const backendUrl = process.env.NEXT_PUBLIC_API_URL;
+
+    if (!backendUrl) {
+      toast.add({
+        type: "error",
+        description: t("oauth_failed"),
+        priority: "high",
+      });
+      return;
+    }
+
+    // The backend is a separate origin, so a full browser navigation
+    // (not a router push) is required.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign(`${backendUrl}/api/auth/google`);
+  };
 
   const {
     register,
@@ -150,8 +188,8 @@ export default function LoginForm() {
       <Button
         type="button"
         variant="outline"
-        disabled
         className="flex w-full items-center justify-center gap-2"
+        onClick={handleGoogleLogin}
       >
         <Image
           src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"

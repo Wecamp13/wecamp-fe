@@ -245,6 +245,8 @@
     "submitting": "Signing in...",
     "separator": "or use one of these options",
     "google": "Continue with Google",
+    "oauth_failed": "Google login failed. Please try again.",
+    "callback_loading": "Signing you in with Google...",
     "register": {
       "description": "Don't have an account?",
       "link": "Create one"
