@@ -2,14 +2,15 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { DataTable } from "@/components/table/DataTable";
+import { useAdminPetListState } from "../../hooks/use-admin-pet-list-state";
 import { useAdminPets } from "../../hooks/use-admin-pets";
 import { adminPetFilterSchema, defaultFilters, type PetFilters } from "../../schemas/admin-pet-filter.schema";
 import { AdminPetAccessGuard, AdminPetError } from "./AdminPetAccessGuard";
 import { AdminPetFilters } from "./AdminPetFilters";
-import { usePetColumns, type Owner } from "./columns";
+import { usePetColumns } from "./columns";
 
 export function AdminPetListPage() {
   return (
@@ -21,41 +22,36 @@ export function AdminPetListPage() {
 
 function PetList({ userId, checking }: { userId: string; checking: boolean }) {
   const t = useTranslations("pets.admin");
+  const list = useAdminPetListState(userId);
+  const { filters, owner, ownerId, page, limit, setPage } = list;
   const form = useForm<PetFilters>({
     resolver: zodResolver(adminPetFilterSchema),
-    defaultValues: defaultFilters,
+    defaultValues: filters,
   });
-  const [filters, setFilters] = useState(defaultFilters);
-  const [owner, setOwner] = useState<Owner>();
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(10);
   const { search, species, other, gender, sort_by, sort_order } = filters;
-  const filtered = Boolean(search || species || gender || owner);
+  const { reset } = form;
+  useEffect(() => {
+    reset({ search, species, other, gender, sort_by, sort_order });
+  }, [reset, search, species, other, gender, sort_by, sort_order]);
+  const filtered = Boolean(search || species || gender || ownerId);
   const query = useAdminPets(userId, {
     page, limit, sort_by, sort_order,
     ...(search && { search }),
     ...(species && { species: species === "Other" && other ? other : species }),
     ...(gender && { gender }),
-    ...(owner && { owner_user_id: owner.id }),
+    ...(ownerId && { owner_user_id: ownerId }),
   }, checking);
 
-  function apply(values: PetFilters) {
-    setFilters(values);
-    setPage(1);
-  }
-
-  function reset(values: PetFilters, selected?: Owner) {
-    form.reset(values);
-    setOwner(selected);
-    apply(values);
-  }
-
-  const columns = usePetColumns((selected) => reset({ ...filters, search: "" }, selected));
+  const columns = usePetColumns(
+    (selected) => list.apply({ ...filters, search: "" }, selected),
+    list.suffix,
+  );
   const { data, isPlaceholderData, isFetching, isError } = query;
   const lastPage = Math.max(1, data?.meta.total_pages ?? 1);
-  if (data && !isError && !isPlaceholderData && !isFetching && page > lastPage) {
-    setPage(lastPage);
-  }
+  const outOfRange = Boolean(data && !isError && !isPlaceholderData && !isFetching && page > lastPage);
+  useEffect(() => {
+    if (outOfRange) setPage(lastPage, true);
+  }, [outOfRange, lastPage, setPage]);
 
   return (
     <div className="w-full min-w-0 space-y-5 p-3">
@@ -66,11 +62,12 @@ function PetList({ userId, checking }: { userId: string; checking: boolean }) {
       <AdminPetFilters
         form={form}
         owner={owner}
-        apply={apply}
-        clear={() => reset(defaultFilters)}
-        removeOwner={() => reset(filters)}
+        apply={(values) => list.apply(values, owner)}
+        clear={() => { reset(defaultFilters); list.apply(defaultFilters); }}
+        removeOwner={() => list.apply(filters)}
       />
-      {checking || !data && !isError ? (
+      {list.missingSearch && <p role="status" className="text-sm text-muted-foreground">{t("searchUnavailable")}</p>}
+      {checking || outOfRange || (!data && !isError) ? (
         <p role="status" className="p-8 text-center">{t("loading")}</p>
       ) : isError ? (
         <AdminPetError error={query.error} retry={() => void query.refetch()} />
@@ -92,7 +89,7 @@ function PetList({ userId, checking }: { userId: string; checking: boolean }) {
               total={data.meta.total}
               loading={isPlaceholderData}
               onPageChange={setPage}
-              onLimitChange={(size) => { setLimit(size); setPage(1); }}
+              onLimitChange={list.setLimit}
               allowAdd={false}
               allowDelete={false}
             />

@@ -15,7 +15,7 @@ function SummaryCell({ pet, field }: { pet: AdminPet; field: "species" | "age" |
   return summary[field] ?? "—";
 }
 
-export function usePetColumns(onOwner: (owner: Owner) => void): ColumnDef<typeof tableFeaturesConfig, AdminPet>[] {
+export function usePetColumns(onOwner: (owner: Owner) => void, suffix: string): ColumnDef<typeof tableFeaturesConfig, AdminPet>[] {
   const t = useTranslations("pets");
   return [
     {
@@ -73,7 +73,7 @@ export function usePetColumns(onOwner: (owner: Owner) => void): ColumnDef<typeof
       header: t("details.view"),
       cell: ({ row: { original: pet } }) => (
         <Link
-          href={`/admin/pets/${pet.id}`}
+          href={`/admin/pets/${pet.id}${suffix}`}
           prefetch={false}
           aria-label={t("details.view_named", { name: pet.name })}
           className="inline-flex size-11 items-center justify-center rounded-lg text-[#853653] hover:bg-[#F7E6EB] dark:text-[#F7E6EB] dark:hover:bg-white/10"

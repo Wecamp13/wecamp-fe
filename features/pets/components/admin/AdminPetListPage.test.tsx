@@ -1,6 +1,6 @@
 import { renderToString } from "react-dom/server";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import axiosClient from "@/api/axios-client";
@@ -8,8 +8,34 @@ import { ApiError } from "@/lib/errors";
 import en from "@/messages/en.json";
 import viMessages from "@/messages/vi.json";
 import { petListSchema } from "../../schemas/pet-list.schema";
+import { AdminPetDetails } from "./AdminPetDetails";
 import { AdminPetListPage } from "./AdminPetListPage";
 
+vi.mock("next/navigation", async () => {
+  const { useSyncExternalStore } = await import("react");
+  const navigate = (url: string, replace = false) => {
+    if (replace) window.history.replaceState(null, "", url);
+    else window.history.pushState(null, "", url);
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  };
+  return {
+    useRouter: () => ({
+      push: (url: string) => navigate(url),
+      replace: (url: string) => navigate(url, true),
+    }),
+    useSearchParams() {
+      const query = useSyncExternalStore(
+        (listener) => {
+          window.addEventListener("popstate", listener);
+          return () => window.removeEventListener("popstate", listener);
+        },
+        () => window.location.search,
+        () => "",
+      );
+      return new URLSearchParams(query);
+    },
+  };
+});
 vi.mock("@/api/axios-client", () => ({ default: { get: vi.fn() } }));
 const get = vi.mocked(axiosClient.get);
 const owner = { id: "10000000-0000-4000-8000-000000000001", full_name: "An" };
@@ -39,10 +65,113 @@ function show(roles = ["ADMIN"], locale = "en") {
 
 afterEach(() => {
   cleanup();
+  window.history.replaceState(null, "", "/admin/pets");
+  sessionStorage.clear();
   get.mockReset();
 });
 
 describe("Admin pet management", () => {
+  it("reuses the same keyword without adding another history or storage entry", async () => {
+    get.mockResolvedValue({ data: response });
+    show();
+    const input = await screen.findByRole("searchbox");
+    const submit = screen.getByRole("button", { name: "Search" });
+    fireEvent.change(input, { target: { value: "An" } });
+    fireEvent.click(submit);
+    await waitFor(() => expect(window.location.search).toContain("searchKey="));
+    const url = window.location.href;
+    const entries = window.history.length;
+    await act(async () => { fireEvent.click(submit); });
+    expect(window.location.href).toBe(url);
+    expect(window.history.length).toBe(entries);
+    expect(sessionStorage.length).toBe(1);
+
+    cleanup();
+    sessionStorage.clear();
+    show();
+    expect(await screen.findByText(en.pets.admin.searchUnavailable)).toBeVisible();
+    expect(screen.getByRole("searchbox")).toHaveValue("");
+  });
+
+  it("keeps an owner-only filter without warning about a lost keyword", async () => {
+    get.mockResolvedValue({ data: response });
+    show();
+    fireEvent.click(await screen.findByRole("button", { name: "Filter by owner An" }));
+    expect(window.location.search).toBe("?owner_user_id=" + owner.id);
+    cleanup();
+    sessionStorage.clear();
+    show();
+    await screen.findByText("Mít");
+    expect(get.mock.lastCall?.[1]?.params).toMatchObject({ owner_user_id: owner.id });
+    expect(screen.queryByText(en.pets.admin.searchUnavailable)).toBeNull();
+  });
+
+  it("reports invalid pet IDs for a details API 400", async () => {
+    get.mockResolvedValueOnce({ data: { data: { id: "viewer", roles: ["ADMIN"] } } })
+      .mockRejectedValueOnce(new ApiError("invalid", 400));
+    render(
+      <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
+        <QueryClientProvider client={new QueryClient()}>
+          <AdminPetDetails petId={pet.id} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+    expect(await screen.findByRole("alert")).toHaveTextContent(en.pets.details.invalid_id);
+  });
+
+  it("restores the applied search and page as the first request after returning from details", async () => {
+    get.mockResolvedValue({ data: response });
+    show();
+    await screen.findByText("Mít");
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "owner@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    await waitFor(() => expect(get.mock.lastCall?.[1]?.params).toMatchObject({ search: "owner@example.com" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Go to next page" }));
+    await waitFor(() => expect(get.mock.lastCall?.[1]?.params).toMatchObject({ page: 2 }));
+    const href = (await screen.findByRole("link", { name: "View profile for Mít" })).getAttribute("href");
+    expect(href).toContain("page=2");
+    expect(href).toContain("searchKey=");
+    expect(href).not.toContain("owner");
+
+    cleanup();
+    window.history.replaceState(null, "", href);
+    const profile = { id: "viewer", roles: ["ADMIN"] };
+    get.mockClear();
+    get.mockResolvedValueOnce({ data: { data: profile } }).mockResolvedValueOnce({
+      data: { code: 200, message: "OK", data: { ...pet, owner: { ...owner, email: "owner@example.com", phone: null } } },
+    });
+    render(
+      <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
+        <QueryClientProvider client={new QueryClient()}>
+          <AdminPetDetails petId={pet.id} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+    expect(await screen.findByText("owner@example.com")).toBeVisible();
+    expect(get).toHaveBeenLastCalledWith("/api/pets/" + pet.id, expect.anything());
+    const back = screen.getByRole("link", { name: en.pets.admin.back }).getAttribute("href");
+    expect(back).toBe("/admin/pets" + window.location.search);
+
+    cleanup();
+    window.history.replaceState(null, "", back);
+    get.mockClear().mockResolvedValue({ data: response });
+    show();
+    await screen.findByText("Mít");
+    expect(get).toHaveBeenCalledTimes(2);
+    expect(get.mock.lastCall?.[1]?.params).toMatchObject({ page: 2, search: "owner@example.com" });
+    expect(screen.getByRole("searchbox")).toHaveValue("owner@example.com");
+  });
+
+  it("keeps public filters when a link's stored search is unavailable", async () => {
+    window.history.replaceState(null, "", "/admin/pets?page=2&species=Dog&searchKey=" + pet.id);
+    get.mockResolvedValue({ data: response });
+    show();
+    expect(await screen.findByText(en.pets.admin.searchUnavailable)).toBeVisible();
+    await screen.findByText("Mít");
+    expect(get.mock.lastCall?.[1]?.params).toMatchObject({ page: 2, species: "Dog" });
+    expect(get.mock.lastCall?.[1]?.params).not.toHaveProperty("search");
+  });
+
   it("hydrates the loading state even when the sidebar has already cached the profile", async () => {
     const client = new QueryClient();
     const app = (
