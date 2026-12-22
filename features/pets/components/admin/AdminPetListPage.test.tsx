@@ -312,6 +312,7 @@ describe("Pet deletion", () => {
     const second = { ...pet, id: owner.id, owner: { ...owner, full_name: "Bình" } };
     get.mockResolvedValue({ data: { ...response, data: { ...response.data, items: [pet, second] } } });
     show();
+    expect(await screen.findByText(en.pets.admin.actions)).toBeVisible();
     const buttons = await screen.findAllByRole("button", { name: en.pets.delete.trigger.replace("{name}", pet.name) });
     fireEvent.click(buttons[1]);
     await screen.findByRole("alertdialog");
@@ -338,7 +339,10 @@ describe("Pet deletion", () => {
     window.history.replaceState(null, "", "/admin/pets/" + pet.id + "?page=2&species=Dog");
     showDetails();
     remove.mockResolvedValue({ data: { code: 200, message: "OK", data: null } });
-    fireEvent.click(await screen.findByRole("button", { name: en.pets.admin.deleteAction }));
+    expect(await screen.findByRole("link", { name: en.pets.edit.action })).toHaveAttribute(
+      "href", "/admin/pets/" + pet.id + "/edit?page=2&species=Dog",
+    );
+    fireEvent.click(screen.getByRole("button", { name: en.pets.admin.deleteAction }));
     fireEvent.click(screen.getByRole("button", { name: en.pets.delete.confirm }));
     await waitFor(() => expect(window.location.pathname).toBe("/admin/pets"));
     expect(window.location.search).toBe("?page=2&species=Dog");
@@ -346,7 +350,7 @@ describe("Pet deletion", () => {
   });
 
   it.each([
-    [400, en.pets.admin.deleteInvalid], [401, en.pets.admin.deleteExpired],
+    [400, en.pets.admin.deleteInvalid], [401, en.pets.create.expired],
     [403, en.pets.delete.denied], [404, en.pets.admin.detailsMissing],
     [500, en.pets.admin.deleteUnconfirmed],
   ])("shows the appropriate error for DELETE %i without removing the row", async (status, message) => {

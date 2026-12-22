@@ -70,8 +70,8 @@ export function usePetColumns(onOwner: (owner: Owner) => void, suffix: string, o
       cell: ({ row }) => <SummaryCell pet={row.original} field="weight" />,
     },
     {
-      id: "view",
-      header: t("details.view"),
+      id: "actions",
+      header: t("admin.actions"),
       cell: ({ row: { original: pet } }) => (
         <div className="flex items-center gap-1">
           <Link
