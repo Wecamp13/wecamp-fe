@@ -19,8 +19,8 @@ import type { AuthRegisterFormValues } from "../schemas/auth.schemas";
 import { toast } from "@/components/ui/toast";
 
 // const
-const PETCARE_PRIMARY = "#8B3657";
-const PETCARE_PRIMARY_HOVER = "#6F2945";
+const PETCARE_PRIMARY = "#853653";
+const PETCARE_PRIMARY_HOVER = "#6F2D45";
 
 export default function RegisterForm() {
   const t = useTranslations("auth_register");
@@ -65,7 +65,7 @@ export default function RegisterForm() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold text-[#1a1a1a]">{t("title")}</h1>
+      <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
 
       <form
         noValidate
@@ -142,7 +142,7 @@ export default function RegisterForm() {
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#595959] hover:text-[#1a1a1a]"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
               aria-label={
                 showPassword ? t("password.hide") : t("password.show")
               }
@@ -177,7 +177,7 @@ export default function RegisterForm() {
             <button
               type="button"
               onClick={() => setShowConfirmPassword((prev) => !prev)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#595959] hover:text-[#1a1a1a]"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
               aria-label={
                 showConfirmPassword
                   ? t("confirm_password.hide")
@@ -213,12 +213,11 @@ export default function RegisterForm() {
       </form>
 
       {/* login */}
-      <div className="mt-4 border-t border-[#e7e7e7] pt-4 text-center text-sm text-[#595959]">
+      <div className="mt-4 border-t border-border pt-4 text-center text-sm text-muted-foreground">
         {t("login.description")}{" "}
         <Link
           href="/login"
-          className="font-semibold hover:underline"
-          style={{ color: PETCARE_PRIMARY }}
+          className="font-semibold text-primary hover:underline"
         >
           {t("login.link")}
         </Link>

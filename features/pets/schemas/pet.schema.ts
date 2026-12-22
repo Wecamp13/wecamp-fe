@@ -23,6 +23,22 @@ export const petDetailsSchema = z.object({
   data: petSchema,
 });
 
+export const adminPetOwnerSchema = z.object({
+  id: petIdSchema,
+  full_name: z.string(),
+});
+
+export const adminPetDetailsSchema = petDetailsSchema.extend({
+  data: petSchema.extend({
+    owner: adminPetOwnerSchema.extend({
+      email: z.string().nullable(),
+      phone: z.string().nullable(),
+    }).optional(),
+  }),
+});
+
+export type AdminPetProfile = z.infer<typeof adminPetDetailsSchema>["data"];
+
 export const deletePetSchema = z.object({
   code: z.literal(200),
   message: z.string(),

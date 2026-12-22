@@ -10,9 +10,11 @@ import {
   Home,
   LayoutDashboard,
   LogOut,
+  PawPrint,
   Settings,
   Settings2,
   Star,
+  Stethoscope,
   Users,
 } from "lucide-react";
 
@@ -42,10 +44,14 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 import type { LucideIcon } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
+import { useProfileIdentity } from "@/features/profile/hooks/use-profile-identity";
+import useAuth from "@/features/auth/hooks/use-auth";
+import { AuthService } from "@/api/auth-service";
 
 // ============================================================
 // Types
@@ -67,6 +73,9 @@ type NavItem = {
 // ============================================================
 // Navigation Data
 // ============================================================
+
+const CLINIC_SERVICES_HREF =
+  "/admin/clinics/10000000-0000-4000-8000-000000000001/services";
 
 const navMain: NavItem[] = [
   {
@@ -90,6 +99,11 @@ const navMain: NavItem[] = [
         icon: Star,
       },
     ],
+  },
+  {
+    title: "Clinic Services",
+    href: CLINIC_SERVICES_HREF,
+    icon: Stethoscope,
   },
   {
     title: "Models",
@@ -213,12 +227,46 @@ type AppSidebarProps = {
 
 export function AppSidebar({ user = defaultUser }: AppSidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const { isMobile, setOpenMobile } = useSidebar();
+  const t = useTranslations("index");
+
+  const pets = useTranslations("pets.admin");
+  const profile = useProfileIdentity();
+  const showPets = profile.isSuccess && profile.data.roles.includes("ADMIN");
+
+  const { useAuthLogout } = useAuth();
+  const { mutate: logout, isPending: isLoggingOut } = useAuthLogout();
 
   const handleNavigate = () => {
     if (isMobile) {
       setOpenMobile(false);
     }
+  };
+
+  const handleLogout = () => {
+    const refreshToken = AuthService.getRefreshToken();
+
+    if (!refreshToken) {
+      AuthService.clearTokens();
+      router.replace("/login");
+      return;
+    }
+
+    logout(
+      { refresh_token: refreshToken },
+      {
+        onSuccess: () => {
+          AuthService.clearTokens();
+          router.replace("/login");
+        },
+        onError: () => {
+          // Clear local authentication even if the logout API fails.
+          AuthService.clearTokens();
+          router.replace("/login");
+        },
+      }
+    );
   };
 
   return (
@@ -259,24 +307,48 @@ export function AppSidebar({ user = defaultUser }: AppSidebarProps) {
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
-              {navMain.map((item) =>
-                item.items ? (
-                  <NavCollapsibleItem key={item.href} item={item} />
-                ) : (
+              {showPets && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    tooltip={pets("title")}
+                    render={<Link href="/admin/pets" />}
+                    isActive={pathname === "/admin/pets" || pathname.startsWith("/admin/pets/")}
+                    onClick={handleNavigate}
+                  >
+                    <PawPrint />
+                    <span>{pets("title")}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
+              {navMain.map((item) => {
+                if (item.items) {
+                  return <NavCollapsibleItem key={item.href} item={item} />;
+                }
+
+                const isClinicServicesItem = item.href === CLINIC_SERVICES_HREF;
+                const title = isClinicServicesItem
+                  ? t("clinic_services")
+                  : item.title;
+                const isActive =
+                  pathname === item.href ||
+                  (isClinicServicesItem &&
+                    pathname.startsWith(`${item.href}/`));
+
+                return (
                   <SidebarMenuItem key={item.href}>
                     <SidebarMenuButton
-                      tooltip={item.title}
+                      tooltip={title}
                       render={<Link href={item.href} />}
-                      isActive={pathname === item.href}
+                      isActive={isActive}
                       onClick={handleNavigate}
                     >
                       <item.icon />
 
-                      <span>{item.title}</span>
+                      <span>{title}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
-                )
-              )}
+                );
+              })}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
@@ -330,12 +402,11 @@ export function AppSidebar({ user = defaultUser }: AppSidebarProps) {
 
                 <DropdownMenuItem
                   variant="destructive"
-                  onClick={() => {
-                    // TODO: Integrate your logout mutation here.
-                  }}
+                  disabled={isLoggingOut}
+                  onClick={handleLogout}
                 >
                   <LogOut />
-                  Log out
+                  {isLoggingOut ? t("logging_out") : t("logout")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

@@ -201,6 +201,7 @@ import { DataTablePagination } from "./DataTablePagination";
 import LoadingSpinner from "../ui/loading-spinner";
 
 interface DataTableProps<TData extends { id: string | number }> {
+  onRowClick?: (item: TData) => void;
   columns: ColumnDef<typeof tableFeaturesConfig, TData>[];
   data: TData[];
 
@@ -221,6 +222,7 @@ interface DataTableProps<TData extends { id: string | number }> {
 }
 
 export function DataTable<TData extends { id: string | number }>({
+  onRowClick,
   columns,
   data,
   uri,
@@ -299,10 +301,10 @@ export function DataTable<TData extends { id: string | number }>({
         />
       )}
 
-      <div className="overflow-hidden rounded-lg border border-[#8F7D88]/40 bg-white shadow-sm dark:border-white/10 dark:bg-[#1c1f26]">
+      <div className="overflow-hidden rounded-lg border border-border/40 bg-card shadow-sm dark:border-border dark:bg-card">
         <div className="w-full overflow-x-auto">
           <Table className="w-max min-w-full text-sm">
-            <TableHeader className="border-b border-[#8F7D88]/40 bg-[#F7E6EB] dark:border-white/10 dark:bg-[#3A2832]">
+            <TableHeader className="border-b border-border/40 bg-secondary dark:border-border dark:bg-muted">
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow
                   key={headerGroup.id}
@@ -311,7 +313,7 @@ export function DataTable<TData extends { id: string | number }>({
                   {headerGroup.headers.map((header) => (
                     <TableHead
                       key={header.id}
-                      className="h-12 whitespace-nowrap px-4 text-xs font-bold uppercase tracking-wide text-[#853653] dark:text-[#F7E6EB]"
+                      className="h-12 whitespace-nowrap px-4 text-xs font-bold uppercase tracking-wide text-primary dark:text-foreground"
                     >
                       {header.isPlaceholder ? null : (
                         <table.FlexRender header={header} />
@@ -336,13 +338,17 @@ export function DataTable<TData extends { id: string | number }>({
                 table.getRowModel().rows.map((row) => (
                   <TableRow
                     key={row.id}
+                    onClick={onRowClick ? (event) => {
+                      if (!(event.target as Element).closest("a,button,input")) onRowClick(row.original);
+                    } : undefined}
+                    style={onRowClick ? { cursor: "pointer" } : undefined}
                     data-state={row.getIsSelected() && "selected"}
-                    className="border-b border-[#8F7D88]/20 transition-colors hover:bg-[#F7E6EB]/60 data-[state=selected]:bg-[#F7E6EB] dark:border-white/10 dark:hover:bg-[#853653]/15 dark:data-[state=selected]:bg-[#853653]/25"
+                    className="border-b border-border/20 transition-colors hover:bg-secondary/60 data-[state=selected]:bg-secondary dark:border-border dark:hover:bg-primary/15 dark:data-[state=selected]:bg-primary/25"
                   >
                     {row.getAllCells().map((cell) => (
                       <TableCell
                         key={cell.id}
-                        className="whitespace-nowrap px-4 py-3 text-[#30242A] dark:text-gray-100"
+                        className="whitespace-nowrap px-4 py-3 text-foreground"
                       >
                         <table.FlexRender cell={cell} />
                       </TableCell>
@@ -352,8 +358,8 @@ export function DataTable<TData extends { id: string | number }>({
               ) : (
                 <TableRow className="hover:bg-transparent">
                   <TableCell colSpan={columns.length} className="h-40">
-                    <div className="flex flex-col items-center justify-center gap-2 text-[#8F7D88] dark:text-gray-400">
-                      <Inbox className="h-8 w-8 text-[#853653]" />
+                    <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground">
+                      <Inbox className="h-8 w-8 text-primary" />
                       <span className="text-sm">{t("no_results")}</span>
                     </div>
                   </TableCell>
@@ -362,7 +368,7 @@ export function DataTable<TData extends { id: string | number }>({
             </TableBody>
           </Table>
         </div>
-        <div className="border-t border-[#8F7D88]/30 bg-white px-4 py-3 dark:border-white/10 dark:bg-[#1c1f26]">
+        <div className="border-t border-border/30 bg-card px-4 py-3 dark:border-border dark:bg-card">
           <DataTablePagination table={table} totalRows={total} />
         </div>
       </div>

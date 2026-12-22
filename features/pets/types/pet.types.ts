@@ -1,11 +1,22 @@
 import type { z } from "zod";
 import type { petDetailsSchema } from "../schemas/pet.schema";
-import type { petListSchema } from "../schemas/pet-list.schema";
+import type { adminPetListSchema, petListSchema } from "../schemas/pet-list.schema";
 
 export interface PetListParams {
   page: number;
   limit: number;
   search?: string;
+}
+
+export type AdminPetListResponse = z.infer<typeof adminPetListSchema>;
+export type AdminPet = AdminPetListResponse["data"]["items"][number];
+
+export interface AdminPetListParams extends PetListParams {
+  species?: string;
+  gender?: "Male" | "Female" | "Unknown";
+  owner_user_id?: string;
+  sort_by: "created_at" | "name" | "date_of_birth";
+  sort_order: "ASC" | "DESC";
 }
 
 export type PetListResponse = z.infer<typeof petListSchema>;

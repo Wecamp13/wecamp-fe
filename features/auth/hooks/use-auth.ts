@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import {
   AuthLoginFormValues,
   AuthRegisterFormValues,
+  LogoutFormValues,
 } from "../schemas/auth.schemas";
 import authApi from "../api/auth.api";
 
@@ -18,9 +19,16 @@ const useAuth = () => {
         authApi.register(payload),
     });
 
+  const useAuthLogout = () => {
+    return useMutation({
+      mutationFn: (payload: LogoutFormValues) => authApi.logout(payload),
+    });
+  };
+
   return {
     useAuthLogin,
     useAuthRegister,
+    useAuthLogout,
   };
 };
 

@@ -16,6 +16,7 @@ export function CustomerHeader() {
   const [pending, startTransition] = useTransition();
   const t = useTranslations("index");
   const pets = useTranslations("pets");
+  const booking = useTranslations("visits");
 
   return (
     <header className="border-b bg-card">
@@ -24,13 +25,18 @@ export function CustomerHeader() {
           <PawPrint aria-hidden className="size-5" />
           PetCare
         </Link>
-        <nav>
+        <nav className="flex flex-wrap">
           <Link
             href="/customer/pets"
             aria-current={(pathname === "/customer/pets" || pathname.startsWith("/customer/pets/")) ? "page" : undefined}
             className="flex min-h-11 items-center rounded-xl px-2 text-sm font-medium hover:bg-muted aria-[current=page]:bg-secondary aria-[current=page]:text-primary sm:px-4"
           >
             {pets("nav")}
+          </Link>
+          <Link href="/customer/appointments"
+            aria-current={pathname.startsWith("/customer/appointments") ? "page" : undefined}
+            className="flex min-h-11 items-center rounded-xl px-2 text-sm font-medium hover:bg-muted aria-[current=page]:bg-secondary aria-[current=page]:text-primary sm:px-4">
+            {booking("mine")}
           </Link>
         </nav>
         <div className="ml-auto flex rounded-xl border bg-background p-0.5">

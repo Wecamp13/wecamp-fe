@@ -1,0 +1,198 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  getClinicById,
+  getClinics,
+  getPublicClinicServices,
+} from "./clinic.api";
+import type {
+  Clinic,
+  ClinicListData,
+  ClinicListParams,
+  ClinicServiceListData,
+} from "../types/clinic.types";
+
+const { getMock } = vi.hoisted(() => ({
+  getMock: vi.fn(),
+}));
+
+vi.mock("@/api/axios-client", () => ({
+  default: { get: getMock },
+}));
+
+const clinic: Clinic = {
+  id: "10000000-0000-4000-8000-000000000001",
+  name: "Sunrise Pet Clinic",
+  description: "Full-service companion animal clinic",
+  phone: "0901234567",
+  email: "clinic@example.com",
+  address: "18 Nguyen Hue, District 1",
+  city: "Ho Chi Minh City",
+  latitude: 10.75,
+  longitude: 106.7,
+  logo_url: "https://example.com/logo.png",
+  is_active: true,
+  created_at: "2026-01-01T00:00:00.000Z",
+  updated_at: "2026-01-02T00:00:00.000Z",
+};
+
+const listData: ClinicListData = {
+  items: [clinic],
+  meta: { total: 1, page: 1, limit: 10, total_pages: 1 },
+};
+
+const listParams: ClinicListParams = {
+  page: 1,
+  limit: 10,
+  name: "Sunrise",
+  city: "Hue",
+  sort_by: "name",
+  sort_order: "ASC",
+};
+
+describe("getClinics", () => {
+  beforeEach(() => {
+    getMock.mockReset();
+  });
+
+  it("requests the clinic list endpoint and returns the unwrapped data", async () => {
+    getMock.mockResolvedValue({
+      data: { code: 200, message: "Success", data: listData },
+    });
+
+    await expect(getClinics(listParams)).resolves.toEqual(listData);
+    expect(getMock).toHaveBeenCalledWith("/api/clinics", {
+      params: listParams,
+      signal: undefined,
+      skipAuth: undefined,
+    });
+  });
+
+  it("forwards limit=-1 and an explicit skipAuth option", async () => {
+    const signal = new AbortController().signal;
+    const params: ClinicListParams = { page: 1, limit: -1 };
+    getMock.mockResolvedValue({
+      data: {
+        code: 200,
+        message: "Success",
+        data: {
+          items: [clinic],
+          meta: { total: 1, page: 1, limit: -1, total_pages: 1 },
+        },
+      },
+    });
+
+    await expect(
+      getClinics(params, { skipAuth: true, signal }),
+    ).resolves.toEqual({
+      items: [clinic],
+      meta: { total: 1, page: 1, limit: -1, total_pages: 1 },
+    });
+    expect(getMock).toHaveBeenCalledWith("/api/clinics", {
+      params,
+      signal,
+      skipAuth: true,
+    });
+  });
+});
+
+describe("getClinicById", () => {
+  beforeEach(() => {
+    getMock.mockReset();
+  });
+
+  it("requests the clinic detail endpoint and returns the unwrapped clinic", async () => {
+    getMock.mockResolvedValue({
+      data: { code: 200, message: "Success", data: clinic },
+    });
+
+    await expect(getClinicById(clinic.id)).resolves.toEqual(clinic);
+    expect(getMock).toHaveBeenCalledWith(`/api/clinics/${clinic.id}`, {
+      signal: undefined,
+      skipAuth: undefined,
+    });
+  });
+
+  it("encodes the clinic id and forwards skipAuth", async () => {
+    const encodedSourceId = "clinic/id";
+    getMock.mockResolvedValue({
+      data: { code: 200, message: "Success", data: clinic },
+    });
+
+    await expect(
+      getClinicById(encodedSourceId, { skipAuth: true }),
+    ).resolves.toEqual(clinic);
+    expect(getMock).toHaveBeenCalledWith(
+      `/api/clinics/${encodeURIComponent(encodedSourceId)}`,
+      {
+        signal: undefined,
+        skipAuth: true,
+      },
+    );
+  });
+});
+
+describe("getPublicClinicServices", () => {
+  beforeEach(() => {
+    getMock.mockReset();
+  });
+
+  it("requests clinic services with skipAuth and returns the unwrapped page", async () => {
+    const services: ClinicServiceListData = {
+      items: [
+        {
+          id: "20000000-0000-4000-8000-000000000006",
+          clinic_id: clinic.id,
+          name: "General Check-up",
+          description: "Routine health check and consultation",
+          price: 200_000,
+          duration_minutes: 30,
+          is_active: true,
+        },
+      ],
+      meta: { page: 1, limit: 10, total: 1, total_pages: 1 },
+    };
+    const signal = new AbortController().signal;
+    getMock.mockResolvedValue({
+      data: { code: 200, message: "Success", data: services },
+    });
+
+    await expect(
+      getPublicClinicServices(
+        clinic.id,
+        { page: 1, limit: 10 },
+        { signal },
+      ),
+    ).resolves.toEqual(services);
+    expect(getMock).toHaveBeenCalledWith(
+      `/api/clinics/${clinic.id}/services`,
+      {
+        params: { page: 1, limit: 10 },
+        signal,
+        skipAuth: true,
+      },
+    );
+  });
+
+  it("encodes the clinic id on the public services request", async () => {
+    const encodedSourceId = "clinic/id";
+    const empty: ClinicServiceListData = {
+      items: [],
+      meta: { page: 1, limit: 10, total: 0, total_pages: 0 },
+    };
+    getMock.mockResolvedValue({
+      data: { code: 200, message: "Success", data: empty },
+    });
+
+    await expect(
+      getPublicClinicServices(encodedSourceId, { page: 2, limit: 10 }),
+    ).resolves.toEqual(empty);
+    expect(getMock).toHaveBeenCalledWith(
+      `/api/clinics/${encodeURIComponent(encodedSourceId)}/services`,
+      {
+        params: { page: 2, limit: 10 },
+        signal: undefined,
+        skipAuth: true,
+      },
+    );
+  });
+});

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { petSchema } from "./pet.schema";
+import { adminPetOwnerSchema, petSchema } from "./pet.schema";
 
 export const petListSchema = z.object({
   code: z.literal(200),
@@ -12,6 +12,14 @@ export const petListSchema = z.object({
       total: z.int().nonnegative(),
       total_pages: z.int().nonnegative(),
     }),
+  }),
+});
+
+export const adminPetListSchema = petListSchema.extend({
+  data: petListSchema.shape.data.extend({
+    items: z.array(petSchema.extend({
+      owner: adminPetOwnerSchema.optional(),
+    })),
   }),
 });
 

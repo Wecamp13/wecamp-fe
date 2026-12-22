@@ -1,5 +1,131 @@
 {
+  "visits": {
+    "review": "Review your request",
+    "mine": "My appointments",
+    "work": "Appointment requests",
+    "staffHint": "Review requests by preferred visit date.",
+    "hint": "Track clinic responses and past visits.",
+    "new": "Request a visit",
+    "loading": "Loading appointments…",
+    "login": "Sign in to see appointments",
+    "denied": "You cannot view this page.",
+    "PENDING": "Awaiting clinic review",
+    "CONFIRMED": "Confirmed",
+    "REJECTED": "Declined",
+    "COMPLETED": "Completed",
+    "CANCELLED": "Cancelled",
+    "pet": "Pet",
+    "owner": "Owner",
+    "clinic": "Clinic",
+    "service": "Service",
+    "date": "Preferred date",
+    "status": "Status",
+    "view": "View request",
+    "all": "All statuses",
+    "from_date": "From",
+    "to_date": "To",
+    "sort": "Visit date",
+    "earliest": "Earliest first",
+    "latest": "Latest first",
+    "reset": "Reset filters",
+    "range": "End date must be on or after start date.",
+    "retry": "Couldn’t load. Try again",
+    "empty": "No appointments found.",
+    "updated": "Appointment updated",
+    "notFound": "Appointment not found.",
+    "back": "Go back",
+    "price": "Estimated fee",
+    "duration": "Duration",
+    "minutes": "{n} min",
+    "symptoms": "Symptoms",
+    "notes": "Notes",
+    "reviewer": "Reviewed by",
+    "reviewed": "Reviewed at",
+    "reason": "Reason",
+    "details": "Appointment for {pet}",
+    "conflict": "The request changed or overlaps another visit. Check the latest details.",
+    "edit": "Edit request",
+    "save": "Save changes",
+    "history": "Status history",
+    "approve": "Approve request",
+    "reject": "Decline request",
+    "cancel": "Cancel appointment",
+    "complete": "Mark as completed",
+    "required": "Reason (required)",
+    "optional": "Reason (optional)",
+    "invalid": "Check the request and try again.",
+    "confirm": "Confirm"
+  },
+  "booking": {
+    "title": "Request an appointment",
+    "intro": "Choose a preferred date. The clinic will review your request before confirming your visit.",
+    "loading": "Loading options…",
+    "login": "Sign in to request a visit",
+    "retry": "Try again",
+    "forbidden": "Please use a pet owner account.",
+    "unavailable": "We couldn’t load these options. Please try again.",
+    "received": "Request sent",
+    "pending": "Waiting for the clinic to confirm your visit.",
+    "reference": "Request ID",
+    "pets": "Back to my pets",
+    "addPet": "Add a pet before booking",
+    "noClinics": "No clinics are available yet.",
+    "pet": "Pet",
+    "clinic": "Clinic",
+    "choose": "Choose an option",
+    "missing": "The pet or clinic is unavailable. Check your selection.",
+    "noServices": "No active services at this clinic. Choose another clinic.",
+    "service": "Service and estimated price",
+    "date": "Preferred date",
+    "symptoms": "Symptoms (optional)",
+    "notes": "Notes (optional)",
+    "invalid": "Choose a pet, clinic, service and a date from today onward.",
+    "duplicate": "This pet already has a request at this clinic for that date. Choose a different date.",
+    "inactive": "This service or clinic is unavailable. Choose another option.",
+    "failed": "We couldn’t verify the request. Check with the clinic before resubmitting.",
+    "sending": "Sending…",
+    "submit": "Send request"
+  },
   "pets": {
+    "admin": {
+      "back": "Back to Pet Management",
+      "petInfo": "Pet information",
+      "ownerInfo": "Owner information",
+      "ownerName": "Full name",
+      "ownerEmail": "Email",
+      "ownerPhone": "Phone",
+      "deleteAction": "Delete profile",
+      "actions": "Actions",
+      "deleteDescription": "{name} will be removed from Pet Management. Appointments, medical records and care history will be retained.",
+      "deleteOwner": "Owner {name}",
+      "deleteInvalid": "The pet ID is invalid.",
+      "deleteUnconfirmed": "The deletion could not be confirmed. Check Pet Management before trying again.",
+      "detailsError": "Could not load the pet profile.",
+      "detailsMissing": "This pet profile does not exist or has been deleted.",
+      "searchUnavailable": "The previous search is unavailable in this tab.",
+      "title": "Pet Management",
+      "description": "Select an owner’s name to see only their pets.",
+      "loading": "Loading pets…",
+      "empty": "No pets have been registered yet.",
+      "none": "No pets match the current filters.",
+      "forbidden": "Only administrators can access this page.",
+      "invalid": "Check your search and filters.",
+      "error": "Could not load the pet list.",
+      "total": "{count, plural, one {# pet} other {# pets}}",
+      "owner": "Owner",
+      "otherSpecies": "Other species name (optional)",
+      "filterOwner": "Filter by owner {name}",
+      "removeOwner": "Remove owner filter",
+      "search": "Search",
+      "hint": "Pet name, owner name, email or phone",
+      "clear": "Reset filters",
+      "all": "All",
+      "sort": "Sort by",
+      "created": "Date added",
+      "order": "Order",
+      "asc": "Ascending",
+      "desc": "Descending"
+    },
     "edit": {
       "action": "Edit profile",
       "title": "Edit profile for {name}",
@@ -152,6 +278,11 @@
   },
   "index": {
     "home_page": "Home Page",
+    "hero": {
+      "heading": "Find a veterinary clinic for your pet",
+      "description": "View services before logging in. The clinic will respond after you submit your request.",
+      "cta": "Find a clinic"
+    },
     "footer": {
       "copyright": "Copyright ©{year}"
     },
@@ -187,7 +318,64 @@
     "dark_mode": "Dark mode",
     "system_theme": "System",
     "dashboard": "Dashboard",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "clinic_services": "Clinic Services",
+    "clinic_service_details": "Service Details",
+    "logout": "Log out",
+    "logging_out": "Logging out...",
+    "cta": {
+      "badge": "Because every pet deserves the best care",
+      "heading": "Your Pet's Health Starts with the Right Care",
+      "description": "Find trusted veterinary clinics and take the next step toward better healthcare for your beloved companion.",
+      "exploreClinics": "Explore Clinics",
+      "createAccount": "Create an Account"
+    },
+    "featuredClinics": {
+      "badge": "Our Partners",
+      "heading": "Featured Veterinary Clinics",
+      "description": "Discover trusted veterinary clinics and find the right care for your beloved pets.",
+      "viewAll": "View all clinics",
+      "verified": "Verified Clinic",
+      "viewDetails": "View clinic details"
+    },
+    "howItWorks": {
+      "badge": "Simple Process",
+      "heading": "How PetCare Works",
+      "description": "Getting the right veterinary care for your pet has never been easier.",
+      "step1": {
+        "title": "Find a Clinic",
+        "description": "Explore veterinary clinics and discover the right one based on your location."
+      },
+      "step2": {
+        "title": "Book an Appointment",
+        "description": "Choose a suitable clinic and schedule an appointment for your pet."
+      },
+      "step3": {
+        "title": "Get the Care They Need",
+        "description": "Visit the clinic and give your beloved pet the professional care they deserve."
+      }
+    },
+    "whyChoosePetCare": {
+      "badge": "Why PetCare",
+      "heading": "Better Care for Your Beloved Pets",
+      "description": "We make it easier for pet owners to discover veterinary clinics and connect with the care their pets deserve.",
+      "feature1": {
+        "title": "Find Nearby Clinics",
+        "description": "Discover veterinary clinics around you and easily find the right place for your pet's needs."
+      },
+      "feature2": {
+        "title": "Easy Appointment Booking",
+        "description": "Book veterinary appointments conveniently without spending time contacting multiple clinics."
+      },
+      "feature3": {
+        "title": "Trusted Veterinary Care",
+        "description": "Connect with veterinary clinics through a platform designed to make pet healthcare more accessible."
+      },
+      "feature4": {
+        "title": "Care for Every Pet",
+        "description": "Keep your pets' healthcare journey organized and make every visit more convenient."
+      }
+    }
   },
   "auth_login": {
     "title": "Sign in",
@@ -206,9 +394,188 @@
     "submitting": "Signing in...",
     "separator": "or use one of these options",
     "google": "Continue with Google",
+    "oauth_failed": "Google login failed. Please try again.",
+    "callback_loading": "Signing you in with Google...",
     "register": {
       "description": "Don't have an account?",
       "link": "Create one"
+    }
+  },
+  "clinics": {
+    "title": "Find the right clinic for your pet",
+    "description": "Browse active clinics. Search by name or city without needing a clinic name or an account.",
+    "listHeading": "Clinic directory",
+    "search": {
+      "name": "Clinic name",
+      "namePlaceholder": "Example: An Nhien",
+      "city": "City",
+      "cityPlaceholder": "Example: Hue",
+      "submit": "Search",
+      "clear": "Clear filters"
+    },
+    "results": "{count, plural, one {# clinic} other {# clinics}}",
+    "loading": "Loading clinics…",
+    "fetching": "Updating the clinic list…",
+    "empty": "No clinics are available yet.",
+    "emptyHint": "Active clinics will appear here when they are listed.",
+    "emptyFiltered": "No clinics match your search.",
+    "emptyFilteredHint": "Try another name or city, or view the full clinic list.",
+    "loadError": "We couldn’t load the clinic list. Please try again.",
+    "retry": "Try again",
+    "view": "View clinic",
+    "viewNamed": "View clinic {name}",
+    "pagination": {
+      "label": "Clinic list pages",
+      "range": "Showing {from}–{to} of {total} clinics",
+      "go": "Page {page}",
+      "position": "Page {page}/{pages}",
+      "previous": "Previous page",
+      "next": "Next page"
+    },
+    "details": {
+      "back": "Back to clinic list",
+      "loading": "Loading clinic details…",
+      "about": "About this clinic",
+      "contact": "Contact",
+      "phone": "Phone",
+      "email": "Email",
+      "address": "Address",
+      "city": "City",
+      "invalid": "This clinic link is invalid.",
+      "notFound": "This clinic is not available.",
+      "notFoundHint": "It may not exist, may no longer be active, or the link may be invalid.",
+      "loadError": "We couldn’t load this clinic. Please try again.",
+      "retry": "Try again",
+      "services": {
+        "heading": "Services",
+        "loading": "Loading clinic services…",
+        "listLabel": "Clinic services",
+        "price": "Price",
+        "duration": "Duration",
+        "minutes": "{count} minutes",
+        "empty": "This clinic has no services available yet.",
+        "emptyHint": "Active services will appear here when this clinic lists them.",
+        "loadError": "We couldn’t load this clinic’s services. Please try again.",
+        "retry": "Try again",
+        "pagination": {
+          "label": "Clinic service pages",
+          "previous": "Previous page",
+          "next": "Next page",
+          "position": "Page {page}/{pages}"
+        }
+      }
+    }
+  },
+  "clinicDetails": {
+    "title": "Clinic details",
+    "servicesHeading": "Services",
+    "clinicId": "Clinic ID"
+  },
+  "clinicServices": {
+    "statusControl": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "saving": "Saving…",
+      "confirmTitle": "Deactivate this service?",
+      "confirmDescription": "Pending or confirmed appointments must be resolved before {name} can be deactivated. New bookings will be unavailable after deactivation.",
+      "confirmDeactivate": "Deactivate service",
+      "cancel": "Keep active",
+      "permissionError": "You don’t have permission to change this service.",
+      "appointmentConflict": "This service has appointments and can’t be deactivated yet.",
+      "notFoundError": "This service could not be found in the selected clinic.",
+      "saveError": "Couldn’t update the service status. Please try again.",
+      "activateService": "Activate {name}",
+      "deactivateService": "Deactivate {name}"
+    },
+    "listLabel": "Clinic services",
+    "actions": "Actions",
+    "details": "Details",
+    "serviceName": "Service name",
+    "detailEyebrow": "Clinic service",
+    "detailTitle": "Service details",
+    "detailLoading": "Loading service details",
+    "description": "Description",
+    "descriptionUnavailable": "No description is available for this service.",
+    "inactive": "Inactive",
+    "createdAt": "Created",
+    "updatedAt": "Last updated",
+    "invalidServiceRequest": "The clinic or service ID is invalid. Check the link and try again.",
+    "serviceUnavailable": "This service is unavailable. It may not exist, belong to this clinic, or may no longer be active.",
+    "detailLoadError": "We couldn't load this service. Please try again.",
+    "backToServices": "Back to clinic services",
+    "loading": "Loading clinic services",
+    "price": "Price",
+    "duration": "Duration",
+    "status": "Status",
+    "active": "Active",
+    "minutes": "{count} minutes",
+    "empty": "No services are available for this clinic yet.",
+    "invalidClinic": "We couldn't find this clinic. Check that the clinic link is correct.",
+    "loadError": "We couldn't load clinic services. Please try again.",
+    "retry": "Try again",
+    "pagination": "Clinic service pages",
+    "previous": "Previous",
+    "next": "Next",
+    "pageStatus": "Page {page} of {total}",
+    "createForm": {
+      "openButton": "Add service",
+      "title": "Create clinic service",
+      "description": "Enter the details for the new veterinary service.",
+      "name": "Service name",
+      "nameRequired": "Enter a service name.",
+      "descriptionLabel": "Description",
+      "price": "Price",
+      "priceRequired": "Enter a price.",
+      "priceInvalid": "Price must be a number greater than or equal to zero.",
+      "duration": "Duration (minutes)",
+      "durationInvalid": "Duration must be a positive whole number.",
+      "isActive": "Available to customers",
+      "cancel": "Cancel",
+      "submit": "Create service",
+      "submitting": "Creating...",
+      "success": "Service created successfully.",
+      "invalidData": "Check the service details and try again.",
+      "forbidden": "You don't have permission to add a service to this clinic.",
+      "clinicNotFound": "This clinic could not be found.",
+      "error": "We couldn't create the service. Please try again."
+    },
+    "editForm": {
+      "openButton": "Edit",
+      "title": "Edit clinic service",
+      "description": "Update this veterinary service's details.",
+      "name": "Service name",
+      "nameRequired": "Enter a service name.",
+      "descriptionLabel": "Description",
+      "price": "Price",
+      "priceInvalid": "Price must be a number greater than or equal to zero.",
+      "duration": "Duration (minutes)",
+      "durationInvalid": "Duration must be a positive whole number.",
+      "cancel": "Cancel",
+      "submit": "Save changes",
+      "submitting": "Saving...",
+      "success": "Service updated successfully.",
+      "noChanges": "There are no changes to save.",
+      "invalidData": "Check the service details and try again.",
+      "forbidden": "You don't have permission to edit this service.",
+      "notFound": "This service could not be found or is no longer available.",
+      "error": "We couldn't update the service. Please try again."
+    },
+    "deleteModal": {
+      "openButton": "Delete",
+      "title": "Remove clinic service?",
+      "confirmation": "Remove “{name}” from this clinic's service catalog?",
+      "historyPreserved": "The service will no longer appear in the clinic catalog. Past appointment records will be preserved.",
+      "cancel": "Keep service",
+      "confirm": "Remove service",
+      "deleting": "Removing...",
+      "success": "“{name}” was removed from the clinic catalog. Past appointments are unchanged.",
+      "invalidRequest": "The delete request is invalid. Refresh the page and try again.",
+      "forbidden": "You don't have permission to remove this service.",
+      "notFound": "This service has already been removed or is no longer available.",
+      "scheduledAppointments": "This service can't be removed while upcoming appointments are scheduled. Update those appointments first.",
+      "error": "We couldn't remove this service. Please try again."
     }
   },
   "auth_register": {
@@ -323,7 +690,11 @@
       "name": "Role name",
       "description": "Description",
       "created_at": "Created at",
-      "updated_at": "Updated at"
+      "updated_at": "Updated at",
+      "action": "Action"
+    },
+    "actions": {
+      "update": "Update"
     },
     "search": "Search roles",
     "search_placeholder": "Search by role name...",
@@ -342,6 +713,335 @@
       "updated_at": "Updated at",
       "ASC": "Ascending",
       "DESC": "Descending"
+    },
+    "dialog": {
+      "title": "Update Role",
+      "description": "Edit the role's information below.",
+      "success_title": "Role updated.",
+      "success_description": "The role has been updated successfully.",
+      "error_title": "Update failed.",
+      "error_description": "Failed to update the role. Please try again."
+    },
+    "fields": {
+      "description": "Description",
+      "description_placeholder": "Enter description..."
+    },
+    "buttons": {
+      "save": "Save",
+      "cancel": "Cancel",
+      "saving": "Saving..."
+    }
+  },
+  "users": {
+    "title": "Users",
+    "description": "Manage user accounts and their information.",
+    "sort_by": "Sort by",
+    "sort_order": "Sort order",
+    "sort_options": {
+      "full_name": "Full Name",
+      "created_at": "Created at",
+      "updated_at": "Updated at",
+      "ASC": "Ascending",
+      "DESC": "Descending"
+    },
+    "columns": {
+      "user": "User",
+      "full_name": "Full Name",
+      "email": "Email",
+      "phone": "Phone Number",
+      "roles": "Roles",
+      "status": "Status",
+      "created_at": "Created At",
+      "action": "Actions"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "roles": {
+      "customer": "Customer",
+      "admin": "System Admin",
+      "system_admin": "System Admin",
+      "clinic_admin": "Clinic Admin"
+    },
+    "not_available": "Not available",
+    "search": "Search users",
+    "search_placeholder": "Search by name or email...",
+    "clear": "Clear",
+    "filter": {
+      "status": "Status",
+      "all": "All",
+      "active": "Active",
+      "inactive": "Inactive",
+      "role": "Filter by role",
+      "loading_roles": "Loading roles..."
+    },
+    "empty": "No users found.",
+    "empty_search": "No users match your search.",
+    "loading": "Loading users...",
+    "error": "Failed to load users. Please try again.",
+    "retry": "Try again",
+    "search_name_placeholder": "Search by full name...",
+    "search_email_placeholder": "Search by email...",
+    "search_phone_placeholder": "Search by phone number...",
+    "create": {
+      "title": "Create New User",
+      "description": "Administrators can create a user account and assign its permitted roles.",
+      "back": "Back to Users",
+      "fields": {
+        "full_name": {
+          "label": "Full Name",
+          "placeholder": "Enter full name"
+        },
+        "email": {
+          "label": "Email",
+          "placeholder": "Enter email address"
+        },
+        "password": {
+          "label": "Password",
+          "placeholder": "Enter your password",
+          "show": "Show password",
+          "hide": "Hide password"
+        },
+        "phone": {
+          "label": "Phone Number",
+          "placeholder": "Enter phone number"
+        },
+        "avatar_url": {
+          "label": "Avatar URL",
+          "placeholder": "https://example.com/avatar.jpg",
+          "avatar_alt": "User avatar",
+          "upload": "Upload avatar",
+          "uploading": "Uploading avatar...",
+          "helper": "Supported formats: JPG, PNG, WebP. Maximum file size: 5 MB.",
+          "invalid_type": "Invalid file type. Please upload a JPG, PNG, or WebP image.",
+          "max_size": "File size exceeds the maximum limit of {size}.",
+          "upload_success": "Avatar uploaded successfully.",
+          "upload_error": "Failed to upload avatar. Please try again."
+        },
+        "roles": {
+          "label": "Roles",
+          "placeholder": "Select roles",
+          "loading": "Loading roles...",
+          "empty": "No roles available.",
+          "helper": "Permissions are inherited from the assigned system roles."
+        }
+      },
+      "buttons": {
+        "cancel": "Cancel",
+        "create_user": "Create User",
+        "creating": "Creating...",
+        "create_another_user": "Create a new user"
+      },
+      "guidance": {
+        "title": "Account Setup Guidance",
+        "description": "Next steps update based on the roles selected for this account.",
+        "general": {
+          "title": "General Guidance",
+          "description": "Additional setup instructions may appear depending on the roles you select. Complete the user information and roles to create the account.",
+          "selected_description": "The selected roles use the standard account setup and do not require clinic assignment. After creating the account, you will be redirected to the Users list."
+        },
+        "clinic": {
+          "title": "Clinic Assignment",
+          "description": "This account has the Clinic Admin role. Clinic assignment must be completed after the account is created.",
+          "next_step": "After creating the account, you can either create a new clinic or assign this account to an existing clinic.",
+          "not_assigned": "Creating the user does not automatically assign them to a clinic.",
+          "success": {
+            "title": "Clinic Admin Created",
+            "description": "Account {email} was created successfully, but it has not been assigned to a clinic yet.",
+            "button": "Continue to Clinic Management"
+          }
+        }
+      },
+      "success": "User created successfully.",
+      "error": "Failed to create user. Please try again."
+    },
+    "actions": {
+      "menu": "User actions",
+      "edit": "Edit user",
+      "activate": "Activate user",
+      "deactivate": "Deactivate user",
+      "delete": "Delete user"
+    },
+    "update": {
+      "title": "Update User",
+      "description": "Update the user's information below. Leave the password blank to keep the current one.",
+      "back": "Back to Users",
+      "loading": "Loading user...",
+      "not_found": "User not found.",
+      "error": "Failed to load user. Please try again.",
+      "retry": "Try again",
+      "success": "User updated successfully.",
+      "submit_error": "Failed to update user. Please try again.",
+      "no_changes": "There are no changes to save.",
+      "fields": {
+        "full_name": {
+          "label": "Full Name",
+          "placeholder": "Enter full name"
+        },
+        "email": {
+          "label": "Email",
+          "placeholder": "Enter email address"
+        },
+        "password": {
+          "label": "Password",
+          "placeholder": "Leave blank to keep current password",
+          "show": "Show password",
+          "hide": "Hide password",
+          "helper": "Leave blank to keep the current password. If provided, it must be 8-72 characters."
+        },
+        "phone": {
+          "label": "Phone Number",
+          "placeholder": "Enter phone number"
+        },
+        "avatar_url": {
+          "label": "Avatar",
+          "avatar_alt": "User avatar",
+          "upload": "Upload avatar",
+          "uploading": "Uploading avatar...",
+          "helper": "Supported formats: JPG, PNG, WebP. Maximum file size: 5 MB.",
+          "invalid_type": "Invalid file type. Please upload a JPG, PNG, or WebP image.",
+          "max_size": "File size exceeds the maximum limit of {size}.",
+          "upload_success": "Avatar uploaded successfully.",
+          "upload_error": "Failed to upload avatar. Please try again."
+        },
+        "roles": {
+          "label": "Roles",
+          "placeholder": "Select roles",
+          "loading": "Loading roles...",
+          "empty": "No roles available.",
+          "helper": "Permissions are inherited from the assigned system roles."
+        }
+      },
+      "buttons": {
+        "cancel": "Cancel",
+        "save": "Save changes",
+        "saving": "Saving..."
+      }
+    },
+    "delete": {
+      "title": "Delete User",
+      "description": "Are you sure you want to delete \"{name}\"? This action cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete user",
+      "pending": "Deleting...",
+      "success_title": "User deleted",
+      "success_description": "The user has been deleted successfully.",
+      "error_title": "Delete failed",
+      "error_description": "Failed to delete the user. Please try again."
+    },
+    "statusDialog": {
+      "cancel": "Cancel",
+      "pending": "Updating...",
+      "error_title": "Update failed",
+      "error_description": "Failed to change the user status. Please try again.",
+      "activate": {
+        "title": "Activate User",
+        "description": "{name} will be able to use the system again.",
+        "confirm": "Activate user",
+        "success_title": "User activated",
+        "success_description": "The user can now use the system again."
+      },
+      "deactivate": {
+        "title": "Deactivate User",
+        "description": "{name} will no longer be able to use the system.",
+        "confirm": "Deactivate user",
+        "success_title": "User deactivated",
+        "success_description": "The user can no longer use the system."
+      }
+    }
+  },
+  "clinicRegister": {
+    "badge": "Clinic Registration",
+    "title": "Become a Clinic Partner",
+    "description": "Register your veterinary clinic on PetCare and manage your clinic information in one place.",
+    "steps": {
+      "account": {
+        "title": "Sign in to your account",
+        "description": "Your clinic registration will be linked to your existing customer account."
+      },
+      "details": {
+        "title": "Tell us about your clinic",
+        "description": "Provide your clinic name, contact information, location, and other relevant details."
+      },
+      "submit": {
+        "title": "Submit your registration",
+        "description": "Submit your clinic information to complete the registration process."
+      }
+    },
+    "notice": {
+      "title": "Customer account required",
+      "description": "You must be signed in with a CUSTOMER account to register a clinic."
+    },
+    "form": {
+      "title": "Clinic information",
+      "description": "Enter the details of your veterinary clinic.",
+      "optionalHint": "Fields marked with * are required. All other fields are optional.",
+      "sections": {
+        "basic": "Basic information",
+        "location": "Location"
+      },
+      "fields": {
+        "name": {
+          "label": "Clinic name",
+          "placeholder": "For example, Paws & Care Veterinary Clinic"
+        },
+        "phone": {
+          "label": "Phone",
+          "placeholder": "For example, 0901 234 567"
+        },
+        "email": {
+          "label": "Email",
+          "placeholder": "contact@clinic.com"
+        },
+        "logo_url": {
+          "label": "Clinic logo",
+          "placeholder": "https://example.com/logo.png",
+          "upload": "Upload logo",
+          "uploading": "Uploading...",
+          "helper": "Supported formats: JPG, PNG, WebP. Maximum file size: 5 MB.",
+          "invalid_type": "Invalid file type. Please upload a JPG, PNG, or WebP image.",
+          "max_size": "File size exceeds the maximum limit of {size}.",
+          "upload_success": "Clinic logo uploaded successfully.",
+          "upload_error": "Failed to upload clinic logo. Please try again.",
+          "remove": "Remove logo",
+          "current_url": "Current logo: {url}"
+        },
+        "description": {
+          "label": "Description",
+          "placeholder": "Tell customers about your clinic and its services"
+        },
+        "address": {
+          "label": "Address",
+          "placeholder": "Street address"
+        },
+        "city": {
+          "label": "City",
+          "placeholder": "For example, Ho Chi Minh City"
+        },
+        "location": {
+          "label": "Clinic location",
+          "description": "Select your clinic location on the map.",
+          "click_to_select": "Click on the map to select your clinic location.",
+          "map_unavailable": "Map is unavailable because the CARTO API key is not configured.",
+          "disabled": "Location selection is disabled while the form is being submitted.",
+          "latitude": "Latitude",
+          "longitude": "Longitude"
+        }
+      },
+      "submit": "Register Clinic",
+      "submitting": "Registering clinic...",
+      "confirmation": "By submitting this form, you confirm that the clinic information you provided is accurate.",
+      "success": "Clinic registered successfully. Your clinic is now linked to your account.",
+      "error": "Could not register the clinic. Check the information and try again."
+    },
+    "access": {
+      "loading": "Checking your account...",
+      "signInRequired": "Sign in with a customer account to register a clinic.",
+      "signIn": "Sign in",
+      "forbidden": "Only customer accounts can register a clinic.",
+      "loadError": "We could not load your account. Please try again.",
+      "retry": "Try again"
     }
   },
   "common": {

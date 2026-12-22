@@ -33,8 +33,8 @@ import {
 } from "../schemas/profile-user.schemas";
 import { MediaPurpose } from "@/features/media/types/media.types";
 
-const PETCARE_PRIMARY = "#8B3657";
-const PETCARE_PRIMARY_HOVER = "#6F2945";
+const PETCARE_PRIMARY = "#853653";
+const PETCARE_PRIMARY_HOVER = "#6F2D45";
 
 export default function UpdateProfilePage() {
   const t = useTranslations("profile");
@@ -485,11 +485,6 @@ export default function UpdateProfilePage() {
           setAvatarPreview(null);
           setValue("avatar_url", profile?.avatar_url ?? "");
           event.target.value = "";
-          toast.add({
-            type: "error",
-            description: t("avatar_upload_error"),
-            priority: "high",
-          });
         },
       }
     );
@@ -504,13 +499,6 @@ export default function UpdateProfilePage() {
           priority: "high",
         });
         router.push("/profile");
-      },
-      onError: () => {
-        toast.add({
-          type: "error",
-          description: t("update_error"),
-          priority: "high",
-        });
       },
     });
   }
