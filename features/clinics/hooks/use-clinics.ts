@@ -17,5 +17,7 @@ export function useClinics(
   return useQuery({
     queryKey: clinicQueryKeys.list(params, skipAuth),
     queryFn: ({ signal }) => getClinics(params, { skipAuth, signal }),
+    placeholderData: (previous, query) =>
+      query?.queryKey[3] === skipAuth ? previous : undefined,
   });
 }

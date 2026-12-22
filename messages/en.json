@@ -401,6 +401,38 @@
       "link": "Create one"
     }
   },
+  "clinics": {
+    "title": "Find the right clinic for your pet",
+    "description": "Browse active clinics. Search by name or city without needing a clinic name or an account.",
+    "listHeading": "Clinic directory",
+    "search": {
+      "name": "Clinic name",
+      "namePlaceholder": "Example: An Nhien",
+      "city": "City",
+      "cityPlaceholder": "Example: Hue",
+      "submit": "Search",
+      "clear": "Clear filters"
+    },
+    "results": "{count, plural, one {# clinic} other {# clinics}}",
+    "loading": "Loading clinics…",
+    "fetching": "Updating the clinic list…",
+    "empty": "No clinics are available yet.",
+    "emptyHint": "Active clinics will appear here when they are listed.",
+    "emptyFiltered": "No clinics match your search.",
+    "emptyFilteredHint": "Try another name or city, or view the full clinic list.",
+    "loadError": "We couldn’t load the clinic list. Please try again.",
+    "retry": "Try again",
+    "view": "View clinic",
+    "viewNamed": "View clinic {name}",
+    "pagination": {
+      "label": "Clinic list pages",
+      "range": "Showing {from}–{to} of {total} clinics",
+      "go": "Page {page}",
+      "position": "Page {page}/{pages}",
+      "previous": "Previous page",
+      "next": "Next page"
+    }
+  },
   "clinicDetails": {
     "title": "Clinic details",
     "servicesHeading": "Services",
