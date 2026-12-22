@@ -9,6 +9,7 @@ import {
 import Cookies from "js-cookie";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { toast } from "@/components/ui/toast";
 import messages from "@/messages/vi.json";
 import { ApiError } from "@/lib/errors";
 import {
@@ -20,6 +21,10 @@ import {
 import { clinicServiceKeys } from "../hooks/use-clinic-services";
 import { ClinicServiceList } from "./ClinicServiceList";
 
+vi.mock("@/components/ui/toast", () => ({
+  toast: { add: vi.fn() },
+}));
+
 vi.mock("../api/clinic-services-api", () => ({
   createClinicService: vi.fn(),
   deleteClinicService: vi.fn(),
@@ -30,6 +35,7 @@ vi.mock("../api/clinic-services-api", () => ({
 
 const deleteClinicServiceMock = vi.mocked(deleteClinicService);
 const fetchClinicServicesMock = vi.mocked(fetchClinicServices);
+const toastAddMock = vi.mocked(toast.add);
 const clinicId = "10000000-0000-4000-8000-000000000001";
 const service: ClinicService = {
   id: "20000000-0000-4000-8000-000000000001",
@@ -104,6 +110,7 @@ describe("DeleteClinicServiceModal", () => {
     Cookies.set("accessToken", tokenWithRoles(["ADMIN"]));
     deleteClinicServiceMock.mockReset();
     fetchClinicServicesMock.mockReset();
+    toastAddMock.mockReset();
     fetchClinicServicesMock.mockResolvedValue({
       items: [service],
       meta: { page: 1, limit: 10, total: 1, total_pages: 1 },
@@ -167,14 +174,16 @@ describe("DeleteClinicServiceModal", () => {
     await openDeleteConfirmation();
     confirmDelete();
 
-    expect(
-      await screen.findByRole("status"),
-    ).toHaveTextContent(
-      messages.clinicServices.deleteModal.success.replace(
-        "{name}",
-        service.name,
-      ),
-    );
+    await waitFor(() => {
+      expect(toastAddMock).toHaveBeenCalledWith({
+        type: "success",
+        title: messages.clinicServices.deleteModal.success.replace(
+          "{name}",
+          service.name,
+        ),
+      });
+    });
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
     expect(screen.queryByText(service.name)).not.toBeInTheDocument();
     expect(deleteClinicServiceMock).toHaveBeenCalledWith(
       clinicId,
@@ -218,12 +227,16 @@ describe("DeleteClinicServiceModal", () => {
     ).toBeDisabled();
 
     resolveDelete();
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      messages.clinicServices.deleteModal.success.replace(
-        "{name}",
-        service.name,
-      ),
-    );
+    await waitFor(() => {
+      expect(toastAddMock).toHaveBeenCalledWith({
+        type: "success",
+        title: messages.clinicServices.deleteModal.success.replace(
+          "{name}",
+          service.name,
+        ),
+      });
+    });
+    expect(toastAddMock).toHaveBeenCalledTimes(1);
   });
 
   it.each([

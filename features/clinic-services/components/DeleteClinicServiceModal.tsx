@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { AuthService } from "@/api/auth-service";
 import { ApiError } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
 import {
   Dialog,
   DialogContent,
@@ -32,7 +33,6 @@ type DeleteClinicServiceModalProps = {
   service: Pick<ClinicService, "id" | "name">;
   isOpen: boolean;
   onClose: () => void;
-  onDeleted?: (serviceName: string) => void;
 };
 
 export function DeleteClinicServiceModal({
@@ -40,7 +40,6 @@ export function DeleteClinicServiceModal({
   service,
   isOpen,
   onClose,
-  onDeleted,
 }: DeleteClinicServiceModalProps) {
   const t = useTranslations("clinicServices.deleteModal");
   const canManageServices = useSyncExternalStore(
@@ -81,7 +80,10 @@ export function DeleteClinicServiceModal({
 
     try {
       await deleteMutation.mutateAsync();
-      onDeleted?.(service.name);
+      toast.add({
+        type: "success",
+        title: t("success", { name: service.name }),
+      });
       onClose();
     } catch (error) {
       setSubmitError(getSubmitError(error));
