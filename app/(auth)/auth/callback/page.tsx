@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 import { AuthService } from "@/api/auth-service";
-import type { UserRole } from "@/features/profile/types/profile-user.types";
-
-const VALID_ROLES: UserRole[] = ["ADMIN", "CLINIC_ADMIN", "CUSTOMER"];
+import {
+  getRedirectPath,
+  isUserRole,
+} from "@/features/auth/utils/get-redirect-path";
 
 type OAuthHashParams = {
   access_token?: string;
@@ -42,10 +43,6 @@ function parseRoles(value: string): string[] {
   return value.split(",").map((role) => role.trim()).filter(Boolean);
 }
 
-function isValidRole(role: string): role is UserRole {
-  return VALID_ROLES.includes(role as UserRole);
-}
-
 export default function AuthCallback() {
   const t = useTranslations("auth_login");
   const router = useRouter();
@@ -70,7 +67,7 @@ export default function AuthCallback() {
 
     const roles = parseRoles(rolesRaw);
 
-    if (roles.length === 0 || !roles.every(isValidRole)) {
+    if (roles.length === 0 || !roles.every(isUserRole)) {
       window.history.replaceState(null, "", "/login?error=oauth_failed");
       router.replace("/login?error=oauth_failed");
       return;
@@ -78,9 +75,11 @@ export default function AuthCallback() {
 
     AuthService.saveTokens(access_token, refresh_token);
 
+    const validRoles = roles.filter(isUserRole);
+
     window.history.replaceState(null, "", window.location.pathname);
 
-    router.replace("/");
+    router.replace(getRedirectPath(validRoles));
   }, [router]);
 
   return (

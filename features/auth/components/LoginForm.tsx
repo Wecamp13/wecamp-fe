@@ -19,6 +19,7 @@ import useAuth from "../hooks/use-auth";
 import { AuthLoginSchema } from "../schemas/auth.schemas";
 import type { AuthLoginFormValues } from "../schemas/auth.schemas";
 import { AuthService } from "@/api/auth-service";
+import { getRedirectPath, isUserRole } from "../utils/get-redirect-path";
 
 // const
 const PETCARE_PRIMARY = "#853653";
@@ -87,10 +88,15 @@ export default function LoginForm() {
   const onSubmit = (data: AuthLoginFormValues) => {
     login(data, {
       onSuccess: (response) => {
-        const { access_token, refresh_token } = response.data;
+        const { access_token, refresh_token, user } = response.data;
         AuthService.saveTokens(access_token, refresh_token);
+
+        const roles = (user?.roles ?? [])
+          .map((role) => role.name)
+          .filter(isUserRole);
+
         reset();
-        router.replace("/");
+        router.replace(getRedirectPath(roles));
       },
     });
   };
