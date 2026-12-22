@@ -724,6 +724,99 @@
       }
     }
   },
+  "clinicRegister": {
+    "badge": "Đăng ký phòng khám",
+    "title": "Trở thành đối tác phòng khám",
+    "description": "Đăng ký phòng khám thú y của bạn trên PetCare và quản lý thông tin phòng khám ở một nơi.",
+    "steps": {
+      "account": {
+        "title": "Đăng nhập vào tài khoản của bạn",
+        "description": "Đăng ký phòng khám sẽ được liên kết với tài khoản khách hàng hiện có của bạn."
+      },
+      "details": {
+        "title": "Cho chúng tôi biết về phòng khám của bạn",
+        "description": "Cung cấp tên phòng khám, thông tin liên hệ, địa chỉ và các thông tin liên quan khác."
+      },
+      "submit": {
+        "title": "Gửi đăng ký của bạn",
+        "description": "Gửi thông tin phòng khám để hoàn tất quá trình đăng ký."
+      }
+    },
+    "notice": {
+      "title": "Cần tài khoản khách hàng",
+      "description": "Bạn phải đăng nhập bằng tài khoản CUSTOMER để đăng ký phòng khám."
+    },
+    "form": {
+      "title": "Thông tin phòng khám",
+      "description": "Nhập thông tin chi tiết của phòng khám thú y.",
+      "optionalHint": "Các trường có dấu * là bắt buộc. Tất cả các trường khác là tùy chọn.",
+      "sections": {
+        "basic": "Thông tin cơ bản",
+        "location": "Địa chỉ"
+      },
+      "fields": {
+        "name": {
+          "label": "Tên phòng khám",
+          "placeholder": "Ví dụ: Phòng khám thú y Paws & Care"
+        },
+        "phone": {
+          "label": "Số điện thoại",
+          "placeholder": "Ví dụ: 0901 234 567"
+        },
+        "email": {
+          "label": "Email",
+          "placeholder": "contact@clinic.com"
+        },
+        "logo_url": {
+          "label": "Logo phòng khám",
+          "placeholder": "https://example.com/logo.png",
+          "upload": "Tải lên logo",
+          "uploading": "Đang tải lên...",
+          "helper": "Định dạng hỗ trợ: JPG, PNG, WebP. Kích thước tệp tối đa: 5 MB.",
+          "invalid_type": "Định dạng tệp không hợp lệ. Vui lòng tải lên hình ảnh JPG, PNG, hoặc WebP.",
+          "max_size": "Kích thước tệp vượt quá giới hạn tối đa {size}.",
+          "upload_success": "Tải lên logo phòng khám thành công.",
+          "upload_error": "Không thể tải lên logo phòng khám. Vui lòng thử lại.",
+          "remove": "Gỡ logo",
+          "current_url": "Logo hiện tại: {url}"
+        },
+        "description": {
+          "label": "Mô tả",
+          "placeholder": "Giới thiệu về phòng khám và các dịch vụ của bạn"
+        },
+        "address": {
+          "label": "Địa chỉ",
+          "placeholder": "Số nhà, tên đường"
+        },
+        "city": {
+          "label": "Thành phố",
+          "placeholder": "Ví dụ: Thành phố Hồ Chí Minh"
+        },
+        "location": {
+          "label": "Vị trí phòng khám",
+          "description": "Chọn vị trí phòng khám trên bản đồ.",
+          "click_to_select": "Nhấp vào bản đồ để chọn vị trí phòng khám của bạn.",
+          "map_unavailable": "Bản đồ không khả dụng vì chưa cấu hình khóa API CARTO.",
+          "disabled": "Việc chọn vị trí bị tắt khi biểu mẫu đang được gửi.",
+          "latitude": "Vĩ độ",
+          "longitude": "Kinh độ"
+        }
+      },
+      "submit": "Đăng ký phòng khám",
+      "submitting": "Đang đăng ký phòng khám...",
+      "confirmation": "Khi gửi biểu mẫu này, bạn xác nhận rằng thông tin phòng khám bạn cung cấp là chính xác.",
+      "success": "Đăng ký phòng khám thành công. Phòng khám của bạn đã được liên kết với tài khoản.",
+      "error": "Không thể đăng ký phòng khám. Vui lòng kiểm tra thông tin và thử lại."
+    },
+    "access": {
+      "loading": "Đang kiểm tra tài khoản của bạn...",
+      "signInRequired": "Hãy đăng nhập bằng tài khoản khách hàng để đăng ký phòng khám.",
+      "signIn": "Đăng nhập",
+      "forbidden": "Chỉ tài khoản khách hàng mới có thể đăng ký phòng khám.",
+      "loadError": "Không thể tải tài khoản của bạn. Vui lòng thử lại.",
+      "retry": "Thử lại"
+    }
+  },
   "common": {
     "table": {
       "no_results": "Không có dữ liệu"
