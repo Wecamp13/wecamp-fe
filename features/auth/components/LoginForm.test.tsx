@@ -8,19 +8,32 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { UserRole } from "@/features/profile/types/profile-user.types";
+
 import type { AuthLoginResponse } from "../types/auth.types";
 import LoginForm from "./LoginForm";
 
-const { replace, saveTokens, login, mutateSpy } = vi.hoisted(() => ({
+const {
+  replace,
+  saveTokens,
+  login,
+  mutateSpy,
+  clearAuthSession,
+  restoreSession,
+  searchParams,
+} = vi.hoisted(() => ({
   replace: vi.fn(),
   saveTokens: vi.fn(),
   login: vi.fn(),
   mutateSpy: vi.fn(),
+  clearAuthSession: vi.fn(),
+  restoreSession: vi.fn(),
+  searchParams: { value: "" },
 }));
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace }),
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams(searchParams.value),
 }));
 
 vi.mock("next/image", () => ({
@@ -37,6 +50,11 @@ vi.mock("next-intl", () => ({
 
 vi.mock("@/api/auth-service", () => ({
   AuthService: { saveTokens },
+}));
+
+vi.mock("@/api/auth-session", () => ({
+  clearAuthSession,
+  restoreSession,
 }));
 
 vi.mock("../hooks/use-auth", () => ({
@@ -58,9 +76,10 @@ vi.mock("../hooks/use-auth", () => ({
 
 afterEach(cleanup);
 
+// Mirrors the real POST /api/auth/login payload where roles are objects.
 function buildResponse(roleNames: string[]): AuthLoginResponse {
   return {
-    code: 200,
+    code: 201,
     message: "Success",
     data: {
       access_token: "access-token",
@@ -108,13 +127,6 @@ async function submitLogin() {
     target: { value: "password123" },
   });
 
-  expect(screen.getByPlaceholderText("email.placeholder")).toHaveValue(
-    "customer@example.com"
-  );
-  expect(screen.getByPlaceholderText("password.placeholder")).toHaveValue(
-    "password123"
-  );
-
   const form = screen.getByRole("button", { name: "submit" }).closest("form")!;
   fireEvent.submit(form);
 
@@ -123,32 +135,131 @@ async function submitLogin() {
   });
 }
 
+const ROLE_CASES: Array<[UserRole[], string]> = [
+  [["ADMIN"], "/admin/dashboard"],
+  [["CLINIC_ADMIN"], "/clinic-admin/dashboard"],
+  [["CUSTOMER"], "/clinics"],
+  [["ADMIN", "CUSTOMER"], "/admin/dashboard"],
+  [["ADMIN", "CLINIC_ADMIN"], "/admin/dashboard"],
+  [["CLINIC_ADMIN", "CUSTOMER"], "/clinic-admin/dashboard"],
+  [["CUSTOMER", "CLINIC_ADMIN", "ADMIN"], "/admin/dashboard"],
+  [[], "/clinics"],
+];
+
 describe("LoginForm role redirect", () => {
   beforeEach(() => {
     replace.mockReset();
     saveTokens.mockReset();
     login.mockReset();
     mutateSpy.mockReset();
+    clearAuthSession.mockReset();
+    restoreSession.mockReset();
+    searchParams.value = "";
   });
 
-  it.each<[string[], string]>([
-    [["ADMIN"], "/admin/dashboard"],
-    [["CLINIC_ADMIN"], "/clinic/dashboard"],
-    [["CUSTOMER"], "/clinics"],
-    [["CLINIC_ADMIN", "CUSTOMER"], "/clinic/dashboard"],
-    [["ADMIN", "CUSTOMER"], "/admin/dashboard"],
-    [["CUSTOMER", "CLINIC_ADMIN", "ADMIN"], "/admin/dashboard"],
-    [[], "/clinics"],
-  ])("redirects %j to %s", async (roleNames, expected) => {
-    login.mockResolvedValueOnce(buildResponse(roleNames));
+  it.each(ROLE_CASES)(
+    "redirects %j to %s using the /api/profile roles",
+    async (profileRoles, expected) => {
+      // Login payload roles deliberately differ: /api/profile is the source
+      // of truth for the post-login destination.
+      login.mockResolvedValueOnce(
+        buildResponse(profileRoles.length ? ["CUSTOMER"] : [])
+      );
+      restoreSession.mockResolvedValueOnce({
+        roles: profileRoles,
+        user: null,
+        accessToken: "access-token",
+        refreshToken: "refresh-token",
+      });
+
+      renderLoginForm();
+      await submitLogin();
+
+      expect(login).toHaveBeenCalledTimes(1);
+      expect(clearAuthSession).toHaveBeenCalledTimes(1);
+      await waitFor(() => {
+        expect(replace).toHaveBeenCalledWith(expected);
+      });
+      expect(saveTokens).toHaveBeenCalledWith("access-token", "refresh-token");
+    }
+  );
+
+  it("preserves an authorized next destination", async () => {
+    searchParams.value = "next=%2Fcustomer%2Fpets%3Ftab%3Dall";
+    login.mockResolvedValueOnce(buildResponse(["CUSTOMER"]));
+    restoreSession.mockResolvedValueOnce({
+      roles: ["CUSTOMER"],
+      user: null,
+      accessToken: "access-token",
+      refreshToken: "refresh-token",
+    });
 
     renderLoginForm();
     await submitLogin();
 
-    expect(login).toHaveBeenCalledTimes(1);
     await waitFor(() => {
-      expect(replace).toHaveBeenCalledWith(expected);
+      expect(replace).toHaveBeenCalledWith("/customer/pets?tab=all");
     });
-    expect(saveTokens).toHaveBeenCalledWith("access-token", "refresh-token");
+  });
+
+  it("falls back to role landing when next is unauthorized", async () => {
+    searchParams.value = "next=%2Fadmin%2Fdashboard";
+    login.mockResolvedValueOnce(buildResponse(["CUSTOMER"]));
+    restoreSession.mockResolvedValueOnce({
+      roles: ["CUSTOMER"],
+      user: null,
+      accessToken: "access-token",
+      refreshToken: "refresh-token",
+    });
+
+    renderLoginForm();
+    await submitLogin();
+
+    await waitFor(() => {
+      expect(replace).toHaveBeenCalledWith("/clinics");
+    });
+  });
+
+  it.each(ROLE_CASES)(
+    "ignores next=/profile for %j and lands on %s",
+    async (profileRoles, expected) => {
+      searchParams.value = "next=%2Fprofile";
+      login.mockResolvedValueOnce(buildResponse(profileRoles));
+      restoreSession.mockResolvedValueOnce({
+        roles: profileRoles,
+        user: null,
+        accessToken: "access-token",
+        refreshToken: "refresh-token",
+      });
+
+      renderLoginForm();
+      await submitLogin();
+
+      await waitFor(() => {
+        expect(replace).toHaveBeenCalledWith(expected);
+      });
+      expect(replace).not.toHaveBeenCalledWith("/profile");
+    }
+  );
+
+  it("does not perform a second redirect that overwrites the landing page", async () => {
+    login.mockResolvedValueOnce(buildResponse(["ADMIN"]));
+    restoreSession.mockResolvedValueOnce({
+      roles: ["ADMIN"],
+      user: null,
+      accessToken: "access-token",
+      refreshToken: "refresh-token",
+    });
+
+    renderLoginForm();
+    await submitLogin();
+
+    await waitFor(() => {
+      expect(replace).toHaveBeenCalledWith("/admin/dashboard");
+    });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(replace).toHaveBeenCalledTimes(1);
+    expect(replace).not.toHaveBeenCalledWith("/profile");
   });
 });

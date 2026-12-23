@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 import { AuthService } from "@/api/auth-service";
+import { clearAuthSession, restoreSession } from "@/api/auth-session";
+import { useAuthStore } from "@/stores/use-auth-store";
 import {
   getRedirectPath,
   isUserRole,
@@ -56,8 +58,7 @@ export default function AuthCallback() {
       window.location.hash,
     );
 
-    const isMissing =
-      !access_token || !refresh_token || !rolesRaw;
+    const isMissing = !access_token || !refresh_token || !rolesRaw;
 
     if (isMissing) {
       window.history.replaceState(null, "", "/login?error=oauth_failed");
@@ -73,13 +74,22 @@ export default function AuthCallback() {
       return;
     }
 
+    // Save tokens from the OAuth provider, then establish the trusted
+    // session through the backend (/api/profile) before redirecting.
+    clearAuthSession();
+    useAuthStore.getState().setLoading();
     AuthService.saveTokens(access_token, refresh_token);
 
-    const validRoles = roles.filter(isUserRole);
-
-    window.history.replaceState(null, "", window.location.pathname);
-
-    router.replace(getRedirectPath(validRoles));
+    void restoreSession().then((session) => {
+      if (session) {
+        // Clear the hash so tokens are not exposed in the URL.
+        window.history.replaceState(null, "", window.location.pathname);
+        router.replace(getRedirectPath(session.roles));
+      } else {
+        window.history.replaceState(null, "", "/login?error=oauth_failed");
+        router.replace("/login?error=oauth_failed");
+      }
+    });
   }, [router]);
 
   return (

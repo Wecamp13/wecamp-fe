@@ -431,6 +431,25 @@ app/customer/appointments/
 
 **Important:** Route organization and frontend role checks are for user experience only. Backend authorization must always enforce actual access permissions.
 
+### 4.3.1 Route groups actually used in this implementation
+
+The code implements route groups `(auth)`, `(index)`, and `(share)` (plus
+role-scoped `admin`, `clinic-admin`, `customer`). Their access policies:
+
+| Route group | Policy |
+|---|---|
+| `(auth)` | Public when unauthenticated; authenticated users redirect to default landing (login/register); OAuth callback processes auth before redirecting |
+| `(index)` | Public for everyone; authenticated users are NOT redirected away |
+| `(share)` | Requires authentication; all roles (ADMIN/CLINIC_ADMIN/CUSTOMER) allowed |
+| `admin` | Authentication + ADMIN only |
+| `clinic-admin` | Authentication + CLINIC_ADMIN only |
+| `customer` | Authentication + CUSTOMER only |
+
+Server-side protection is enforced in the async layouts via `lib/auth-server.ts`
+(`protectServerRoute`); client-side defense-in-depth is in
+`features/auth/hooks/use-auth-guard.ts`. Role priority (`ADMIN > CLINIC_ADMIN >
+CUSTOMER`) only selects the default landing page and does NOT grant access.
+
 ### 4.4. Feature-based Architecture
 
 All feature-specific code must be placed inside its corresponding directory under `features/<feature-name>/`.

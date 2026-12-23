@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { Be_Vietnam_Pro } from "next/font/google";
+import { ServerAuthGate } from "@/components/auth/server-auth-gate";
+import { ClientAuthGuard } from "@/components/auth/client-auth-guard";
 
 import { PublicHeader } from "@/components/layout/PublicHeader";
 import Footer from "@/components/layout/Footer";
@@ -11,16 +13,24 @@ const beVietnamPro = Be_Vietnam_Pro({
   display: "swap",
 });
 
-export default function PublicLayout({ children }: { children: ReactNode }) {
+export default function ShareLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
   return (
-    <div
-      className={`${beVietnamPro.variable} customer-shell flex min-h-svh flex-col bg-background text-foreground`}
-    >
-      <PublicHeader />
+    <ServerAuthGate>
+      <div
+        className={`${beVietnamPro.variable} customer-shell flex min-h-svh flex-col bg-background text-foreground`}
+      >
+        <PublicHeader />
 
-      <main>{children}</main>
+        <ClientAuthGuard requiredRoles={undefined}>
+          <main>{children}</main>
+        </ClientAuthGuard>
 
-      <Footer />
-    </div>
+        <Footer />
+      </div>
+    </ServerAuthGate>
   );
 }

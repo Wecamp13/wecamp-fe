@@ -1047,6 +1047,11 @@
   "common": {
     "table": {
       "no_results": "Không có dữ liệu"
-    }
+    },
+    "notFound": "Trang không tìm thấy.",
+    "notFoundTitle": "Ối! Không tìm thấy trang",
+    "notFoundDescription": "Có vẻ như trang bạn đang tìm kiếm đã đi lạc. Hãy quay lại để tiếp tục khám phá PetCare nhé!",
+    "goBack": "Quay lại",
+    "backToHome": "Về trang chủ"
   }
 }

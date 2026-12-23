@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from "react-leaflet";
 import { icon } from "leaflet";
 import { useTranslations } from "next-intl";
@@ -50,8 +50,14 @@ function MapEvents({
 
 function MapSizeInitializer() {
   const map = useMap();
+  const mountedRef = useRef(true);
   useEffect(() => {
-    map.invalidateSize();
+    if (mountedRef.current) {
+      map.invalidateSize();
+    }
+    return () => {
+      mountedRef.current = false;
+    };
   }, [map]);
   return null;
 }
@@ -76,6 +82,11 @@ export default function ClientMapView({
     lat: number;
     lng: number;
   } | null>(null);
+  const [mapKey, setMapKey] = useState(0);
+
+  useEffect(() => {
+    setMapKey((k) => k + 1);
+  }, []);
 
   const center: LatLng =
     latitude !== undefined && longitude !== undefined
@@ -129,6 +140,7 @@ export default function ClientMapView({
 
   return (
     <MapContainer
+      key={mapKey}
       center={center}
       zoom={DEFAULT_ZOOM}
       style={{
@@ -140,6 +152,7 @@ export default function ClientMapView({
       }}
     >
       <TileLayer
+        key={`tile-${mapKey}`}
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attribution/">CARTO</a>'
         url={CARTO_TILE_URL}
       />

@@ -52,6 +52,7 @@ import Link from "next/link";
 import { useProfileIdentity } from "@/features/profile/hooks/use-profile-identity";
 import useAuth from "@/features/auth/hooks/use-auth";
 import { AuthService } from "@/api/auth-service";
+import { clearAuthSession } from "@/api/auth-session";
 
 // ============================================================
 // Types
@@ -248,7 +249,7 @@ export function AppSidebar({ user = defaultUser }: AppSidebarProps) {
     const refreshToken = AuthService.getRefreshToken();
 
     if (!refreshToken) {
-      AuthService.clearTokens();
+      clearAuthSession();
       router.replace("/login");
       return;
     }
@@ -257,12 +258,12 @@ export function AppSidebar({ user = defaultUser }: AppSidebarProps) {
       { refresh_token: refreshToken },
       {
         onSuccess: () => {
-          AuthService.clearTokens();
+          clearAuthSession();
           router.replace("/login");
         },
         onError: () => {
           // Clear local authentication even if the logout API fails.
-          AuthService.clearTokens();
+          clearAuthSession();
           router.replace("/login");
         },
       }
