@@ -73,9 +73,6 @@ export default function LoginForm({
       return;
     }
 
-    // The backend is a separate origin, so a full browser navigation
-    // (not a router push) is required.
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign(`${backendUrl}/api/auth/google`);
   };
 
@@ -98,8 +95,6 @@ export default function LoginForm({
       onSuccess: async (response) => {
         const { access_token, refresh_token } = response.data;
 
-        // Drop the previous identity and cached private queries before
-        // establishing the new session.
         clearAuthSession();
         useAuthStore.getState().setLoading();
         AuthService.saveTokens(access_token, refresh_token);
@@ -111,7 +106,7 @@ export default function LoginForm({
 
         if (redirectOnSuccess) {
           router.replace(
-            resolvePostLoginPath(session.roles, searchParams.get("next")),
+            resolvePostLoginPath(session.roles, searchParams.get("next"))
           );
         }
       },

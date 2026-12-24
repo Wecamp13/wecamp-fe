@@ -6,22 +6,20 @@ import { CLINIC_ADMIN_ROLES } from "@/features/auth/constants/route-roles";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
 import Footer from "@/components/layout/Footer";
-import { AppSidebar } from "@/components/layout/AppSidebar";
+import { ClinicAdminSidebar } from "@/components/layout/clinic-admin/ClinicAdminSidebar";
 import { DashboardHeader } from "@/components/layout/Header";
 
 type DashboardLayoutProps = {
   children: ReactNode;
 };
 
-export default function DashboardLayout({
-  children,
-}: DashboardLayoutProps) {
+export default function DashboardLayout({ children }: DashboardLayoutProps) {
   return (
     <ServerAuthGate
       requiredRoles={CLINIC_ADMIN_ROLES}
       shell={(content) => (
         <SidebarProvider defaultOpen>
-          <AppSidebar />
+          <ClinicAdminSidebar />
 
           <SidebarInset className="min-h-svh min-w-0">
             <DashboardHeader />
