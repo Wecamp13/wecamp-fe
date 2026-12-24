@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createClinic,
   deleteClinic,
+  getClinicAdmins,
   getClinicById,
   getClinics,
   getPublicClinicServices,
@@ -10,6 +11,8 @@ import {
 } from "./clinic.api";
 import type {
   Clinic,
+  ClinicAdminListData,
+  ClinicAdminListParams,
   ClinicListData,
   ClinicListParams,
   ClinicServiceListData,
@@ -136,6 +139,69 @@ describe("getClinicById", () => {
       {
         signal: undefined,
         skipAuth: true,
+      },
+    );
+  });
+});
+
+describe("getClinicAdmins", () => {
+  beforeEach(() => {
+    getMock.mockReset();
+  });
+
+  it("requests the assigned clinic admin list with page and limit", async () => {
+    const params: ClinicAdminListParams = {
+      page: 1,
+      limit: 10,
+      sort_by: "joined_at",
+      sort_order: "DESC",
+    };
+    const admins: ClinicAdminListData = {
+      items: [
+        {
+          user_id: "20000000-0000-4000-8000-000000000010",
+          clinic_id: clinic.id,
+          joined_at: "2026-01-03T00:00:00.000Z",
+          email: "partner@example.com",
+          full_name: "Clinic Administrator",
+          phone: "0900000002",
+          avatar_url: null,
+        },
+      ],
+      meta: { total: 1, page: 1, limit: 10, total_pages: 1 },
+    };
+    const signal = new AbortController().signal;
+    getMock.mockResolvedValue({
+      data: { code: 200, message: "Success", data: admins },
+    });
+
+    await expect(getClinicAdmins(clinic.id, params, { signal })).resolves.toEqual(
+      admins,
+    );
+    expect(getMock).toHaveBeenCalledWith(`/api/clinics/${clinic.id}/admins`, {
+      params,
+      signal,
+    });
+    expect(admins.items[0]).not.toHaveProperty("password_hash");
+  });
+
+  it("encodes the clinic id and returns an empty assignment list", async () => {
+    const empty: ClinicAdminListData = {
+      items: [],
+      meta: { total: 0, page: 1, limit: 10, total_pages: 0 },
+    };
+    getMock.mockResolvedValue({
+      data: { code: 200, message: "Success", data: empty },
+    });
+
+    await expect(
+      getClinicAdmins("clinic/id", { page: 2, limit: 10 }),
+    ).resolves.toEqual(empty);
+    expect(getMock).toHaveBeenCalledWith(
+      `/api/clinics/${encodeURIComponent("clinic/id")}/admins`,
+      {
+        params: { page: 2, limit: 10 },
+        signal: undefined,
       },
     );
   });

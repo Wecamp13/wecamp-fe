@@ -1,6 +1,9 @@
 import axiosClient from "@/api/axios-client";
 import type {
   Clinic,
+  ClinicAdminListData,
+  ClinicAdminListParams,
+  ClinicAdminListResponse,
   ClinicDetailResponse,
   ClinicListData,
   ClinicListParams,
@@ -93,6 +96,23 @@ export async function updateClinicStatus(
 export async function deleteClinic(id: string): Promise<null> {
   const { data } = await axiosClient.delete<DeleteClinicResponse>(
     `/api/clinics/${encodeURIComponent(id)}`,
+  );
+
+  return data.data;
+}
+
+// GET /api/clinics/:clinicId/admins
+export async function getClinicAdmins(
+  clinicId: string,
+  params: ClinicAdminListParams,
+  options?: Pick<ClinicReadOptions, "signal">,
+): Promise<ClinicAdminListData> {
+  const { data } = await axiosClient.get<ClinicAdminListResponse>(
+    `/api/clinics/${encodeURIComponent(clinicId)}/admins`,
+    {
+      signal: options?.signal,
+      params,
+    },
   );
 
   return data.data;

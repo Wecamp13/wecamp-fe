@@ -1,7 +1,7 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
-import { Ban, Check, Pencil, Stethoscope, Trash2 } from "lucide-react";
+import { Ban, Check, Pencil, Stethoscope, Trash2, Users } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -110,6 +110,15 @@ export function useAdminClinicColumns(
       header: t("columns.actions"),
       cell: ({ row: { original: clinic } }) => (
         <div className="flex items-center gap-1">
+          <Link
+            href={`/admin/clinics/${clinic.id}/admins`}
+            prefetch={false}
+            aria-label={t("viewAdminsNamed", { name: clinic.name })}
+            title={t("viewAdminsNamed", { name: clinic.name })}
+            className="inline-flex size-11 items-center justify-center rounded-lg text-primary hover:bg-secondary dark:text-secondary-foreground dark:hover:bg-secondary/10"
+          >
+            <Users aria-hidden className="size-5" />
+          </Link>
           <Link
             href={`/admin/clinics/${clinic.id}/edit`}
             prefetch={false}
