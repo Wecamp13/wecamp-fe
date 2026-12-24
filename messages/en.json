@@ -495,7 +495,8 @@
     },
     "admin": {
       "title": "Clinic Management",
-      "description": "Review every clinic, including inactive locations. Search by name or city.",
+      "description": "Review every clinic, including inactive locations. Search by name or city, or create a clinic.",
+      "createAction": "Create clinic",
       "loading": "Loading clinics…",
       "empty": "No clinics have been created yet.",
       "none": "No clinics match the current filters.",
@@ -516,6 +517,60 @@
       "active": "Active",
       "inactive": "Inactive",
       "notAvailable": "—",
+      "create": {
+        "title": "Create clinic",
+        "description": "Add a clinic that customers can discover after it is created.",
+        "back": "Back to clinic list",
+        "optionalHint": "Clinic name is required. All other fields are optional.",
+        "success": "Clinic created successfully.",
+        "error": "Could not create the clinic. Please try again.",
+        "fields": {
+          "name": {
+            "label": "Clinic name",
+            "placeholder": "For example, Sunrise Pet Clinic"
+          },
+          "phone": {
+            "label": "Phone",
+            "placeholder": "For example, 0901 234 567"
+          },
+          "email": {
+            "label": "Email",
+            "placeholder": "contact@clinic.com"
+          },
+          "description": {
+            "label": "Description",
+            "placeholder": "Describe the clinic and its services"
+          },
+          "address": {
+            "label": "Address",
+            "placeholder": "Street address"
+          },
+          "city": {
+            "label": "City",
+            "placeholder": "For example, Ho Chi Minh City"
+          },
+          "location": {
+            "label": "Clinic location",
+            "description": "Select the clinic location on the map.",
+            "click_to_select": "Click on the map to select the clinic location.",
+            "map_unavailable": "Map is unavailable because the CARTO API key is not configured.",
+            "disabled": "Location selection is disabled while the form is being submitted.",
+            "latitude": "Latitude",
+            "longitude": "Longitude"
+          }
+        },
+        "errors": {
+          "requiredName": "Enter the clinic name.",
+          "invalidEmail": "Enter a valid email address.",
+          "invalidLatitude": "Enter a latitude between -90 and 90.",
+          "invalidLongitude": "Enter a longitude between -180 and 180."
+        },
+        "buttons": {
+          "cancel": "Cancel",
+          "create": "Create clinic",
+          "creating": "Creating clinic..."
+        }
+      },
       "columns": {
         "clinic": "Clinic",
         "city": "City",

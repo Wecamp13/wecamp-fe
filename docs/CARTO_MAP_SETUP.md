@@ -1,8 +1,14 @@
 # CARTO Basemaps API Key Setup
 
-The clinic registration map uses Leaflet (`react-leaflet`) with CARTO's Voyager raster basemap. The map component is:
+The clinic maps use Leaflet with CARTO's Voyager raster basemap. The shared map view is:
 
 - `features/clinics/components/clinic-register/ClientMapView.tsx`
+
+The reusable location picker that wraps this map is:
+
+- `features/clinics/components/clinic-register/ClinicLocationPicker.tsx`
+
+It is used by `/clinic-register` and the admin create clinic form. Users select a point on the map; latitude and longitude are filled automatically and shown as read-only values.
 
 The tile URL is built from `NEXT_PUBLIC_CARTO_API_KEY` and passed to `<TileLayer>`:
 
@@ -65,7 +71,7 @@ If `tileUrl` is `null`, the component shows an unavailable-map message and does 
    pnpm dev
    ```
 
-2. Open the clinic registration page.
+2. Open the clinic registration page and the admin create clinic page.
 3. Confirm the `API KEY REQUIRED` watermark/notice no longer appears.
 4. Confirm the map tiles load successfully. If tiles are cached, hard-refresh or open a private window.
 5. Confirm existing map interactions still work:
