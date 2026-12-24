@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
-import Footer from "@/components/layout/Footer";
-import { DashboardHeader } from "@/components/layout/Header";
+import { PublicFooter } from "@/components/layout/public/PublicFooter";
 import { PublicHeader } from "@/components/layout/PublicHeader";
 
 type DashboardLayoutProps = {
@@ -19,7 +18,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       </main>
 
       {/* Footer */}
-      <Footer />
+      <PublicFooter />
     </>
   );
 }

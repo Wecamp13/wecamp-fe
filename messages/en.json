@@ -1072,9 +1072,30 @@
       "retry": "Try again"
     }
   },
+  "public_footer": {
+    "description": "Connecting pet owners with trusted veterinary clinics and better pet care services.",
+    "explore": "Explore",
+    "nav_clinics": "Find Clinics",
+    "nav_services": "Veterinary Services",
+    "nav_register_clinic": "Register Your Clinic",
+    "support": "Support",
+    "help_center": "Help Center",
+    "contact_us": "Contact Us",
+    "account": "Account",
+    "nav_my_pets": "My Pets",
+    "terms_of_service": "Terms of Service",
+    "privacy_policy": "Privacy Policy"
+  },
   "common": {
     "table": {
       "no_results": "No results"
+    },
+    "nav": {
+      "login": "Login",
+      "register": "Register"
+    },
+    "footer": {
+      "copyright": "© {year} PetCare. All rights reserved."
     },
     "notFound": "Page not found.",
     "notFoundTitle": "Oops! Page not found",

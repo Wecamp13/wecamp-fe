@@ -1072,9 +1072,30 @@
       "retry": "Thử lại"
     }
   },
+  "public_footer": {
+    "description": "Kết nối chủ nuôi với các phòng khám thú y uy tín và dịch vụ chăm sóc thú cưng tốt hơn.",
+    "explore": "Khám phá",
+    "nav_clinics": "Tìm phòng khám",
+    "nav_services": "Dịch vụ thú y",
+    "nav_register_clinic": "Đăng ký phòng khám",
+    "support": "Hỗ trợ",
+    "help_center": "Trung tâm hỗ trợ",
+    "contact_us": "Liên hệ",
+    "account": "Tài khoản",
+    "nav_my_pets": "Thú cưng của tôi",
+    "terms_of_service": "Điều khoản dịch vụ",
+    "privacy_policy": "Chính sách bảo mật"
+  },
   "common": {
     "table": {
       "no_results": "Không có dữ liệu"
+    },
+    "nav": {
+      "login": "Đăng nhập",
+      "register": "Đăng ký"
+    },
+    "footer": {
+      "copyright": "© {year} PetCare. Bảo lưu mọi quyền."
     },
     "notFound": "Trang không tìm thấy.",
     "notFoundTitle": "Ối! Không tìm thấy trang",
