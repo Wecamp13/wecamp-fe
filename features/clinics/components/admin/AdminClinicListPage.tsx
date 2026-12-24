@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { DataTable } from "@/components/table/DataTable";
@@ -90,9 +91,14 @@ export function AdminClinicListPage() {
 
   return (
     <div className="w-full min-w-0 space-y-5 p-3">
-      <header>
-        <h1 className="text-xl font-bold text-primary sm:text-2xl">{t("title")}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t("description")}</p>
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h1 className="text-xl font-bold text-primary sm:text-2xl">{t("title")}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t("description")}</p>
+        </div>
+        <Link href="/admin/clinics/create" className="shrink-0">
+          <Button className="h-11 min-h-11">{t("createAction")}</Button>
+        </Link>
       </header>
       <AdminClinicFilters
         values={draft}

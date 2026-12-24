@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  createClinic,
   getClinicById,
   getClinics,
   getPublicClinicServices,
@@ -9,14 +10,16 @@ import type {
   ClinicListData,
   ClinicListParams,
   ClinicServiceListData,
+  CreateClinicPayload,
 } from "../types/clinic.types";
 
-const { getMock } = vi.hoisted(() => ({
+const { getMock, postMock } = vi.hoisted(() => ({
   getMock: vi.fn(),
+  postMock: vi.fn(),
 }));
 
 vi.mock("@/api/axios-client", () => ({
-  default: { get: getMock },
+  default: { get: getMock, post: postMock },
 }));
 
 const clinic: Clinic = {
@@ -194,5 +197,24 @@ describe("getPublicClinicServices", () => {
         skipAuth: true,
       },
     );
+  });
+});
+
+describe("createClinic", () => {
+  beforeEach(() => {
+    postMock.mockReset();
+  });
+
+  it("posts the create payload to /api/clinics and returns the created clinic", async () => {
+    const payload: CreateClinicPayload = {
+      name: "Sunrise Pet Clinic",
+      city: "Hue",
+    };
+    postMock.mockResolvedValue({
+      data: { code: 201, message: "Created", data: clinic },
+    });
+
+    await expect(createClinic(payload)).resolves.toEqual(clinic);
+    expect(postMock).toHaveBeenCalledWith("/api/clinics", payload);
   });
 });

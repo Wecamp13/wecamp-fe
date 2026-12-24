@@ -495,7 +495,8 @@
     },
     "admin": {
       "title": "Quản lý phòng khám",
-      "description": "Xem toàn bộ phòng khám, kể cả phòng khám đang ngừng hoạt động. Tìm theo tên hoặc thành phố.",
+      "description": "Xem toàn bộ phòng khám, kể cả phòng khám đang ngừng hoạt động. Tìm theo tên hoặc thành phố, hoặc tạo phòng khám mới.",
+      "createAction": "Tạo phòng khám",
       "loading": "Đang tải danh sách phòng khám…",
       "empty": "Chưa có phòng khám nào được tạo.",
       "none": "Không tìm thấy phòng khám phù hợp với bộ lọc.",
@@ -516,6 +517,59 @@
       "active": "Hoạt động",
       "inactive": "Không hoạt động",
       "notAvailable": "—",
+      "create": {
+        "title": "Tạo phòng khám",
+        "description": "Thêm phòng khám để khách hàng có thể tìm thấy sau khi tạo.",
+        "back": "Quay lại danh sách phòng khám",
+        "optionalHint": "Tên phòng khám là bắt buộc. Các trường khác là tùy chọn.",
+        "success": "Tạo phòng khám thành công.",
+        "error": "Không thể tạo phòng khám. Vui lòng thử lại.",
+        "fields": {
+          "name": {
+            "label": "Tên phòng khám",
+            "placeholder": "Ví dụ: Phòng khám thú y Sunrise"
+          },
+          "phone": {
+            "label": "Điện thoại",
+            "placeholder": "Ví dụ: 0901 234 567"
+          },
+          "email": {
+            "label": "Email",
+            "placeholder": "contact@clinic.com"
+          },
+          "description": {
+            "label": "Mô tả",
+            "placeholder": "Mô tả phòng khám và các dịch vụ"
+          },
+          "address": {
+            "label": "Địa chỉ",
+            "placeholder": "Địa chỉ đường"
+          },
+          "city": {
+            "label": "Thành phố",
+            "placeholder": "Ví dụ: Thành phố Hồ Chí Minh"
+          },
+          "latitude": {
+            "label": "Vĩ độ",
+            "placeholder": "Ví dụ: 10.75"
+          },
+          "longitude": {
+            "label": "Kinh độ",
+            "placeholder": "Ví dụ: 106.7"
+          }
+        },
+        "errors": {
+          "requiredName": "Nhập tên phòng khám.",
+          "invalidEmail": "Nhập địa chỉ email hợp lệ.",
+          "invalidLatitude": "Nhập vĩ độ từ -90 đến 90.",
+          "invalidLongitude": "Nhập kinh độ từ -180 đến 180."
+        },
+        "buttons": {
+          "cancel": "Hủy",
+          "create": "Tạo phòng khám",
+          "creating": "Đang tạo phòng khám..."
+        }
+      },
       "columns": {
         "clinic": "Phòng khám",
         "city": "Thành phố",
