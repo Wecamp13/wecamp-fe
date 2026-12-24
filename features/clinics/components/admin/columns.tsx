@@ -1,0 +1,104 @@
+"use client";
+
+import type { ColumnDef } from "@tanstack/react-table";
+import { Stethoscope } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import dayjs from "dayjs";
+
+import type { tableFeaturesConfig } from "@/components/table/config/table-features";
+import { Badge } from "@/components/ui/badge";
+import type { Clinic } from "../../types/clinic.types";
+
+const formatDate = (value: string) =>
+  dayjs(value).isValid() ? dayjs(value).format("DD/MM/YYYY HH:mm") : "—";
+
+function ClinicLogoCell({ clinic }: { clinic: Clinic }) {
+  const [failed, setFailed] = useState(false);
+  const showImage = Boolean(clinic.logo_url) && !failed;
+
+  return (
+    <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted">
+      {showImage ? (
+        // Clinic logos can come from hosts outside the Next.js image allowlist.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={clinic.logo_url ?? undefined}
+          alt=""
+          className="size-full object-cover"
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        <Stethoscope aria-hidden className="size-5 text-muted-foreground/50" />
+      )}
+    </div>
+  );
+}
+
+export function useAdminClinicColumns(): ColumnDef<typeof tableFeaturesConfig, Clinic>[] {
+  const t = useTranslations("clinics.admin");
+
+  return [
+    {
+      id: "clinic",
+      header: t("columns.clinic"),
+      cell: ({ row: { original: clinic } }) => (
+        <div className="flex items-center gap-3">
+          <ClinicLogoCell clinic={clinic} />
+          <div className="max-w-56 whitespace-normal wrap-anywhere">
+            <div className="font-semibold">{clinic.name}</div>
+            {clinic.email && (
+              <div className="text-xs text-muted-foreground">{clinic.email}</div>
+            )}
+          </div>
+        </div>
+      ),
+    },
+    {
+      accessorKey: "city",
+      header: t("columns.city"),
+      cell: ({ row }) => (
+        <span className="text-sm text-muted-foreground">
+          {row.original.city || t("notAvailable")}
+        </span>
+      ),
+    },
+    {
+      accessorKey: "phone",
+      header: t("columns.phone"),
+      cell: ({ row }) => (
+        <span className="text-sm text-muted-foreground">
+          {row.original.phone || t("notAvailable")}
+        </span>
+      ),
+    },
+    {
+      accessorKey: "is_active",
+      header: t("columns.status"),
+      cell: ({ row }) => {
+        const isActive = row.original.is_active;
+        return (
+          <Badge
+            variant="outline"
+            className={
+              isActive
+                ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-400"
+                : "border-border bg-muted text-muted-foreground"
+            }
+          >
+            {isActive ? t("active") : t("inactive")}
+          </Badge>
+        );
+      },
+    },
+    {
+      accessorKey: "created_at",
+      header: t("columns.created_at"),
+      cell: ({ row }) => (
+        <span className="text-sm text-muted-foreground">
+          {formatDate(row.original.created_at)}
+        </span>
+      ),
+    },
+  ];
+}

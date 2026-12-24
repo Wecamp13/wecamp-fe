@@ -492,6 +492,37 @@
           "position": "Trang {page}/{pages}"
         }
       }
+    },
+    "admin": {
+      "title": "Quản lý phòng khám",
+      "description": "Xem toàn bộ phòng khám, kể cả phòng khám đang ngừng hoạt động. Tìm theo tên hoặc thành phố.",
+      "loading": "Đang tải danh sách phòng khám…",
+      "empty": "Chưa có phòng khám nào được tạo.",
+      "none": "Không tìm thấy phòng khám phù hợp với bộ lọc.",
+      "error": "Không thể tải danh sách phòng khám.",
+      "retry": "Thử lại",
+      "total": "{count, number} phòng khám",
+      "search": "Tìm kiếm",
+      "clear": "Đặt lại bộ lọc",
+      "name": "Tên phòng khám",
+      "namePlaceholder": "Tìm theo tên phòng khám",
+      "city": "Thành phố",
+      "cityPlaceholder": "Tìm theo thành phố",
+      "sort": "Sắp xếp theo",
+      "order": "Thứ tự",
+      "asc": "Tăng dần",
+      "desc": "Giảm dần",
+      "created": "Ngày tạo",
+      "active": "Hoạt động",
+      "inactive": "Không hoạt động",
+      "notAvailable": "—",
+      "columns": {
+        "clinic": "Phòng khám",
+        "city": "Thành phố",
+        "phone": "Điện thoại",
+        "status": "Trạng thái",
+        "created_at": "Ngày tạo"
+      }
     }
   },
   "clinicDetails": {

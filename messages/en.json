@@ -492,6 +492,37 @@
           "position": "Page {page}/{pages}"
         }
       }
+    },
+    "admin": {
+      "title": "Clinic Management",
+      "description": "Review every clinic, including inactive locations. Search by name or city.",
+      "loading": "Loading clinics…",
+      "empty": "No clinics have been created yet.",
+      "none": "No clinics match the current filters.",
+      "error": "Could not load the clinic list.",
+      "retry": "Try again",
+      "total": "{count, plural, one {# clinic} other {# clinics}}",
+      "search": "Search",
+      "clear": "Reset filters",
+      "name": "Clinic name",
+      "namePlaceholder": "Search by clinic name",
+      "city": "City",
+      "cityPlaceholder": "Search by city",
+      "sort": "Sort by",
+      "order": "Order",
+      "asc": "Ascending",
+      "desc": "Descending",
+      "created": "Date added",
+      "active": "Active",
+      "inactive": "Inactive",
+      "notAvailable": "—",
+      "columns": {
+        "clinic": "Clinic",
+        "city": "City",
+        "phone": "Phone",
+        "status": "Status",
+        "created_at": "Created at"
+      }
     }
   },
   "clinicDetails": {
