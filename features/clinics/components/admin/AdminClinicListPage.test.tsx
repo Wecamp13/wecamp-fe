@@ -12,10 +12,15 @@ import type { Clinic, ClinicListData } from "../../types/clinic.types";
 import { AdminClinicListPage } from "./AdminClinicListPage";
 
 vi.mock("@/api/axios-client", () => ({
-  default: { get: vi.fn() },
+  default: { get: vi.fn(), patch: vi.fn() },
+}));
+
+vi.mock("@/components/ui/toast", () => ({
+  toast: { add: vi.fn() },
 }));
 
 const get = vi.mocked(axiosClient.get);
+const patch = vi.mocked(axiosClient.patch);
 
 const activeClinic: Clinic = {
   id: "10000000-0000-4000-8000-000000000001",
@@ -73,6 +78,7 @@ function show(locale: "en" | "vi" = "en") {
 afterEach(() => {
   cleanup();
   get.mockReset();
+  patch.mockReset();
 });
 
 describe("AdminClinicListPage", () => {
@@ -102,8 +108,68 @@ describe("AdminClinicListPage", () => {
       screen.getByRole("link", { name: "Edit Sunrise Pet Clinic" }),
     ).toHaveAttribute("href", `/admin/clinics/${activeClinic.id}/edit`);
     expect(
-      screen.queryByRole("button", { name: /delete|activate|deactivate|assign/i }),
+      screen.getByRole("button", { name: "Deactivate Sunrise Pet Clinic" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Activate Closed Riverside Clinic" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /delete|assign/i }),
     ).toBeNull();
+  });
+
+  it("confirms deactivation and refreshes the clinic list status", async () => {
+    get.mockResolvedValue(listResponse(listData));
+    patch.mockResolvedValue({
+      data: {
+        code: 200,
+        message: "Success",
+        data: { ...activeClinic, is_active: false },
+      },
+    });
+    show();
+    await screen.findByText("Sunrise Pet Clinic");
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Deactivate Sunrise Pet Clinic" }),
+    );
+    expect(
+      await screen.findByRole("heading", { name: "Deactivate clinic" }),
+    ).toBeInTheDocument();
+
+    get.mockResolvedValue(
+      listResponse({
+        items: [{ ...activeClinic, is_active: false }, inactiveClinic],
+        meta: { total: 2, page: 1, limit: 10, total_pages: 1 },
+      }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Deactivate clinic" }));
+
+    await waitFor(() => {
+      expect(patch).toHaveBeenCalledWith(
+        `/api/clinics/${activeClinic.id}/status`,
+        { is_active: false },
+      );
+    });
+    expect(
+      await screen.findByRole("button", { name: "Activate Sunrise Pet Clinic" }),
+    ).toBeInTheDocument();
+  });
+
+  it("cancels a status change without calling the API", async () => {
+    get.mockResolvedValue(listResponse(listData));
+    show();
+    await screen.findByText("Sunrise Pet Clinic");
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Deactivate Sunrise Pet Clinic" }),
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel" }));
+
+    expect(patch).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole("button", { name: "Deactivate Sunrise Pet Clinic" }),
+    ).toBeInTheDocument();
   });
 
   it("searches by clinic name and city without skipAuth", async () => {
@@ -241,5 +307,8 @@ describe("AdminClinicListPage", () => {
     expect(screen.getByRole("heading", { name: "Quản lý phòng khám" })).toBeInTheDocument();
     expect(screen.getByText("Không hoạt động")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Tìm kiếm" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Ngừng hoạt động Sunrise Pet Clinic" }),
+    ).toBeInTheDocument();
   });
 });

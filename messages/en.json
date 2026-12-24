@@ -518,6 +518,28 @@
       "inactive": "Inactive",
       "notAvailable": "—",
       "editNamed": "Edit {name}",
+      "activateNamed": "Activate {name}",
+      "deactivateNamed": "Deactivate {name}",
+      "statusDialog": {
+        "cancel": "Cancel",
+        "pending": "Updating...",
+        "errorTitle": "Update failed",
+        "errorDescription": "Could not change the clinic status. Please try again.",
+        "activate": {
+          "title": "Activate clinic",
+          "description": "{name} will appear in clinic discovery again.",
+          "confirm": "Activate clinic",
+          "successTitle": "Clinic activated",
+          "successDescription": "{name} is active and visible to customers again."
+        },
+        "deactivate": {
+          "title": "Deactivate clinic",
+          "description": "{name} will be hidden from clinic discovery. Administrators can still manage it.",
+          "confirm": "Deactivate clinic",
+          "successTitle": "Clinic deactivated",
+          "successDescription": "{name} is inactive and hidden from customers."
+        }
+      },
       "create": {
         "title": "Create clinic",
         "description": "Add a clinic that customers can discover after it is created.",
@@ -574,7 +596,7 @@
       },
       "edit": {
         "title": "Edit clinic",
-        "description": "Update the clinic profile. Status and administrator assignment stay unchanged.",
+        "description": "Update the clinic profile. Saving this form does not change status or administrator assignment.",
         "back": "Back to clinic list",
         "optionalHint": "Clinic name is required. Clear an optional field to remove its saved value.",
         "loading": "Loading clinic…",

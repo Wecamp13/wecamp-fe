@@ -5,6 +5,7 @@ import {
   getClinics,
   getPublicClinicServices,
   updateClinic,
+  updateClinicStatus,
 } from "./clinic.api";
 import type {
   Clinic,
@@ -13,6 +14,7 @@ import type {
   ClinicServiceListData,
   CreateClinicPayload,
   UpdateClinicPayload,
+  UpdateClinicStatusPayload,
 } from "../types/clinic.types";
 
 const { getMock, postMock, patchMock } = vi.hoisted(() => ({
@@ -270,6 +272,48 @@ describe("updateClinic", () => {
     await expect(updateClinic("clinic/id", payload)).resolves.toEqual(clinic);
     expect(patchMock).toHaveBeenCalledWith(
       `/api/clinics/${encodeURIComponent("clinic/id")}`,
+      payload,
+    );
+  });
+});
+
+describe("updateClinicStatus", () => {
+  beforeEach(() => {
+    patchMock.mockReset();
+  });
+
+  it("patches clinic status and returns the updated clinic", async () => {
+    const payload: UpdateClinicStatusPayload = { is_active: false };
+    patchMock.mockResolvedValue({
+      data: {
+        code: 200,
+        message: "Success",
+        data: { ...clinic, is_active: false },
+      },
+    });
+
+    await expect(updateClinicStatus(clinic.id, payload)).resolves.toEqual({
+      ...clinic,
+      is_active: false,
+    });
+    expect(patchMock).toHaveBeenCalledWith(
+      `/api/clinics/${clinic.id}/status`,
+      payload,
+    );
+    expect(payload).toEqual({ is_active: false });
+  });
+
+  it("encodes the clinic id on the status request", async () => {
+    const payload: UpdateClinicStatusPayload = { is_active: true };
+    patchMock.mockResolvedValue({
+      data: { code: 200, message: "Success", data: clinic },
+    });
+
+    await expect(updateClinicStatus("clinic/id", payload)).resolves.toEqual(
+      clinic,
+    );
+    expect(patchMock).toHaveBeenCalledWith(
+      `/api/clinics/${encodeURIComponent("clinic/id")}/status`,
       payload,
     );
   });
