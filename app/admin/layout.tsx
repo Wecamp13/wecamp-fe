@@ -6,7 +6,7 @@ import { ADMIN_ROLES } from "@/features/auth/constants/route-roles";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
 import Footer from "@/components/layout/Footer";
-import { AppSidebar } from "@/components/layout/AppSidebar";
+import { AdminSidebar } from "@/components/layout/admin/AdminSidebar";
 import { DashboardHeader } from "@/components/layout/Header";
 
 type DashboardLayoutProps = {
@@ -21,7 +21,7 @@ export default function DashboardLayout({
       requiredRoles={ADMIN_ROLES}
       shell={(content) => (
         <SidebarProvider defaultOpen>
-          <AppSidebar />
+          <AdminSidebar />
 
           <SidebarInset className="min-h-svh min-w-0">
             <DashboardHeader />
