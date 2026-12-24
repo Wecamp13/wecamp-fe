@@ -520,6 +520,7 @@
       "editNamed": "Edit {name}",
       "activateNamed": "Activate {name}",
       "deactivateNamed": "Deactivate {name}",
+      "deleteNamed": "Delete {name}",
       "statusDialog": {
         "cancel": "Cancel",
         "pending": "Updating...",
@@ -538,6 +539,24 @@
           "confirm": "Deactivate clinic",
           "successTitle": "Clinic deactivated",
           "successDescription": "{name} is inactive and hidden from customers."
+        }
+      },
+      "deleteDialog": {
+        "title": "Delete clinic",
+        "description": "{name} will be hidden from clinic discovery and clinic management. Services, administrator assignments, and appointment history are kept.",
+        "cancel": "Cancel",
+        "confirm": "Delete clinic",
+        "pending": "Deleting...",
+        "successTitle": "Clinic deleted",
+        "successDescription": "{name} has been deleted and is no longer listed.",
+        "errorTitle": "Delete failed",
+        "errors": {
+          "invalid": "The clinic ID is invalid.",
+          "unauthorized": "You are not signed in or your session is invalid.",
+          "forbidden": "Only accounts with the ADMIN role can delete a clinic.",
+          "notFound": "This clinic was not found or has already been deleted.",
+          "policy": "This clinic cannot be deleted because the deletion policy was not met.",
+          "generic": "Could not delete the clinic. Please try again."
         }
       },
       "create": {

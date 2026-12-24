@@ -1,7 +1,7 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
-import { Ban, Check, Pencil, Stethoscope } from "lucide-react";
+import { Ban, Check, Pencil, Stethoscope, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -39,6 +39,7 @@ function ClinicLogoCell({ clinic }: { clinic: Clinic }) {
 
 export function useAdminClinicColumns(
   onChangeStatus: (clinic: Clinic) => void,
+  onDelete: (clinic: Clinic) => void,
 ): ColumnDef<typeof tableFeaturesConfig, Clinic>[] {
   const t = useTranslations("clinics.admin");
 
@@ -142,6 +143,16 @@ export function useAdminClinicColumns(
             ) : (
               <Check aria-hidden className="size-5" />
             )}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            className="size-11 text-destructive hover:bg-destructive/10 hover:text-destructive"
+            aria-label={t("deleteNamed", { name: clinic.name })}
+            title={t("deleteNamed", { name: clinic.name })}
+            onClick={() => onDelete(clinic)}
+          >
+            <Trash2 aria-hidden className="size-5" />
           </Button>
         </div>
       ),

@@ -11,6 +11,7 @@ import type {
   ClinicServiceListResponse,
   CreateClinicPayload,
   CreateClinicResponse,
+  DeleteClinicResponse,
   UpdateClinicPayload,
   UpdateClinicResponse,
   UpdateClinicStatusPayload,
@@ -83,6 +84,15 @@ export async function updateClinicStatus(
   const { data } = await axiosClient.patch<UpdateClinicStatusResponse>(
     `/api/clinics/${encodeURIComponent(id)}/status`,
     payload,
+  );
+
+  return data.data;
+}
+
+// DELETE /api/clinics/:id
+export async function deleteClinic(id: string): Promise<null> {
+  const { data } = await axiosClient.delete<DeleteClinicResponse>(
+    `/api/clinics/${encodeURIComponent(id)}`,
   );
 
   return data.data;

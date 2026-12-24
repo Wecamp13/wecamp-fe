@@ -12,7 +12,7 @@ import type { Clinic, ClinicListData } from "../../types/clinic.types";
 import { AdminClinicListPage } from "./AdminClinicListPage";
 
 vi.mock("@/api/axios-client", () => ({
-  default: { get: vi.fn(), patch: vi.fn() },
+  default: { get: vi.fn(), patch: vi.fn(), delete: vi.fn() },
 }));
 
 vi.mock("@/components/ui/toast", () => ({
@@ -21,6 +21,7 @@ vi.mock("@/components/ui/toast", () => ({
 
 const get = vi.mocked(axiosClient.get);
 const patch = vi.mocked(axiosClient.patch);
+const del = vi.mocked(axiosClient.delete);
 
 const activeClinic: Clinic = {
   id: "10000000-0000-4000-8000-000000000001",
@@ -79,6 +80,7 @@ afterEach(() => {
   cleanup();
   get.mockReset();
   patch.mockReset();
+  del.mockReset();
 });
 
 describe("AdminClinicListPage", () => {
@@ -114,8 +116,12 @@ describe("AdminClinicListPage", () => {
       screen.getByRole("button", { name: "Activate Closed Riverside Clinic" }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: /delete|assign/i }),
-    ).toBeNull();
+      screen.getByRole("button", { name: "Delete Sunrise Pet Clinic" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Delete Closed Riverside Clinic" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /assign/i })).toBeNull();
   });
 
   it("confirms deactivation and refreshes the clinic list status", async () => {
@@ -154,6 +160,70 @@ describe("AdminClinicListPage", () => {
     expect(
       await screen.findByRole("button", { name: "Activate Sunrise Pet Clinic" }),
     ).toBeInTheDocument();
+  });
+
+  it("confirms delete and removes the clinic from the admin list", async () => {
+    get.mockResolvedValue(listResponse(listData));
+    del.mockResolvedValue({
+      data: { code: 200, message: "Success", data: null },
+    });
+    show();
+    await screen.findByText("Sunrise Pet Clinic");
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Delete Sunrise Pet Clinic" }),
+    );
+    expect(
+      await screen.findByRole("heading", { name: "Delete clinic" }),
+    ).toBeInTheDocument();
+    expect(del).not.toHaveBeenCalled();
+
+    get.mockResolvedValue(
+      listResponse({
+        items: [inactiveClinic],
+        meta: { total: 1, page: 1, limit: 10, total_pages: 1 },
+      }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Delete clinic" }));
+
+    await waitFor(() => {
+      expect(del).toHaveBeenCalledWith(`/api/clinics/${activeClinic.id}`);
+    });
+    await waitFor(() => {
+      expect(screen.queryByText("Sunrise Pet Clinic")).toBeNull();
+    });
+    expect(screen.getByText("Closed Riverside Clinic")).toBeInTheDocument();
+  });
+
+  it("cancels a clinic delete without calling the API", async () => {
+    get.mockResolvedValue(listResponse(listData));
+    show();
+    await screen.findByText("Sunrise Pet Clinic");
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Delete Sunrise Pet Clinic" }),
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel" }));
+
+    expect(del).not.toHaveBeenCalled();
+    expect(screen.getByText("Sunrise Pet Clinic")).toBeInTheDocument();
+  });
+
+  it("keeps the clinic listed when delete returns not found", async () => {
+    get.mockResolvedValue(listResponse(listData));
+    del.mockRejectedValue(new ApiError("Clinic not found.", 404));
+    show();
+    await screen.findByText("Sunrise Pet Clinic");
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Delete Sunrise Pet Clinic" }),
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Delete clinic" }));
+
+    expect(
+      await screen.findByRole("alert"),
+    ).toHaveTextContent("This clinic was not found or has already been deleted.");
+    expect(screen.getByText("Sunrise Pet Clinic")).toBeInTheDocument();
   });
 
   it("cancels a status change without calling the API", async () => {
@@ -309,6 +379,9 @@ describe("AdminClinicListPage", () => {
     expect(screen.getByRole("button", { name: "Tìm kiếm" })).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Ngừng hoạt động Sunrise Pet Clinic" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Xóa Sunrise Pet Clinic" }),
     ).toBeInTheDocument();
   });
 });

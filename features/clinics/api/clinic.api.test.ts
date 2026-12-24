@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createClinic,
+  deleteClinic,
   getClinicById,
   getClinics,
   getPublicClinicServices,
@@ -17,14 +18,15 @@ import type {
   UpdateClinicStatusPayload,
 } from "../types/clinic.types";
 
-const { getMock, postMock, patchMock } = vi.hoisted(() => ({
+const { getMock, postMock, patchMock, deleteMock } = vi.hoisted(() => ({
   getMock: vi.fn(),
   postMock: vi.fn(),
   patchMock: vi.fn(),
+  deleteMock: vi.fn(),
 }));
 
 vi.mock("@/api/axios-client", () => ({
-  default: { get: getMock, post: postMock, patch: patchMock },
+  default: { get: getMock, post: postMock, patch: patchMock, delete: deleteMock },
 }));
 
 const clinic: Clinic = {
@@ -315,6 +317,32 @@ describe("updateClinicStatus", () => {
     expect(patchMock).toHaveBeenCalledWith(
       `/api/clinics/${encodeURIComponent("clinic/id")}/status`,
       payload,
+    );
+  });
+});
+
+describe("deleteClinic", () => {
+  beforeEach(() => {
+    deleteMock.mockReset();
+  });
+
+  it("deletes the clinic and returns null data", async () => {
+    deleteMock.mockResolvedValue({
+      data: { code: 200, message: "Success", data: null },
+    });
+
+    await expect(deleteClinic(clinic.id)).resolves.toBeNull();
+    expect(deleteMock).toHaveBeenCalledWith(`/api/clinics/${clinic.id}`);
+  });
+
+  it("encodes the clinic id on the delete request", async () => {
+    deleteMock.mockResolvedValue({
+      data: { code: 200, message: "Success", data: null },
+    });
+
+    await expect(deleteClinic("clinic/id")).resolves.toBeNull();
+    expect(deleteMock).toHaveBeenCalledWith(
+      `/api/clinics/${encodeURIComponent("clinic/id")}`,
     );
   });
 });

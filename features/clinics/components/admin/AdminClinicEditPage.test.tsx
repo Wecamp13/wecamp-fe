@@ -9,12 +9,14 @@ import en from "@/messages/en.json";
 import type { Clinic } from "../../types/clinic.types";
 import { AdminClinicEditPage } from "./AdminClinicEditPage";
 
+const push = vi.fn();
+
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push }),
 }));
 
 vi.mock("@/api/axios-client", () => ({
-  default: { get: vi.fn(), patch: vi.fn() },
+  default: { get: vi.fn(), patch: vi.fn(), delete: vi.fn() },
 }));
 
 vi.mock("@/components/ui/toast", () => ({
@@ -29,6 +31,7 @@ vi.mock("../clinic-register/ClinicLogoUpload", () => ({
 
 const get = vi.mocked(axiosClient.get);
 const patch = vi.mocked(axiosClient.patch);
+const del = vi.mocked(axiosClient.delete);
 
 const clinic: Clinic = {
   id: "10000000-0000-4000-8000-000000000001",
@@ -64,6 +67,8 @@ afterEach(() => {
   cleanup();
   get.mockReset();
   patch.mockReset();
+  del.mockReset();
+  push.mockReset();
 });
 
 describe("AdminClinicEditPage", () => {
@@ -81,6 +86,9 @@ describe("AdminClinicEditPage", () => {
     expect(screen.getByText("Inactive")).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Activate Sunrise Pet Clinic" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Delete Sunrise Pet Clinic" }),
     ).toBeInTheDocument();
   });
 
@@ -109,6 +117,28 @@ describe("AdminClinicEditPage", () => {
         is_active: true,
       });
     });
+  });
+
+  it("deletes the clinic from the edit page and returns to the list", async () => {
+    get.mockResolvedValue({
+      data: { code: 200, message: "Success", data: clinic },
+    });
+    del.mockResolvedValue({
+      data: { code: 200, message: "Success", data: null },
+    });
+    show(clinic.id);
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Delete Sunrise Pet Clinic" }),
+    );
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Delete clinic" }),
+    );
+
+    await waitFor(() => {
+      expect(del).toHaveBeenCalledWith(`/api/clinics/${clinic.id}`);
+    });
+    expect(push).toHaveBeenCalledWith("/admin/clinics");
   });
 
   it("shows an invalid-link message and does not fetch a malformed id", () => {

@@ -83,6 +83,7 @@ export type ClinicDetailResponse = DataResponse<Clinic>;
 export type CreateClinicResponse = ClinicDetailResponse;
 export type UpdateClinicResponse = ClinicDetailResponse;
 export type UpdateClinicStatusResponse = ClinicDetailResponse;
+export type DeleteClinicResponse = DataResponse<null>;
 export type ClinicServiceListResponse = TableResponse<ClinicService>;
 export type ClinicListData = ClinicListResponse["data"];
 export type ClinicListMeta = ClinicListData["meta"];
