@@ -550,13 +550,14 @@
             "label": "City",
             "placeholder": "For example, Ho Chi Minh City"
           },
-          "latitude": {
-            "label": "Latitude",
-            "placeholder": "For example, 10.75"
-          },
-          "longitude": {
-            "label": "Longitude",
-            "placeholder": "For example, 106.7"
+          "location": {
+            "label": "Clinic location",
+            "description": "Select the clinic location on the map.",
+            "click_to_select": "Click on the map to select the clinic location.",
+            "map_unavailable": "Map is unavailable because the CARTO API key is not configured.",
+            "disabled": "Location selection is disabled while the form is being submitted.",
+            "latitude": "Latitude",
+            "longitude": "Longitude"
           }
         },
         "errors": {
@@ -608,13 +609,14 @@
             "label": "City",
             "placeholder": "For example, Ho Chi Minh City"
           },
-          "latitude": {
-            "label": "Latitude",
-            "placeholder": "For example, 10.75"
-          },
-          "longitude": {
-            "label": "Longitude",
-            "placeholder": "For example, 106.7"
+          "location": {
+            "label": "Clinic location",
+            "description": "Select the clinic location on the map.",
+            "click_to_select": "Click on the map to select the clinic location.",
+            "map_unavailable": "Map is unavailable because the CARTO API key is not configured.",
+            "disabled": "Location selection is disabled while the form is being submitted.",
+            "latitude": "Latitude",
+            "longitude": "Longitude"
           }
         },
         "errors": {

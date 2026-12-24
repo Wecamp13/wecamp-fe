@@ -31,6 +31,33 @@ vi.mock("../clinic-register/ClinicLogoUpload", () => ({
   },
 }));
 
+vi.mock("../clinic-register/ClinicLocationPicker", () => ({
+  default: function ClinicLocationPickerMock({
+    latitude,
+    longitude,
+    onChange,
+  }: {
+    latitude: number | undefined;
+    longitude: number | undefined;
+    onChange: (
+      latitude: number | undefined,
+      longitude: number | undefined,
+    ) => void;
+  }) {
+    return (
+      <div>
+        <p>Clinic location map</p>
+        <p>
+          Selected coordinates: {latitude ?? "none"}, {longitude ?? "none"}
+        </p>
+        <button type="button" onClick={() => onChange(10.75, 106.7)}>
+          Select clinic location
+        </button>
+      </div>
+    );
+  },
+}));
+
 const post = vi.mocked(axiosClient.post);
 const toastAdd = vi.mocked(toast.add);
 
@@ -86,6 +113,14 @@ describe("AdminClinicCreateForm", () => {
     expect(push).not.toHaveBeenCalled();
   });
 
+  it("uses a map picker instead of manual latitude and longitude inputs", () => {
+    show();
+
+    expect(screen.getByText("Clinic location map")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Latitude")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Longitude")).not.toBeInTheDocument();
+  });
+
   it("creates a clinic with live API fields and returns to the admin list", async () => {
     post.mockResolvedValue({
       data: { code: 201, message: "Created", data: createdClinic },
@@ -113,6 +148,27 @@ describe("AdminClinicCreateForm", () => {
       }),
     );
     expect(push).toHaveBeenCalledWith("/admin/clinics");
+  });
+
+  it("submits coordinates selected on the map picker", async () => {
+    post.mockResolvedValue({
+      data: { code: 201, message: "Created", data: createdClinic },
+    });
+    show();
+
+    fireEvent.change(screen.getByLabelText(/Clinic name/), {
+      target: { value: "Sunrise Pet Clinic" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Select clinic location" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create clinic" }));
+
+    await waitFor(() => {
+      expect(post).toHaveBeenCalledWith("/api/clinics", {
+        name: "Sunrise Pet Clinic",
+        latitude: 10.75,
+        longitude: 106.7,
+      });
+    });
   });
 
   it("renders Vietnamese labels and required-name validation", async () => {

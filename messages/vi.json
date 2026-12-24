@@ -550,13 +550,14 @@
             "label": "Thành phố",
             "placeholder": "Ví dụ: Thành phố Hồ Chí Minh"
           },
-          "latitude": {
-            "label": "Vĩ độ",
-            "placeholder": "Ví dụ: 10.75"
-          },
-          "longitude": {
-            "label": "Kinh độ",
-            "placeholder": "Ví dụ: 106.7"
+          "location": {
+            "label": "Vị trí phòng khám",
+            "description": "Chọn vị trí phòng khám trên bản đồ.",
+            "click_to_select": "Nhấp vào bản đồ để chọn vị trí phòng khám.",
+            "map_unavailable": "Bản đồ không khả dụng vì chưa cấu hình khóa API CARTO.",
+            "disabled": "Việc chọn vị trí bị tắt khi biểu mẫu đang được gửi.",
+            "latitude": "Vĩ độ",
+            "longitude": "Kinh độ"
           }
         },
         "errors": {
@@ -608,13 +609,14 @@
             "label": "Thành phố",
             "placeholder": "Ví dụ: Thành phố Hồ Chí Minh"
           },
-          "latitude": {
-            "label": "Vĩ độ",
-            "placeholder": "Ví dụ: 10.75"
-          },
-          "longitude": {
-            "label": "Kinh độ",
-            "placeholder": "Ví dụ: 106.7"
+          "location": {
+            "label": "Vị trí phòng khám",
+            "description": "Chọn vị trí phòng khám trên bản đồ.",
+            "click_to_select": "Nhấp vào bản đồ để chọn vị trí phòng khám.",
+            "map_unavailable": "Bản đồ không khả dụng vì chưa cấu hình khóa API CARTO.",
+            "disabled": "Việc chọn vị trí bị tắt khi biểu mẫu đang được gửi.",
+            "latitude": "Vĩ độ",
+            "longitude": "Kinh độ"
           }
         },
         "errors": {

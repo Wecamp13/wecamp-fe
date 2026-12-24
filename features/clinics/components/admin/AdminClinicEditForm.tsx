@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
@@ -24,6 +24,7 @@ import ErrorInput from "@/components/ErrorInput";
 import { toast } from "@/components/ui/toast";
 
 import ClinicLogoUpload from "../clinic-register/ClinicLogoUpload";
+import ClinicLocationPicker from "../clinic-register/ClinicLocationPicker";
 import { useUpdateClinic } from "../../hooks/use-update-clinic";
 import {
   clinicToEditFormValues,
@@ -47,6 +48,16 @@ function translateFieldError(
   return { ...error, message: t(`errors.${error.message}`) };
 }
 
+function parseOptionalCoordinate(value: string | undefined) {
+  const trimmed = value?.trim() ?? "";
+  if (trimmed === "") {
+    return undefined;
+  }
+
+  const parsed = Number(trimmed);
+  return Number.isFinite(parsed) ? parsed : undefined;
+}
+
 export function AdminClinicEditForm({ clinic }: { clinic: Clinic }) {
   const t = useTranslations("clinics.admin.edit");
   const router = useRouter();
@@ -57,6 +68,7 @@ export function AdminClinicEditForm({ clinic }: { clinic: Clinic }) {
     register,
     handleSubmit,
     setValue,
+    reset,
     control,
     formState: { errors, isSubmitting },
   } = useForm<EditClinicFormValues>({
@@ -64,8 +76,22 @@ export function AdminClinicEditForm({ clinic }: { clinic: Clinic }) {
     mode: "onChange",
     defaultValues: clinicToEditFormValues(clinic),
   });
+  const savedFormValuesKey = JSON.stringify(clinicToEditFormValues(clinic));
+
+  // Next.js cacheComponents keeps this client form alive across Cancel /
+  // list navigation. Effects reconnect when the preserved route is shown
+  // again, so reset to the last saved clinic and drop unsaved map changes.
+  useEffect(() => {
+    reset(JSON.parse(savedFormValuesKey) as EditClinicFormValues);
+  }, [reset, savedFormValuesKey]);
 
   const logoUrl = useWatch({ control, name: "logo_url" }) || undefined;
+  const latitude = parseOptionalCoordinate(
+    useWatch({ control, name: "latitude" }),
+  );
+  const longitude = parseOptionalCoordinate(
+    useWatch({ control, name: "longitude" }),
+  );
   const isBusy = isPending || isSubmitting;
 
   const onSubmit = (values: EditClinicFormValues) => {
@@ -202,40 +228,33 @@ export function AdminClinicEditForm({ clinic }: { clinic: Clinic }) {
               />
             </div>
 
-            <div className="space-y-1.5">
-              <Label
-                htmlFor="clinic-edit-latitude"
-                className="text-sm font-semibold"
-              >
-                {t("fields.latitude.label")}
-              </Label>
-              <Input
-                id="clinic-edit-latitude"
-                type="text"
-                inputMode="decimal"
-                placeholder={t("fields.latitude.placeholder")}
+            <div className="space-y-1.5 sm:col-span-2">
+              <ClinicLocationPicker
+                latitude={latitude}
+                longitude={longitude}
+                onChange={(lat, lng) => {
+                  setValue("latitude", lat === undefined ? "" : String(lat), {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  });
+                  setValue("longitude", lng === undefined ? "" : String(lng), {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  });
+                }}
                 disabled={isBusy}
-                {...register("latitude")}
+                labels={{
+                  label: t("fields.location.label"),
+                  description: t("fields.location.description"),
+                  clickToSelect: t("fields.location.click_to_select"),
+                  mapUnavailable: t("fields.location.map_unavailable"),
+                  disabled: t("fields.location.disabled"),
+                  latitude: t("fields.location.latitude"),
+                  longitude: t("fields.location.longitude"),
+                }}
               />
               <ErrorInput
                 inputError={translateFieldError(errors.latitude, t)}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label
-                htmlFor="clinic-edit-longitude"
-                className="text-sm font-semibold"
-              >
-                {t("fields.longitude.label")}
-              </Label>
-              <Input
-                id="clinic-edit-longitude"
-                type="text"
-                inputMode="decimal"
-                placeholder={t("fields.longitude.placeholder")}
-                disabled={isBusy}
-                {...register("longitude")}
               />
               <ErrorInput
                 inputError={translateFieldError(errors.longitude, t)}
@@ -252,7 +271,11 @@ export function AdminClinicEditForm({ clinic }: { clinic: Clinic }) {
           <Button
             type="button"
             variant="outline"
-            onClick={() => router.push("/admin/clinics")}
+            onClick={() => {
+              reset(clinicToEditFormValues(clinic));
+              setSubmitError(null);
+              router.push("/admin/clinics");
+            }}
             disabled={isBusy}
             className="h-10 px-6"
           >

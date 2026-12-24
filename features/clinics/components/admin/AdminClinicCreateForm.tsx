@@ -24,6 +24,7 @@ import ErrorInput from "@/components/ErrorInput";
 import { toast } from "@/components/ui/toast";
 
 import ClinicLogoUpload from "../clinic-register/ClinicLogoUpload";
+import ClinicLocationPicker from "../clinic-register/ClinicLocationPicker";
 import { useCreateClinic } from "../../hooks/use-create-clinic";
 import {
   createClinicFormSchema,
@@ -46,6 +47,16 @@ function translateFieldError(
   return { ...error, message: t(`errors.${error.message}`) };
 }
 
+function parseOptionalCoordinate(value: string | undefined) {
+  const trimmed = value?.trim() ?? "";
+  if (trimmed === "") {
+    return undefined;
+  }
+
+  const parsed = Number(trimmed);
+  return Number.isFinite(parsed) ? parsed : undefined;
+}
+
 export function AdminClinicCreateForm() {
   const t = useTranslations("clinics.admin.create");
   const router = useRouter();
@@ -65,6 +76,12 @@ export function AdminClinicCreateForm() {
   });
 
   const logoUrl = useWatch({ control, name: "logo_url" }) || undefined;
+  const latitude = parseOptionalCoordinate(
+    useWatch({ control, name: "latitude" }),
+  );
+  const longitude = parseOptionalCoordinate(
+    useWatch({ control, name: "longitude" }),
+  );
   const isBusy = isPending || isSubmitting;
 
   const onSubmit = (values: CreateClinicFormValues) => {
@@ -195,37 +212,33 @@ export function AdminClinicCreateForm() {
               />
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="clinic-latitude" className="text-sm font-semibold">
-                {t("fields.latitude.label")}
-              </Label>
-              <Input
-                id="clinic-latitude"
-                type="text"
-                inputMode="decimal"
-                placeholder={t("fields.latitude.placeholder")}
+            <div className="space-y-1.5 sm:col-span-2">
+              <ClinicLocationPicker
+                latitude={latitude}
+                longitude={longitude}
+                onChange={(lat, lng) => {
+                  setValue("latitude", lat === undefined ? "" : String(lat), {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  });
+                  setValue("longitude", lng === undefined ? "" : String(lng), {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  });
+                }}
                 disabled={isBusy}
-                {...register("latitude")}
+                labels={{
+                  label: t("fields.location.label"),
+                  description: t("fields.location.description"),
+                  clickToSelect: t("fields.location.click_to_select"),
+                  mapUnavailable: t("fields.location.map_unavailable"),
+                  disabled: t("fields.location.disabled"),
+                  latitude: t("fields.location.latitude"),
+                  longitude: t("fields.location.longitude"),
+                }}
               />
               <ErrorInput
                 inputError={translateFieldError(errors.latitude, t)}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label
-                htmlFor="clinic-longitude"
-                className="text-sm font-semibold"
-              >
-                {t("fields.longitude.label")}
-              </Label>
-              <Input
-                id="clinic-longitude"
-                type="text"
-                inputMode="decimal"
-                placeholder={t("fields.longitude.placeholder")}
-                disabled={isBusy}
-                {...register("longitude")}
               />
               <ErrorInput
                 inputError={translateFieldError(errors.longitude, t)}
