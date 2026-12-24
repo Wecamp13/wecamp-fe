@@ -323,6 +323,7 @@
     "clinic_service_details": "Service Details",
     "sidebar": {
       "admin_panel": "Admin Panel",
+      "clinic_admin_panel": "Clinic Admin Panel",
       "overview": "Overview",
       "user_management": "User Management",
       "clinic_management": "Clinic Management",

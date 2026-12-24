@@ -323,6 +323,7 @@
     "clinic_service_details": "Chi tiết dịch vụ",
     "sidebar": {
       "admin_panel": "Bảng điều khiển Admin",
+      "clinic_admin_panel": "Bảng điều khiển Quản trị Phòng khám",
       "overview": "Tổng quan",
       "user_management": "Quản lý người dùng",
       "clinic_management": "Quản lý phòng khám",
