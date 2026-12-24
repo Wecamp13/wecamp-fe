@@ -94,7 +94,13 @@ describe("AdminClinicListPage", () => {
       signal: expect.any(AbortSignal),
       skipAuth: false,
     });
-    expect(screen.queryByRole("button", { name: /create|edit|delete|activate|deactivate|assign/i })).toBeNull();
+    expect(screen.getByRole("link", { name: "Create clinic" })).toHaveAttribute(
+      "href",
+      "/admin/clinics/create",
+    );
+    expect(
+      screen.queryByRole("button", { name: /edit|delete|activate|deactivate|assign/i }),
+    ).toBeNull();
   });
 
   it("searches by clinic name and city without skipAuth", async () => {

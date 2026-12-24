@@ -50,8 +50,21 @@ export interface ClinicServiceListParams {
   limit: number;
 }
 
+export interface CreateClinicPayload {
+  name: string;
+  description?: string;
+  phone?: string;
+  email?: string;
+  address?: string;
+  city?: string;
+  latitude?: number;
+  longitude?: number;
+  logo_url?: string;
+}
+
 export type ClinicListResponse = TableResponse<Clinic>;
 export type ClinicDetailResponse = DataResponse<Clinic>;
+export type CreateClinicResponse = ClinicDetailResponse;
 export type ClinicServiceListResponse = TableResponse<ClinicService>;
 export type ClinicListData = ClinicListResponse["data"];
 export type ClinicListMeta = ClinicListData["meta"];
