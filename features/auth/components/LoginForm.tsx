@@ -19,12 +19,21 @@ import useAuth from "../hooks/use-auth";
 import { AuthLoginSchema } from "../schemas/auth.schemas";
 import type { AuthLoginFormValues } from "../schemas/auth.schemas";
 import { AuthService } from "@/api/auth-service";
+import { clearAuthSession, restoreSession } from "@/api/auth-session";
+import { useAuthStore } from "@/stores/use-auth-store";
+import { resolvePostLoginPath } from "../utils/get-redirect-path";
 
 // const
 const PETCARE_PRIMARY = "#853653";
 const PETCARE_PRIMARY_HOVER = "#6F2D45";
 
-export default function LoginForm() {
+type LoginFormProps = {
+  redirectOnSuccess?: boolean;
+};
+
+export default function LoginForm({
+  redirectOnSuccess = true,
+}: LoginFormProps) {
   const t = useTranslations("auth_login");
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -86,11 +95,25 @@ export default function LoginForm() {
   // login
   const onSubmit = (data: AuthLoginFormValues) => {
     login(data, {
-      onSuccess: (response) => {
+      onSuccess: async (response) => {
         const { access_token, refresh_token } = response.data;
+
+        // Drop the previous identity and cached private queries before
+        // establishing the new session.
+        clearAuthSession();
+        useAuthStore.getState().setLoading();
         AuthService.saveTokens(access_token, refresh_token);
+
+        const session = await restoreSession();
         reset();
-        router.replace("/");
+
+        if (!session) return;
+
+        if (redirectOnSuccess) {
+          router.replace(
+            resolvePostLoginPath(session.roles, searchParams.get("next")),
+          );
+        }
       },
     });
   };

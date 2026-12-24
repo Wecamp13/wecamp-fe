@@ -5,9 +5,12 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 import { AuthService } from "@/api/auth-service";
-import type { UserRole } from "@/features/profile/types/profile-user.types";
-
-const VALID_ROLES: UserRole[] = ["ADMIN", "CLINIC_ADMIN", "CUSTOMER"];
+import { clearAuthSession, restoreSession } from "@/api/auth-session";
+import { useAuthStore } from "@/stores/use-auth-store";
+import {
+  getRedirectPath,
+  isUserRole,
+} from "@/features/auth/utils/get-redirect-path";
 
 type OAuthHashParams = {
   access_token?: string;
@@ -42,10 +45,6 @@ function parseRoles(value: string): string[] {
   return value.split(",").map((role) => role.trim()).filter(Boolean);
 }
 
-function isValidRole(role: string): role is UserRole {
-  return VALID_ROLES.includes(role as UserRole);
-}
-
 export default function AuthCallback() {
   const t = useTranslations("auth_login");
   const router = useRouter();
@@ -59,8 +58,7 @@ export default function AuthCallback() {
       window.location.hash,
     );
 
-    const isMissing =
-      !access_token || !refresh_token || !rolesRaw;
+    const isMissing = !access_token || !refresh_token || !rolesRaw;
 
     if (isMissing) {
       window.history.replaceState(null, "", "/login?error=oauth_failed");
@@ -70,17 +68,28 @@ export default function AuthCallback() {
 
     const roles = parseRoles(rolesRaw);
 
-    if (roles.length === 0 || !roles.every(isValidRole)) {
+    if (roles.length === 0 || !roles.every(isUserRole)) {
       window.history.replaceState(null, "", "/login?error=oauth_failed");
       router.replace("/login?error=oauth_failed");
       return;
     }
 
+    // Save tokens from the OAuth provider, then establish the trusted
+    // session through the backend (/api/profile) before redirecting.
+    clearAuthSession();
+    useAuthStore.getState().setLoading();
     AuthService.saveTokens(access_token, refresh_token);
 
-    window.history.replaceState(null, "", window.location.pathname);
-
-    router.replace("/");
+    void restoreSession().then((session) => {
+      if (session) {
+        // Clear the hash so tokens are not exposed in the URL.
+        window.history.replaceState(null, "", window.location.pathname);
+        router.replace(getRedirectPath(session.roles));
+      } else {
+        window.history.replaceState(null, "", "/login?error=oauth_failed");
+        router.replace("/login?error=oauth_failed");
+      }
+    });
   }, [router]);
 
   return (

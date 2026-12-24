@@ -1047,6 +1047,11 @@
   "common": {
     "table": {
       "no_results": "No results"
-    }
+    },
+    "notFound": "Page not found.",
+    "notFoundTitle": "Oops! Page not found",
+    "notFoundDescription": "It looks like the page you're looking for has wandered off. Head back and keep exploring PetCare!",
+    "goBack": "Go back",
+    "backToHome": "Back to home"
   }
 }

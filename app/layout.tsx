@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/components/providers/theme-provider";
 import { Suspense } from "react";
 import QueryProvider from "@/components/providers/query-provider";
 import RequestLocaleProvider from "@/components/providers/request-locale-provider";
+import AuthProvider from "@/components/providers/auth-provider";
 import { Toaster } from "@/components/ui/toast";
 
 const geistSans = Geist({
@@ -43,8 +44,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <Suspense fallback={null}>
             <RequestLocaleProvider>
               <QueryProvider>
-                {children}
-                <Toaster />
+                <AuthProvider>
+                  {children}
+                  <Toaster />
+                </AuthProvider>
               </QueryProvider>
             </RequestLocaleProvider>
           </Suspense>

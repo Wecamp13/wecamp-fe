@@ -25,6 +25,7 @@ import ErrorInput from "@/components/ErrorInput";
 import { toast } from "@/components/ui/toast";
 
 import { AuthService } from "@/api/auth-service";
+import { clearAuthSession } from "@/api/auth-session";
 import useAuth from "@/features/auth/hooks/use-auth";
 import { useProfileIdentity } from "@/features/profile/hooks/use-profile-identity";
 import useClinicRegister from "@/features/clinics/hooks/use-clinic-register";
@@ -98,7 +99,7 @@ export default function ClinicRegisterForm() {
     const refreshToken = AuthService.getRefreshToken();
 
     const redirectToLogin = () => {
-      AuthService.clearTokens();
+      clearAuthSession();
       router.replace("/login");
     };
 

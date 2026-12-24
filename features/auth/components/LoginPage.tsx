@@ -52,7 +52,7 @@ export default function LoginPage() {
       {/* content */}
       <main className="flex flex-1 items-center justify-center px-4 py-4">
         <div className="w-full max-w-[400px] bg-card p-6 rounded-sm shadow-[0_8px_32px_rgba(0,0,0,0.2)]">
-          <LoginForm />
+          <LoginForm redirectOnSuccess={false} />
         </div>
       </main>
 
