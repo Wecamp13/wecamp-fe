@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import axiosClient from "@/api/axios-client";
 import { uploadPetAvatar } from "@/features/media/api/media.api";
 import { ApiError } from "@/lib/errors";
+import Cookies from "js-cookie";
 import en from "@/messages/en.json";
 import { PetEditForm } from "../PetEditForm";
 import { AdminPetEditForm } from "./AdminPetEditForm";
@@ -21,6 +22,14 @@ vi.mock("@/components/ui/toast", () => ({ toast: { add: vi.fn() } }));
 const get = vi.mocked(axiosClient.get);
 const patch = vi.mocked(axiosClient.patch);
 const upload = vi.mocked(uploadPetAvatar);
+function tokenWithRoles(roles: string[]) {
+  const bytes = new TextEncoder().encode(JSON.stringify({ roles }));
+  const payload = btoa(String.fromCharCode(...bytes))
+    .replace(/-/g, "+")
+    .replace(/_/g, "/")
+    .replace(/=/g, "");
+  return `header.${payload}.signature`;
+}
 const owner = {
   id: "10000000-0000-4000-8000-000000000001",
   full_name: "An", email: "an@example.com", phone: null,
@@ -33,6 +42,7 @@ const pet = {
 const response = { code: 200, message: "OK", data: pet };
 
 function show(role = "ADMIN", customerPage = false) {
+  Cookies.set("accessToken", tokenWithRoles([role]));
   const client = new QueryClient();
   get.mockResolvedValueOnce({ data: { data: { id: "viewer", roles: [role] } } })
     .mockResolvedValue({ data: customerPage ? response : { ...response, data: { ...pet, owner } } });
@@ -48,6 +58,7 @@ function show(role = "ADMIN", customerPage = false) {
 
 afterEach(() => {
   cleanup();
+  Cookies.remove("accessToken");
   vi.unstubAllGlobals();
   vi.resetAllMocks();
 });

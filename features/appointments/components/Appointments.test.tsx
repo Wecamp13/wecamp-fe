@@ -10,11 +10,20 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 import messages from "@/messages/en.json";
 import axios from "@/api/axios-client";
+import Cookies from "js-cookie";
 import { Booking } from "./AppointmentForm";
 import { VisitDetails } from "./VisitDetails";
 import { Appointments } from "./Appointments";
 
 const replace = vi.hoisted(() => vi.fn());
+function tokenWithRoles(roles: string[]) {
+  const bytes = new TextEncoder().encode(JSON.stringify({ roles }));
+  const payload = btoa(String.fromCharCode(...bytes))
+    .replace(/-/g, "+")
+    .replace(/_/g, "/")
+    .replace(/=/g, "");
+  return `header.${payload}.signature`;
+}
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace }),
   useParams: () => ({}),
@@ -67,10 +76,12 @@ const viewer = {
 
 afterEach(() => {
   cleanup();
+  Cookies.remove("accessToken");
   vi.resetAllMocks();
 });
 
 function mount(element: React.ReactNode, status = "PENDING") {
+  Cookies.set("accessToken", tokenWithRoles(["CUSTOMER"]));
   const data = { ...visit, status };
   const list = (item: unknown) => ({
     items: [item],

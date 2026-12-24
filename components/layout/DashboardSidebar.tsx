@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useId, useState } from "react";
+import { useCallback, useState } from "react";
 import { ChevronRight, PawPrint } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
@@ -54,6 +54,12 @@ const submenuContainerClass = cn(
   "mt-1 ml-3.5 mr-0 w-[calc(100%-0.875rem)] gap-0.5 pr-0",
   "animate-in fade-in-0 slide-in-from-top-1 duration-200 motion-reduce:animate-none"
 );
+
+function panelIdFor(item: DashboardNavItem): string {
+  return `ps-${String(item.href).replace(/[^a-zA-Z0-9]/g, "-")}-${String(
+    item.title
+  ).replace(/[^a-zA-Z0-9]/g, "-")}`;
+}
 
 function DirectNavItem({
   item,
@@ -109,7 +115,7 @@ function SubNavItem({
 }) {
   const pathname = usePathname();
   const { isMobile, setOpenMobile } = useSidebar();
-  const panelId = useId().replace(/:/g, "");
+  const panelId = panelIdFor(item);
 
   const isActive = isNavigationItemActive(item.href, pathname);
   const hasChildren = Boolean(item.items?.length);
@@ -236,7 +242,7 @@ function NestedSubNavGroup({
 function CollapsibleNavItem({ item }: { item: DashboardNavItem }) {
   const pathname = usePathname();
   const { state, setOpen, isMobile } = useSidebar();
-  const panelId = useId().replace(/:/g, "");
+  const panelId = panelIdFor(item);
 
   const hasActive = (item.items ?? []).some((child) => {
     const isChildActive = isNavigationItemActive(child.href, pathname);
@@ -389,7 +395,7 @@ export function DashboardSidebar({
                 const items = group.items;
                 const hasItems = Boolean(items?.length);
 
-                // Preserve the original single-child group behavior.
+                // preserve the original single-child group behavior
                 if (hasItems && items!.length === 1) {
                   const item = items![0];
 
@@ -402,7 +408,7 @@ export function DashboardSidebar({
                   );
                 }
 
-                // Direct navigation item without children.
+                // direct nav item w/o children
                 if (!hasItems) {
                   return (
                     <DirectNavItem
@@ -413,7 +419,7 @@ export function DashboardSidebar({
                   );
                 }
 
-                // Preserve the original collapsible group organization.
+                // preserve the original collapsible group org
                 return (
                   <CollapsibleNavItem
                     key={`${group.title}-${group.href}-${index}`}
