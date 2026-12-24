@@ -19,18 +19,22 @@ export default function ShareLayout({
   children: ReactNode;
 }) {
   return (
-    <ServerAuthGate>
-      <div
-        className={`${beVietnamPro.variable} customer-shell flex min-h-svh flex-col bg-background text-foreground`}
-      >
-        <PublicHeader />
+    <ServerAuthGate
+      shell={(content) => (
+        <div
+          className={`${beVietnamPro.variable} customer-shell flex min-h-svh flex-col bg-background text-foreground`}
+        >
+          <PublicHeader />
 
-        <ClientAuthGuard requiredRoles={undefined}>
-          <main>{children}</main>
-        </ClientAuthGuard>
+          <ClientAuthGuard requiredRoles={undefined}>
+            <main>{content}</main>
+          </ClientAuthGuard>
 
-        <Footer />
-      </div>
+          <Footer />
+        </div>
+      )}
+    >
+      {children}
     </ServerAuthGate>
   );
 }

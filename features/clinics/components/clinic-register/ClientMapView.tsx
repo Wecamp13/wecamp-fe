@@ -1,8 +1,15 @@
 "use client";
 
 import { useState, useCallback, useEffect, useRef } from "react";
-import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from "react-leaflet";
-import { icon } from "leaflet";
+import {
+  icon,
+  map as createLeafletMap,
+  marker as createLeafletMarker,
+  tileLayer,
+  type LeafletMouseEvent,
+  type Map as LeafletMap,
+  type Marker as LeafletMarker,
+} from "leaflet";
 import { useTranslations } from "next-intl";
 import "leaflet/dist/leaflet.css";
 
@@ -19,6 +26,8 @@ const clinicMarkerIcon = icon({
 const DEFAULT_CENTER: [number, number] = [10.7769, 106.7009];
 const DEFAULT_ZOOM = 13;
 const MAP_HEIGHT = 340;
+const TILE_ATTRIBUTION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attribution/">CARTO</a>';
 
 const CARTO_API_KEY = process.env.NEXT_PUBLIC_CARTO_API_KEY?.trim();
 const CARTO_TILE_URL = CARTO_API_KEY
@@ -27,39 +36,10 @@ const CARTO_TILE_URL = CARTO_API_KEY
 
 type LatLng = [number, number];
 
-interface MapClickEvent {
-  latlng: { lat: number; lng: number };
-}
-
 interface MarkerDragEndEvent {
   target: {
     getLatLng: () => { lat: number; lng: number };
   };
-}
-
-function MapEvents({
-  onMapClick,
-}: {
-  onMapClick: (e: MapClickEvent) => void;
-}) {
-  useMapEvents({
-    click: onMapClick,
-  });
-  return null;
-}
-
-function MapSizeInitializer() {
-  const map = useMap();
-  const mountedRef = useRef(true);
-  useEffect(() => {
-    if (mountedRef.current) {
-      map.invalidateSize();
-    }
-    return () => {
-      mountedRef.current = false;
-    };
-  }, [map]);
-  return null;
 }
 
 interface ClientMapViewProps {
@@ -82,43 +62,120 @@ export default function ClientMapView({
     lat: number;
     lng: number;
   } | null>(null);
-  const [mapKey, setMapKey] = useState(0);
+
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<LeafletMap | null>(null);
+  const markerRef = useRef<LeafletMarker | null>(null);
+  const onChangeRef = useRef(onChange);
 
   useEffect(() => {
-    setMapKey((k) => k + 1);
-  }, []);
+    onChangeRef.current = onChange;
+  }, [onChange]);
 
-  const center: LatLng =
+  const centerRef = useRef<LatLng>(
     latitude !== undefined && longitude !== undefined
       ? [latitude, longitude]
-      : mapCenter;
+      : DEFAULT_CENTER
+  );
+
+  useEffect(() => {
+    centerRef.current =
+      latitude !== undefined && longitude !== undefined
+        ? [latitude, longitude]
+        : mapCenter;
+  }, [latitude, longitude, mapCenter]);
 
   const selectedPos =
     latitude !== undefined && longitude !== undefined
       ? { lat: latitude, lng: longitude }
       : userSelected;
 
-  const handleMapClick = useCallback(
-    (e: MapClickEvent) => {
-      const pos = e.latlng;
-      const next: LatLng = [pos.lat, pos.lng];
-      setMapCenter(next);
-      setUserSelected({ lat: pos.lat, lng: pos.lng });
-      onChange(pos.lat, pos.lng);
-    },
-    [onChange]
-  );
+  const handleMapClick = useCallback((e: LeafletMouseEvent) => {
+    const pos = e.latlng;
+    setMapCenter([pos.lat, pos.lng]);
+    setUserSelected({ lat: pos.lat, lng: pos.lng });
+    onChangeRef.current(pos.lat, pos.lng);
+  }, []);
 
-  const handleMarkerDragEnd = useCallback(
-    (e: MarkerDragEndEvent) => {
-      const pos = e.target.getLatLng();
-      const next: LatLng = [pos.lat, pos.lng];
-      setMapCenter(next);
-      setUserSelected({ lat: pos.lat, lng: pos.lng });
-      onChange(pos.lat, pos.lng);
-    },
-    [onChange]
-  );
+  const handleMarkerDragEnd = useCallback((e: MarkerDragEndEvent) => {
+    const pos = e.target.getLatLng();
+    setMapCenter([pos.lat, pos.lng]);
+    setUserSelected({ lat: pos.lat, lng: pos.lng });
+    onChangeRef.current(pos.lat, pos.lng);
+  }, []);
+
+  // Own the Leaflet map lifecycle through a symmetric effect. React can hide
+  // and re-show preserved route segments (for example Next.js <Activity>)
+  // without unmounting this component, so setup must recreate the map every
+  // time the effect connects and cleanup must fully dispose of it every time
+  // the effect disconnects.
+  useEffect(() => {
+    if (!CARTO_TILE_URL) return;
+
+    const container = containerRef.current;
+    if (!container) return;
+
+    const map = createLeafletMap(container, {
+      center: centerRef.current,
+      zoom: DEFAULT_ZOOM,
+    });
+    mapRef.current = map;
+
+    const tile = tileLayer(CARTO_TILE_URL, {
+      attribution: TILE_ATTRIBUTION,
+    });
+    tile.addTo(map);
+
+    map.on("click", handleMapClick);
+    map.invalidateSize();
+
+    let cleanedUp = false;
+    return () => {
+      if (cleanedUp) return;
+      cleanedUp = true;
+
+      map.off("click", handleMapClick);
+      markerRef.current = null;
+
+      if (mapRef.current === map) {
+        mapRef.current = null;
+      }
+
+      map.remove();
+    };
+  }, [handleMapClick]);
+
+  const selectedLat = selectedPos?.lat;
+  const selectedLng = selectedPos?.lng;
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (selectedLat === undefined || selectedLng === undefined) {
+      if (markerRef.current) {
+        markerRef.current.off("dragend", handleMarkerDragEnd);
+        map.removeLayer(markerRef.current);
+        markerRef.current = null;
+      }
+      return;
+    }
+
+    let marker = markerRef.current;
+
+    if (!marker) {
+      marker = createLeafletMarker([selectedLat, selectedLng], {
+        icon: clinicMarkerIcon,
+        draggable: true,
+      });
+      marker.on("dragend", handleMarkerDragEnd);
+      marker.addTo(map);
+      markerRef.current = marker;
+      return;
+    }
+
+    marker.setLatLng([selectedLat, selectedLng]);
+  }, [selectedLat, selectedLng, handleMarkerDragEnd]);
 
   if (!CARTO_TILE_URL) {
     return (
@@ -139,10 +196,8 @@ export default function ClientMapView({
   }
 
   return (
-    <MapContainer
-      key={mapKey}
-      center={center}
-      zoom={DEFAULT_ZOOM}
+    <div
+      ref={containerRef}
       style={{
         height: MAP_HEIGHT,
         width: "100%",
@@ -150,24 +205,6 @@ export default function ClientMapView({
         border: "1px solid",
         borderColor: "inherit",
       }}
-    >
-      <TileLayer
-        key={`tile-${mapKey}`}
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attribution/">CARTO</a>'
-        url={CARTO_TILE_URL}
-      />
-      {selectedPos && (
-        <Marker
-          position={[selectedPos.lat, selectedPos.lng] as LatLng}
-          icon={clinicMarkerIcon}
-          draggable
-          eventHandlers={{
-            dragend: handleMarkerDragEnd,
-          }}
-        />
-      )}
-      <MapEvents onMapClick={handleMapClick} />
-      <MapSizeInitializer />
-    </MapContainer>
+    />
   );
 }

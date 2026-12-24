@@ -3,6 +3,8 @@ import { getTranslations } from "next-intl/server";
 import BreadCrumb from "@/components/BreadCrumb";
 import { CreateClinicServiceForm } from "@/features/clinic-services/components/CreateClinicServiceForm";
 import { ClinicServiceList } from "@/features/clinic-services/components/ClinicServiceList";
+import { ServerPageGuard } from "@/components/auth/server-page-guard";
+import { ADMIN_ROLES } from "@/features/auth/constants/route-roles";
 
 type ClinicDetailsPageProps = {
   params: Promise<{ clinicId: string }>;
@@ -13,7 +15,9 @@ export default async function ClinicDetailsPage({
 }: ClinicDetailsPageProps) {
   return (
     <Suspense fallback={<ClinicServicesFallback />}>
-      <ClinicDetailsContent params={params} />
+      <ServerPageGuard requiredRoles={ADMIN_ROLES}>
+        <ClinicDetailsContent params={params} />
+      </ServerPageGuard>
     </Suspense>
   );
 }
