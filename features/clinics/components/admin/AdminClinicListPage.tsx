@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 
 import { DataTable } from "@/components/table/DataTable";
@@ -65,9 +65,7 @@ export function AdminClinicListPage() {
     data && !isError && !isPlaceholderData && !isFetching && page > lastPage,
   );
 
-  useEffect(() => {
-    if (outOfRange) setPage(lastPage);
-  }, [outOfRange, lastPage]);
+  if (outOfRange) setPage(lastPage);
 
   function applyFilters(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault();
