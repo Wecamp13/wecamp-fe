@@ -495,7 +495,8 @@
     },
     "admin": {
       "title": "Clinic Management",
-      "description": "Review every clinic, including inactive locations. Search by name or city.",
+      "description": "Review every clinic, including inactive locations. Search by name or city, or create a clinic.",
+      "createAction": "Create clinic",
       "loading": "Loading clinics…",
       "empty": "No clinics have been created yet.",
       "none": "No clinics match the current filters.",
@@ -516,12 +517,125 @@
       "active": "Active",
       "inactive": "Inactive",
       "notAvailable": "—",
+      "editNamed": "Edit {name}",
+      "create": {
+        "title": "Create clinic",
+        "description": "Add a clinic that customers can discover after it is created.",
+        "back": "Back to clinic list",
+        "optionalHint": "Clinic name is required. All other fields are optional.",
+        "success": "Clinic created successfully.",
+        "error": "Could not create the clinic. Please try again.",
+        "fields": {
+          "name": {
+            "label": "Clinic name",
+            "placeholder": "For example, Sunrise Pet Clinic"
+          },
+          "phone": {
+            "label": "Phone",
+            "placeholder": "For example, 0901 234 567"
+          },
+          "email": {
+            "label": "Email",
+            "placeholder": "contact@clinic.com"
+          },
+          "description": {
+            "label": "Description",
+            "placeholder": "Describe the clinic and its services"
+          },
+          "address": {
+            "label": "Address",
+            "placeholder": "Street address"
+          },
+          "city": {
+            "label": "City",
+            "placeholder": "For example, Ho Chi Minh City"
+          },
+          "latitude": {
+            "label": "Latitude",
+            "placeholder": "For example, 10.75"
+          },
+          "longitude": {
+            "label": "Longitude",
+            "placeholder": "For example, 106.7"
+          }
+        },
+        "errors": {
+          "requiredName": "Enter the clinic name.",
+          "invalidEmail": "Enter a valid email address.",
+          "invalidLatitude": "Enter a latitude between -90 and 90.",
+          "invalidLongitude": "Enter a longitude between -180 and 180."
+        },
+        "buttons": {
+          "cancel": "Cancel",
+          "create": "Create clinic",
+          "creating": "Creating clinic..."
+        }
+      },
+      "edit": {
+        "title": "Edit clinic",
+        "description": "Update the clinic profile. Status and administrator assignment stay unchanged.",
+        "back": "Back to clinic list",
+        "optionalHint": "Clinic name is required. Clear an optional field to remove its saved value.",
+        "loading": "Loading clinic…",
+        "invalid": "This clinic link is invalid.",
+        "notFound": "This clinic is not available.",
+        "loadError": "Could not load the clinic. Please try again.",
+        "retry": "Try again",
+        "success": "Clinic updated successfully.",
+        "error": "Could not update the clinic. Please try again.",
+        "fields": {
+          "name": {
+            "label": "Clinic name",
+            "placeholder": "For example, Sunrise Pet Clinic"
+          },
+          "phone": {
+            "label": "Phone",
+            "placeholder": "For example, 0901 234 567"
+          },
+          "email": {
+            "label": "Email",
+            "placeholder": "contact@clinic.com"
+          },
+          "description": {
+            "label": "Description",
+            "placeholder": "Describe the clinic and its services"
+          },
+          "address": {
+            "label": "Address",
+            "placeholder": "Street address"
+          },
+          "city": {
+            "label": "City",
+            "placeholder": "For example, Ho Chi Minh City"
+          },
+          "latitude": {
+            "label": "Latitude",
+            "placeholder": "For example, 10.75"
+          },
+          "longitude": {
+            "label": "Longitude",
+            "placeholder": "For example, 106.7"
+          }
+        },
+        "errors": {
+          "requiredName": "Enter the clinic name.",
+          "invalidEmail": "Enter a valid email address.",
+          "invalidLatitude": "Enter a latitude between -90 and 90.",
+          "invalidLongitude": "Enter a longitude between -180 and 180."
+        },
+        "buttons": {
+          "cancel": "Cancel",
+          "save": "Save changes",
+          "saving": "Saving clinic..."
+        }
+      },
       "columns": {
         "clinic": "Clinic",
         "city": "City",
         "phone": "Phone",
         "status": "Status",
-        "created_at": "Created at"
+        "created_at": "Created at",
+        "actions": "Actions"
       }
     }
   },
