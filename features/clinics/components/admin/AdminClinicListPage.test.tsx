@@ -99,7 +99,10 @@ describe("AdminClinicListPage", () => {
       "/admin/clinics/create",
     );
     expect(
-      screen.queryByRole("button", { name: /edit|delete|activate|deactivate|assign/i }),
+      screen.getByRole("link", { name: "Edit Sunrise Pet Clinic" }),
+    ).toHaveAttribute("href", `/admin/clinics/${activeClinic.id}/edit`);
+    expect(
+      screen.queryByRole("button", { name: /delete|activate|deactivate|assign/i }),
     ).toBeNull();
   });
 

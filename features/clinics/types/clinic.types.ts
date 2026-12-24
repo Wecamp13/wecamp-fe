@@ -62,9 +62,22 @@ export interface CreateClinicPayload {
   logo_url?: string;
 }
 
+export interface UpdateClinicPayload {
+  name: string;
+  description: string | null;
+  phone: string | null;
+  email: string | null;
+  address: string | null;
+  city: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  logo_url: string | null;
+}
+
 export type ClinicListResponse = TableResponse<Clinic>;
 export type ClinicDetailResponse = DataResponse<Clinic>;
 export type CreateClinicResponse = ClinicDetailResponse;
+export type UpdateClinicResponse = ClinicDetailResponse;
 export type ClinicServiceListResponse = TableResponse<ClinicService>;
 export type ClinicListData = ClinicListResponse["data"];
 export type ClinicListMeta = ClinicListData["meta"];

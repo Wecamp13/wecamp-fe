@@ -4,6 +4,7 @@ import {
   getClinicById,
   getClinics,
   getPublicClinicServices,
+  updateClinic,
 } from "./clinic.api";
 import type {
   Clinic,
@@ -11,15 +12,17 @@ import type {
   ClinicListParams,
   ClinicServiceListData,
   CreateClinicPayload,
+  UpdateClinicPayload,
 } from "../types/clinic.types";
 
-const { getMock, postMock } = vi.hoisted(() => ({
+const { getMock, postMock, patchMock } = vi.hoisted(() => ({
   getMock: vi.fn(),
   postMock: vi.fn(),
+  patchMock: vi.fn(),
 }));
 
 vi.mock("@/api/axios-client", () => ({
-  default: { get: getMock, post: postMock },
+  default: { get: getMock, post: postMock, patch: patchMock },
 }));
 
 const clinic: Clinic = {
@@ -216,5 +219,58 @@ describe("createClinic", () => {
 
     await expect(createClinic(payload)).resolves.toEqual(clinic);
     expect(postMock).toHaveBeenCalledWith("/api/clinics", payload);
+  });
+});
+
+describe("updateClinic", () => {
+  beforeEach(() => {
+    patchMock.mockReset();
+  });
+
+  it("patches clinic profile fields and returns the updated clinic", async () => {
+    const payload: UpdateClinicPayload = {
+      name: "Sunrise Pet Clinic",
+      description: "Updated description",
+      phone: "0901234567",
+      email: "clinic@example.com",
+      address: "18 Nguyen Hue, District 1",
+      city: "Hue",
+      latitude: 16.46,
+      longitude: 107.59,
+      logo_url: null,
+    };
+    patchMock.mockResolvedValue({
+      data: { code: 200, message: "Success", data: { ...clinic, city: "Hue" } },
+    });
+
+    await expect(updateClinic(clinic.id, payload)).resolves.toEqual({
+      ...clinic,
+      city: "Hue",
+    });
+    expect(patchMock).toHaveBeenCalledWith(`/api/clinics/${clinic.id}`, payload);
+    expect(payload).not.toHaveProperty("is_active");
+  });
+
+  it("encodes the clinic id on the update request", async () => {
+    const payload: UpdateClinicPayload = {
+      name: "Sunrise Pet Clinic",
+      description: null,
+      phone: null,
+      email: null,
+      address: null,
+      city: null,
+      latitude: null,
+      longitude: null,
+      logo_url: null,
+    };
+    patchMock.mockResolvedValue({
+      data: { code: 200, message: "Success", data: clinic },
+    });
+
+    await expect(updateClinic("clinic/id", payload)).resolves.toEqual(clinic);
+    expect(patchMock).toHaveBeenCalledWith(
+      `/api/clinics/${encodeURIComponent("clinic/id")}`,
+      payload,
+    );
   });
 });

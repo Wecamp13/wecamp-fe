@@ -8,7 +8,7 @@ The reusable location picker that wraps this map is:
 
 - `features/clinics/components/clinic-register/ClinicLocationPicker.tsx`
 
-It is used by `/clinic-register` and the admin create clinic form. Users select a point on the map; latitude and longitude are filled automatically and shown as read-only values.
+It is used by `/clinic-register`, the admin create clinic form, and the admin edit clinic form. Users select a point on the map; latitude and longitude are filled automatically and shown as read-only values. The edit form prefills the map from the clinic's saved coordinates.
 
 The tile URL is built from `NEXT_PUBLIC_CARTO_API_KEY` and passed to `<TileLayer>`:
 
@@ -71,7 +71,7 @@ If `tileUrl` is `null`, the component shows an unavailable-map message and does 
    pnpm dev
    ```
 
-2. Open the clinic registration page and the admin create clinic page.
+2. Open the clinic registration page, the admin create clinic page, and an admin edit clinic page.
 3. Confirm the `API KEY REQUIRED` watermark/notice no longer appears.
 4. Confirm the map tiles load successfully. If tiles are cached, hard-refresh or open a private window.
 5. Confirm existing map interactions still work:

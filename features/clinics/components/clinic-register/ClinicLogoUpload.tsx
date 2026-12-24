@@ -3,7 +3,6 @@
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Upload, Loader2 } from "lucide-react";
-import Image from "next/image";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -120,13 +119,15 @@ export default function ClinicLogoUpload({
         <div className="relative shrink-0">
           {displayUrl ? (
             <div className="relative shrink-0">
-<Image
-  src={displayUrl}
-  alt="Clinic logo"
-  width={96}
-  height={96}
-  className="size-24 rounded-lg object-cover border border-border"
-/>
+              {/* Clinic logos can come from hosts outside the Next.js image allowlist. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={displayUrl}
+                alt="Clinic logo"
+                width={96}
+                height={96}
+                className="size-24 rounded-lg object-cover border border-border"
+              />
               {isUploading && (
                 <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-black/50">
                   <Loader2 className="h-5 w-5 animate-spin text-white" aria-hidden="true" />

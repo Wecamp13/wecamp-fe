@@ -1,7 +1,8 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
-import { Stethoscope } from "lucide-react";
+import { Pencil, Stethoscope } from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import dayjs from "dayjs";
@@ -98,6 +99,20 @@ export function useAdminClinicColumns(): ColumnDef<typeof tableFeaturesConfig, C
         <span className="text-sm text-muted-foreground">
           {formatDate(row.original.created_at)}
         </span>
+      ),
+    },
+    {
+      id: "actions",
+      header: t("columns.actions"),
+      cell: ({ row: { original: clinic } }) => (
+        <Link
+          href={`/admin/clinics/${clinic.id}/edit`}
+          prefetch={false}
+          aria-label={t("editNamed", { name: clinic.name })}
+          className="inline-flex size-11 items-center justify-center rounded-lg text-primary hover:bg-secondary dark:text-secondary-foreground dark:hover:bg-secondary/10"
+        >
+          <Pencil aria-hidden className="size-5" />
+        </Link>
       ),
     },
   ];
