@@ -757,6 +757,21 @@
           "actions": "Thao tác"
         }
       }
+    },
+    "clinicAdmin": {
+      "edit": {
+        "title": "Sửa hồ sơ phòng khám",
+        "description": "Cập nhật hồ sơ công khai của phòng khám bạn được phân công.",
+        "notFound": "Không tìm thấy phòng khám này. Phòng khám có thể đã ngừng hoạt động hoặc không còn tồn tại.",
+        "discard": "Bỏ thay đổi",
+        "errors": {
+          "invalid": "Một số thông tin phòng khám không hợp lệ. Kiểm tra biểu mẫu và thử lại.",
+          "unauthorized": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+          "forbidden": "Bạn không được phân công cho phòng khám này nên không thể sửa.",
+          "notFound": "Phòng khám này không còn tồn tại.",
+          "generic": "Không thể cập nhật phòng khám. Vui lòng thử lại."
+        }
+      }
     }
   },
   "clinicDetails": {

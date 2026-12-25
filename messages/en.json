@@ -757,6 +757,21 @@
           "actions": "Actions"
         }
       }
+    },
+    "clinicAdmin": {
+      "edit": {
+        "title": "Edit clinic profile",
+        "description": "Update the public profile of a clinic you are assigned to.",
+        "notFound": "This clinic is not available. It may be inactive or no longer exist.",
+        "discard": "Discard changes",
+        "errors": {
+          "invalid": "Some clinic details are not valid. Check the form and try again.",
+          "unauthorized": "Your session has expired. Please sign in again.",
+          "forbidden": "You are not assigned to this clinic, so you cannot edit it.",
+          "notFound": "This clinic no longer exists.",
+          "generic": "Could not update the clinic. Please try again."
+        }
+      }
     }
   },
   "clinicDetails": {
