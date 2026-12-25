@@ -1,7 +1,7 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
-import { Pencil, Stethoscope } from "lucide-react";
+import { Ban, Check, Pencil, Stethoscope, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -9,6 +9,7 @@ import dayjs from "dayjs";
 
 import type { tableFeaturesConfig } from "@/components/table/config/table-features";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import type { Clinic } from "../../types/clinic.types";
 
 const formatDate = (value: string) =>
@@ -36,7 +37,10 @@ function ClinicLogoCell({ clinic }: { clinic: Clinic }) {
   );
 }
 
-export function useAdminClinicColumns(): ColumnDef<typeof tableFeaturesConfig, Clinic>[] {
+export function useAdminClinicColumns(
+  onChangeStatus: (clinic: Clinic) => void,
+  onDelete: (clinic: Clinic) => void,
+): ColumnDef<typeof tableFeaturesConfig, Clinic>[] {
   const t = useTranslations("clinics.admin");
 
   return [
@@ -105,14 +109,52 @@ export function useAdminClinicColumns(): ColumnDef<typeof tableFeaturesConfig, C
       id: "actions",
       header: t("columns.actions"),
       cell: ({ row: { original: clinic } }) => (
-        <Link
-          href={`/admin/clinics/${clinic.id}/edit`}
-          prefetch={false}
-          aria-label={t("editNamed", { name: clinic.name })}
-          className="inline-flex size-11 items-center justify-center rounded-lg text-primary hover:bg-secondary dark:text-secondary-foreground dark:hover:bg-secondary/10"
-        >
-          <Pencil aria-hidden className="size-5" />
-        </Link>
+        <div className="flex items-center gap-1">
+          <Link
+            href={`/admin/clinics/${clinic.id}/edit`}
+            prefetch={false}
+            aria-label={t("editNamed", { name: clinic.name })}
+            className="inline-flex size-11 items-center justify-center rounded-lg text-primary hover:bg-secondary dark:text-secondary-foreground dark:hover:bg-secondary/10"
+          >
+            <Pencil aria-hidden className="size-5" />
+          </Link>
+          <Button
+            type="button"
+            variant="ghost"
+            className={
+              clinic.is_active
+                ? "size-11 text-amber-600 hover:bg-amber-50 hover:text-amber-700 dark:text-amber-400 dark:hover:bg-amber-950/40"
+                : "size-11 text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700 dark:text-emerald-400 dark:hover:bg-emerald-950/40"
+            }
+            aria-label={
+              clinic.is_active
+                ? t("deactivateNamed", { name: clinic.name })
+                : t("activateNamed", { name: clinic.name })
+            }
+            title={
+              clinic.is_active
+                ? t("deactivateNamed", { name: clinic.name })
+                : t("activateNamed", { name: clinic.name })
+            }
+            onClick={() => onChangeStatus(clinic)}
+          >
+            {clinic.is_active ? (
+              <Ban aria-hidden className="size-5" />
+            ) : (
+              <Check aria-hidden className="size-5" />
+            )}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            className="size-11 text-destructive hover:bg-destructive/10 hover:text-destructive"
+            aria-label={t("deleteNamed", { name: clinic.name })}
+            title={t("deleteNamed", { name: clinic.name })}
+            onClick={() => onDelete(clinic)}
+          >
+            <Trash2 aria-hidden className="size-5" />
+          </Button>
+        </div>
       ),
     },
   ];

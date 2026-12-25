@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { CLINIC_LIST_PAGE_SIZE } from "../../constants/clinic-list";
 import { useClinics } from "../../hooks/use-clinics";
 import type {
+  Clinic,
   ClinicListParams,
   ClinicSortBy,
   ClinicSortOrder,
@@ -18,6 +19,8 @@ import {
   AdminClinicFilters,
   type AdminClinicFiltersValue,
 } from "./AdminClinicFilters";
+import { ChangeClinicStatusDialog } from "./ChangeClinicStatusDialog";
+import { DeleteClinicDialog } from "./DeleteClinicDialog";
 import { useAdminClinicColumns } from "./columns";
 
 const DEFAULT_SORT_BY: ClinicSortBy = "created_at";
@@ -54,12 +57,14 @@ export function AdminClinicListPage() {
   const [applied, setApplied] = useState(defaultFilters);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(CLINIC_LIST_PAGE_SIZE);
+  const [statusClinic, setStatusClinic] = useState<Clinic | null>(null);
+  const [deleteClinic, setDeleteClinic] = useState<Clinic | null>(null);
 
   const params = toParams(page, limit, applied);
   const query = useClinics(params);
   const { data, isPending, isError, isFetching, isPlaceholderData } = query;
   const filtered = Boolean(applied.name.trim() || applied.city.trim());
-  const columns = useAdminClinicColumns();
+  const columns = useAdminClinicColumns(setStatusClinic, setDeleteClinic);
 
   const lastPage = Math.max(1, data?.meta.total_pages ?? 1);
   const outOfRange = Boolean(
@@ -148,6 +153,20 @@ export function AdminClinicListPage() {
           </div>
         </section>
       )}
+      <ChangeClinicStatusDialog
+        open={statusClinic !== null}
+        clinic={statusClinic}
+        onOpenChange={(next) => {
+          if (!next) setStatusClinic(null);
+        }}
+      />
+      <DeleteClinicDialog
+        open={deleteClinic !== null}
+        clinic={deleteClinic}
+        onOpenChange={(next) => {
+          if (!next) setDeleteClinic(null);
+        }}
+      />
     </div>
   );
 }

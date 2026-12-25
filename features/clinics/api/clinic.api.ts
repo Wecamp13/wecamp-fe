@@ -11,8 +11,11 @@ import type {
   ClinicServiceListResponse,
   CreateClinicPayload,
   CreateClinicResponse,
+  DeleteClinicResponse,
   UpdateClinicPayload,
   UpdateClinicResponse,
+  UpdateClinicStatusPayload,
+  UpdateClinicStatusResponse,
 } from "../types/clinic.types";
 
 function toReadConfig(options?: ClinicReadOptions) {
@@ -68,6 +71,28 @@ export async function updateClinic(
   const { data } = await axiosClient.patch<UpdateClinicResponse>(
     `/api/clinics/${encodeURIComponent(id)}`,
     payload,
+  );
+
+  return data.data;
+}
+
+// PATCH /api/clinics/:id/status
+export async function updateClinicStatus(
+  id: string,
+  payload: UpdateClinicStatusPayload,
+): Promise<Clinic> {
+  const { data } = await axiosClient.patch<UpdateClinicStatusResponse>(
+    `/api/clinics/${encodeURIComponent(id)}/status`,
+    payload,
+  );
+
+  return data.data;
+}
+
+// DELETE /api/clinics/:id
+export async function deleteClinic(id: string): Promise<null> {
+  const { data } = await axiosClient.delete<DeleteClinicResponse>(
+    `/api/clinics/${encodeURIComponent(id)}`,
   );
 
   return data.data;

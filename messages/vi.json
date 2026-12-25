@@ -518,6 +518,47 @@
       "inactive": "Không hoạt động",
       "notAvailable": "—",
       "editNamed": "Sửa {name}",
+      "activateNamed": "Kích hoạt {name}",
+      "deactivateNamed": "Ngừng hoạt động {name}",
+      "deleteNamed": "Xóa {name}",
+      "statusDialog": {
+        "cancel": "Hủy",
+        "pending": "Đang cập nhật...",
+        "errorTitle": "Cập nhật thất bại",
+        "errorDescription": "Không thể đổi trạng thái phòng khám. Vui lòng thử lại.",
+        "activate": {
+          "title": "Kích hoạt phòng khám",
+          "description": "{name} sẽ xuất hiện lại trong danh sách phòng khám công khai.",
+          "confirm": "Kích hoạt phòng khám",
+          "successTitle": "Đã kích hoạt phòng khám",
+          "successDescription": "{name} đang hoạt động và khách hàng có thể xem lại."
+        },
+        "deactivate": {
+          "title": "Ngừng hoạt động phòng khám",
+          "description": "{name} sẽ bị ẩn khỏi danh sách phòng khám công khai. Quản trị viên vẫn có thể quản lý phòng khám này.",
+          "confirm": "Ngừng hoạt động phòng khám",
+          "successTitle": "Đã ngừng hoạt động phòng khám",
+          "successDescription": "{name} đã ngừng hoạt động và bị ẩn với khách hàng."
+        }
+      },
+      "deleteDialog": {
+        "title": "Xóa phòng khám",
+        "description": "{name} sẽ bị ẩn khỏi danh sách phòng khám công khai và trang quản lý. Dịch vụ, phân công quản trị viên và lịch sử lịch hẹn vẫn được giữ.",
+        "cancel": "Hủy",
+        "confirm": "Xóa phòng khám",
+        "pending": "Đang xóa...",
+        "successTitle": "Đã xóa phòng khám",
+        "successDescription": "{name} đã được xóa và không còn được liệt kê.",
+        "errorTitle": "Xóa thất bại",
+        "errors": {
+          "invalid": "ID phòng khám không hợp lệ.",
+          "unauthorized": "Bạn chưa đăng nhập hoặc phiên đăng nhập không hợp lệ.",
+          "forbidden": "Chỉ tài khoản có vai trò ADMIN được xóa phòng khám.",
+          "notFound": "Không tìm thấy phòng khám này hoặc phòng khám đã bị xóa.",
+          "policy": "Không thể xóa phòng khám này vì chưa thỏa chính sách xóa.",
+          "generic": "Không thể xóa phòng khám. Vui lòng thử lại."
+        }
+      },
       "create": {
         "title": "Tạo phòng khám",
         "description": "Thêm phòng khám để khách hàng có thể tìm thấy sau khi tạo.",
@@ -574,7 +615,7 @@
       },
       "edit": {
         "title": "Sửa phòng khám",
-        "description": "Cập nhật hồ sơ phòng khám. Trạng thái và phân công quản trị viên giữ nguyên.",
+        "description": "Cập nhật hồ sơ phòng khám. Lưu biểu mẫu này không đổi trạng thái hoặc phân công quản trị viên.",
         "back": "Quay lại danh sách phòng khám",
         "optionalHint": "Tên phòng khám là bắt buộc. Xóa trường tùy chọn để gỡ giá trị đã lưu.",
         "loading": "Đang tải phòng khám…",

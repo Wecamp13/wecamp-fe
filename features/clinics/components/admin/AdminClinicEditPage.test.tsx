@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -9,12 +9,18 @@ import en from "@/messages/en.json";
 import type { Clinic } from "../../types/clinic.types";
 import { AdminClinicEditPage } from "./AdminClinicEditPage";
 
+const push = vi.fn();
+
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push }),
 }));
 
 vi.mock("@/api/axios-client", () => ({
-  default: { get: vi.fn(), patch: vi.fn() },
+  default: { get: vi.fn(), patch: vi.fn(), delete: vi.fn() },
+}));
+
+vi.mock("@/components/ui/toast", () => ({
+  toast: { add: vi.fn() },
 }));
 
 vi.mock("../clinic-register/ClinicLogoUpload", () => ({
@@ -24,6 +30,8 @@ vi.mock("../clinic-register/ClinicLogoUpload", () => ({
 }));
 
 const get = vi.mocked(axiosClient.get);
+const patch = vi.mocked(axiosClient.patch);
+const del = vi.mocked(axiosClient.delete);
 
 const clinic: Clinic = {
   id: "10000000-0000-4000-8000-000000000001",
@@ -58,6 +66,9 @@ function show(clinicId: string) {
 afterEach(() => {
   cleanup();
   get.mockReset();
+  patch.mockReset();
+  del.mockReset();
+  push.mockReset();
 });
 
 describe("AdminClinicEditPage", () => {
@@ -72,6 +83,62 @@ describe("AdminClinicEditPage", () => {
       signal: expect.any(AbortSignal),
       skipAuth: false,
     });
+    expect(screen.getByText("Inactive")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Activate Sunrise Pet Clinic" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Delete Sunrise Pet Clinic" }),
+    ).toBeInTheDocument();
+  });
+
+  it("activates an inactive clinic from the edit page", async () => {
+    get.mockResolvedValue({
+      data: { code: 200, message: "Success", data: clinic },
+    });
+    patch.mockResolvedValue({
+      data: {
+        code: 200,
+        message: "Success",
+        data: { ...clinic, is_active: true },
+      },
+    });
+    show(clinic.id);
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Activate Sunrise Pet Clinic" }),
+    );
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Activate clinic" }),
+    );
+
+    await waitFor(() => {
+      expect(patch).toHaveBeenCalledWith(`/api/clinics/${clinic.id}/status`, {
+        is_active: true,
+      });
+    });
+  });
+
+  it("deletes the clinic from the edit page and returns to the list", async () => {
+    get.mockResolvedValue({
+      data: { code: 200, message: "Success", data: clinic },
+    });
+    del.mockResolvedValue({
+      data: { code: 200, message: "Success", data: null },
+    });
+    show(clinic.id);
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Delete Sunrise Pet Clinic" }),
+    );
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Delete clinic" }),
+    );
+
+    await waitFor(() => {
+      expect(del).toHaveBeenCalledWith(`/api/clinics/${clinic.id}`);
+    });
+    expect(push).toHaveBeenCalledWith("/admin/clinics");
   });
 
   it("shows an invalid-link message and does not fetch a malformed id", () => {
