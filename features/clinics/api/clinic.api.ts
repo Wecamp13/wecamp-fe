@@ -1,7 +1,10 @@
 import axiosClient from "@/api/axios-client";
 import type {
+  AssignClinicAdminPayload,
+  AssignClinicAdminResponse,
   Clinic,
   ClinicAdminListData,
+  ClinicAdminListItem,
   ClinicAdminListParams,
   ClinicAdminListResponse,
   ClinicDetailResponse,
@@ -113,6 +116,19 @@ export async function getClinicAdmins(
       signal: options?.signal,
       params,
     },
+  );
+
+  return data.data;
+}
+
+// POST /api/clinics/:clinicId/admins
+export async function assignClinicAdmin(
+  clinicId: string,
+  payload: AssignClinicAdminPayload,
+): Promise<ClinicAdminListItem> {
+  const { data } = await axiosClient.post<AssignClinicAdminResponse>(
+    `/api/clinics/${encodeURIComponent(clinicId)}/admins`,
+    payload,
   );
 
   return data.data;

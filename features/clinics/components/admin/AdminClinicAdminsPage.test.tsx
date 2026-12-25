@@ -128,11 +128,29 @@ describe("AdminClinicAdminsPage", () => {
       },
       signal: expect.any(AbortSignal),
     });
-    expect(screen.queryByRole("button", { name: /assign/i })).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Assign administrator" }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /remove/i })).toBeNull();
     expect(
       screen.getByRole("link", { name: "Edit Sunrise Pet Clinic" }),
     ).toHaveAttribute("href", `/admin/clinics/${clinic.id}/edit`);
+  });
+
+  it("opens the assign dialog for this clinic", async () => {
+    mockClinicAndAdmins({
+      items: [],
+      meta: { total: 0, page: 1, limit: 10, total_pages: 0 },
+    });
+    show(clinic.id);
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Assign administrator" }),
+    );
+
+    expect(
+      await screen.findByRole("dialog", { name: "Assign administrator" }),
+    ).toHaveTextContent("Sunrise Pet Clinic");
   });
 
   it("shows an empty assignment list", async () => {

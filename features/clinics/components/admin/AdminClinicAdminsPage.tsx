@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2, UserPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { z } from "zod";
 
@@ -19,6 +19,7 @@ import {
   useAdminClinicAdminColumns,
   type ClinicAdminTableRow,
 } from "./admin-clinic-admin-columns";
+import { AssignClinicAdminDialog } from "./AssignClinicAdminDialog";
 
 const DEFAULT_PARAMS: ClinicAdminListParams = {
   page: 1,
@@ -33,6 +34,7 @@ export function AdminClinicAdminsPage({ clinicId }: { clinicId: string }) {
   const validId = z.uuid().safeParse(clinicId).success;
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(CLINIC_LIST_PAGE_SIZE);
+  const [assignOpen, setAssignOpen] = useState(false);
   const params: ClinicAdminListParams = {
     ...DEFAULT_PARAMS,
     page,
@@ -130,12 +132,33 @@ export function AdminClinicAdminsPage({ clinicId }: { clinicId: string }) {
                   : adminT("inactive")}
               </Badge>
             </div>
-            <Link href={`/admin/clinics/${clinicQuery.data.id}/edit`}>
-              <Button type="button" variant="outline" className="h-11 min-h-11">
-                {adminT("editNamed", { name: clinicQuery.data.name })}
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Link href={`/admin/clinics/${clinicQuery.data.id}/edit`}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-auto min-h-11 w-full whitespace-normal"
+                >
+                  {adminT("editNamed", { name: clinicQuery.data.name })}
+                </Button>
+              </Link>
+              <Button
+                type="button"
+                className="h-11 min-h-11"
+                onClick={() => setAssignOpen(true)}
+              >
+                <UserPlus className="mr-2 h-4 w-4" aria-hidden="true" />
+                {t("assign")}
               </Button>
-            </Link>
+            </div>
           </section>
+
+          <AssignClinicAdminDialog
+            open={assignOpen}
+            clinic={clinicQuery.data}
+            onOpenChange={setAssignOpen}
+            onAssigned={() => setPage(1)}
+          />
 
           {adminsQuery.isPending ||
           outOfRange ||
