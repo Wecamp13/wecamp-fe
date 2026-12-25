@@ -18,6 +18,7 @@ import type {
   CreateClinicPayload,
   CreateClinicResponse,
   DeleteClinicResponse,
+  RemoveClinicAdminResponse,
   UpdateClinicPayload,
   UpdateClinicResponse,
   UpdateClinicStatusPayload,
@@ -129,6 +130,18 @@ export async function assignClinicAdmin(
   const { data } = await axiosClient.post<AssignClinicAdminResponse>(
     `/api/clinics/${encodeURIComponent(clinicId)}/admins`,
     payload,
+  );
+
+  return data.data;
+}
+
+// DELETE /api/clinics/:clinicId/admins/:userId
+export async function removeClinicAdmin(
+  clinicId: string,
+  userId: string,
+): Promise<null> {
+  const { data } = await axiosClient.delete<RemoveClinicAdminResponse>(
+    `/api/clinics/${encodeURIComponent(clinicId)}/admins/${encodeURIComponent(userId)}`,
   );
 
   return data.data;

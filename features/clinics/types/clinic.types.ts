@@ -110,6 +110,7 @@ export type DeleteClinicResponse = DataResponse<null>;
 export type ClinicServiceListResponse = TableResponse<ClinicService>;
 export type ClinicAdminListResponse = TableResponse<ClinicAdminListItem>;
 export type AssignClinicAdminResponse = DataResponse<ClinicAdminListItem>;
+export type RemoveClinicAdminResponse = DataResponse<null>;
 export type ClinicListData = ClinicListResponse["data"];
 export type ClinicListMeta = ClinicListData["meta"];
 export type ClinicServiceListData = ClinicServiceListResponse["data"];
