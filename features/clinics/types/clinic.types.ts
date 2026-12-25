@@ -90,6 +90,10 @@ export interface ClinicAdminListItem {
   avatar_url: string | null;
 }
 
+export interface AssignClinicAdminPayload {
+  user_id: string;
+}
+
 export interface ClinicAdminListParams {
   page: number;
   limit: number;
@@ -105,6 +109,7 @@ export type UpdateClinicStatusResponse = ClinicDetailResponse;
 export type DeleteClinicResponse = DataResponse<null>;
 export type ClinicServiceListResponse = TableResponse<ClinicService>;
 export type ClinicAdminListResponse = TableResponse<ClinicAdminListItem>;
+export type AssignClinicAdminResponse = DataResponse<ClinicAdminListItem>;
 export type ClinicListData = ClinicListResponse["data"];
 export type ClinicListMeta = ClinicListData["meta"];
 export type ClinicServiceListData = ClinicServiceListResponse["data"];

@@ -17,7 +17,7 @@ export type ClinicAdminTableRow = ClinicAdminListItem & { id: string };
 const formatDate = (value: string) =>
   dayjs(value).isValid() ? dayjs(value).format("DD/MM/YYYY HH:mm") : "—";
 
-const initialsFor = (name: string | undefined) => {
+export const initialsFor = (name: string | undefined) => {
   const value = (name ?? "").trim();
 
   if (!value) return "A";

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  assignClinicAdmin,
   createClinic,
   deleteClinic,
   getClinicAdmins,
@@ -409,6 +410,35 @@ describe("deleteClinic", () => {
     await expect(deleteClinic("clinic/id")).resolves.toBeNull();
     expect(deleteMock).toHaveBeenCalledWith(
       `/api/clinics/${encodeURIComponent("clinic/id")}`,
+    );
+  });
+});
+
+describe("assignClinicAdmin", () => {
+  beforeEach(() => {
+    postMock.mockReset();
+  });
+
+  it("posts the user id and returns the assignment", async () => {
+    const assignment = {
+      user_id: "20000000-0000-4000-8000-000000000010",
+      clinic_id: clinic.id,
+      joined_at: "2026-01-03T00:00:00.000Z",
+      email: "partner@example.com",
+      full_name: "Clinic Administrator",
+      phone: null,
+      avatar_url: null,
+    };
+    postMock.mockResolvedValue({
+      data: { code: 201, message: "Success", data: assignment },
+    });
+
+    await expect(
+      assignClinicAdmin(clinic.id, { user_id: assignment.user_id }),
+    ).resolves.toEqual(assignment);
+    expect(postMock).toHaveBeenCalledWith(
+      `/api/clinics/${clinic.id}/admins`,
+      { user_id: assignment.user_id },
     );
   });
 });
