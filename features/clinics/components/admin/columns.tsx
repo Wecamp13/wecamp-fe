@@ -37,10 +37,10 @@ function ClinicLogoCell({ clinic }: { clinic: Clinic }) {
   );
 }
 
-export function useAdminClinicColumns(
-  onChangeStatus: (clinic: Clinic) => void,
-  onDelete: (clinic: Clinic) => void,
-): ColumnDef<typeof tableFeaturesConfig, Clinic>[] {
+export function useClinicColumns(): ColumnDef<
+  typeof tableFeaturesConfig,
+  Clinic
+>[] {
   const t = useTranslations("clinics.admin");
 
   return [
@@ -105,6 +105,18 @@ export function useAdminClinicColumns(
         </span>
       ),
     },
+  ];
+}
+
+export function useAdminClinicColumns(
+  onChangeStatus: (clinic: Clinic) => void,
+  onDelete: (clinic: Clinic) => void,
+): ColumnDef<typeof tableFeaturesConfig, Clinic>[] {
+  const t = useTranslations("clinics.admin");
+  const clinicColumns = useClinicColumns();
+
+  return [
+    ...clinicColumns,
     {
       id: "actions",
       header: t("columns.actions"),

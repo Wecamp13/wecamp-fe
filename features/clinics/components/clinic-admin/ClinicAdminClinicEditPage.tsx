@@ -1,6 +1,7 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { z } from "zod";
 
@@ -21,6 +22,14 @@ export function ClinicAdminClinicEditPage({ clinicId }: { clinicId: string }) {
   return (
     <div className="w-full min-w-0 space-y-5 p-3">
       <div>
+        <Link
+          href="/clinic-admin/clinics"
+          className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          {t("back")}
+        </Link>
+
         <h1 className="text-xl font-bold text-primary sm:text-2xl">
           {t("title")}
         </h1>

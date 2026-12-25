@@ -97,7 +97,10 @@ describe("ClinicAdminClinicEditPage", () => {
     expect(
       screen.queryByRole("button", { name: /activate|delete/i }),
     ).not.toBeInTheDocument();
-    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+    expect(
+      screen.getByRole("link", { name: "Back to my clinics" }),
+    ).toHaveAttribute("href", "/clinic-admin/clinics");
     expect(screen.queryByText("Active")).not.toBeInTheDocument();
   });
 
