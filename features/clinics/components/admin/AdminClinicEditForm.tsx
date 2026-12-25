@@ -136,7 +136,7 @@ export function AdminClinicEditForm({
             description: t("success"),
             priority: "high",
           });
-          // CLINIC_ADMIN has no clinic list to return to, so stay on the form.
+          // CLINIC_ADMIN usually manages one clinic, so stay on the form.
           if (isClinicAdmin) {
             reset(clinicToEditFormValues(updatedClinic));
             return;

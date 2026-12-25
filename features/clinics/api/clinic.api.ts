@@ -45,6 +45,19 @@ export async function getClinics(
   return data.data;
 }
 
+// GET /api/clinics/assigned
+export async function getAssignedClinics(
+  params: ClinicListParams,
+  signal?: AbortSignal,
+): Promise<ClinicListData> {
+  const { data } = await axiosClient.get<ClinicListResponse>(
+    "/api/clinics/assigned",
+    { params, signal },
+  );
+
+  return data.data;
+}
+
 // GET /api/clinics/:id
 export async function getClinicById(
   id: string,
