@@ -2,6 +2,7 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 import dayjs from "dayjs";
+import { UserMinus } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import type { tableFeaturesConfig } from "@/components/table/config/table-features";
@@ -10,6 +11,7 @@ import {
   AvatarFallback,
   AvatarImage,
 } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import type { ClinicAdminListItem } from "../../types/clinic.types";
 
 export type ClinicAdminTableRow = ClinicAdminListItem & { id: string };
@@ -30,10 +32,9 @@ export const initialsFor = (name: string | undefined) => {
     .toUpperCase();
 };
 
-export function useAdminClinicAdminColumns(): ColumnDef<
-  typeof tableFeaturesConfig,
-  ClinicAdminTableRow
->[] {
+export function useAdminClinicAdminColumns(
+  onRemove: (admin: ClinicAdminListItem) => void,
+): ColumnDef<typeof tableFeaturesConfig, ClinicAdminTableRow>[] {
   const t = useTranslations("clinics.admin.admins");
 
   return [
@@ -72,6 +73,22 @@ export function useAdminClinicAdminColumns(): ColumnDef<
         <span className="text-sm text-muted-foreground">
           {formatDate(row.original.joined_at)}
         </span>
+      ),
+    },
+    {
+      id: "actions",
+      header: t("columns.actions"),
+      cell: ({ row: { original: admin } }) => (
+        <Button
+          type="button"
+          variant="ghost"
+          className="size-11 text-destructive hover:bg-destructive/10 hover:text-destructive"
+          aria-label={t("removeNamed", { name: admin.full_name })}
+          title={t("removeNamed", { name: admin.full_name })}
+          onClick={() => onRemove(admin)}
+        >
+          <UserMinus aria-hidden className="size-5" />
+        </Button>
       ),
     },
   ];

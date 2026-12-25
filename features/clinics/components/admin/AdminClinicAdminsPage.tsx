@@ -14,12 +14,16 @@ import { ApiError } from "@/lib/errors";
 import { CLINIC_LIST_PAGE_SIZE } from "../../constants/clinic-list";
 import { useClinicAdmins } from "../../hooks/use-clinic-admins";
 import { useClinicDetails } from "../../hooks/use-clinic-details";
-import type { ClinicAdminListParams } from "../../types/clinic.types";
+import type {
+  ClinicAdminListItem,
+  ClinicAdminListParams,
+} from "../../types/clinic.types";
 import {
   useAdminClinicAdminColumns,
   type ClinicAdminTableRow,
 } from "./admin-clinic-admin-columns";
 import { AssignClinicAdminDialog } from "./AssignClinicAdminDialog";
+import { RemoveClinicAdminDialog } from "./RemoveClinicAdminDialog";
 
 const DEFAULT_PARAMS: ClinicAdminListParams = {
   page: 1,
@@ -35,6 +39,10 @@ export function AdminClinicAdminsPage({ clinicId }: { clinicId: string }) {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(CLINIC_LIST_PAGE_SIZE);
   const [assignOpen, setAssignOpen] = useState(false);
+  const [removeOpen, setRemoveOpen] = useState(false);
+  const [removeAdmin, setRemoveAdmin] = useState<ClinicAdminListItem | null>(
+    null,
+  );
   const params: ClinicAdminListParams = {
     ...DEFAULT_PARAMS,
     page,
@@ -42,7 +50,10 @@ export function AdminClinicAdminsPage({ clinicId }: { clinicId: string }) {
   };
   const clinicQuery = useClinicDetails(validId ? clinicId : "");
   const adminsQuery = useClinicAdmins(validId ? clinicId : "", params);
-  const columns = useAdminClinicAdminColumns();
+  const columns = useAdminClinicAdminColumns((admin) => {
+    setRemoveAdmin(admin);
+    setRemoveOpen(true);
+  });
   const clinicStatus =
     clinicQuery.error instanceof ApiError
       ? clinicQuery.error.statusCode
@@ -158,6 +169,13 @@ export function AdminClinicAdminsPage({ clinicId }: { clinicId: string }) {
             clinic={clinicQuery.data}
             onOpenChange={setAssignOpen}
             onAssigned={() => setPage(1)}
+          />
+
+          <RemoveClinicAdminDialog
+            open={removeOpen}
+            clinic={clinicQuery.data}
+            admin={removeAdmin}
+            onOpenChange={setRemoveOpen}
           />
 
           {adminsQuery.isPending ||
