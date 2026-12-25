@@ -96,6 +96,11 @@ export function AdminClinicEditPage({ clinicId }: { clinicId: string }) {
               </Badge>
             </div>
             <div className="flex flex-col gap-2 sm:flex-row">
+              <Link href={`/admin/clinics/${query.data.id}/admins`}>
+                <Button type="button" variant="outline" className="h-11 min-h-11">
+                  {adminT("viewAdminsNamed", { name: query.data.name })}
+                </Button>
+              </Link>
               <Button
                 type="button"
                 variant="outline"

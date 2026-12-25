@@ -518,6 +518,7 @@
       "inactive": "Inactive",
       "notAvailable": "—",
       "editNamed": "Edit {name}",
+      "viewAdminsNamed": "View administrators for {name}",
       "activateNamed": "Activate {name}",
       "deactivateNamed": "Deactivate {name}",
       "deleteNamed": "Delete {name}",
@@ -679,6 +680,27 @@
         "status": "Status",
         "created_at": "Created at",
         "actions": "Actions"
+      },
+      "admins": {
+        "title": "Clinic administrators",
+        "description": "Review the administrators assigned to this clinic.",
+        "back": "Back to clinic list",
+        "loadingClinic": "Loading clinic…",
+        "loading": "Loading clinic administrators…",
+        "empty": "This clinic has no assigned administrators.",
+        "error": "Could not load clinic administrators.",
+        "clinicLoadError": "Could not load the clinic. Please try again.",
+        "retry": "Try again",
+        "invalid": "This clinic link is invalid.",
+        "notFound": "This clinic is not available.",
+        "forbidden": "Only administrators can view clinic administrator assignments.",
+        "total": "{count, plural, one {# administrator} other {# administrators}}",
+        "notAvailable": "—",
+        "columns": {
+          "admin": "Administrator",
+          "phone": "Phone",
+          "joined_at": "Assigned at"
+        }
       }
     }
   },

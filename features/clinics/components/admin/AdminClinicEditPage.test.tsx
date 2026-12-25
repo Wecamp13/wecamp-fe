@@ -90,6 +90,11 @@ describe("AdminClinicEditPage", () => {
     expect(
       screen.getByRole("button", { name: "Delete Sunrise Pet Clinic" }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", {
+        name: "View administrators for Sunrise Pet Clinic",
+      }),
+    ).toHaveAttribute("href", `/admin/clinics/${clinic.id}/admins`);
   });
 
   it("activates an inactive clinic from the edit page", async () => {

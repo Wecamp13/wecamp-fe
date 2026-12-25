@@ -107,6 +107,9 @@ describe("AdminClinicListPage", () => {
       "/admin/clinics/create",
     );
     expect(
+      screen.getByRole("link", { name: "View administrators for Sunrise Pet Clinic" }),
+    ).toHaveAttribute("href", `/admin/clinics/${activeClinic.id}/admins`);
+    expect(
       screen.getByRole("link", { name: "Edit Sunrise Pet Clinic" }),
     ).toHaveAttribute("href", `/admin/clinics/${activeClinic.id}/edit`);
     expect(
@@ -383,5 +386,10 @@ describe("AdminClinicListPage", () => {
     expect(
       screen.getByRole("button", { name: "Xóa Sunrise Pet Clinic" }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", {
+        name: "Xem quản trị viên của Sunrise Pet Clinic",
+      }),
+    ).toHaveAttribute("href", `/admin/clinics/${activeClinic.id}/admins`);
   });
 });

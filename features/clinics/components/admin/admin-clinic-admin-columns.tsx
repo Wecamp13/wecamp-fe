@@ -1,0 +1,78 @@
+"use client";
+
+import type { ColumnDef } from "@tanstack/react-table";
+import dayjs from "dayjs";
+import { useTranslations } from "next-intl";
+
+import type { tableFeaturesConfig } from "@/components/table/config/table-features";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@/components/ui/avatar";
+import type { ClinicAdminListItem } from "../../types/clinic.types";
+
+export type ClinicAdminTableRow = ClinicAdminListItem & { id: string };
+
+const formatDate = (value: string) =>
+  dayjs(value).isValid() ? dayjs(value).format("DD/MM/YYYY HH:mm") : "—";
+
+const initialsFor = (name: string | undefined) => {
+  const value = (name ?? "").trim();
+
+  if (!value) return "A";
+
+  return value
+    .split(/\s+/)
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+};
+
+export function useAdminClinicAdminColumns(): ColumnDef<
+  typeof tableFeaturesConfig,
+  ClinicAdminTableRow
+>[] {
+  const t = useTranslations("clinics.admin.admins");
+
+  return [
+    {
+      id: "admin",
+      header: t("columns.admin"),
+      cell: ({ row: { original: admin } }) => (
+        <div className="flex items-center gap-3">
+          <Avatar className="size-10">
+            {admin.avatar_url ? (
+              <AvatarImage src={admin.avatar_url} alt="" />
+            ) : (
+              <AvatarFallback>{initialsFor(admin.full_name)}</AvatarFallback>
+            )}
+          </Avatar>
+          <div className="max-w-56 whitespace-normal wrap-anywhere">
+            <div className="font-semibold">{admin.full_name}</div>
+            <div className="text-xs text-muted-foreground">{admin.email}</div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      accessorKey: "phone",
+      header: t("columns.phone"),
+      cell: ({ row }) => (
+        <span className="text-sm text-muted-foreground">
+          {row.original.phone || t("notAvailable")}
+        </span>
+      ),
+    },
+    {
+      accessorKey: "joined_at",
+      header: t("columns.joined_at"),
+      cell: ({ row }) => (
+        <span className="text-sm text-muted-foreground">
+          {formatDate(row.original.joined_at)}
+        </span>
+      ),
+    },
+  ];
+}
