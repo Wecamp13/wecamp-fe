@@ -716,9 +716,27 @@
           "generic": "Không thể phân công quản trị viên. Vui lòng thử lại."
         }
       },
+      "removeDialog": {
+        "title": "Gỡ quản trị viên này?",
+        "description": "{name} ({email}) sẽ không còn quản lý được {clinic}. Tài khoản người dùng và vai trò quản trị viên phòng khám vẫn được giữ.",
+        "cancel": "Hủy",
+        "close": "Đóng",
+        "confirm": "Gỡ",
+        "pending": "Đang gỡ...",
+        "successTitle": "Đã gỡ quản trị viên",
+        "successDescription": "{name} không còn quản lý {clinic}.",
+        "errors": {
+          "invalid": "Mã phòng khám hoặc người dùng không hợp lệ.",
+          "unauthorized": "Bạn chưa đăng nhập hoặc phiên đăng nhập không hợp lệ.",
+          "forbidden": "Chỉ tài khoản có vai trò ADMIN mới được gỡ quản trị viên phòng khám.",
+          "notFound": "Phân công này không còn tồn tại. Có thể phân công đã được gỡ trước đó.",
+          "generic": "Không thể gỡ quản trị viên. Vui lòng thử lại."
+        }
+      },
       "admins": {
         "title": "Quản trị viên phòng khám",
         "assign": "Phân công quản trị viên",
+        "removeNamed": "Gỡ {name}",
         "description": "Xem danh sách quản trị viên được phân công cho phòng khám này.",
         "back": "Quay lại danh sách phòng khám",
         "loadingClinic": "Đang tải phòng khám…",
@@ -735,7 +753,8 @@
         "columns": {
           "admin": "Quản trị viên",
           "phone": "Điện thoại",
-          "joined_at": "Ngày phân công"
+          "joined_at": "Ngày phân công",
+          "actions": "Thao tác"
         }
       }
     }

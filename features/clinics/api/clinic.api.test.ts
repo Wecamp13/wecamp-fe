@@ -7,6 +7,7 @@ import {
   getClinicById,
   getClinics,
   getPublicClinicServices,
+  removeClinicAdmin,
   updateClinic,
   updateClinicStatus,
 } from "./clinic.api";
@@ -439,6 +440,31 @@ describe("assignClinicAdmin", () => {
     expect(postMock).toHaveBeenCalledWith(
       `/api/clinics/${clinic.id}/admins`,
       { user_id: assignment.user_id },
+    );
+  });
+});
+
+describe("removeClinicAdmin", () => {
+  beforeEach(() => {
+    deleteMock.mockReset();
+    deleteMock.mockResolvedValue({
+      data: { code: 200, message: "Success", data: null },
+    });
+  });
+
+  it("deletes one assignment without a body and returns null data", async () => {
+    const userId = "20000000-0000-4000-8000-000000000010";
+
+    await expect(removeClinicAdmin(clinic.id, userId)).resolves.toBeNull();
+    expect(deleteMock).toHaveBeenCalledExactlyOnceWith(
+      `/api/clinics/${clinic.id}/admins/${userId}`,
+    );
+  });
+
+  it("encodes both ids on the remove request", async () => {
+    await expect(removeClinicAdmin("clinic/id", "user/id")).resolves.toBeNull();
+    expect(deleteMock).toHaveBeenCalledWith(
+      `/api/clinics/${encodeURIComponent("clinic/id")}/admins/${encodeURIComponent("user/id")}`,
     );
   });
 });
