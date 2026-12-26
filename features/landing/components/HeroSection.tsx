@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { ArrowRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import Image from "next/image";
 
 export function HeroSection() {
   const t = useTranslations("index");
@@ -71,7 +72,7 @@ export function HeroSection() {
           </div>
 
           {/* Hero visual */}
-          <div className="flex justify-center">
+          {/* <div className="flex justify-center">
             <div className="animate-fade-in relative aspect-video w-full max-w-lg overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-br from-primary/5 via-transparent to-secondary/20 shadow-2xl">
               <div className="absolute inset-0 flex items-center justify-center">
                 <svg
@@ -89,6 +90,18 @@ export function HeroSection() {
                   />
                 </svg>
               </div>
+            </div>
+          </div> */}
+          <div className="animate-fade-in relative flex justify-center">
+            <div className="relative aspect-[4/3] w-full max-w-xl overflow-hidden rounded-2xl">
+              <Image
+                src="/images/petcare-hero-2.png"
+                alt="Veterinarian caring for a dog and cat"
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover object-right"
+              />
             </div>
           </div>
         </div>

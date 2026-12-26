@@ -105,7 +105,7 @@ export function PublicHeader({
                     desktopNavLinkClass,
                     isActive
                       ? "text-primary"
-                      : "text-muted-foreground hover:text-foreground",
+                      : "text-muted-foreground hover:text-foreground"
                   )}
                 >
                   {t(item.labelKey)}
@@ -131,7 +131,7 @@ export function PublicHeader({
                 href="/login"
                 className={cn(
                   buttonVariants({ variant: "ghost", size: "sm" }),
-                  "h-8 px-2 text-xs sm:h-9 sm:px-3 sm:text-sm",
+                  "h-8 px-2 text-xs sm:h-9 sm:px-3 sm:text-sm"
                 )}
               >
                 {tc("nav.login")}
@@ -141,7 +141,7 @@ export function PublicHeader({
                 href="/register"
                 className={cn(
                   buttonVariants({ variant: "default", size: "sm" }),
-                  "h-8 px-2 text-xs sm:h-9 sm:px-3 sm:text-sm",
+                  "h-8 px-2 text-xs sm:h-9 sm:px-3 sm:text-sm"
                 )}
               >
                 {tc("nav.register")}
@@ -155,7 +155,7 @@ export function PublicHeader({
 
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent
-          side="right"
+          side="left"
           showCloseButton={false}
           className="w-72 max-w-[85vw] gap-0 p-0"
         >
@@ -196,7 +196,7 @@ export function PublicHeader({
                     mobileNavLinkClass,
                     isActive
                       ? "bg-muted text-primary"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   )}
                 >
                   {t(item.labelKey)}
