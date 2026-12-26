@@ -12,6 +12,10 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
-    include: ["features/**/*.test.ts", "features/**/*.test.tsx"],
+    include: [
+      "features/**/*.test.ts",
+      "features/**/*.test.tsx",
+      "components/layout/**/*.test.tsx",
+    ],
   },
 });

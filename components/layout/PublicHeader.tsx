@@ -1,118 +1,211 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { Bell, Moon, PawPrint, Sun } from "lucide-react";
-import { CircleFlag } from "react-circle-flags";
-import { useTheme } from "next-themes";
+import { usePathname } from "next/navigation";
+import { Menu, PawPrint, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
-import { useTransition } from "react";
 
-import { Button } from "@/components/ui/button";
-import { useLangStore } from "@/stores/use-lang-store";
+import { AccountDropdown } from "@/components/layout/shared/AccountDropdown";
+import { LanguageSwitcher } from "@/components/layout/shared/LanguageSwitcher";
+import { NotificationBell } from "@/components/layout/shared/NotificationBell";
+import { ThemeToggle } from "@/components/layout/shared/ThemeToggle";
+import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import {
+  getHeaderNavItems,
+  hasCustomerRole,
+  isNavItemActive,
+  type HeaderVariant,
+} from "@/lib/header-navigation";
+import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/stores/use-auth-store";
 
-export function PublicHeader() {
-  const router = useRouter();
-  const t = useTranslations("index");
+interface PublicHeaderProps {
+  showGuestActions?: boolean;
+  variant?: HeaderVariant;
+}
 
-  const [isSwitchingLocale, startLocaleSwitch] = useTransition();
+const desktopNavLinkClass =
+  "inline-flex h-9 items-center rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50";
 
-  const { resolvedTheme, setTheme } = useTheme();
+const mobileNavLinkClass =
+  "flex items-center rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50";
 
-  const language = useLangStore((state) => state.language);
-  const changeLang = useLangStore((state) => state.changeLang);
+export function PublicHeader({
+  showGuestActions = true,
+  variant = "public",
+}: PublicHeaderProps) {
+  const tc = useTranslations("common");
+  const t = useTranslations();
+  const pathname = usePathname();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
-  const nextLocale = language === "vi" ? "en" : "vi";
+  const status = useAuthStore((state) => state.status);
+  const roles = useAuthStore((state) => state.roles);
 
-  const nextLocaleLabel =
-    nextLocale === "vi" ? t("language_vietnamese") : t("language_english");
-
-  function handleToggleLang() {
-    if (isSwitchingLocale) return;
-
-    changeLang(nextLocale);
-
-    startLocaleSwitch(() => {
-      router.refresh();
-    });
-  }
+  const isCustomer = status === "authenticated" && hasCustomerRole(roles);
+  const navItems = getHeaderNavItems({ variant, isCustomer });
+  const showGuestAuth =
+    variant === "public" && status === "unauthenticated" && showGuestActions;
+  const brandHref = variant === "customer" ? "/customer/pets" : "/";
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background shadow-sm">
-      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4">
-        {/* logo */}
-        <Link
-          href="/"
-          className="flex shrink-0 items-center gap-1.5 text-xl font-bold tracking-tight sm:text-2xl"
-          aria-label="PetCare - Home"
-        >
-          <PawPrint
-            aria-hidden="true"
-            className="size-5 text-primary sm:size-6"
-          />
-          <span className="text-foreground">Pet</span>
-          <span className="-ml-1.5 text-primary">
-            Care
-          </span>
-        </Link>
+      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-2 px-2 sm:gap-4 sm:px-4">
+        <div className="flex min-w-0 items-center gap-1 sm:gap-3">
+          {navItems.length > 0 ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-lg"
+              className="size-9 text-muted-foreground hover:text-foreground md:hidden"
+              aria-label={tc("nav.open_menu")}
+              title={tc("nav.open_menu")}
+              aria-haspopup="dialog"
+              aria-expanded={mobileOpen}
+              onClick={() => setMobileOpen(true)}
+            >
+              <Menu className="size-4" aria-hidden="true" />
+            </Button>
+          ) : null}
 
-        {/* actions */}
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-          {/* notifications */}
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-lg"
-            className="size-10 text-muted-foreground hover:text-foreground"
-            aria-label={t("notifications")}
-            title={t("notifications")}
+          <Link
+            href={brandHref}
+            className="flex shrink-0 items-center gap-1.5 text-xl font-bold tracking-tight sm:text-2xl"
+            aria-label={`PetCare - ${tc("nav.home")}`}
           >
-            <Bell className="size-4" aria-hidden="true" />
-          </Button>
-
-          {/* theme */}
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-lg"
-            className="relative size-10 text-muted-foreground hover:text-foreground"
-            aria-label={t("toggle_theme")}
-            title={t("toggle_theme")}
-            onClick={() =>
-              setTheme(resolvedTheme === "dark" ? "light" : "dark")
-            }
-          >
-            <Sun className="size-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-            <Moon className="absolute size-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-          </Button>
-
-          <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-border" />
-
-          {/* lang toggle */}
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={isSwitchingLocale}
-            className="h-10 gap-2 px-2.5 text-muted-foreground hover:text-foreground"
-            aria-label={t("switch_language_to", {
-              language: nextLocaleLabel,
-            })}
-            title={t("switch_language_to", {
-              language: nextLocaleLabel,
-            })}
-            onClick={handleToggleLang}
-          >
-            <CircleFlag
-              countryCode={language === "vi" ? "vn" : "gb"}
-              className="size-4 shrink-0"
+            <PawPrint
               aria-hidden="true"
+              className="size-5 text-primary sm:size-6"
             />
-            <span className="text-xs font-semibold uppercase tracking-wide">
-              {language}
-            </span>
-          </Button>
+            <span className="text-foreground">Pet</span>
+            <span className="-ml-1.5 text-primary">Care</span>
+          </Link>
+
+          <nav
+            aria-label={tc("nav.primary")}
+            className="hidden items-center gap-0.5 md:flex"
+          >
+            {navItems.map((item) => {
+              const isActive = isNavItemActive(pathname, item.href);
+
+              return (
+                <Link
+                  key={`${item.key}-${item.href}`}
+                  href={item.href}
+                  aria-current={isActive ? "page" : undefined}
+                  className={cn(
+                    desktopNavLinkClass,
+                    isActive
+                      ? "text-primary"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {t(item.labelKey)}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
+          <NotificationBell compact />
+          <ThemeToggle compact />
+          <LanguageSwitcher compact />
+
+          <span
+            aria-hidden="true"
+            className="mx-0.5 hidden h-5 w-px bg-border sm:block"
+          />
+
+          {showGuestAuth ? (
+            <div className="flex items-center gap-1 sm:gap-1.5">
+              <Link
+                href="/login"
+                className={cn(
+                  buttonVariants({ variant: "ghost", size: "sm" }),
+                  "h-8 px-2 text-xs sm:h-9 sm:px-3 sm:text-sm"
+                )}
+              >
+                {tc("nav.login")}
+              </Link>
+
+              <Link
+                href="/register"
+                className={cn(
+                  buttonVariants({ variant: "default", size: "sm" }),
+                  "h-8 px-2 text-xs sm:h-9 sm:px-3 sm:text-sm"
+                )}
+              >
+                {tc("nav.register")}
+              </Link>
+            </div>
+          ) : (
+            <AccountDropdown />
+          )}
         </div>
       </div>
+
+      <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+        <SheetContent
+          side="left"
+          showCloseButton={false}
+          className="w-72 max-w-[85vw] gap-0 p-0"
+        >
+          <SheetHeader className="flex-row items-center justify-between gap-2 border-b px-4 py-3">
+            <SheetTitle className="text-sm font-semibold">
+              {tc("nav.menu")}
+            </SheetTitle>
+
+            <SheetClose
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={tc("nav.close_menu")}
+                  title={tc("nav.close_menu")}
+                />
+              }
+            >
+              <X className="size-4" aria-hidden="true" />
+            </SheetClose>
+          </SheetHeader>
+
+          <nav
+            aria-label={tc("nav.primary")}
+            className="flex flex-col gap-0.5 p-2"
+          >
+            {navItems.map((item) => {
+              const isActive = isNavItemActive(pathname, item.href);
+
+              return (
+                <Link
+                  key={`mobile-${item.key}-${item.href}`}
+                  href={item.href}
+                  aria-current={isActive ? "page" : undefined}
+                  onClick={() => setMobileOpen(false)}
+                  className={cn(
+                    mobileNavLinkClass,
+                    isActive
+                      ? "bg-muted text-primary"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  )}
+                >
+                  {t(item.labelKey)}
+                </Link>
+              );
+            })}
+          </nav>
+        </SheetContent>
+      </Sheet>
     </header>
   );
 }

@@ -7,7 +7,7 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
 import Footer from "@/components/layout/Footer";
 import { AdminSidebar } from "@/components/layout/admin/AdminSidebar";
-import { DashboardHeader } from "@/components/layout/Header";
+import { PortalHeader } from "@/components/layout/shared/PortalHeader";
 
 type DashboardLayoutProps = {
   children: ReactNode;
@@ -24,7 +24,7 @@ export default function DashboardLayout({
           <AdminSidebar />
 
           <SidebarInset className="min-h-svh min-w-0">
-            <DashboardHeader />
+            <PortalHeader portal="admin" title="Dashboard" />
 
             <ClientAuthGuard requiredRoles={ADMIN_ROLES}>
               <main className="flex min-h-0 flex-1 flex-col p-4 md:p-6">

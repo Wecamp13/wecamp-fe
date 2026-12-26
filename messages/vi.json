@@ -356,7 +356,8 @@
       "heading": "Sức khỏe của bé cưng bắt đầu từ sự chăm sóc thích hợp",
       "description": "Tìm kiếm phòng khám thú y uy tín và tiến hành bước tiếp theo để chăm sóc sức khỏe tốt hơn cho bạn đồng hành bốn chân yêu quý của bạn.",
       "exploreClinics": "Khám phá phòng khám",
-      "createAccount": "Tạo tài khoản"
+      "createAccount": "Tạo tài khoản",
+      "clinicRegister": "Đăng ký phòng khám"
     },
     "featuredClinics": {
       "badge": "Đối tác của chúng tôi",
@@ -1363,14 +1364,68 @@
       "retry": "Thử lại"
     }
   },
+  "public_footer": {
+    "description": "Kết nối chủ nuôi với các phòng khám thú y uy tín và dịch vụ chăm sóc thú cưng tốt hơn.",
+    "explore": "Khám phá",
+    "nav_clinics": "Tìm phòng khám",
+    "nav_services": "Dịch vụ thú y",
+    "nav_register_clinic": "Đăng ký phòng khám",
+    "support": "Hỗ trợ",
+    "help_center": "Trung tâm hỗ trợ",
+    "contact_us": "Liên hệ",
+    "account": "Tài khoản",
+    "nav_my_pets": "Thú cưng của tôi",
+    "terms_of_service": "Điều khoản dịch vụ",
+    "privacy_policy": "Chính sách bảo mật"
+  },
   "common": {
     "table": {
       "no_results": "Không có dữ liệu"
+    },
+    "nav": {
+      "home": "Trang chủ",
+      "login": "Đăng nhập",
+      "register": "Đăng ký",
+      "primary": "Điều hướng chính",
+      "menu": "Menu",
+      "open_menu": "Mở menu điều hướng",
+      "close_menu": "Đóng menu điều hướng"
+    },
+    "footer": {
+      "copyright": "© {year} PetCare. Bảo lưu mọi quyền."
     },
     "notFound": "Trang không tìm thấy.",
     "notFoundTitle": "Ối! Không tìm thấy trang",
     "notFoundDescription": "Có vẻ như trang bạn đang tìm kiếm đã đi lạc. Hãy quay lại để tiếp tục khám phá PetCare nhé!",
     "goBack": "Quay lại",
-    "backToHome": "Về trang chủ"
+    "backToHome": "Về trang chủ",
+    "theme": {
+      "toggle": "Chuyển giao diện"
+    },
+    "language": {
+      "switch_to": "Chuyển sang {language}",
+      "vietnamese": "Tiếng Việt",
+      "english": "Tiếng Anh"
+    }
+  },
+  "auth_menu": {
+    "account_menu": "Menu tài khoản",
+    "account": "Tài khoản",
+    "role_admin": "Quản trị viên",
+    "role_clinic_admin": "Quản lý phòng khám",
+    "role_customer": "Khách hàng"
+  },
+  "portal": {
+    "admin": "Cổng quản trị",
+    "clinic_admin": "Cổng quản lý phòng khám",
+    "customer": "Cổng khách hàng",
+    "switch": "Chuyển đổi khu vực",
+    "current": "Khu vực hiện tại",
+    "account": "Tài khoản",
+    "profile": "Hồ sơ",
+    "change_password": "Đổi mật khẩu",
+    "logout": "Đăng xuất",
+    "theme_toggle": "Chuyển giao diện",
+    "language_switch": "Chuyển ngôn ngữ"
   }
 }
