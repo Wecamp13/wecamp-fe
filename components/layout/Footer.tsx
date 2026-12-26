@@ -1,3 +1,4 @@
+"use client";
 import { useTranslations } from "next-intl";
 
 export default function Footer() {
@@ -5,7 +6,7 @@ export default function Footer() {
 
   return (
     <footer className="flex min-h-10 items-center justify-center border-t bg-background px-4 py-2 text-xs text-muted-foreground">
-      Copyright ©2027 PetCare. All rights reserved.
+      © {new Date().getFullYear()} PetCare. All rights reserved.
     </footer>
   );
 }

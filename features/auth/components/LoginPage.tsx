@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import LoginForm from "./LoginForm";
 import { PawPrint } from "lucide-react";
@@ -58,7 +60,7 @@ export default function LoginPage() {
 
       {/* footer */}
       <footer className="px-4 pb-3 text-center text-xs text-white/80">
-        Copyright ©2027 PetCare. All rights reserved.
+        © {new Date().getFullYear()} PetCare. All rights reserved.
       </footer>
     </div>
   );
