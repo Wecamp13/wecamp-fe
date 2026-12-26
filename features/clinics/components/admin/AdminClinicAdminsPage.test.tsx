@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -16,7 +16,7 @@ import type {
 import { AdminClinicAdminsPage } from "./AdminClinicAdminsPage";
 
 vi.mock("@/api/axios-client", () => ({
-  default: { get: vi.fn() },
+  default: { get: vi.fn(), delete: vi.fn() },
 }));
 
 vi.mock("@/components/ui/toast", () => ({
@@ -24,6 +24,7 @@ vi.mock("@/components/ui/toast", () => ({
 }));
 
 const get = vi.mocked(axiosClient.get);
+const del = vi.mocked(axiosClient.delete);
 
 const clinic: Clinic = {
   id: "10000000-0000-4000-8000-000000000001",
@@ -100,6 +101,7 @@ function show(clinicId: string, locale: "en" | "vi" = "en") {
 afterEach(() => {
   cleanup();
   get.mockReset();
+  del.mockReset();
 });
 
 describe("AdminClinicAdminsPage", () => {
@@ -131,7 +133,9 @@ describe("AdminClinicAdminsPage", () => {
     expect(
       screen.getByRole("button", { name: "Assign administrator" }),
     ).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /remove/i })).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Remove Clinic Administrator" }),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Edit Sunrise Pet Clinic" }),
     ).toHaveAttribute("href", `/admin/clinics/${clinic.id}/edit`);
@@ -151,6 +155,79 @@ describe("AdminClinicAdminsPage", () => {
     expect(
       await screen.findByRole("dialog", { name: "Assign administrator" }),
     ).toHaveTextContent("Sunrise Pet Clinic");
+  });
+
+  it("removes the chosen administrator and refreshes the list", async () => {
+    mockClinicAndAdmins({
+      items: [assignedAdmin, secondAdmin],
+      meta: { total: 2, page: 1, limit: 10, total_pages: 1 },
+    });
+    del.mockImplementation(() => {
+      mockClinicAndAdmins({
+        items: [assignedAdmin],
+        meta: { total: 1, page: 1, limit: 10, total_pages: 1 },
+      });
+      return Promise.resolve({
+        data: { code: 200, message: "Success", data: null },
+      });
+    });
+    show(clinic.id);
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Remove Second Administrator" }),
+    );
+    expect(await screen.findByRole("alertdialog")).toHaveTextContent(
+      "Second Administrator (second@example.com)",
+    );
+    expect(del).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole("alertdialog")).toBeNull();
+      expect(
+        screen.queryByRole("button", { name: "Remove Second Administrator" }),
+      ).toBeNull();
+    });
+    expect(del).toHaveBeenCalledExactlyOnceWith(
+      `/api/clinics/${clinic.id}/admins/${secondAdmin.user_id}`,
+    );
+    expect(screen.getByText("1 administrator")).toBeInTheDocument();
+    expect(screen.getByText("Clinic Administrator")).toBeInTheDocument();
+  });
+
+  it("returns to the previous page after removing its last administrator", async () => {
+    let removed = false;
+    get.mockImplementation((url, config) => {
+      if (typeof url !== "string" || !url.endsWith("/admins")) {
+        return Promise.resolve(clinicResponse());
+      }
+      const page = (config as { params: { page: number } }).params.page;
+      const total = removed ? 10 : 11;
+      return Promise.resolve(
+        adminsResponse({
+          items: page === 1 ? [assignedAdmin] : removed ? [] : [secondAdmin],
+          meta: { total, page, limit: 10, total_pages: removed ? 1 : 2 },
+        }),
+      );
+    });
+    del.mockImplementation(() => {
+      removed = true;
+      return Promise.resolve({
+        data: { code: 200, message: "Success", data: null },
+      });
+    });
+    show(clinic.id);
+    await screen.findByText("Clinic Administrator");
+    fireEvent.click(screen.getByRole("button", { name: "Go to next page" }));
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Remove Second Administrator" }),
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Remove" }));
+
+    expect(await screen.findByText("10 administrators")).toBeInTheDocument();
+    expect(screen.getByText("Clinic Administrator")).toBeInTheDocument();
   });
 
   it("shows an empty assignment list", async () => {

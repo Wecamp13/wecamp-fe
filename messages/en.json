@@ -716,9 +716,27 @@
           "generic": "Could not assign the administrator. Please try again."
         }
       },
+      "removeDialog": {
+        "title": "Remove this administrator?",
+        "description": "{name} ({email}) will no longer be able to manage {clinic}. The user account and the Clinic Admin role are kept.",
+        "cancel": "Cancel",
+        "close": "Close",
+        "confirm": "Remove",
+        "pending": "Removing...",
+        "successTitle": "Administrator removed",
+        "successDescription": "{name} can no longer manage {clinic}.",
+        "errors": {
+          "invalid": "The clinic or user ID is invalid.",
+          "unauthorized": "You are not signed in or your session is invalid.",
+          "forbidden": "Only accounts with the ADMIN role can remove clinic administrators.",
+          "notFound": "This assignment no longer exists. It may have already been removed.",
+          "generic": "Could not remove the administrator. Please try again."
+        }
+      },
       "admins": {
         "title": "Clinic administrators",
         "assign": "Assign administrator",
+        "removeNamed": "Remove {name}",
         "description": "Review the administrators assigned to this clinic.",
         "back": "Back to clinic list",
         "loadingClinic": "Loading clinic…",
@@ -735,7 +753,8 @@
         "columns": {
           "admin": "Administrator",
           "phone": "Phone",
-          "joined_at": "Assigned at"
+          "joined_at": "Assigned at",
+          "actions": "Actions"
         }
       }
     }
