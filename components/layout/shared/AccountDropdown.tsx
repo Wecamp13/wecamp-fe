@@ -66,19 +66,16 @@ export function AccountDropdown() {
       return;
     }
 
-    logout(
-      { refresh_token: refreshToken } as LogoutFormValues,
-      {
-        onSuccess: () => {
-          clearAuthSession();
-          router.replace("/login");
-        },
-        onError: () => {
-          clearAuthSession();
-          router.replace("/login");
-        },
-      }
-    );
+    logout({ refresh_token: refreshToken } as LogoutFormValues, {
+      onSuccess: () => {
+        clearAuthSession();
+        router.replace("/login");
+      },
+      onError: () => {
+        clearAuthSession();
+        router.replace("/login");
+      },
+    });
   }, [logout, router]);
 
   if (status === "loading") {
@@ -129,11 +126,7 @@ export function AccountDropdown() {
         }
       />
 
-      <DropdownMenuContent
-        side="bottom"
-        align="end"
-        className="w-64 min-w-64"
-      >
+      <DropdownMenuContent side="bottom" align="end" className="w-64 min-w-64">
         <DropdownMenuLabel className="space-y-1 px-2 py-2">
           <span className="block truncate text-sm font-semibold text-foreground">
             {displayName}
@@ -167,8 +160,8 @@ export function AccountDropdown() {
             p.key === "admin"
               ? LayoutDashboard
               : p.key === "clinic_admin"
-                ? Building2
-                : Store;
+              ? Building2
+              : Store;
           const isCurrent = p.key === currentPortalKey;
 
           return (

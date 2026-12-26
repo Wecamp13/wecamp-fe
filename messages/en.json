@@ -356,7 +356,8 @@
       "heading": "Your Pet's Health Starts with the Right Care",
       "description": "Find trusted veterinary clinics and take the next step toward better healthcare for your beloved companion.",
       "exploreClinics": "Explore Clinics",
-      "createAccount": "Create an Account"
+      "createAccount": "Create an Account",
+      "clinicRegister": "Register a Clinic"
     },
     "featuredClinics": {
       "badge": "Our Partners",

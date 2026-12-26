@@ -32,6 +32,11 @@ export const CUSTOMER_NAV_ITEMS: readonly HeaderNavItem[] = [
     href: "/customer/appointments",
     labelKey: "visits.mine",
   },
+  {
+    key: "clinic-register",
+    href: "/clinic-register",
+    labelKey: "index.cta.clinicRegister",
+  },
 ];
 
 export function hasCustomerRole(roles: readonly UserRole[]): boolean {
