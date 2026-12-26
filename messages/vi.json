@@ -681,8 +681,44 @@
         "created_at": "Ngày tạo",
         "actions": "Thao tác"
       },
+      "assignDialog": {
+        "title": "Phân công quản trị viên",
+        "description": "Chọn một người dùng hiện có để quản lý {name}. Vai trò quản trị viên phòng khám sẽ được thêm nếu người dùng chưa có.",
+        "searchName": "Họ và tên",
+        "searchNamePlaceholder": "Tìm theo tên",
+        "searchEmail": "Email",
+        "searchEmailPlaceholder": "Tìm theo email",
+        "userLabel": "Người dùng",
+        "loadingUsers": "Đang tải người dùng…",
+        "usersError": "Không thể tải danh sách người dùng.",
+        "retry": "Thử lại",
+        "noUsers": "Không có người dùng nào phù hợp.",
+        "moreUsers": "Đang hiển thị {shown, number} trên {total, number} người dùng. Hãy tìm kiếm để thu hẹp danh sách.",
+        "inactiveUser": "Ngừng hoạt động",
+        "userRequired": "Vui lòng chọn người dùng để phân công.",
+        "cancel": "Hủy",
+        "assign": "Phân công",
+        "confirmDialog": {
+          "title": "Phân công quản trị viên này?",
+          "description": "{name} ({email}) sẽ có thể quản lý {clinic}.",
+          "back": "Quay lại",
+          "confirm": "Xác nhận"
+        },
+        "pending": "Đang phân công...",
+        "successTitle": "Đã phân công quản trị viên",
+        "successDescription": "{name} hiện có thể quản lý {clinic}.",
+        "errors": {
+          "invalid": "Mã phòng khám hoặc người dùng không hợp lệ.",
+          "unauthorized": "Bạn chưa đăng nhập hoặc phiên đăng nhập không hợp lệ.",
+          "forbidden": "Chỉ tài khoản có vai trò ADMIN mới được phân công quản trị viên phòng khám.",
+          "notFound": "Phòng khám hoặc người dùng này không còn tồn tại.",
+          "alreadyAssigned": "Người dùng này đã được phân công cho phòng khám này hoặc phòng khám khác.",
+          "generic": "Không thể phân công quản trị viên. Vui lòng thử lại."
+        }
+      },
       "admins": {
         "title": "Quản trị viên phòng khám",
+        "assign": "Phân công quản trị viên",
         "description": "Xem danh sách quản trị viên được phân công cho phòng khám này.",
         "back": "Quay lại danh sách phòng khám",
         "loadingClinic": "Đang tải phòng khám…",

@@ -10,6 +10,7 @@ export const clinicQueryKeys = {
     ["clinics", "detail", id, skipAuth] as const,
   services: (clinicId: string, page: number, limit: number) =>
     ["clinics", "services", clinicId, page, limit, true] as const,
+  adminLists: (clinicId: string) => ["clinics", "admins", clinicId] as const,
   admins: (clinicId: string, params: ClinicAdminListParams) =>
     ["clinics", "admins", clinicId, params] as const,
 };

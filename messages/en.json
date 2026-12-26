@@ -681,8 +681,44 @@
         "created_at": "Created at",
         "actions": "Actions"
       },
+      "assignDialog": {
+        "title": "Assign administrator",
+        "description": "Choose an existing user to manage {name}. The Clinic Admin role is added if the user does not have it yet.",
+        "searchName": "Full name",
+        "searchNamePlaceholder": "Search by name",
+        "searchEmail": "Email",
+        "searchEmailPlaceholder": "Search by email",
+        "userLabel": "Users",
+        "loadingUsers": "Loading users…",
+        "usersError": "Could not load users.",
+        "retry": "Try again",
+        "noUsers": "No users match your search.",
+        "moreUsers": "Showing {shown, number} of {total, number} users. Search to narrow the list.",
+        "inactiveUser": "Inactive",
+        "userRequired": "Select a user to assign.",
+        "cancel": "Cancel",
+        "assign": "Assign",
+        "confirmDialog": {
+          "title": "Assign this administrator?",
+          "description": "{name} ({email}) will be able to manage {clinic}.",
+          "back": "Go back",
+          "confirm": "Confirm"
+        },
+        "pending": "Assigning...",
+        "successTitle": "Administrator assigned",
+        "successDescription": "{name} can now manage {clinic}.",
+        "errors": {
+          "invalid": "The clinic or user ID is invalid.",
+          "unauthorized": "You are not signed in or your session is invalid.",
+          "forbidden": "Only accounts with the ADMIN role can assign clinic administrators.",
+          "notFound": "This clinic or user no longer exists.",
+          "alreadyAssigned": "This user is already assigned to this clinic or another clinic.",
+          "generic": "Could not assign the administrator. Please try again."
+        }
+      },
       "admins": {
         "title": "Clinic administrators",
+        "assign": "Assign administrator",
         "description": "Review the administrators assigned to this clinic.",
         "back": "Back to clinic list",
         "loadingClinic": "Loading clinic…",
