@@ -757,6 +757,32 @@
           "actions": "Actions"
         }
       }
+    },
+    "clinicAdmin": {
+      "list": {
+        "title": "My clinics",
+        "description": "Clinics you are assigned to manage.",
+        "loading": "Loading clinics…",
+        "error": "Could not load your clinics. Please try again.",
+        "retry": "Try again",
+        "empty": "You are not assigned to any clinic yet. Contact a system administrator.",
+        "total": "{count, plural, one {# clinic} other {# clinics}}",
+        "inactiveHint": "Cannot be edited while inactive"
+      },
+      "edit": {
+        "title": "Edit clinic profile",
+        "description": "Update the public profile of a clinic you are assigned to.",
+        "notFound": "This clinic is not available. It may be inactive or no longer exist.",
+        "discard": "Discard changes",
+        "errors": {
+          "invalid": "Some clinic details are not valid. Check the form and try again.",
+          "unauthorized": "Your session has expired. Please sign in again.",
+          "forbidden": "You are not assigned to this clinic, so you cannot edit it.",
+          "notFound": "This clinic no longer exists.",
+          "generic": "Could not update the clinic. Please try again."
+        },
+        "back": "Back to my clinics"
+      }
     }
   },
   "clinicDetails": {

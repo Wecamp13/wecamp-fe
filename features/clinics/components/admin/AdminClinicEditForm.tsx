@@ -22,6 +22,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import ErrorInput from "@/components/ErrorInput";
 import { toast } from "@/components/ui/toast";
+import { ApiError } from "@/lib/errors";
 
 import ClinicLogoUpload from "../clinic-register/ClinicLogoUpload";
 import ClinicLocationPicker from "../clinic-register/ClinicLocationPicker";
@@ -58,8 +59,37 @@ function parseOptionalCoordinate(value: string | undefined) {
   return Number.isFinite(parsed) ? parsed : undefined;
 }
 
-export function AdminClinicEditForm({ clinic }: { clinic: Clinic }) {
+function clinicAdminErrorKey(error: unknown) {
+  if (!(error instanceof ApiError)) {
+    return "generic";
+  }
+
+  switch (error.statusCode) {
+    case 400:
+      return "invalid";
+    case 401:
+      return "unauthorized";
+    case 403:
+      return "forbidden";
+    case 404:
+      return "notFound";
+    default:
+      return "generic";
+  }
+}
+
+interface AdminClinicEditFormProps {
+  clinic: Clinic;
+  area?: "admin" | "clinic-admin";
+}
+
+export function AdminClinicEditForm({
+  clinic,
+  area = "admin",
+}: AdminClinicEditFormProps) {
   const t = useTranslations("clinics.admin.edit");
+  const clinicAdminT = useTranslations("clinics.clinicAdmin.edit");
+  const isClinicAdmin = area === "clinic-admin";
   const router = useRouter();
   const { mutate: updateClinic, isPending } = useUpdateClinic();
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -70,7 +100,7 @@ export function AdminClinicEditForm({ clinic }: { clinic: Clinic }) {
     setValue,
     reset,
     control,
-    formState: { errors, isSubmitting },
+    formState: { errors, isDirty, isSubmitting },
   } = useForm<EditClinicFormValues>({
     resolver: zodResolver(editClinicFormSchema),
     mode: "onChange",
@@ -100,16 +130,26 @@ export function AdminClinicEditForm({ clinic }: { clinic: Clinic }) {
     updateClinic(
       { id: clinic.id, payload: toUpdateClinicPayload(values) },
       {
-        onSuccess: () => {
+        onSuccess: (updatedClinic) => {
           toast.add({
             type: "success",
             description: t("success"),
             priority: "high",
           });
+          // CLINIC_ADMIN usually manages one clinic, so stay on the form.
+          if (isClinicAdmin) {
+            reset(clinicToEditFormValues(updatedClinic));
+            return;
+          }
           router.push("/admin/clinics");
         },
-        onError: () => {
-          setSubmitError(t("error"));
+        onError: (error) => {
+          // The Axios interceptor already shows a toast for HTTP errors.
+          setSubmitError(
+            isClinicAdmin
+              ? clinicAdminT(`errors.${clinicAdminErrorKey(error)}`)
+              : t("error"),
+          );
         },
       },
     );
@@ -274,12 +314,14 @@ export function AdminClinicEditForm({ clinic }: { clinic: Clinic }) {
             onClick={() => {
               reset(clinicToEditFormValues(clinic));
               setSubmitError(null);
-              router.push("/admin/clinics");
+              if (!isClinicAdmin) {
+                router.push("/admin/clinics");
+              }
             }}
-            disabled={isBusy}
+            disabled={isBusy || (isClinicAdmin && !isDirty)}
             className="h-10 px-6"
           >
-            {t("buttons.cancel")}
+            {isClinicAdmin ? clinicAdminT("discard") : t("buttons.cancel")}
           </Button>
           <Button
             type="submit"

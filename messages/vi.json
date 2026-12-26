@@ -757,6 +757,32 @@
           "actions": "Thao tác"
         }
       }
+    },
+    "clinicAdmin": {
+      "list": {
+        "title": "Phòng khám của tôi",
+        "description": "Các phòng khám bạn được phân công quản lý.",
+        "loading": "Đang tải phòng khám…",
+        "error": "Không thể tải phòng khám của bạn. Vui lòng thử lại.",
+        "retry": "Thử lại",
+        "empty": "Bạn chưa được phân công cho phòng khám nào. Hãy liên hệ quản trị viên hệ thống.",
+        "total": "{count} phòng khám",
+        "inactiveHint": "Không thể sửa khi ngừng hoạt động"
+      },
+      "edit": {
+        "title": "Sửa hồ sơ phòng khám",
+        "description": "Cập nhật hồ sơ công khai của phòng khám bạn được phân công.",
+        "notFound": "Không tìm thấy phòng khám này. Phòng khám có thể đã ngừng hoạt động hoặc không còn tồn tại.",
+        "discard": "Bỏ thay đổi",
+        "errors": {
+          "invalid": "Một số thông tin phòng khám không hợp lệ. Kiểm tra biểu mẫu và thử lại.",
+          "unauthorized": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+          "forbidden": "Bạn không được phân công cho phòng khám này nên không thể sửa.",
+          "notFound": "Phòng khám này không còn tồn tại.",
+          "generic": "Không thể cập nhật phòng khám. Vui lòng thử lại."
+        },
+        "back": "Quay lại phòng khám của tôi"
+      }
     }
   },
   "clinicDetails": {
