@@ -49,12 +49,14 @@ interface ClientMapViewProps {
     latitude: number | undefined,
     longitude: number | undefined
   ) => void;
+  mapUnavailableMessage?: string;
 }
 
 export default function ClientMapView({
   latitude,
   longitude,
   onChange,
+  mapUnavailableMessage,
 }: ClientMapViewProps) {
   const t = useTranslations("clinicRegister");
   const [mapCenter, setMapCenter] = useState<LatLng>(DEFAULT_CENTER);
@@ -190,7 +192,7 @@ export default function ClientMapView({
         }}
         className="flex items-center justify-center p-4 text-center text-sm text-muted-foreground"
       >
-        {t("form.fields.location.map_unavailable")}
+        {mapUnavailableMessage ?? t("form.fields.location.map_unavailable")}
       </div>
     );
   }

@@ -492,6 +492,297 @@
           "position": "Trang {page}/{pages}"
         }
       }
+    },
+    "admin": {
+      "title": "Quản lý phòng khám",
+      "description": "Xem toàn bộ phòng khám, kể cả phòng khám đang ngừng hoạt động. Tìm theo tên hoặc thành phố, hoặc tạo phòng khám mới.",
+      "createAction": "Tạo phòng khám",
+      "loading": "Đang tải danh sách phòng khám…",
+      "empty": "Chưa có phòng khám nào được tạo.",
+      "none": "Không tìm thấy phòng khám phù hợp với bộ lọc.",
+      "error": "Không thể tải danh sách phòng khám.",
+      "retry": "Thử lại",
+      "total": "{count, number} phòng khám",
+      "search": "Tìm kiếm",
+      "clear": "Đặt lại bộ lọc",
+      "name": "Tên phòng khám",
+      "namePlaceholder": "Tìm theo tên phòng khám",
+      "city": "Thành phố",
+      "cityPlaceholder": "Tìm theo thành phố",
+      "sort": "Sắp xếp theo",
+      "order": "Thứ tự",
+      "asc": "Tăng dần",
+      "desc": "Giảm dần",
+      "created": "Ngày tạo",
+      "active": "Hoạt động",
+      "inactive": "Không hoạt động",
+      "notAvailable": "—",
+      "editNamed": "Sửa {name}",
+      "viewAdminsNamed": "Xem quản trị viên của {name}",
+      "activateNamed": "Kích hoạt {name}",
+      "deactivateNamed": "Ngừng hoạt động {name}",
+      "deleteNamed": "Xóa {name}",
+      "statusDialog": {
+        "cancel": "Hủy",
+        "pending": "Đang cập nhật...",
+        "errorTitle": "Cập nhật thất bại",
+        "errorDescription": "Không thể đổi trạng thái phòng khám. Vui lòng thử lại.",
+        "activate": {
+          "title": "Kích hoạt phòng khám",
+          "description": "{name} sẽ xuất hiện lại trong danh sách phòng khám công khai.",
+          "confirm": "Kích hoạt phòng khám",
+          "successTitle": "Đã kích hoạt phòng khám",
+          "successDescription": "{name} đang hoạt động và khách hàng có thể xem lại."
+        },
+        "deactivate": {
+          "title": "Ngừng hoạt động phòng khám",
+          "description": "{name} sẽ bị ẩn khỏi danh sách phòng khám công khai. Quản trị viên vẫn có thể quản lý phòng khám này.",
+          "confirm": "Ngừng hoạt động phòng khám",
+          "successTitle": "Đã ngừng hoạt động phòng khám",
+          "successDescription": "{name} đã ngừng hoạt động và bị ẩn với khách hàng."
+        }
+      },
+      "deleteDialog": {
+        "title": "Xóa phòng khám",
+        "description": "{name} sẽ bị ẩn khỏi danh sách phòng khám công khai và trang quản lý. Dịch vụ, phân công quản trị viên và lịch sử lịch hẹn vẫn được giữ.",
+        "cancel": "Hủy",
+        "confirm": "Xóa phòng khám",
+        "pending": "Đang xóa...",
+        "successTitle": "Đã xóa phòng khám",
+        "successDescription": "{name} đã được xóa và không còn được liệt kê.",
+        "errorTitle": "Xóa thất bại",
+        "errors": {
+          "invalid": "ID phòng khám không hợp lệ.",
+          "unauthorized": "Bạn chưa đăng nhập hoặc phiên đăng nhập không hợp lệ.",
+          "forbidden": "Chỉ tài khoản có vai trò ADMIN được xóa phòng khám.",
+          "notFound": "Không tìm thấy phòng khám này hoặc phòng khám đã bị xóa.",
+          "policy": "Không thể xóa phòng khám này vì chưa thỏa chính sách xóa.",
+          "generic": "Không thể xóa phòng khám. Vui lòng thử lại."
+        }
+      },
+      "create": {
+        "title": "Tạo phòng khám",
+        "description": "Thêm phòng khám để khách hàng có thể tìm thấy sau khi tạo.",
+        "back": "Quay lại danh sách phòng khám",
+        "optionalHint": "Tên phòng khám là bắt buộc. Các trường khác là tùy chọn.",
+        "success": "Tạo phòng khám thành công.",
+        "error": "Không thể tạo phòng khám. Vui lòng thử lại.",
+        "fields": {
+          "name": {
+            "label": "Tên phòng khám",
+            "placeholder": "Ví dụ: Phòng khám thú y Sunrise"
+          },
+          "phone": {
+            "label": "Điện thoại",
+            "placeholder": "Ví dụ: 0901 234 567"
+          },
+          "email": {
+            "label": "Email",
+            "placeholder": "contact@clinic.com"
+          },
+          "description": {
+            "label": "Mô tả",
+            "placeholder": "Mô tả phòng khám và các dịch vụ"
+          },
+          "address": {
+            "label": "Địa chỉ",
+            "placeholder": "Địa chỉ đường"
+          },
+          "city": {
+            "label": "Thành phố",
+            "placeholder": "Ví dụ: Thành phố Hồ Chí Minh"
+          },
+          "location": {
+            "label": "Vị trí phòng khám",
+            "description": "Chọn vị trí phòng khám trên bản đồ.",
+            "click_to_select": "Nhấp vào bản đồ để chọn vị trí phòng khám.",
+            "map_unavailable": "Bản đồ không khả dụng vì chưa cấu hình khóa API CARTO.",
+            "disabled": "Việc chọn vị trí bị tắt khi biểu mẫu đang được gửi.",
+            "latitude": "Vĩ độ",
+            "longitude": "Kinh độ"
+          }
+        },
+        "errors": {
+          "requiredName": "Nhập tên phòng khám.",
+          "invalidEmail": "Nhập địa chỉ email hợp lệ.",
+          "invalidLatitude": "Nhập vĩ độ từ -90 đến 90.",
+          "invalidLongitude": "Nhập kinh độ từ -180 đến 180."
+        },
+        "buttons": {
+          "cancel": "Hủy",
+          "create": "Tạo phòng khám",
+          "creating": "Đang tạo phòng khám..."
+        }
+      },
+      "edit": {
+        "title": "Sửa phòng khám",
+        "description": "Cập nhật hồ sơ phòng khám. Lưu biểu mẫu này không đổi trạng thái hoặc phân công quản trị viên.",
+        "back": "Quay lại danh sách phòng khám",
+        "optionalHint": "Tên phòng khám là bắt buộc. Xóa trường tùy chọn để gỡ giá trị đã lưu.",
+        "loading": "Đang tải phòng khám…",
+        "invalid": "Đường dẫn phòng khám không hợp lệ.",
+        "notFound": "Không tìm thấy phòng khám này.",
+        "loadError": "Không thể tải phòng khám. Vui lòng thử lại.",
+        "retry": "Thử lại",
+        "success": "Cập nhật phòng khám thành công.",
+        "error": "Không thể cập nhật phòng khám. Vui lòng thử lại.",
+        "fields": {
+          "name": {
+            "label": "Tên phòng khám",
+            "placeholder": "Ví dụ: Phòng khám thú y Sunrise"
+          },
+          "phone": {
+            "label": "Điện thoại",
+            "placeholder": "Ví dụ: 0901 234 567"
+          },
+          "email": {
+            "label": "Email",
+            "placeholder": "contact@clinic.com"
+          },
+          "description": {
+            "label": "Mô tả",
+            "placeholder": "Mô tả phòng khám và các dịch vụ"
+          },
+          "address": {
+            "label": "Địa chỉ",
+            "placeholder": "Địa chỉ đường"
+          },
+          "city": {
+            "label": "Thành phố",
+            "placeholder": "Ví dụ: Thành phố Hồ Chí Minh"
+          },
+          "location": {
+            "label": "Vị trí phòng khám",
+            "description": "Chọn vị trí phòng khám trên bản đồ.",
+            "click_to_select": "Nhấp vào bản đồ để chọn vị trí phòng khám.",
+            "map_unavailable": "Bản đồ không khả dụng vì chưa cấu hình khóa API CARTO.",
+            "disabled": "Việc chọn vị trí bị tắt khi biểu mẫu đang được gửi.",
+            "latitude": "Vĩ độ",
+            "longitude": "Kinh độ"
+          }
+        },
+        "errors": {
+          "requiredName": "Nhập tên phòng khám.",
+          "invalidEmail": "Nhập địa chỉ email hợp lệ.",
+          "invalidLatitude": "Nhập vĩ độ từ -90 đến 90.",
+          "invalidLongitude": "Nhập kinh độ từ -180 đến 180."
+        },
+        "buttons": {
+          "cancel": "Hủy",
+          "save": "Lưu thay đổi",
+          "saving": "Đang lưu phòng khám..."
+        }
+      },
+      "columns": {
+        "clinic": "Phòng khám",
+        "city": "Thành phố",
+        "phone": "Điện thoại",
+        "status": "Trạng thái",
+        "created_at": "Ngày tạo",
+        "actions": "Thao tác"
+      },
+      "assignDialog": {
+        "title": "Phân công quản trị viên",
+        "description": "Chọn một người dùng hiện có để quản lý {name}. Vai trò quản trị viên phòng khám sẽ được thêm nếu người dùng chưa có.",
+        "searchName": "Họ và tên",
+        "searchNamePlaceholder": "Tìm theo tên",
+        "searchEmail": "Email",
+        "searchEmailPlaceholder": "Tìm theo email",
+        "userLabel": "Người dùng",
+        "loadingUsers": "Đang tải người dùng…",
+        "usersError": "Không thể tải danh sách người dùng.",
+        "retry": "Thử lại",
+        "noUsers": "Không có người dùng nào phù hợp.",
+        "moreUsers": "Đang hiển thị {shown, number} trên {total, number} người dùng. Hãy tìm kiếm để thu hẹp danh sách.",
+        "inactiveUser": "Ngừng hoạt động",
+        "userRequired": "Vui lòng chọn người dùng để phân công.",
+        "cancel": "Hủy",
+        "assign": "Phân công",
+        "confirmDialog": {
+          "title": "Phân công quản trị viên này?",
+          "description": "{name} ({email}) sẽ có thể quản lý {clinic}.",
+          "back": "Quay lại",
+          "confirm": "Xác nhận"
+        },
+        "pending": "Đang phân công...",
+        "successTitle": "Đã phân công quản trị viên",
+        "successDescription": "{name} hiện có thể quản lý {clinic}.",
+        "errors": {
+          "invalid": "Mã phòng khám hoặc người dùng không hợp lệ.",
+          "unauthorized": "Bạn chưa đăng nhập hoặc phiên đăng nhập không hợp lệ.",
+          "forbidden": "Chỉ tài khoản có vai trò ADMIN mới được phân công quản trị viên phòng khám.",
+          "notFound": "Phòng khám hoặc người dùng này không còn tồn tại.",
+          "alreadyAssigned": "Người dùng này đã được phân công cho phòng khám này hoặc phòng khám khác.",
+          "generic": "Không thể phân công quản trị viên. Vui lòng thử lại."
+        }
+      },
+      "removeDialog": {
+        "title": "Gỡ quản trị viên này?",
+        "description": "{name} ({email}) sẽ không còn quản lý được {clinic}. Tài khoản người dùng và vai trò quản trị viên phòng khám vẫn được giữ.",
+        "cancel": "Hủy",
+        "close": "Đóng",
+        "confirm": "Gỡ",
+        "pending": "Đang gỡ...",
+        "successTitle": "Đã gỡ quản trị viên",
+        "successDescription": "{name} không còn quản lý {clinic}.",
+        "errors": {
+          "invalid": "Mã phòng khám hoặc người dùng không hợp lệ.",
+          "unauthorized": "Bạn chưa đăng nhập hoặc phiên đăng nhập không hợp lệ.",
+          "forbidden": "Chỉ tài khoản có vai trò ADMIN mới được gỡ quản trị viên phòng khám.",
+          "notFound": "Phân công này không còn tồn tại. Có thể phân công đã được gỡ trước đó.",
+          "generic": "Không thể gỡ quản trị viên. Vui lòng thử lại."
+        }
+      },
+      "admins": {
+        "title": "Quản trị viên phòng khám",
+        "assign": "Phân công quản trị viên",
+        "removeNamed": "Gỡ {name}",
+        "description": "Xem danh sách quản trị viên được phân công cho phòng khám này.",
+        "back": "Quay lại danh sách phòng khám",
+        "loadingClinic": "Đang tải phòng khám…",
+        "loading": "Đang tải danh sách quản trị viên phòng khám…",
+        "empty": "Phòng khám này chưa có quản trị viên được phân công.",
+        "error": "Không thể tải danh sách quản trị viên phòng khám.",
+        "clinicLoadError": "Không thể tải phòng khám. Vui lòng thử lại.",
+        "retry": "Thử lại",
+        "invalid": "Đường dẫn phòng khám không hợp lệ.",
+        "notFound": "Không tìm thấy phòng khám này.",
+        "forbidden": "Chỉ quản trị viên hệ thống mới được xem phân công quản trị viên phòng khám.",
+        "total": "{count, number} quản trị viên",
+        "notAvailable": "—",
+        "columns": {
+          "admin": "Quản trị viên",
+          "phone": "Điện thoại",
+          "joined_at": "Ngày phân công",
+          "actions": "Thao tác"
+        }
+      }
+    },
+    "clinicAdmin": {
+      "list": {
+        "title": "Phòng khám của tôi",
+        "description": "Các phòng khám bạn được phân công quản lý.",
+        "loading": "Đang tải phòng khám…",
+        "error": "Không thể tải phòng khám của bạn. Vui lòng thử lại.",
+        "retry": "Thử lại",
+        "empty": "Bạn chưa được phân công cho phòng khám nào. Hãy liên hệ quản trị viên hệ thống.",
+        "total": "{count} phòng khám",
+        "inactiveHint": "Không thể sửa khi ngừng hoạt động"
+      },
+      "edit": {
+        "title": "Sửa hồ sơ phòng khám",
+        "description": "Cập nhật hồ sơ công khai của phòng khám bạn được phân công.",
+        "notFound": "Không tìm thấy phòng khám này. Phòng khám có thể đã ngừng hoạt động hoặc không còn tồn tại.",
+        "discard": "Bỏ thay đổi",
+        "errors": {
+          "invalid": "Một số thông tin phòng khám không hợp lệ. Kiểm tra biểu mẫu và thử lại.",
+          "unauthorized": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+          "forbidden": "Bạn không được phân công cho phòng khám này nên không thể sửa.",
+          "notFound": "Phòng khám này không còn tồn tại.",
+          "generic": "Không thể cập nhật phòng khám. Vui lòng thử lại."
+        },
+        "back": "Quay lại phòng khám của tôi"
+      }
     }
   },
   "clinicDetails": {
