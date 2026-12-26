@@ -1382,8 +1382,13 @@
       "no_results": "No results"
     },
     "nav": {
+      "home": "Home",
       "login": "Login",
-      "register": "Register"
+      "register": "Register",
+      "primary": "Main navigation",
+      "menu": "Menu",
+      "open_menu": "Open navigation menu",
+      "close_menu": "Close navigation menu"
     },
     "footer": {
       "copyright": "© {year} PetCare. All rights reserved."
@@ -1392,6 +1397,34 @@
     "notFoundTitle": "Oops! Page not found",
     "notFoundDescription": "It looks like the page you're looking for has wandered off. Head back and keep exploring PetCare!",
     "goBack": "Go back",
-    "backToHome": "Back to home"
+    "backToHome": "Back to home",
+    "theme": {
+      "toggle": "Toggle theme"
+    },
+    "language": {
+      "switch_to": "Switch to {language}",
+      "vietnamese": "Tiếng Việt",
+      "english": "Tiếng Anh"
+    }
+  },
+  "auth_menu": {
+    "account_menu": "Account menu",
+    "account": "Account",
+    "role_admin": "Admin",
+    "role_clinic_admin": "Clinic Admin",
+    "role_customer": "Customer"
+  },
+  "portal": {
+    "admin": "Admin Portal",
+    "clinic_admin": "Clinic Admin Portal",
+    "customer": "Customer Portal",
+    "switch": "Switch Portal",
+    "current": "Current Portal",
+    "account": "Account",
+    "profile": "Profile",
+    "change_password": "Change Password",
+    "logout": "Logout",
+    "theme_toggle": "Toggle theme",
+    "language_switch": "Switch language"
   }
 }

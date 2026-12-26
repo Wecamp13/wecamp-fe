@@ -4,7 +4,7 @@ import { ServerAuthGate } from "@/components/auth/server-auth-gate";
 import { ClientAuthGuard } from "@/components/auth/client-auth-guard";
 import { CUSTOMER_ROLES } from "@/features/auth/constants/route-roles";
 
-import { CustomerHeader } from "@/components/layout/CustomerHeader";
+import { PublicHeader } from "@/components/layout/PublicHeader";
 
 const heading = Be_Vietnam_Pro({
   variable: "--font-be-vietnam",
@@ -20,7 +20,7 @@ export default function CustomerLayout({
       requiredRoles={CUSTOMER_ROLES}
       shell={(content) => (
         <div className={`${heading.variable} customer-shell min-h-svh bg-background text-foreground`}>
-          <CustomerHeader />
+          <PublicHeader variant="customer" showGuestActions={false} />
 
           <ClientAuthGuard requiredRoles={CUSTOMER_ROLES}>
             <main className="mx-auto max-w-[1104px] px-5 py-8 sm:px-8 sm:py-12">

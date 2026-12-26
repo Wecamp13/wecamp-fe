@@ -24,7 +24,7 @@ export default function ShareLayout({
         <div
           className={`${beVietnamPro.variable} customer-shell flex min-h-svh flex-col bg-background text-foreground`}
         >
-          <PublicHeader />
+          <PublicHeader showGuestActions={false} />
 
           <ClientAuthGuard requiredRoles={undefined}>
             <main>{content}</main>

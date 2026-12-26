@@ -1382,8 +1382,13 @@
       "no_results": "Không có dữ liệu"
     },
     "nav": {
+      "home": "Trang chủ",
       "login": "Đăng nhập",
-      "register": "Đăng ký"
+      "register": "Đăng ký",
+      "primary": "Điều hướng chính",
+      "menu": "Menu",
+      "open_menu": "Mở menu điều hướng",
+      "close_menu": "Đóng menu điều hướng"
     },
     "footer": {
       "copyright": "© {year} PetCare. Bảo lưu mọi quyền."
@@ -1392,6 +1397,34 @@
     "notFoundTitle": "Ối! Không tìm thấy trang",
     "notFoundDescription": "Có vẻ như trang bạn đang tìm kiếm đã đi lạc. Hãy quay lại để tiếp tục khám phá PetCare nhé!",
     "goBack": "Quay lại",
-    "backToHome": "Về trang chủ"
+    "backToHome": "Về trang chủ",
+    "theme": {
+      "toggle": "Chuyển giao diện"
+    },
+    "language": {
+      "switch_to": "Chuyển sang {language}",
+      "vietnamese": "Tiếng Việt",
+      "english": "Tiếng Anh"
+    }
+  },
+  "auth_menu": {
+    "account_menu": "Menu tài khoản",
+    "account": "Tài khoản",
+    "role_admin": "Quản trị viên",
+    "role_clinic_admin": "Quản lý phòng khám",
+    "role_customer": "Khách hàng"
+  },
+  "portal": {
+    "admin": "Cổng quản trị",
+    "clinic_admin": "Cổng quản lý phòng khám",
+    "customer": "Cổng khách hàng",
+    "switch": "Chuyển đổi khu vực",
+    "current": "Khu vực hiện tại",
+    "account": "Tài khoản",
+    "profile": "Hồ sơ",
+    "change_password": "Đổi mật khẩu",
+    "logout": "Đăng xuất",
+    "theme_toggle": "Chuyển giao diện",
+    "language_switch": "Chuyển ngôn ngữ"
   }
 }
