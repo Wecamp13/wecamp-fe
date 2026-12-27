@@ -63,6 +63,7 @@ const service = {
 
 // What the server holds; the mocked API reads and changes it.
 let status: string;
+let notes: string | null;
 let unread: number;
 let countUnread: () => Promise<number>;
 
@@ -81,7 +82,7 @@ const appointment = () => ({
   appointment_date: "2099-03-12",
   service_name_snapshot: service.name,
   symptoms: null,
-  notes: null,
+  notes,
 });
 
 function respond(url: string): unknown {
@@ -142,6 +143,21 @@ async function confirmAction(label: string) {
   fireEvent.click(await screen.findByRole("button", { name: "Confirm" }));
 }
 
+async function saveNotes(value: string) {
+  fireEvent.click(await screen.findByRole("button", { name: "Edit request" }));
+  await screen.findByRole("option", { name: /Exam/ });
+  fireEvent.change(screen.getByLabelText("Notes (optional)"), {
+    target: { value },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+}
+
+// Any notification for the viewer, not one about their own action: the server
+// sends that to somebody else. The bell shows it only after a refetch.
+const receiveNotification = () => {
+  unread += 1;
+};
+
 const findBell = (count: number) =>
   screen.findByRole("button", { name: `Notifications, ${count} unread` });
 
@@ -149,6 +165,7 @@ beforeEach(() => {
   clearAuthSession();
   navigation.params = { id: appointmentId };
   status = "PENDING";
+  notes = null;
   unread = 1;
   countUnread = async () => unread;
 
@@ -162,10 +179,9 @@ beforeEach(() => {
           : respond(url),
     },
   }));
-  post.mockReset().mockImplementation(async () => {
-    unread += 1;
-    return { data: { data: appointment() } };
-  });
+  post.mockReset().mockImplementation(async () => ({
+    data: { data: appointment() },
+  }));
   patch.mockReset().mockResolvedValue({ data: {} });
 });
 
@@ -192,6 +208,7 @@ describe("refreshing notifications after an appointment changes", () => {
       status = current;
       mount(<Appointments area={area} />, role);
       await findBell(1);
+      receiveNotification();
 
       await confirmAction(label);
 
@@ -202,6 +219,7 @@ describe("refreshing notifications after an appointment changes", () => {
   it("updates the bell after a booking", async () => {
     mount(<Booking userId={userId} initialClinic={clinic.id} />, "CUSTOMER");
     await findBell(1);
+    receiveNotification();
     await screen.findByRole("option", { name: /Exam/ });
     fireEvent.change(screen.getByLabelText("Pet"), {
       target: { value: pet.id },
@@ -223,13 +241,47 @@ describe("refreshing notifications after an appointment changes", () => {
   it("updates the bell when somebody else changed the appointment first", async () => {
     post.mockImplementation(async () => {
       status = "CONFIRMED";
-      unread += 1;
+      receiveNotification();
       throw new ApiError("Conflict", 409);
     });
     mount(<Appointments area="customer" />, "CUSTOMER");
     await findBell(1);
 
     await confirmAction("Cancel appointment");
+
+    expect(await findBell(2)).toBeInTheDocument();
+    expect(await screen.findByText("Confirmed")).toBeInTheDocument();
+  });
+
+  it("updates the bell and the details after an edit", async () => {
+    patch.mockImplementation(async () => {
+      notes = "Bring records";
+      return { data: {} };
+    });
+    mount(<Appointments area="customer" />, "CUSTOMER");
+    await findBell(1);
+    receiveNotification();
+
+    await saveNotes("Bring records");
+
+    expect(await findBell(2)).toBeInTheDocument();
+    // Back on the details, which show the saved text.
+    expect(
+      await screen.findByRole("button", { name: "Edit request" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Bring records")).toBeInTheDocument();
+  });
+
+  it("updates the bell and the status when an edit comes too late", async () => {
+    patch.mockImplementation(async () => {
+      status = "CONFIRMED";
+      receiveNotification();
+      throw new ApiError("Conflict", 409);
+    });
+    mount(<Appointments area="customer" />, "CUSTOMER");
+    await findBell(1);
+
+    await saveNotes("Bring records");
 
     expect(await findBell(2)).toBeInTheDocument();
     expect(await screen.findByText("Confirmed")).toBeInTheDocument();

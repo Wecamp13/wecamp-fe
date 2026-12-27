@@ -3,9 +3,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { notificationQueryKeys } from "@/features/notifications/hooks/notification-query-keys";
 
 // Call after every request that changes an appointment, and when one is refused
-// because somebody else changed it first: the server creates notifications for
-// status changes, so the bell and the lists are out of date together with the
-// appointment.
+// because somebody else changed it first. The notification for an action usually
+// goes to someone else: refetching here picks up what has already reached the
+// viewer, such as the notification about the change that came first.
 export function useRefreshAppointments(userId: string) {
   const queryClient = useQueryClient();
 
