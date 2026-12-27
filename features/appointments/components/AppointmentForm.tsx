@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { visits, type Visit } from "../api/visits";
 import { toast } from "@/components/ui/toast";
 import { useLocale, useTranslations } from "next-intl";
@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { useProfileIdentity } from "@/features/profile/hooks/use-profile-identity";
 import { ApiError } from "@/lib/errors";
 import { useBooking } from "../hooks/use-booking";
+import { useRefreshAppointments } from "../hooks/use-refresh-appointments";
 import {
   createAppointmentSchema,
   today,
@@ -56,17 +57,17 @@ export function Booking({
   const labels = useTranslations("visits");
   const [review, setReview] = useState<AppointmentRequest | null>(null);
   const router = useRouter();
-  const cache = useQueryClient();
+  const refresh = useRefreshAppointments(userId);
   const update = useMutation({
     mutationFn: (changes: Parameters<typeof visits.edit>[1]) =>
       visits.edit(visit!.id, changes),
     onSuccess: async () => {
-      await cache.invalidateQueries({ queryKey: ["appointments", userId] });
+      await refresh();
       toast.add({ type: "success", description: labels("updated") });
       onSaved?.();
     },
     onError: () => {
-      void cache.invalidateQueries({ queryKey: ["appointments", userId] });
+      void refresh();
     },
   });
   const t = useTranslations("booking");

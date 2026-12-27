@@ -3,12 +3,13 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/errors";
 import { colors, visits, type Action } from "../api/visits";
+import { useRefreshAppointments } from "../hooks/use-refresh-appointments";
 import type { Viewer } from "./Appointments";
 import { Booking } from "./AppointmentForm";
 
@@ -21,7 +22,7 @@ export function VisitDetails({
 }) {
   const t = useTranslations("visits");
   const locale = useLocale();
-  const cache = useQueryClient();
+  const refresh = useRefreshAppointments(v.user);
   const dialog = useRef<HTMLDialogElement>(null);
   const [action, setAction] = useState<Action>("approve");
   const [reason, setReason] = useState("");
@@ -40,8 +41,6 @@ export function VisitDetails({
     enabled: !!detail.data,
     retry: false,
   });
-  const refresh = () =>
-    cache.invalidateQueries({ queryKey: ["appointments", v.user] });
   const mutation = useMutation({
     mutationFn: () =>
       visits.act(
