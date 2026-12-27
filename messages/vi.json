@@ -367,6 +367,31 @@
         "unknown": "Không xác nhận được thông báo đã gửi hay chưa. Hãy xem danh sách thông báo trước khi gửi lại."
       }
     },
+    "clinic_send": {
+      "title": "Gửi cho khách hàng",
+      "description": "Gửi thông báo cho tất cả khách hàng của phòng khám bạn quản lý.",
+      "clinic": {
+        "label": "Phòng khám",
+        "placeholder": "Chọn phòng khám",
+        "hint": "Thông báo được gửi cho tất cả khách hàng của phòng khám này.",
+        "inactive": "Ngừng hoạt động",
+        "loading": "Đang tải danh sách phòng khám…",
+        "load_error": "Không tải được danh sách phòng khám.",
+        "empty": "Bạn chưa được phân công phòng khám nào nên chưa có ai để gửi."
+      },
+      "confirm": {
+        "title": "Gửi cho tất cả khách hàng?",
+        "description": "“{title}” sẽ được gửi cho tất cả khách hàng của {clinic}. Thông báo đã gửi không sửa được."
+      },
+      "success": "Đã gửi thông báo cho {count} khách hàng của {clinic}. Danh sách của bạn chỉ hiện thông báo gửi cho chính bạn.",
+      "errors": {
+        "clinic": "Vui lòng chọn phòng khám.",
+        "clinic_inactive": "Phòng khám này đã ngừng hoạt động nên không thể gửi thông báo.",
+        "clinic_unavailable": "Chưa gửi cho ai: phòng khám này không còn tồn tại hoặc không còn được phân công cho bạn.",
+        "no_customers": "Chưa ai nhận được thông báo: phòng khám này chưa có khách hàng.",
+        "unknown": "Không xác nhận được thông báo đã gửi hay chưa. Khách hàng có thể đã nhận được, gửi lại có thể khiến họ nhận hai lần."
+      }
+    },
     "types": {
       "APPOINTMENT_CREATED": {
         "title": "Yêu cầu đặt hẹn mới",

@@ -48,7 +48,8 @@ export interface NotificationListParams {
 // GET /api/notifications/:id
 export type NotificationResponse = DataResponse<Notification>;
 
-// POST /api/notifications/broadcast. The server picks the recipients.
+// POST /api/notifications/broadcast and /api/clinics/:clinicId/notifications.
+// The server picks the recipients.
 export interface BroadcastNotificationPayload {
   title: string;
   message: string;
