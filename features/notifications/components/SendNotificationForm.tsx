@@ -84,6 +84,9 @@ export function SendNotificationForm() {
   const [isSending, setIsSending] = useState(false);
   // A second click can arrive before the button is drawn as disabled.
   const sendingRef = useRef(false);
+  // The dialog can still be clicked while it fades out, after the answer. Every
+  // confirmation has its own draft, so one draft is one request.
+  const sentDraft = useRef<SendNotificationValues | null>(null);
   const focusAfterDialog = useRef<string | null>(null);
   const refusedSelection = useRef<NotificationRecipient[] | null>(null);
 
@@ -160,8 +163,9 @@ export function SendNotificationForm() {
   }
 
   async function confirmSend() {
-    if (!draft || sendingRef.current) return;
+    if (!draft || sendingRef.current || sentDraft.current === draft) return;
     sendingRef.current = true;
+    sentDraft.current = draft;
     hasLeftSinceSending.current = false;
     setIsSending(true);
 

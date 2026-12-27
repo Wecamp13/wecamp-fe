@@ -508,6 +508,65 @@ it("sends once however often the button is pressed", async () => {
   expect(addToast).toHaveBeenCalledOnce();
 });
 
+it.each([
+  ["a success", undefined],
+  ["a failure", new ApiError("down", 500)],
+])("ignores a click while the dialog fades out after %s", async (_name, error) => {
+  // The animation never ends, so the closed dialog stays in the page.
+  const animations = Object.getOwnPropertyDescriptor(
+    HTMLElement.prototype,
+    "getAnimations",
+  );
+  Object.defineProperty(HTMLElement.prototype, "getAnimations", {
+    configurable: true,
+    value: () => [{ finished: new Promise(() => {}), pending: false }],
+  });
+  try {
+    if (error) post.mockRejectedValueOnce(error);
+    mount();
+    write();
+    choose(/Everyone/);
+    const dialog = await submit();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Send now" }));
+    await waitFor(() => expect(dialog).toHaveAttribute("data-closed"));
+
+    const confirm = within(dialog).getByRole("button", {
+      name: "Send now",
+      hidden: true,
+    });
+    expect(confirm).toBeEnabled();
+    fireEvent.click(confirm);
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    });
+    expect(post).toHaveBeenCalledOnce();
+    expect(addToast).toHaveBeenCalledTimes(error ? 0 : 1);
+  } finally {
+    if (animations) {
+      Object.defineProperty(
+        HTMLElement.prototype,
+        "getAnimations",
+        animations,
+      );
+    } else {
+      Reflect.deleteProperty(HTMLElement.prototype, "getAnimations");
+    }
+  }
+});
+
+it("sends the same text again when it is confirmed again after a failure", async () => {
+  mount();
+  write();
+  choose(/Everyone/);
+  await sendAndFail(new ApiError("down", 500));
+
+  await submit();
+  fireEvent.click(button("Send now"));
+  await waitFor(() => expect(push).toHaveBeenCalledOnce());
+  expect(post).toHaveBeenCalledTimes(2);
+  expect(post.mock.calls[1]).toEqual(post.mock.calls[0]);
+});
+
 it("does not pull the user back when they left while it was sending", async () => {
   let answer!: (value: unknown) => void;
   post.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
