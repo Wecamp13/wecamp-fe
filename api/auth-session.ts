@@ -26,6 +26,7 @@ const USER_QUERY_KEYS = [
   ["roles"],
   ["notifications"],
   ["vaccinations"],
+  ["dashboard"],
 ];
 
 // Incremented whenever the session is explicitly replaced or cleared. Async

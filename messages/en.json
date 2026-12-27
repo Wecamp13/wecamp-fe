@@ -1,4 +1,49 @@
 {
+  "dashboard": {
+    "title": "Dashboard",
+    "description": "Monitor appointment volume and current outcomes in your access scope.",
+    "period": "Reporting period",
+    "periods": {
+      "7d": "Last 7 days",
+      "30d": "Last 30 days",
+      "90d": "Last 90 days"
+    },
+    "summary": "Appointment summary",
+    "total": "Total appointments",
+    "pending": "Awaiting review",
+    "confirmed": "Confirmed",
+    "completed": "Completed",
+    "trendTitle": "Appointment trend",
+    "trendAccessibleLabel": "Appointment counts by reporting period",
+    "legend": "Appointment status legend",
+    "range": "{start} – {end}",
+    "groupBy": {
+      "day": "Grouped by day",
+      "week": "Grouped by week"
+    },
+    "statuses": {
+      "PENDING": "Pending",
+      "CONFIRMED": "Confirmed",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled",
+      "COMPLETED": "Completed"
+    },
+    "bucketSummary": "{count} appointments on {date}",
+    "loading": "Loading dashboard…",
+    "error": "We couldn’t load the dashboard data.",
+    "retry": "Try again",
+    "empty": "No appointments in this period.",
+    "recentAppointments": "Recent appointments",
+    "recentAppointmentsEmpty": "No recent appointments.",
+    "recentRecords": "Recent medical records",
+    "recentRecordsEmpty": "No recent medical records.",
+    "popularServices": "Popular services",
+    "popularServicesDescription": "Ranked by appointments in this period; rejected and cancelled bookings are excluded.",
+    "popularServicesEmpty": "No eligible service bookings in this period.",
+    "serviceFallback": "Service name unavailable",
+    "rank": "Rank {rank}",
+    "serviceBookings": "{count} bookings"
+  },
   "visits": {
     "review": "Review your request",
     "mine": "My appointments",
