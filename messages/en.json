@@ -1754,7 +1754,31 @@
         "vaccination_unavailable": "Vaccination records are not available yet.",
         "prescription_unavailable": "Prescriptions are not available yet.",
         "save_first_hint": "Save the medical record first to enable vaccination and prescription actions."
-      }
+      },
+      "edit": "Edit"
+    },
+    "actions": {
+      "edit": "Edit"
+    },
+    "dialog": {
+      "title": "Edit Medical Record",
+      "description": "Update the examination and treatment notes below.",
+      "success_title": "Medical record updated.",
+      "success_description": "The medical record has been updated successfully.",
+      "error_title": "Update failed.",
+      "error_description": "Failed to update the medical record. Please try again."
+    },
+    "fields": {
+      "examination_notes": "Examination Notes",
+      "examination_notes_placeholder": "Enter examination notes",
+      "treatment_notes": "Treatment Notes",
+      "treatment_notes_placeholder": "Enter treatment notes"
+    },
+    "buttons": {
+      "save": "Save",
+      "save_changes": "Save Changes",
+      "saving": "Saving...",
+      "cancel": "Cancel"
     }
   }
 }
