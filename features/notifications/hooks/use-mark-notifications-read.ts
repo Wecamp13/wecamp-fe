@@ -16,6 +16,7 @@ import { notificationQueryKeys } from "./notification-query-keys";
 // notification may no longer exist.
 function useMarkRead<TVariables>(
   mutationFn: (variables: TVariables) => Promise<void>,
+  silent = false,
 ) {
   const t = useTranslations("notifications");
   const queryClient = useQueryClient();
@@ -23,6 +24,7 @@ function useMarkRead<TVariables>(
   return useMutation({
     mutationFn,
     onError: () => {
+      if (silent) return;
       toast.add({
         type: "error",
         description: t("mark_read_error"),
@@ -35,8 +37,10 @@ function useMarkRead<TVariables>(
   });
 }
 
-export function useMarkNotificationRead() {
-  return useMarkRead((id: string) => markNotificationRead(id));
+// `silent` is for marking without a click: the user did not ask for it, so a
+// failure shows no message and the notification just stays unread.
+export function useMarkNotificationRead({ silent = false } = {}) {
+  return useMarkRead((id: string) => markNotificationRead(id), silent);
 }
 
 export function useMarkAllNotificationsRead() {

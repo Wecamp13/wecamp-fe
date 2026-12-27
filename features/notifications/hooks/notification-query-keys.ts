@@ -6,6 +6,8 @@ export const notificationQueryKeys = {
   all: ["notifications"] as const,
   list: (viewerId: string, params: NotificationListParams) =>
     ["notifications", viewerId, "list", params] as const,
+  detail: (viewerId: string, id: string) =>
+    ["notifications", viewerId, "detail", id] as const,
   unreadCount: (viewerId: string) =>
     ["notifications", viewerId, "unread-count"] as const,
 };

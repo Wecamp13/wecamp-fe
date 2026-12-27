@@ -290,6 +290,15 @@
     "mark_all_read": "Đánh dấu đã đọc tất cả",
     "mark_read_error": "Không đánh dấu đã đọc được. Vui lòng thử lại.",
     "reason": "Lý do: {reason}",
+    "details_loading": "Đang tải thông báo…",
+    "details_load_error": "Không tải được thông báo này.",
+    "not_found": "Không tìm thấy thông báo",
+    "not_found_hint": "Thông báo có thể đã bị xóa hoặc thuộc về tài khoản khác.",
+    "clinic": "Phòng khám",
+    "service": "Dịch vụ",
+    "received": "Nhận lúc",
+    "recipient": "Người nhận",
+    "view_appointment": "Xem lịch hẹn",
     "types": {
       "APPOINTMENT_CREATED": {
         "title": "Yêu cầu đặt hẹn mới",

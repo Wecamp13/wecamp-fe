@@ -290,6 +290,15 @@
     "mark_all_read": "Mark all as read",
     "mark_read_error": "Couldn’t mark as read. Please try again.",
     "reason": "Reason: {reason}",
+    "details_loading": "Loading notification…",
+    "details_load_error": "Couldn’t load this notification.",
+    "not_found": "Notification not found",
+    "not_found_hint": "It may have been deleted, or it belongs to another account.",
+    "clinic": "Clinic",
+    "service": "Service",
+    "received": "Received",
+    "recipient": "Sent to",
+    "view_appointment": "View appointment",
     "types": {
       "APPOINTMENT_CREATED": {
         "title": "New appointment request",
