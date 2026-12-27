@@ -40,8 +40,6 @@ function MedicalRecordActionsCell({
         variant="ghost"
         size="icon"
         className="h-8 w-8 text-muted-foreground hover:bg-muted hover:text-foreground"
-        aria-label={t("actions.view")}
-        title={t("actions.view")}
         onClick={() => onView(record)}
       >
         <Eye className="h-4 w-4" aria-hidden="true" />
@@ -60,7 +58,8 @@ export const getMedicalRecordColumns = ({
   // Appointment (date and status)
   {
     id: "appointment",
-    accessorFn: (row) => row.appointment?.appointment_date ?? row.appointment_date,
+    accessorFn: (row) =>
+      row.appointment?.appointment_date ?? row.appointment_date,
     header: () => t("columns.appointment"),
     cell: ({ row }) => {
       const record = row.original;
@@ -168,11 +167,7 @@ export const getMedicalRecordColumns = ({
     id: "actions",
     header: () => <div className="flex justify-end">{t("columns.action")}</div>,
     cell: ({ row }) => (
-      <MedicalRecordActionsCell
-        record={row.original}
-        t={t}
-        onView={onView}
-      />
+      <MedicalRecordActionsCell record={row.original} t={t} onView={onView} />
     ),
   },
 ];

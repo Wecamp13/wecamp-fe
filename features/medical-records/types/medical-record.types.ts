@@ -70,3 +70,7 @@ export interface MedicalRecordDetailData extends MedicalRecordResponse {
 }
 
 export type MedicalRecordDetailResponse = DataResponse<MedicalRecordDetailData>;
+
+// PATCH /api/medical-records/{id}
+// res
+export type MedicalRecordUpdateResponse = DataResponse<MedicalRecordDetailData>;

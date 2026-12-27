@@ -1754,7 +1754,31 @@
         "vaccination_unavailable": "Hồ sơ tiêm chủng chưa có sẵn.",
         "prescription_unavailable": "Đơn thuốc chưa có sẵn.",
         "save_first_hint": "Lưu hồ sơ bệnh án trước khi kích hoạt các chức năng tiêm chủng và đơn thuốc."
-      }
+      },
+      "edit": "Chỉnh sửa"
+    },
+    "actions": {
+      "edit": "Chỉnh sửa"
+    },
+    "dialog": {
+      "title": "Chỉnh sửa hồ sơ bệnh án",
+      "description": "Cập nhật ghi chú khám và ghi chú điều trị bên dưới.",
+      "success_title": "Hồ sơ bệnh án đã được cập nhật.",
+      "success_description": "Hồ sơ bệnh án đã được cập nhật thành công.",
+      "error_title": "Cập nhật thất bại.",
+      "error_description": "Không thể cập nhật hồ sơ bệnh án. Vui lòng thử lại."
+    },
+    "fields": {
+      "examination_notes": "Ghi chú khám",
+      "examination_notes_placeholder": "Nhập ghi chú khám",
+      "treatment_notes": "Ghi chú điều trị",
+      "treatment_notes_placeholder": "Nhập ghi chú điều trị"
+    },
+    "buttons": {
+      "save": "Lưu",
+      "save_changes": "Lưu thay đổi",
+      "saving": "Đang lưu...",
+      "cancel": "Hủy"
     }
   }
 }

@@ -17,3 +17,14 @@ export const createAppointmentMedRecordSchema = z.object({
 export type CreateAppointmentMedRecordSchema = z.infer<
   typeof createAppointmentMedRecordSchema
 >;
+
+// PATCH /api/medical-records/{id}
+// ADMIN, CLINIC_ADMIN
+export const updateMedicalRecordSchema = z.object({
+  examination_notes: z.string().nullable().optional(),
+  treatment_notes: z.string().nullable().optional(),
+});
+
+export type UpdateMedicalRecordSchema = z.infer<
+  typeof updateMedicalRecordSchema
+>;
