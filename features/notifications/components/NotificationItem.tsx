@@ -4,14 +4,20 @@ import { useFormatter, useNow, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { useNotificationText } from "../hooks/use-notification-text";
 import type { Notification } from "../types/notification.types";
+import { MarkReadButton } from "./MarkReadButton";
 
 const MINUTE_MS = 60_000;
 
+interface NotificationItemProps {
+  notification: Notification;
+  // Only the recipient may mark a notification as read, ADMIN included.
+  canMarkRead?: boolean;
+}
+
 export function NotificationItem({
   notification,
-}: {
-  notification: Notification;
-}) {
+  canMarkRead = false,
+}: NotificationItemProps) {
   const t = useTranslations("notifications");
   const format = useFormatter();
   const now = useNow({ updateInterval: MINUTE_MS });
@@ -19,7 +25,10 @@ export function NotificationItem({
   const createdAt = new Date(notification.created_at);
 
   return (
-    <article className="flex gap-3 px-4 py-3">
+    <article
+      tabIndex={-1}
+      className="flex gap-3 px-4 py-3 outline-none focus-visible:bg-accent"
+    >
       <span
         aria-hidden="true"
         className={cn(
@@ -45,6 +54,9 @@ export function NotificationItem({
           {format.relativeTime(createdAt, createdAt > now ? createdAt : now)}
         </time>
       </div>
+      {canMarkRead && !notification.is_read && (
+        <MarkReadButton notificationId={notification.id} title={title} />
+      )}
     </article>
   );
 }

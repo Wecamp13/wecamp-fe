@@ -285,6 +285,10 @@
     "empty": "Bạn chưa có thông báo nào.",
     "load_error": "Không tải được thông báo.",
     "retry": "Thử lại",
+    "mark_read": "Đánh dấu đã đọc",
+    "mark_read_label": "Đánh dấu đã đọc: {title}",
+    "mark_all_read": "Đánh dấu đã đọc tất cả",
+    "mark_read_error": "Không đánh dấu đã đọc được. Vui lòng thử lại.",
     "reason": "Lý do: {reason}",
     "types": {
       "APPOINTMENT_CREATED": {
