@@ -2,11 +2,15 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { ApiError } from "@/lib/errors";
-import { getNotifications } from "../api/notification.api";
+import { getNotification, getNotifications } from "../api/notification.api";
 import { notificationQueryKeys } from "./notification-query-keys";
 
 const POLL_INTERVAL_MS = 60_000;
 const LATEST_LIMIT = 5;
+
+function retryServerError(count: number, error: Error): boolean {
+  return count < 1 && error instanceof ApiError && error.statusCode >= 500;
+}
 
 // Shared by the bell's two queries. They refresh in the background, so a
 // failure must not raise a toast on every attempt.
@@ -14,8 +18,7 @@ const liveQueryOptions = {
   staleTime: 0,
   refetchInterval: POLL_INTERVAL_MS,
   refetchOnWindowFocus: true,
-  retry: (count: number, error: Error) =>
-    count < 1 && error instanceof ApiError && error.statusCode >= 500,
+  retry: retryServerError,
 };
 
 // `user_id` is always the signed-in user: without it an ADMIN would get the
@@ -42,5 +45,15 @@ export function useLatestNotifications(userId: string) {
     queryKey: notificationQueryKeys.list(userId, params),
     queryFn: ({ signal }) =>
       getNotifications(params, { signal, skipErrorToast: true }),
+  });
+}
+
+// Waits for the signed-in user, whose id keeps accounts apart in the cache.
+export function useNotification(userId: string | undefined, id: string) {
+  return useQuery({
+    queryKey: notificationQueryKeys.detail(userId ?? "", id),
+    queryFn: ({ signal }) => getNotification(id, signal),
+    enabled: Boolean(userId),
+    retry: retryServerError,
   });
 }

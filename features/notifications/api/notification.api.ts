@@ -3,6 +3,8 @@ import type {
   NotificationListData,
   NotificationListParams,
   NotificationListResponse,
+  Notification,
+  NotificationResponse,
 } from "../types/notification.types";
 
 // GET /api/notifications
@@ -13,6 +15,19 @@ export async function getNotifications(
   const { data } = await axiosClient.get<NotificationListResponse>(
     "/api/notifications",
     { ...options, params },
+  );
+
+  return data.data;
+}
+
+// GET /api/notifications/:id. Reading it does not mark it as read.
+export async function getNotification(
+  id: string,
+  signal?: AbortSignal,
+): Promise<Notification> {
+  const { data } = await axiosClient.get<NotificationResponse>(
+    `/api/notifications/${encodeURIComponent(id)}`,
+    { signal, skipErrorToast: true },
   );
 
   return data.data;

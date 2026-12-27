@@ -55,6 +55,7 @@ function NotificationMenu({
   const { data: unread = 0, refetch } = useUnreadNotificationCount(userId);
   const markAllRead = useMarkAllNotificationsRead();
 
+  const centerPath = getNotificationCenterPath(roles, pathname);
   const label = unread > 0 ? t("bell_unread", { count: unread }) : t("title");
 
   function handleOpenChange(nextOpen: boolean) {
@@ -113,10 +114,14 @@ function NotificationMenu({
             {t("mark_all_read")}
           </Button>
         </div>
-        <LatestNotifications userId={userId} />
+        <LatestNotifications
+          userId={userId}
+          centerPath={centerPath}
+          onOpen={() => setOpen(false)}
+        />
         <div className="border-t p-1">
           <Link
-            href={getNotificationCenterPath(roles, pathname)}
+            href={centerPath}
             onClick={() => setOpen(false)}
             className="flex min-h-10 items-center justify-center rounded-md text-sm font-medium text-primary hover:bg-accent"
           >
@@ -128,7 +133,15 @@ function NotificationMenu({
   );
 }
 
-function LatestNotifications({ userId }: { userId: string }) {
+function LatestNotifications({
+  userId,
+  centerPath,
+  onOpen,
+}: {
+  userId: string;
+  centerPath: string;
+  onOpen: () => void;
+}) {
   const t = useTranslations("notifications");
   const { data, isPending, refetch } = useLatestNotifications(userId);
 
@@ -137,7 +150,12 @@ function LatestNotifications({ userId }: { userId: string }) {
       <ul className="divide-y">
         {data.items.map((notification) => (
           <li key={notification.id}>
-            <NotificationItem notification={notification} canMarkRead />
+            <NotificationItem
+              notification={notification}
+              canMarkRead
+              href={`${centerPath}/${notification.id}`}
+              onOpen={onOpen}
+            />
           </li>
         ))}
       </ul>
