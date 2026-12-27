@@ -96,7 +96,7 @@ function NotificationContent({
   const queryClient = useQueryClient();
   const { mutate: markRead } = useMarkNotificationRead({ silent: true });
   const { title, message } = useNotificationText()(notification);
-  const { id, data, recipient, is_read, created_at } = notification;
+  const { id, type, data, recipient, is_read, created_at } = notification;
 
   // An ADMIN can open everyone's notifications but only mark their own.
   const isRecipient = !recipient || recipient.id === userId;
@@ -139,7 +139,7 @@ function NotificationContent({
       </dl>
       {data?.appointment_id && (
         <Link
-          href={getAppointmentPath(data.appointment_id, roles, portal)}
+          href={getAppointmentPath(data.appointment_id, type, roles, portal)}
           className={buttonVariants({ size: "lg" })}
           // The appointment may have changed since it was last viewed.
           onClick={() =>

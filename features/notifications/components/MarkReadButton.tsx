@@ -21,7 +21,7 @@ export function MarkReadButton({
       type="button"
       variant="ghost"
       size="icon-sm"
-      className="relative z-10 -mt-1.5 -mr-2 shrink-0 text-muted-foreground"
+      className="-mt-1.5 -mr-2 shrink-0 text-muted-foreground"
       aria-label={t("mark_read_label", { title })}
       title={t("mark_read")}
       disabled={isPending}

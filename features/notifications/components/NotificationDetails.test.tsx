@@ -171,6 +171,38 @@ describe("NotificationDetails", () => {
     },
   );
 
+  it.each([
+    // Opened from the portal the notification does not belong to.
+    ["APPOINTMENT_CREATED", "customer", "/clinic-admin/appointments/a-1"],
+    ["APPOINTMENT_CONFIRMED", "clinic_admin", "/customer/appointments/a-1"],
+    ["APPOINTMENT_REJECTED", "clinic_admin", "/customer/appointments/a-1"],
+    ["APPOINTMENT_COMPLETED", "clinic_admin", "/customer/appointments/a-1"],
+    // Sent to either side, so the current portal is kept.
+    ["APPOINTMENT_CANCELLED", "customer", "/customer/appointments/a-1"],
+    ["APPOINTMENT_CANCELLED", "clinic_admin", "/clinic-admin/appointments/a-1"],
+  ] as const)(
+    "links a clinic owner who is also a customer from %s in the %s portal to %s",
+    async (type, portal, href) => {
+      stored = { ...confirmed, type };
+      signIn(["CLINIC_ADMIN", "CUSTOMER"]);
+      mount(portal);
+
+      expect(
+        await screen.findByRole("link", { name: "View appointment" }),
+      ).toHaveAttribute("href", href);
+    },
+  );
+
+  it("keeps the current portal when the account lost the addressed role", async () => {
+    stored = { ...confirmed, type: "APPOINTMENT_CREATED" };
+    signIn(["CUSTOMER"]);
+    mount();
+
+    expect(
+      await screen.findByRole("link", { name: "View appointment" }),
+    ).toHaveAttribute("href", "/customer/appointments/a-1");
+  });
+
   it("asks for the current appointment instead of a cached one", async () => {
     signIn(["CUSTOMER"]);
     const key = ["appointments", "user-1", "a-1"];
