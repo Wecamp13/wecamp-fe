@@ -54,7 +54,8 @@
     "required": "Lý do (bắt buộc)",
     "optional": "Lý do (không bắt buộc)",
     "invalid": "Kiểm tra yêu cầu và thử lại.",
-    "confirm": "Xác nhận"
+    "confirm": "Xác nhận",
+    "medicalRecord": "Xem hồ sơ bệnh án"
   },
   "booking": {
     "title": "Đặt lịch khám",
@@ -1656,6 +1657,19 @@
       "no_treatment_notes": "Không có ghi chú điều trị hoặc đơn thuốc.",
       "no_diagnoses": "Không có chẩn đoán nào được ghi nhận cho lần khám này.",
       "diagnosis_fallback": "Chẩn đoán {index}"
+    },
+    "appointment": {
+      "title": "Hồ sơ bệnh án của lịch hẹn",
+      "description": "Xem hồ sơ bệnh án liên quan đến lịch hẹn này.",
+      "back": "Quay lại lịch hẹn",
+      "loading": "Đang tải hồ sơ bệnh án...",
+      "empty_customer_title": "Chưa có hồ sơ bệnh án",
+      "empty_customer_text": "Phòng khám chưa cung cấp hồ sơ bệnh án cho lịch hẹn này.",
+      "empty_staff_title": "Chưa có hồ sơ bệnh án cho lịch hẹn này",
+      "empty_staff_text": "Lịch hẹn này chưa có hồ sơ bệnh án.",
+      "forbidden": "Bạn không có quyền xem hồ sơ bệnh án này.",
+      "error": "Không thể tải hồ sơ bệnh án. Vui lòng thử lại.",
+      "retry": "Thử lại"
     }
   }
 }

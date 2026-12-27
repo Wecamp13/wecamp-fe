@@ -54,7 +54,8 @@
     "required": "Reason (required)",
     "optional": "Reason (optional)",
     "invalid": "Check the request and try again.",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "medicalRecord": "View medical record"
   },
   "booking": {
     "title": "Request an appointment",
@@ -1656,6 +1657,19 @@
       "no_treatment_notes": "No treatment or prescription notes were provided.",
       "no_diagnoses": "No diagnoses were recorded for this visit.",
       "diagnosis_fallback": "Diagnosis {index}"
+    },
+    "appointment": {
+      "title": "Medical Record for Appointment",
+      "description": "View the medical record linked to this appointment.",
+      "back": "Back to appointment",
+      "loading": "Loading medical record...",
+      "empty_customer_title": "Medical record not available yet",
+      "empty_customer_text": "The clinic has not provided a medical record for this appointment yet.",
+      "empty_staff_title": "No medical record for this appointment",
+      "empty_staff_text": "This appointment does not have a medical record yet.",
+      "forbidden": "You do not have permission to view this medical record.",
+      "error": "Failed to load the medical record. Please try again.",
+      "retry": "Try again"
     }
   }
 }
