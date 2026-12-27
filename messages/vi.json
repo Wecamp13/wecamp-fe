@@ -1487,5 +1487,96 @@
     "logout": "Đăng xuất",
     "theme_toggle": "Chuyển giao diện",
     "language_switch": "Chuyển ngôn ngữ"
+  },
+  "medical_records": {
+    "title": "Hồ sơ bệnh án",
+    "description": "Xem hồ sơ bệnh án, thông tin khám, chẩn đoán và ghi chú điều trị.",
+    "sort_by": "Sắp xếp theo",
+    "sort_order": "Thứ tự sắp xếp",
+    "sort_options": {
+      "appointment_date": "Ngày hẹn",
+      "examined_at": "Thời điểm khám",
+      "created_at": "Ngày tạo",
+      "updated_at": "Ngày cập nhật",
+      "ASC": "Tăng dần",
+      "DESC": "Giảm dần"
+    },
+    "filter": {
+      "clinic": "Phòng khám",
+      "all_clinics": "Tất cả phòng khám",
+      "loading_clinics": "Đang tải phòng khám..."
+    },
+    "search": "Tìm kiếm",
+    "clear": "Xóa",
+    "loading": "Đang tải hồ sơ bệnh án...",
+    "empty": "Không tìm thấy hồ sơ bệnh án nào.",
+    "empty_search": "Không tìm thấy hồ sơ bệnh án phù hợp.",
+    "error": "Không thể tải danh sách hồ sơ bệnh án. Vui lòng thử lại.",
+    "retry": "Thử lại",
+    "not_available": "Không có sẵn",
+    "columns": {
+      "appointment": "Lịch hẹn",
+      "examined_at": "Thời điểm khám",
+      "examination_notes": "Ghi chú khám",
+      "treatment_notes": "Ghi chú điều trị",
+      "created_at": "Ngày tạo",
+      "action": "Thao tác"
+    },
+    "statuses": {
+      "PENDING": "Đang chờ",
+      "CONFIRMED": "Đã xác nhận",
+      "REJECTED": "Bị từ chối",
+      "COMPLETED": "Đã hoàn tất",
+      "CANCELLED": "Đã hủy"
+    },
+    "actions": {
+      "view": "Xem hồ sơ bệnh án"
+    },
+    "detail": {
+      "title": "Chi tiết hồ sơ bệnh án",
+      "description": "Xem thông tin khám, chẩn đoán và điều trị của hồ sơ bệnh án này.",
+      "back": "Quay lại Hồ sơ bệnh án",
+      "loading": "Đang tải hồ sơ bệnh án...",
+      "not_found": "Không tìm thấy hồ sơ bệnh án.",
+      "not_found_hint": "Hồ sơ có thể đã bị xóa hoặc liên kết không hợp lệ.",
+      "forbidden": "Bạn không có quyền xem hồ sơ bệnh án này.",
+      "error": "Không thể tải hồ sơ bệnh án. Vui lòng thử lại.",
+      "retry": "Thử lại",
+      "missing_value": "Không được cung cấp",
+      "sections": {
+        "overview": "Tổng quan hồ sơ bệnh án",
+        "pet": "Thông tin thú cưng",
+        "appointment": "Thông tin lịch hẹn",
+        "clinic": "Thông tin phòng khám",
+        "examination": "Thông tin khám",
+        "diagnosis": "Chẩn đoán",
+        "treatment": "Điều trị / Đơn thuốc",
+        "timestamps": "Thời gian hồ sơ"
+      },
+      "fields": {
+        "record_id": "Mã hồ sơ",
+        "pet_name": "Tên thú cưng",
+        "species": "Loài",
+        "pet_id": "Mã thú cưng",
+        "appointment_date": "Ngày hẹn",
+        "appointment_id": "Mã lịch hẹn",
+        "appointment_status": "Trạng thái lịch hẹn",
+        "clinic_name": "Phòng khám",
+        "clinic_id": "Mã phòng khám",
+        "examined_by": "Người khám",
+        "examined_at": "Thời điểm khám",
+        "examination_notes": "Ghi chú khám",
+        "treatment_notes": "Ghi chú điều trị",
+        "diagnosis_name": "Chẩn đoán",
+        "diagnosis_description": "Mô tả",
+        "diagnosis_severity": "Mức độ",
+        "created_at": "Ngày tạo",
+        "updated_at": "Ngày cập nhật"
+      },
+      "no_examination_notes": "Không có ghi chú khám bệnh.",
+      "no_treatment_notes": "Không có ghi chú điều trị hoặc đơn thuốc.",
+      "no_diagnoses": "Không có chẩn đoán nào được ghi nhận cho lần khám này.",
+      "diagnosis_fallback": "Chẩn đoán {index}"
+    }
   }
 }

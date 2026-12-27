@@ -1487,5 +1487,96 @@
     "logout": "Logout",
     "theme_toggle": "Toggle theme",
     "language_switch": "Switch language"
+  },
+  "medical_records": {
+    "title": "Medical Records",
+    "description": "Review medical records, examinations, diagnoses, and treatment notes.",
+    "sort_by": "Sort by",
+    "sort_order": "Sort order",
+    "sort_options": {
+      "appointment_date": "Appointment date",
+      "examined_at": "Examined at",
+      "created_at": "Created at",
+      "updated_at": "Updated at",
+      "ASC": "Ascending",
+      "DESC": "Descending"
+    },
+    "filter": {
+      "clinic": "Clinic",
+      "all_clinics": "All clinics",
+      "loading_clinics": "Loading clinics..."
+    },
+    "search": "Search",
+    "clear": "Clear",
+    "loading": "Loading medical records...",
+    "empty": "No medical records found.",
+    "empty_search": "No medical records match your search.",
+    "error": "Failed to load medical records. Please try again.",
+    "retry": "Try again",
+    "not_available": "Not available",
+    "columns": {
+      "appointment": "Appointment",
+      "examined_at": "Examined at",
+      "examination_notes": "Examination notes",
+      "treatment_notes": "Treatment notes",
+      "created_at": "Created at",
+      "action": "Actions"
+    },
+    "statuses": {
+      "PENDING": "Pending",
+      "CONFIRMED": "Confirmed",
+      "REJECTED": "Rejected",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    },
+    "actions": {
+      "view": "View medical record"
+    },
+    "detail": {
+      "title": "Medical Record Detail",
+      "description": "View the examination, diagnosis, and treatment information for this medical record.",
+      "back": "Back to Medical Records",
+      "loading": "Loading medical record...",
+      "not_found": "Medical record not found.",
+      "not_found_hint": "It may have been removed, or the link may be invalid.",
+      "forbidden": "You do not have permission to view this medical record.",
+      "error": "Failed to load the medical record. Please try again.",
+      "retry": "Try again",
+      "missing_value": "Not provided",
+      "sections": {
+        "overview": "Medical Record Overview",
+        "pet": "Pet Information",
+        "appointment": "Appointment Information",
+        "clinic": "Clinic Information",
+        "examination": "Examination Information",
+        "diagnosis": "Diagnosis",
+        "treatment": "Treatment / Prescription",
+        "timestamps": "Record Timestamps"
+      },
+      "fields": {
+        "record_id": "Record ID",
+        "pet_name": "Pet name",
+        "species": "Species",
+        "pet_id": "Pet ID",
+        "appointment_date": "Appointment date",
+        "appointment_id": "Appointment ID",
+        "appointment_status": "Appointment status",
+        "clinic_name": "Clinic",
+        "clinic_id": "Clinic ID",
+        "examined_by": "Examined by",
+        "examined_at": "Examined at",
+        "examination_notes": "Examination notes",
+        "treatment_notes": "Treatment notes",
+        "diagnosis_name": "Diagnosis",
+        "diagnosis_description": "Description",
+        "diagnosis_severity": "Severity",
+        "created_at": "Created at",
+        "updated_at": "Updated at"
+      },
+      "no_examination_notes": "No examination notes were provided.",
+      "no_treatment_notes": "No treatment or prescription notes were provided.",
+      "no_diagnoses": "No diagnoses were recorded for this visit.",
+      "diagnosis_fallback": "Diagnosis {index}"
+    }
   }
 }
