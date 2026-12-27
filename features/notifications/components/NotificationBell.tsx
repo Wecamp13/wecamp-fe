@@ -4,7 +4,7 @@ import { Bell } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +16,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/use-auth-store";
+import { useMarkAllNotificationsRead } from "../hooks/use-mark-notifications-read";
 import {
   useLatestNotifications,
   useUnreadNotificationCount,
@@ -50,7 +51,9 @@ function NotificationMenu({
   const pathname = usePathname();
   const roles = useAuthStore((state) => state.roles);
   const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
   const { data: unread = 0, refetch } = useUnreadNotificationCount(userId);
+  const markAllRead = useMarkAllNotificationsRead();
 
   const label = unread > 0 ? t("bell_unread", { count: unread }) : t("title");
 
@@ -88,8 +91,28 @@ function NotificationMenu({
         }
       />
 
-      <PopoverContent align="end" className="w-88">
-        <PopoverTitle className="border-b px-4 py-3">{t("title")}</PopoverTitle>
+      <PopoverContent
+        ref={menuRef}
+        // Not on the first button: a second Enter would mark everything read.
+        initialFocus={menuRef}
+        align="end"
+        className="w-88"
+      >
+        <div className="flex items-center justify-between gap-2 border-b py-2 pr-2 pl-4">
+          <PopoverTitle>{t("title")}</PopoverTitle>
+          <Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            className="text-primary aria-disabled:pointer-events-none aria-disabled:opacity-50"
+            disabled={unread === 0 || markAllRead.isPending}
+            // Keeps keyboard focus here once everything is read.
+            focusableWhenDisabled
+            onClick={() => markAllRead.mutate()}
+          >
+            {t("mark_all_read")}
+          </Button>
+        </div>
         <LatestNotifications userId={userId} />
         <div className="border-t p-1">
           <Link
@@ -114,7 +137,7 @@ function LatestNotifications({ userId }: { userId: string }) {
       <ul className="divide-y">
         {data.items.map((notification) => (
           <li key={notification.id}>
-            <NotificationItem notification={notification} />
+            <NotificationItem notification={notification} canMarkRead />
           </li>
         ))}
       </ul>

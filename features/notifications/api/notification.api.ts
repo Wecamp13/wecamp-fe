@@ -17,3 +17,17 @@ export async function getNotifications(
 
   return data.data;
 }
+
+// PATCH /api/notifications/:id/read. Repeating it is safe.
+export async function markNotificationRead(id: string): Promise<void> {
+  await axiosClient.patch(`/api/notifications/${id}/read`, undefined, {
+    skipErrorToast: true,
+  });
+}
+
+// PATCH /api/notifications/read-all. Only affects the signed-in user.
+export async function markAllNotificationsRead(): Promise<void> {
+  await axiosClient.patch("/api/notifications/read-all", undefined, {
+    skipErrorToast: true,
+  });
+}
