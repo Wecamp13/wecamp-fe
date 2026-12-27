@@ -479,7 +479,6 @@
       "pets": "Pets",
       "appointments": "Appointments",
       "medical_records": "Medical Records",
-      "diagnoses": "Diagnoses",
       "prescriptions": "Prescriptions",
       "vaccinations": "Vaccinations",
       "notifications": "Notifications",
@@ -1648,9 +1647,6 @@
       "COMPLETED": "Completed",
       "CANCELLED": "Cancelled"
     },
-    "actions": {
-      "view": "View medical record"
-    },
     "detail": {
       "title": "Medical Record Detail",
       "description": "View the examination, diagnosis, and treatment information for this medical record.",
@@ -1758,7 +1754,8 @@
       "edit": "Edit"
     },
     "actions": {
-      "edit": "Edit"
+      "edit": "Edit",
+      "view": "View medical record"
     },
     "dialog": {
       "title": "Edit Medical Record",
@@ -1779,6 +1776,42 @@
       "save_changes": "Save Changes",
       "saving": "Saving...",
       "cancel": "Cancel"
+    }
+  },
+  "diagnoses": {
+    "title": "Diagnoses",
+    "description": "Review the diagnoses recorded for this medical record.",
+    "back": {
+      "medical_record": "Back to Medical Record",
+      "appointment": "Back to Appointment Medical Record"
+    },
+    "breadcrumb": {
+      "dashboard": "Dashboard",
+      "medical_records": "Medical Records",
+      "medical_record": "Medical Record",
+      "appointments": "Appointments",
+      "appointment_medical_record": "Appointment Medical Record",
+      "diagnoses": "Diagnoses"
+    },
+    "actions": {
+      "view_all": "View All Diagnoses"
+    },
+    "list": {
+      "loading": "Loading diagnoses...",
+      "empty": "No diagnoses were recorded for this medical record.",
+      "error": "Failed to load diagnoses. Please try again.",
+      "forbidden": "You do not have permission to view diagnoses for this medical record.",
+      "retry": "Try again",
+      "name": "Diagnosis",
+      "description": "Description",
+      "fallback_name": "Diagnosis {index}",
+      "no_description": "No description was provided."
+    },
+    "severity": {
+      "mild": "Mild",
+      "moderate": "Moderate",
+      "severe": "Severe",
+      "not_specified": "Not specified"
     }
   }
 }

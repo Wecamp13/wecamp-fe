@@ -479,7 +479,6 @@
       "pets": "Thú cưng",
       "appointments": "Lịch hẹn",
       "medical_records": "Hồ sơ y tế",
-      "diagnoses": "Chẩn đoán",
       "prescriptions": "Đơn thuốc",
       "vaccinations": "Tiêm chủng",
       "notifications": "Thông báo",
@@ -1648,9 +1647,6 @@
       "COMPLETED": "Đã hoàn tất",
       "CANCELLED": "Đã hủy"
     },
-    "actions": {
-      "view": "Xem hồ sơ bệnh án"
-    },
     "detail": {
       "title": "Chi tiết hồ sơ bệnh án",
       "description": "Xem thông tin khám, chẩn đoán và điều trị của hồ sơ bệnh án này.",
@@ -1758,7 +1754,8 @@
       "edit": "Chỉnh sửa"
     },
     "actions": {
-      "edit": "Chỉnh sửa"
+      "edit": "Chỉnh sửa",
+      "view": "Xem hồ sơ bệnh án"
     },
     "dialog": {
       "title": "Chỉnh sửa hồ sơ bệnh án",
@@ -1779,6 +1776,42 @@
       "save_changes": "Lưu thay đổi",
       "saving": "Đang lưu...",
       "cancel": "Hủy"
+    }
+  },
+  "diagnoses": {
+    "title": "Chẩn đoán",
+    "description": "Xem các chẩn đoán được ghi nhận cho hồ sơ bệnh án này.",
+    "back": {
+      "medical_record": "Quay lại Hồ sơ bệnh án",
+      "appointment": "Quay lại Hồ sơ bệnh án của lịch hẹn"
+    },
+    "breadcrumb": {
+      "dashboard": "Trang chủ",
+      "medical_records": "Hồ sơ y tế",
+      "medical_record": "Hồ sơ bệnh án",
+      "appointments": "Lịch hẹn",
+      "appointment_medical_record": "Hồ sơ bệnh án của lịch hẹn",
+      "diagnoses": "Chẩn đoán"
+    },
+    "actions": {
+      "view_all": "Xem tất cả chẩn đoán"
+    },
+    "list": {
+      "loading": "Đang tải chẩn đoán...",
+      "empty": "Hồ sơ bệnh án này chưa ghi nhận chẩn đoán nào.",
+      "error": "Không thể tải chẩn đoán. Vui lòng thử lại.",
+      "forbidden": "Bạn không có quyền xem chẩn đoán của hồ sơ bệnh án này.",
+      "retry": "Thử lại",
+      "name": "Chẩn đoán",
+      "description": "Mô tả",
+      "fallback_name": "Chẩn đoán {index}",
+      "no_description": "Không có mô tả."
+    },
+    "severity": {
+      "mild": "Nhẹ",
+      "moderate": "Trung bình",
+      "severe": "Nặng",
+      "not_specified": "Không xác định"
     }
   }
 }

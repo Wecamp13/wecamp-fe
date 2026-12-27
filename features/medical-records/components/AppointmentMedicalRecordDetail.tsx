@@ -139,7 +139,14 @@ export default function AppointmentMedicalRecordDetail({
           </>,
         )
       ) : (
-        <MedicalRecordDetails data={data} />
+        <MedicalRecordDetails
+          data={data}
+          diagnosesHref={
+            area === "customer"
+              ? undefined
+              : `/${area}/appointments/${appointmentId}/medical-record/${data.id}/diagnoses`
+          }
+        />
       )}
 
       {canUpdate && recordExists && data && (
