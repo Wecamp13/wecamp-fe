@@ -1,32 +1,52 @@
-import { useQuery } from "@tanstack/react-query";
-
-import { ApiError } from "@/lib/errors";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import appointmentMedRecordApi from "../api/appointment-med-record.api";
+import { CreateAppointmentMedicalRecordRequest } from "../types/appointment-med-record.types";
 
 const APPOINTMENT_MED_RECORD_QUERY_KEY = ["appointment-medical-records"];
 
 const useAppointmentMedRecord = () => {
+  const queryClient = useQueryClient();
+
   const useAppointmentMedRecordDetail = (appointmentId: string) =>
     useQuery({
       queryKey: [...APPOINTMENT_MED_RECORD_QUERY_KEY, appointmentId],
       queryFn: () => appointmentMedRecordApi.detail(appointmentId),
       select: (response) => response.data,
       enabled: !!appointmentId,
-      retry: (failureCount, error) => {
-        if (
-          error instanceof ApiError &&
-          (error.statusCode === 400 ||
-            error.statusCode === 403 ||
-            error.statusCode === 404)
-        ) {
-          return false;
-        }
-        return failureCount < 2;
+    });
+
+  // POST /api/appointments/{appointmentId}/medical-record
+  const useAppointmentMedRecordCreate = () =>
+    useMutation({
+      mutationFn: ({
+        appointmentId,
+        data,
+      }: {
+        appointmentId: string;
+        data: CreateAppointmentMedicalRecordRequest;
+      }) => appointmentMedRecordApi.create(appointmentId, data),
+
+      onSuccess: (_, variables) => {
+        queryClient.invalidateQueries({
+          queryKey: [
+            ...APPOINTMENT_MED_RECORD_QUERY_KEY,
+            variables.appointmentId,
+          ],
+        });
+
+        queryClient.invalidateQueries({
+          queryKey: ["medical-records"],
+        });
+
+        queryClient.invalidateQueries({
+          queryKey: ["appointments"],
+        });
       },
     });
 
   return {
     useAppointmentMedRecordDetail,
+    useAppointmentMedRecordCreate,
   };
 };
 

@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 
 import useAppointmentMedRecord from "../hooks/use-appointment-med-record";
 import { DetailSkeleton, MedicalRecordDetails } from "./MedicalRecordDetails";
+import AppointmentMedicalRecordCreateForm from "./AppointmentMedicalRecordCreateForm";
 
 export type AppointmentRecordArea =
   | "customer"
@@ -49,8 +50,8 @@ export default function AppointmentMedicalRecordDetail({
 
   const valid = z.uuid().safeParse(appointmentId).success;
   const statusCode = error instanceof ApiError ? error.statusCode : undefined;
-  const notFound = !valid || statusCode === 400 || statusCode === 404;
   const forbidden = statusCode === 403;
+  const canCreate = valid && statusCode === 404;
 
   const backHref = appointmentId
     ? `${BACK_PATHS[area]}/${appointmentId}`
@@ -73,20 +74,14 @@ export default function AppointmentMedicalRecordDetail({
         <p className="mt-1 text-sm text-muted-foreground">{t("description")}</p>
       </div>
 
-      {notFound ? (
+      {!valid || statusCode === 400 ? (
         stateCard(
           <>
             <Inbox className="h-8 w-8 text-primary" />
             <span role="alert" className="text-sm font-medium text-foreground">
-              {area === "customer"
-                ? t("empty_customer_title")
-                : t("empty_staff_title")}
+              {t("not_found")}
             </span>
-            <span className="text-sm">
-              {area === "customer"
-                ? t("empty_customer_text")
-                : t("empty_staff_text")}
-            </span>
+            <span className="text-sm">{t("not_found_hint")}</span>
           </>,
         )
       ) : isLoading ? (
@@ -100,6 +95,11 @@ export default function AppointmentMedicalRecordDetail({
             </span>
           </>,
         )
+      ) : canCreate ? (
+        <AppointmentMedicalRecordCreateForm
+          appointmentId={appointmentId}
+          area={area}
+        />
       ) : error || !data ? (
         stateCard(
           <>
