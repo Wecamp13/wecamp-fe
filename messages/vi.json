@@ -299,6 +299,20 @@
     "received": "Nhận lúc",
     "recipient": "Người nhận",
     "view_appointment": "Xem lịch hẹn",
+    "center": {
+      "description": "Cập nhật lịch hẹn và các thông báo gửi cho bạn.",
+      "admin_description": "Toàn bộ thông báo trong hệ thống. Bạn chỉ đánh dấu đã đọc được những thông báo gửi cho mình.",
+      "column": "Thông báo",
+      "filter_label": "Lọc thông báo",
+      "all": "Tất cả",
+      "mark_mine_read": "Đánh dấu đã đọc thông báo của tôi",
+      "recipient_you": "{name} (bạn)",
+      "total": "{count} thông báo",
+      "empty_unread": "Bạn không có thông báo chưa đọc.",
+      "admin_empty": "Chưa có thông báo nào.",
+      "admin_empty_unread": "Không có thông báo nào chưa đọc.",
+      "admin_load_error": "Không tải được danh sách thông báo."
+    },
     "types": {
       "APPOINTMENT_CREATED": {
         "title": "Yêu cầu đặt hẹn mới",
