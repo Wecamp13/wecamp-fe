@@ -19,6 +19,8 @@ import { toast } from "@/components/ui/toast";
 declare module "axios" {
   export interface AxiosRequestConfig {
     skipAuth?: boolean;
+    // For background requests whose caller shows the failure itself.
+    skipErrorToast?: boolean;
     _retry?: boolean;
     _sessionVersion?: number;
   }
@@ -26,6 +28,7 @@ declare module "axios" {
 
 type InternalCustomConfig = InternalAxiosRequestConfig & {
   skipAuth?: boolean;
+  skipErrorToast?: boolean;
   _retry?: boolean;
   _sessionVersion?: number;
 };
@@ -301,11 +304,13 @@ axiosClient.interceptors.response.use(
 
     const message = parseErrorMessage(error);
 
-    toast.add({
-      type: "error",
-      description: message,
-      priority: "high",
-    });
+    if (!originalRequest?.skipErrorToast) {
+      toast.add({
+        type: "error",
+        description: message,
+        priority: "high",
+      });
+    }
 
     return Promise.reject(new ApiError(message, status));
   }

@@ -276,6 +276,39 @@
       "next": "Next page"
     }
   },
+  "notifications": {
+    "title": "Notifications",
+    "bell_unread": "Notifications, {count} unread",
+    "unread": "Unread",
+    "view_all": "View all notifications",
+    "loading": "Loading notifications…",
+    "empty": "You have no notifications yet.",
+    "load_error": "Couldn’t load your notifications.",
+    "retry": "Try again",
+    "reason": "Reason: {reason}",
+    "types": {
+      "APPOINTMENT_CREATED": {
+        "title": "New appointment request",
+        "message": "New request for {pet} at {clinic} on {date}."
+      },
+      "APPOINTMENT_CONFIRMED": {
+        "title": "Appointment confirmed",
+        "message": "The appointment for {pet} at {clinic} on {date} has been confirmed."
+      },
+      "APPOINTMENT_REJECTED": {
+        "title": "Appointment declined",
+        "message": "The appointment for {pet} at {clinic} on {date} has been declined."
+      },
+      "APPOINTMENT_CANCELLED": {
+        "title": "Appointment cancelled",
+        "message": "The appointment for {pet} at {clinic} on {date} has been cancelled."
+      },
+      "APPOINTMENT_COMPLETED": {
+        "title": "Appointment completed",
+        "message": "The appointment for {pet} at {clinic} on {date} has been completed."
+      }
+    }
+  },
   "index": {
     "home_page": "Home Page",
     "hero": {

@@ -23,6 +23,7 @@ const USER_QUERY_KEYS = [
   ["profile", "identity"],
   ["user-profile"],
   ["roles"],
+  ["notifications"],
 ];
 
 // Incremented whenever the session is explicitly replaced or cleared. Async
