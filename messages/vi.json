@@ -313,6 +313,60 @@
       "admin_empty_unread": "Không có thông báo nào chưa đọc.",
       "admin_load_error": "Không tải được danh sách thông báo."
     },
+    "send": {
+      "title": "Gửi thông báo",
+      "description": "Gửi cho những người bạn chọn, hoặc cho tất cả mọi người.",
+      "back": "Quay lại danh sách thông báo",
+      "fields": {
+        "title": "Tiêu đề",
+        "message": "Nội dung",
+        "audience": "Gửi cho"
+      },
+      "audience": {
+        "selected": "Người được chọn",
+        "selected_hint": "Bạn chọn từng người nhận.",
+        "everyone": "Tất cả mọi người",
+        "everyone_hint": "Mọi tài khoản đang hoạt động, gồm cả bạn."
+      },
+      "recipients": {
+        "legend": "Người nhận",
+        "search_name": "Tìm theo tên",
+        "search_email": "Tìm theo email",
+        "loading": "Đang tải danh sách người dùng…",
+        "load_error": "Không tải được danh sách người dùng.",
+        "empty": "Không có ai khớp với từ khóa.",
+        "list": "Người dùng",
+        "inactive": "Ngừng hoạt động",
+        "found": "Tìm thấy {count} người",
+        "page": "Trang {page}/{total}",
+        "previous": "Trước",
+        "next": "Sau",
+        "selected": "{count, plural, =0 {Chưa chọn ai} other {Đã chọn # người}}",
+        "remove": "Bỏ chọn {name} ({email})"
+      },
+      "submit": "Gửi",
+      "cancel": "Hủy",
+      "confirm": {
+        "selected_title": "Gửi cho {count} người?",
+        "everyone_title": "Gửi cho tất cả mọi người?",
+        "selected_description": "“{title}” sẽ được gửi cho {count} người bạn đã chọn. Thông báo đã gửi không sửa được.",
+        "everyone_description": "“{title}” sẽ được gửi cho mọi tài khoản đang hoạt động, gồm cả bạn. Thông báo đã gửi không sửa được.",
+        "submit": "Gửi ngay",
+        "sending": "Đang gửi…",
+        "back": "Sửa tiếp"
+      },
+      "success": "Đã gửi thông báo cho {count} người.",
+      "errors": {
+        "title": "Vui lòng nhập tiêu đề.",
+        "message": "Vui lòng nhập nội dung.",
+        "recipients": "Vui lòng chọn ít nhất một người nhận hợp lệ.",
+        "unavailable": "Chưa gửi cho ai, vì những người sau đã ngừng hoạt động hoặc bị xóa: {names}. Hãy bỏ chọn họ rồi gửi lại.",
+        "invalid_recipient": "Chưa gửi cho ai: có người bạn chọn đã ngừng hoạt động hoặc bị xóa. Hãy kiểm tra lại danh sách đã chọn rồi gửi lại.",
+        "forbidden": "Chưa gửi cho ai: tài khoản của bạn không có quyền gửi thông báo.",
+        "failed": "Thông báo chưa được gửi. Hãy kiểm tra lại rồi thử lại.",
+        "unknown": "Không xác nhận được thông báo đã gửi hay chưa. Hãy xem danh sách thông báo trước khi gửi lại."
+      }
+    },
     "types": {
       "APPOINTMENT_CREATED": {
         "title": "Yêu cầu đặt hẹn mới",

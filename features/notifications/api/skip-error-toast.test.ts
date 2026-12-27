@@ -3,7 +3,11 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 import axiosClient from "@/api/axios-client";
 import { toast } from "@/components/ui/toast";
-import { getNotifications } from "./notification.api";
+import {
+  broadcastNotification,
+  getNotifications,
+  sendNotification,
+} from "./notification.api";
 
 vi.mock("@/components/ui/toast", () => ({ toast: { add: vi.fn() } }));
 
@@ -31,5 +35,13 @@ it("rejects without a toast when the caller asks for it", async () => {
   await expect(
     getNotifications({}, { skipErrorToast: true }),
   ).rejects.toMatchObject({ statusCode: 404 });
+  expect(toast.add).not.toHaveBeenCalled();
+});
+
+it.each([
+  () => sendNotification({ title: "a", message: "b", recipient_ids: ["c"] }),
+  () => broadcastNotification({ title: "a", message: "b" }),
+])("leaves the message of a failed send to the form", async (send) => {
+  await expect(send()).rejects.toMatchObject({ statusCode: 404 });
   expect(toast.add).not.toHaveBeenCalled();
 });

@@ -1,10 +1,12 @@
 "use client";
 
+import { Send } from "lucide-react";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useEffect, useEffectEvent, useRef } from "react";
 
 import { DataTable } from "@/components/table/DataTable";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { PortalKey } from "@/lib/portal";
 import { cn } from "@/lib/utils";
@@ -25,23 +27,34 @@ export function NotificationCenter({ portal }: { portal: PortalKey }) {
 
   return (
     <div className={cn("w-full min-w-0 space-y-5", !isCustomer && "p-3")}>
-      <header>
-        <h1
-          className={
-            isCustomer
-              ? "text-[2rem] leading-10 font-bold"
-              : "text-xl font-bold text-primary sm:text-2xl"
-          }
-        >
-          {t("title")}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t(
-            portal === "admin"
-              ? "center.admin_description"
-              : "center.description",
-          )}
-        </p>
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0 flex-1 basis-64">
+          <h1
+            className={
+              isCustomer
+                ? "text-[2rem] leading-10 font-bold"
+                : "text-xl font-bold text-primary sm:text-2xl"
+            }
+          >
+            {t("title")}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {t(
+              portal === "admin"
+                ? "center.admin_description"
+                : "center.description",
+            )}
+          </p>
+        </div>
+        {portal === "admin" && (
+          <Link
+            href={`${NOTIFICATION_CENTER_PATHS.admin}/create`}
+            className={buttonVariants({ className: "h-11" })}
+          >
+            <Send aria-hidden="true" />
+            {t("send.title")}
+          </Link>
+        )}
       </header>
       {userId ? (
         // The key drops the previous account's rows when another one signs in.

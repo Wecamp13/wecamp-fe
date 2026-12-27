@@ -1,10 +1,13 @@
 import axiosClient from "@/api/axios-client";
 import type {
+  BroadcastNotificationPayload,
   NotificationListData,
   NotificationListParams,
   NotificationListResponse,
   Notification,
   NotificationResponse,
+  SendNotificationPayload,
+  SendNotificationResponse,
 } from "../types/notification.types";
 
 // GET /api/notifications
@@ -45,4 +48,32 @@ export async function markAllNotificationsRead(): Promise<void> {
   await axiosClient.patch("/api/notifications/read-all", undefined, {
     skipErrorToast: true,
   });
+}
+
+// POST /api/notifications. Nobody is notified unless every recipient is valid.
+// Each call sends again, so it must never be repeated automatically.
+export async function sendNotification(
+  payload: SendNotificationPayload,
+): Promise<number> {
+  const { data } = await axiosClient.post<SendNotificationResponse>(
+    "/api/notifications",
+    payload,
+    { skipErrorToast: true },
+  );
+
+  return data.data.created_count;
+}
+
+// POST /api/notifications/broadcast. Reaches every active user, the sender
+// included. Each call sends again.
+export async function broadcastNotification(
+  payload: BroadcastNotificationPayload,
+): Promise<number> {
+  const { data } = await axiosClient.post<SendNotificationResponse>(
+    "/api/notifications/broadcast",
+    payload,
+    { skipErrorToast: true },
+  );
+
+  return data.data.created_count;
 }

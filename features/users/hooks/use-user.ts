@@ -8,7 +8,7 @@ import {
 } from "../schemas/user.schemas";
 import { QueryListUser } from "../types/user.types";
 
-const USER_QUERY_KEY = ["users"];
+export const USER_QUERY_KEY = ["users"];
 
 const useUser = () => {
   const queryClient = useQueryClient();
