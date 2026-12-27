@@ -1,16 +1,19 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
+import { ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+
+import DiagnosisList from "@/features/diagnoses/components/DiagnosisList";
 
 import type { MedicalRecordDetailData } from "../types/medical-record.types";
 import {
   getAppointmentStatusClassName,
   getAppointmentStatusLabel,
 } from "../utils/medical-record-status";
-import { getSeverityClassName } from "../utils/diagnosis-severity";
 
 export const card =
   "min-w-0 rounded-lg border border-border/30 bg-card p-4 shadow-sm dark:border-border dark:bg-card sm:p-5";
@@ -63,16 +66,21 @@ function InfoItem({ label, children }: { label: string; children: ReactNode }) {
 
 function Section({
   title,
+  action,
   children,
   className = "",
 }: {
   title: string;
+  action?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
   return (
     <section className={`${card} ${className}`}>
-      <h2 className="mb-4 text-base font-semibold text-foreground">{title}</h2>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-base font-semibold text-foreground">{title}</h2>
+        {action}
+      </div>
       {children}
     </section>
   );
@@ -118,10 +126,13 @@ function NotesBlock({
 
 export function MedicalRecordDetails({
   data,
+  diagnosesHref,
 }: {
   data: MedicalRecordDetailData;
+  diagnosesHref?: string;
 }) {
   const t = useTranslations("medical_records");
+  const tDiagnoses = useTranslations("diagnoses");
   const locale = useLocale();
 
   const appointment = data.appointment;
@@ -131,7 +142,6 @@ export function MedicalRecordDetails({
   const petSpecies = data.pet?.species?.trim();
   const clinicName = data.clinic?.name?.trim();
   const examinerName = data.examiner?.full_name?.trim();
-  const diagnoses = data.diagnoses ?? [];
 
   return (
     <div className="space-y-5">
@@ -214,46 +224,21 @@ export function MedicalRecordDetails({
         </Section>
       </div>
 
-      <Section title={t("detail.sections.diagnosis")}>
-        {diagnoses.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("detail.no_diagnoses")}</p>
-        ) : (
-          <ul className="space-y-3">
-            {diagnoses.map((diagnosis, index) => (
-              <li
-                key={diagnosis.id}
-                className="rounded-lg border border-border/40 p-3"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold text-foreground">
-                    {diagnosis.name?.trim() ||
-                      t("detail.diagnosis_fallback", { index: index + 1 })}
-                  </span>
-
-                  {diagnosis.severity ? (
-                    <Badge
-                      variant="outline"
-                      className={getSeverityClassName(diagnosis.severity)}
-                    >
-                      <span
-                        className="size-1.5 rounded-full bg-current"
-                        aria-hidden="true"
-                      />
-                      {t("detail.fields.diagnosis_severity")}:{" "}
-                      {diagnosis.severity}
-                    </Badge>
-                  ) : null}
-                </div>
-
-                {diagnosis.description?.trim() ? (
-                  <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-muted-foreground">
-                    {diagnosis.description}
-                  </p>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        )}
+      <Section
+        title={t("detail.sections.diagnosis")}
+        action={
+          diagnosesHref ? (
+            <Link
+              href={diagnosesHref}
+              className="inline-flex min-h-9 items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+            >
+              {tDiagnoses("actions.view_all")}
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          ) : undefined
+        }
+      >
+        <DiagnosisList medicalRecordId={data.id} variant="compact" />
       </Section>
 
       <Section title={t("detail.sections.treatment")}>

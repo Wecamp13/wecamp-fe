@@ -116,7 +116,10 @@ export default function MedicalRecordDetailPage({
           </div>
         </div>
       ) : (
-        <MedicalRecordDetails data={data} />
+        <MedicalRecordDetails
+          data={data}
+          diagnosesHref={`${listPath}/${data.id}/diagnoses`}
+        />
       )}
 
       {canUpdate && data && (

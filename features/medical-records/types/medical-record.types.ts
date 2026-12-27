@@ -1,6 +1,7 @@
 import { QueryRequest } from "@/types/request/query-request.type";
 import { DataResponse } from "@/types/response/data-response.type";
 import { TableResponse } from "@/types/response/table-response.type";
+import type { DiagnosisResponse } from "@/features/diagnoses/types/diagnosis.types";
 
 export type MedicalRecordArea = "admin" | "clinic-admin";
 
@@ -11,15 +12,6 @@ export type MedicalRecordSortBy =
   | "updated_at";
 
 export type MedicalRecordSortOrder = "ASC" | "DESC";
-
-// shared
-export interface DiagnosisResponse {
-  id: string;
-  medical_record_id: string;
-  name: string;
-  description: string | null;
-  severity: string | null;
-}
 
 export interface MedicalRecordAppointmentResponse {
   id: string;
