@@ -33,6 +33,11 @@ export const CUSTOMER_NAV_ITEMS: readonly HeaderNavItem[] = [
     labelKey: "visits.mine",
   },
   {
+    key: "vaccinations",
+    href: "/customer/vaccinations",
+    labelKey: "vaccinations.title",
+  },
+  {
     key: "clinic-register",
     href: "/clinic-register",
     labelKey: "index.cta.clinicRegister",

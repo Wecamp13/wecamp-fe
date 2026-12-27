@@ -1,6 +1,7 @@
 import axios from "axios";
 import { AuthService } from "./auth-service";
 import { useAuthStore } from "@/stores/use-auth-store";
+import { bindVaccinationSearch } from "@/features/vaccinations/utils/vaccination-search-session";
 import queryClient from "@/api/query-client";
 import { normalizeRoles } from "@/features/auth/utils/get-redirect-path";
 import type { UserProfile, UserRole } from "@/features/profile/types/profile-user.types";
@@ -24,6 +25,7 @@ const USER_QUERY_KEYS = [
   ["user-profile"],
   ["roles"],
   ["notifications"],
+  ["vaccinations"],
 ];
 
 // Incremented whenever the session is explicitly replaced or cleared. Async
@@ -189,6 +191,7 @@ export async function restoreSession(): Promise<AuthSession | null> {
     }
 
     const roles = normalizeRoles(user.roles);
+    bindVaccinationSearch(user.id);
     useAuthStore.getState().setSession(user, roles);
     return {
       user,
