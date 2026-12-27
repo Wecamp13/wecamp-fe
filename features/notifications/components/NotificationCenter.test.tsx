@@ -228,6 +228,7 @@ describe("who sees what", () => {
       expect(screen.queryByText("Sent to")).toBeNull();
       expect(markButtons()).toEqual(["Mark as read: Title mine"]);
       expect(button("Mark all as read")).toBeEnabled();
+      expect(screen.queryByRole("link", { name: "Send notification" })).toBeNull();
     },
   );
 
@@ -249,6 +250,9 @@ describe("who sees what", () => {
     expect(hers.getByText("Unread:")).toBeInTheDocument();
     expect(screen.getAllByText("Minh (you)")).toHaveLength(2);
     expect(markButtons()).toEqual(["Mark as read: Title mine"]);
+    expect(
+      screen.getByRole("link", { name: "Send notification" }),
+    ).toHaveAttribute("href", "/admin/notifications/create");
   });
 
   it("puts the recipient inside the row on a phone", async () => {

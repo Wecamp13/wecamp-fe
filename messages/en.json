@@ -313,6 +313,60 @@
       "admin_empty_unread": "There are no unread notifications.",
       "admin_load_error": "Couldn’t load the notifications."
     },
+    "send": {
+      "title": "Send notification",
+      "description": "Notify the people you choose, or everyone at once.",
+      "back": "Back to notifications",
+      "fields": {
+        "title": "Title",
+        "message": "Message",
+        "audience": "Send to"
+      },
+      "audience": {
+        "selected": "Selected people",
+        "selected_hint": "Choose who receives it.",
+        "everyone": "Everyone",
+        "everyone_hint": "Every active account, including yours."
+      },
+      "recipients": {
+        "legend": "Recipients",
+        "search_name": "Search by name",
+        "search_email": "Search by email",
+        "loading": "Loading people…",
+        "load_error": "Couldn’t load the list of people.",
+        "empty": "No one matches this search.",
+        "list": "People",
+        "inactive": "Inactive",
+        "found": "{count, plural, one {# person found} other {# people found}}",
+        "page": "Page {page} of {total}",
+        "previous": "Previous",
+        "next": "Next",
+        "selected": "{count, plural, =0 {No one selected yet} one {# person selected} other {# people selected}}",
+        "remove": "Remove {name} ({email})"
+      },
+      "submit": "Send",
+      "cancel": "Cancel",
+      "confirm": {
+        "selected_title": "{count, plural, one {Send to # person?} other {Send to # people?}}",
+        "everyone_title": "Send to everyone?",
+        "selected_description": "“{title}” will be sent to the {count, plural, one {person} other {# people}} you selected. A sent notification can’t be edited.",
+        "everyone_description": "“{title}” will be sent to every active account, including yours. A sent notification can’t be edited.",
+        "submit": "Send now",
+        "sending": "Sending…",
+        "back": "Keep editing"
+      },
+      "success": "{count, plural, one {Notification sent to # person.} other {Notification sent to # people.}}",
+      "errors": {
+        "title": "Enter a title.",
+        "message": "Enter a message.",
+        "recipients": "Select at least one valid recipient.",
+        "unavailable": "Nothing was sent, because these people have been deactivated or deleted: {names}. Remove them and send again.",
+        "invalid_recipient": "Nothing was sent: someone you selected has been deactivated or deleted. Check the selection and send again.",
+        "forbidden": "Nothing was sent: your account isn’t allowed to send notifications.",
+        "failed": "The notification wasn’t sent. Check the form and try again.",
+        "unknown": "We couldn’t confirm whether the notification was sent. Check the notification list before sending it again."
+      }
+    },
     "types": {
       "APPOINTMENT_CREATED": {
         "title": "New appointment request",

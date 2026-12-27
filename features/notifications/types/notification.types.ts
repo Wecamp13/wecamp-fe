@@ -48,5 +48,18 @@ export interface NotificationListParams {
 // GET /api/notifications/:id
 export type NotificationResponse = DataResponse<Notification>;
 
+// POST /api/notifications/broadcast. The server picks the recipients.
+export interface BroadcastNotificationPayload {
+  title: string;
+  message: string;
+}
+
+// POST /api/notifications
+export interface SendNotificationPayload extends BroadcastNotificationPayload {
+  recipient_ids: string[];
+}
+
+export type SendNotificationResponse = DataResponse<{ created_count: number }>;
+
 export type NotificationListResponse = TableResponse<Notification>;
 export type NotificationListData = NotificationListResponse["data"];
