@@ -299,6 +299,20 @@
     "received": "Received",
     "recipient": "Sent to",
     "view_appointment": "View appointment",
+    "center": {
+      "description": "Appointment updates and announcements sent to you.",
+      "admin_description": "Every notification in the system. You can only mark the ones sent to you as read.",
+      "column": "Notification",
+      "filter_label": "Filter notifications",
+      "all": "All",
+      "mark_mine_read": "Mark all of mine as read",
+      "recipient_you": "{name} (you)",
+      "total": "{count, plural, one {# notification} other {# notifications}}",
+      "empty_unread": "You have no unread notifications.",
+      "admin_empty": "There are no notifications yet.",
+      "admin_empty_unread": "There are no unread notifications.",
+      "admin_load_error": "Couldn’t load the notifications."
+    },
     "types": {
       "APPOINTMENT_CREATED": {
         "title": "New appointment request",
