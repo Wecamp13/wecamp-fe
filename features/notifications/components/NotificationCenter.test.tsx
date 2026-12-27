@@ -255,6 +255,17 @@ describe("who sees what", () => {
     ).toHaveAttribute("href", "/admin/notifications/create");
   });
 
+  it.each([
+    ["CLINIC_ADMIN", "clinic_admin", "/clinic-admin/notifications/create"],
+    ["CUSTOMER", "customer", undefined],
+  ] as const)("offers a %s their own way to send, if any", (role, portal, href) => {
+    signIn([role]);
+    mount(portal);
+
+    const link = screen.queryByRole("link", { name: "Notify customers" });
+    expect(link?.getAttribute("href")).toBe(href);
+  });
+
   it("puts the recipient inside the row on a phone", async () => {
     setMobile(true);
     signIn(["ADMIN"]);

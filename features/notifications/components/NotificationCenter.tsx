@@ -46,13 +46,13 @@ export function NotificationCenter({ portal }: { portal: PortalKey }) {
             )}
           </p>
         </div>
-        {portal === "admin" && (
+        {!isCustomer && (
           <Link
-            href={`${NOTIFICATION_CENTER_PATHS.admin}/create`}
+            href={`${NOTIFICATION_CENTER_PATHS[portal]}/create`}
             className={buttonVariants({ className: "h-11" })}
           >
             <Send aria-hidden="true" />
-            {t("send.title")}
+            {t(portal === "admin" ? "send.title" : "clinic_send.title")}
           </Link>
         )}
       </header>

@@ -77,3 +77,18 @@ export async function broadcastNotification(
 
   return data.data.created_count;
 }
+
+// POST /api/clinics/:clinicId/notifications. Reaches every customer of the
+// clinic: zero when it has none yet. Each call sends again.
+export async function sendClinicNotification(
+  clinicId: string,
+  payload: BroadcastNotificationPayload,
+): Promise<number> {
+  const { data } = await axiosClient.post<SendNotificationResponse>(
+    `/api/clinics/${encodeURIComponent(clinicId)}/notifications`,
+    payload,
+    { skipErrorToast: true },
+  );
+
+  return data.data.created_count;
+}
