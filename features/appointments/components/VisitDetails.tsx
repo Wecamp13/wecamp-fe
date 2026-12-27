@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
+import { FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/errors";
@@ -173,6 +174,15 @@ export function VisitDetails({
             )}
           </dl>
           <div className="mt-7 flex flex-wrap gap-3">
+            {a.status === "COMPLETED" && (
+              <Link
+                href={`${v.path}/${id}/medical-record`}
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-border bg-background px-4 text-sm font-medium text-foreground hover:bg-muted dark:border-input dark:bg-input/30 dark:hover:bg-input/50"
+              >
+                <FileText className="size-4" aria-hidden="true" />
+                {t("medicalRecord")}
+              </Link>
+            )}
             {owner && pending && (
               <Button onClick={() => setEditing(true)}>{t("edit")}</Button>
             )}
