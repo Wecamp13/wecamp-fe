@@ -48,9 +48,10 @@ export function ClinicSelect({
       <FieldLabel htmlFor={CLINIC_FIELD_ID}>{t("label")}</FieldLabel>
       <Select
         value={value?.id ?? null}
-        onOpenChange={(_open, details) => {
-          // There would be nothing in the list.
-          if (isEmpty) details.cancel();
+        onOpenChange={(open, details) => {
+          // There would be nothing in the list. It can become empty while it is
+          // open, and then it still has to close.
+          if (open && isEmpty) details.cancel();
         }}
         onValueChange={(id) => id && onChange(id)}
       >

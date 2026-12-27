@@ -62,6 +62,7 @@ export function SendClinicNotificationForm({ clinics }: { clinics: Clinic[] }) {
     control,
     handleSubmit,
     setError,
+    setValue,
     reset,
     formState: { errors, isDirty },
   } = useForm<
@@ -86,7 +87,7 @@ export function SendClinicNotificationForm({ clinics }: { clinics: Clinic[] }) {
       onSent: (count, sent, { hasLeft, isOnScreen }) => {
         if (count === 0) {
           // Nothing was sent, so the text is kept for another clinic.
-          showClinicProblem("no_customers", !isOnScreen);
+          showClinicProblem("no_customers", sent, !isOnScreen);
           return;
         }
         toast.add({
@@ -98,7 +99,7 @@ export function SendClinicNotificationForm({ clinics }: { clinics: Clinic[] }) {
         reset();
         if (!hasLeft) router.push(NOTIFICATION_CENTER_PATHS.clinic_admin);
       },
-      onFailed: (error, _sent, isOnScreen) => showError(error, !isOnScreen),
+      onFailed: (error, sent, isOnScreen) => showError(error, sent, !isOnScreen),
     });
 
   // The clinics can be loaded again after an attempt, so whatever this form
@@ -124,16 +125,26 @@ export function SendClinicNotificationForm({ clinics }: { clinics: Clinic[] }) {
     toast.add({ type: "error", description, priority: "high" });
   }
 
-  function showClinicProblem(problem: ClinicProblem, isElsewhere: boolean) {
+  function showClinicProblem(
+    problem: ClinicProblem,
+    sent: SendClinicNotificationValues,
+    isElsewhere: boolean,
+  ) {
     if (isElsewhere) warnElsewhere(t(`errors.${problem}`));
+    // Otherwise a clinic that is chosen in advance later gets this message.
+    setValue("clinic", sent.clinic.id);
     setError("clinic", { type: "server", message: problem });
     focusAfterClosing(CLINIC_FIELD_ID);
   }
 
-  function showError(error: unknown, isElsewhere: boolean) {
+  function showError(
+    error: unknown,
+    sent: SendClinicNotificationValues,
+    isElsewhere: boolean,
+  ) {
     const problem = getClinicProblem(error);
     if (problem) {
-      showClinicProblem(problem, isElsewhere);
+      showClinicProblem(problem, sent, isElsewhere);
       return;
     }
 

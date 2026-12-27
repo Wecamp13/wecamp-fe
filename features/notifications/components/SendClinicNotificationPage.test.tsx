@@ -743,6 +743,45 @@ it("says that no clinic is left, also after another attempt", async () => {
   expect(screen.queryByRole("listbox")).toBeNull();
 });
 
+it("can close a list that became empty while it was open", async () => {
+  assigned = [clinic("a")];
+  mount();
+  await options();
+  expect(await select()).toHaveAttribute("aria-expanded", "true");
+  assigned = [];
+  await act(() => queryClient.invalidateQueries({ queryKey: ["clinics"] }));
+  await waitFor(() => expect(screen.queryByRole("option")).toBeNull());
+
+  fireEvent.keyDown(screen.getByRole("listbox"), { key: "Escape" });
+  await waitFor(async () =>
+    expect(await select()).toHaveAttribute("aria-expanded", "false"),
+  );
+  fireEvent.click(await select());
+  expect(await select()).toHaveAttribute("aria-expanded", "false");
+});
+
+it.each([
+  ["is gone", () => Promise.reject(new ApiError("gone", 404)), "no longer exists"],
+  ["is inactive", () => Promise.reject(new ApiError("off", 422)), "inactive"],
+  ["has no customers", () => Promise.resolve(created(0)), "No one was notified"],
+])("does not blame the next clinic when the last one %s", async (_name, answer, text) => {
+  assigned = [clinic("a")];
+  const { rerender } = mount();
+  await select();
+  write();
+  post.mockImplementationOnce(answer);
+  await confirm();
+  await clinicError(text);
+  await returnTo(rerender, [clinic("b")]);
+  write("", "");
+
+  // The message is still about the clinic that was sent to.
+  expect(await select()).toHaveTextContent("Choose a clinic");
+  await clinicError(text);
+  await choose("b");
+  expect(await description()).not.toContain("error");
+});
+
 it("says both why nothing was sent and that no clinic is left", async () => {
   assigned = [clinic("a")];
   mount();
