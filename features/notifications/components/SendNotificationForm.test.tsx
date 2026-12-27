@@ -1,5 +1,6 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -16,10 +17,12 @@ import queryClient from "@/api/query-client";
 import { toast } from "@/components/ui/toast";
 import type { QueryListUser } from "@/features/users/types/user.types";
 import { ApiError } from "@/lib/errors";
+import { useAuthStore } from "@/stores/use-auth-store";
 import en from "@/messages/en.json";
 import vi_ from "@/messages/vi.json";
 import { notificationQueryKeys } from "../hooks/notification-query-keys";
 import { SendNotificationForm } from "./SendNotificationForm";
+import { SendNotificationPage } from "./SendNotificationPage";
 
 const push = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
@@ -119,6 +122,13 @@ function write(title = "Maintenance", message = "Tonight at 22:00") {
   type("Title", title);
   type("Message", message);
 }
+
+// Replaced, not changed: the query cache still holds the old object.
+const deactivate = (n: string) => {
+  people = people.map((person) =>
+    person.id === `id-${n}` ? { ...person, is_active: false } : person,
+  );
+};
 
 async function submit() {
   fireEvent.click(button("Send"));
@@ -276,7 +286,7 @@ it("does not offer inactive people, but lets go of one already chosen", async ()
 
   write();
   await pick("04");
-  people[3].is_active = false;
+  deactivate("04");
   await sendAndFail(new ApiError("Người nhận không hợp lệ", 422));
 
   // The list is loaded again and shows who was deactivated.
@@ -293,12 +303,12 @@ it("names the refused recipients and keeps everything that was entered", async (
   await pick("01");
   await pick("02");
   await pick("04");
-  people[1].is_active = false;
-  people.splice(3, 1);
+  deactivate("02");
+  people = people.filter(({ id }) => id !== "id-04");
   await sendAndFail(new ApiError("INVALID_RECIPIENT", 422));
 
   expect(
-    screen.getByText(
+    await screen.findByText(
       /deactivated or deleted: Person 02 \(p02@example\.com\), Person 04 \(p04@example\.com\)\./,
     ),
   ).toBeVisible();
@@ -328,6 +338,106 @@ it("still explains a refused recipient when nobody can be singled out", async ()
   expect(
     screen.getByText(/^Nothing was sent: someone you selected/),
   ).toBeVisible();
+});
+
+it("does not blame someone who could not be looked up", async () => {
+  mount();
+  write();
+  await pick("01");
+  await pick("02");
+  deactivate("02");
+  const answer = get.getMockImplementation()!;
+  get.mockImplementation(async (url, config) => {
+    if (url === "/api/users/id-01") throw new ApiError("No response", 503);
+    return answer(url, config);
+  });
+  await sendAndFail(new ApiError("INVALID_RECIPIENT", 422));
+
+  expect(
+    await screen.findByText(/deleted: Person 02 \(p02@example\.com\)\./),
+  ).toBeVisible();
+});
+
+it.each([
+  "another selection",
+  "another attempt",
+])("does not wait for the names, nor adds them to %s", async (next) => {
+  mount();
+  write();
+  await pick("01");
+  await pick("02");
+  deactivate("02");
+  const answer = get.getMockImplementation()!;
+  let lookUp!: () => void;
+  const lookedUp = new Promise<void>((resolve) => (lookUp = resolve));
+  get.mockImplementation(async (url, config) => {
+    if (url !== "/api/users") await lookedUp;
+    return answer(url, config);
+  });
+  // Waits until the dialog is closed.
+  await sendAndFail(new ApiError("INVALID_RECIPIENT", 422));
+  expect(
+    screen.getByText(/^Nothing was sent: someone you selected/),
+  ).toBeVisible();
+
+  if (next === "another selection") {
+    fireEvent.click(button("Remove Person 02 (p02@example.com)"));
+  } else {
+    await sendAndFail(new ApiError("No response from server", 503));
+  }
+  lookUp();
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  });
+  expect(screen.queryByText(/deactivated or deleted/)).toBeNull();
+});
+
+it("tells people with the same name apart", async () => {
+  people[1].full_name = "Person 01";
+  mount();
+  fireEvent.click(
+    await screen.findByRole("checkbox", { name: /p02@example\.com/ }),
+  );
+
+  const chosen = button("Remove Person 01 (p02@example.com)").closest("li");
+  expect(chosen).toHaveTextContent("p02@example.com");
+});
+
+it("cannot go past the last page of a search that is still loading", async () => {
+  mount();
+  await person("01");
+  expect(button("Next")).toBeEnabled();
+  const answer = get.getMockImplementation()!;
+  let load!: () => void;
+  const loaded = new Promise<void>((resolve) => (load = resolve));
+  get.mockImplementation(async (url, config) => {
+    await loaded;
+    return answer(url, config);
+  });
+  type("Search by name", "Person 1");
+  fireEvent.keyDown(screen.getByLabelText("Search by name"), { key: "Enter" });
+
+  await waitFor(() =>
+    expect(button("Next")).toHaveAttribute("aria-disabled", "true"),
+  );
+  fireEvent.click(button("Next"));
+  load();
+  expect(await person("12")).toBeVisible();
+  for (const [, config] of get.mock.calls) {
+    expect(config?.params).toMatchObject({ page: 1 });
+  }
+});
+
+it("returns to the last page when the list has become shorter", async () => {
+  mount();
+  await person("01");
+  fireEvent.click(button("Next"));
+  await person("12");
+
+  people = people.slice(0, 5);
+  await act(() => queryClient.invalidateQueries({ queryKey: ["users"] }));
+  expect(await person("05")).toBeVisible();
+  expect(screen.queryByText(/^Page/)).toBeNull();
 });
 
 it.each([
@@ -416,6 +526,108 @@ it("does not pull the user back when they left while it was sending", async () =
   await waitFor(() => expect(screen.getByLabelText("Title")).toHaveValue(""));
   expect(screen.queryByRole("alertdialog")).toBeNull();
   expect(button("Send")).toBeEnabled();
+});
+
+it.each([
+  ["no answer", new ApiError("No response from server", 503), "unknown"],
+  ["a 422", new ApiError("INVALID_RECIPIENT", 422), "invalid_recipient"],
+  ["a 400", new ApiError("Enter a title.", 400), "failed"],
+  ["a 403", new ApiError("Forbidden", 403), "forbidden"],
+] as const)("reports %s to a user who has left", async (_name, error, key) => {
+  let fail!: (error: unknown) => void;
+  post.mockReturnValueOnce(new Promise((_, reject) => (fail = reject)));
+  const { rerender } = mount();
+  write();
+  await pick("01");
+  await submit();
+  fireEvent.click(button("Send now"));
+
+  rerender(tree("en", "hidden"));
+  fail(error);
+  await waitFor(() =>
+    expect(addToast).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        type: "error",
+        description: en.notifications.send.errors[key],
+      }),
+    ),
+  );
+
+  // Coming back shows the text again, ready for another attempt.
+  rerender(tree());
+  await waitFor(() => expect(button("Send")).toBeEnabled());
+  expect(screen.getByLabelText("Title")).toHaveValue("Maintenance");
+  expect(screen.getByText("1 person selected")).toBeVisible();
+  expect(addToast).toHaveBeenCalledOnce();
+  expect(push).not.toHaveBeenCalled();
+});
+
+it("is locked for a user who comes back while it is still sending", async () => {
+  let answer!: (value: unknown) => void;
+  post.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+  const { rerender } = mount();
+  write();
+  choose(/Everyone/);
+  await submit();
+  fireEvent.click(button("Send now"));
+  rerender(tree("en", "hidden"));
+  rerender(tree());
+
+  await waitFor(() => expect(button("Sending…")).toBeDisabled());
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  for (const label of ["Title", "Message"]) {
+    expect(screen.getByLabelText(label).closest("[inert]")).not.toBeNull();
+  }
+  expect(
+    screen.getByRole("radio", { name: /Everyone/ }).closest("[inert]"),
+  ).not.toBeNull();
+
+  answer({ data: { data: { created_count: 11 } } });
+  await waitFor(() => expect(button("Send")).toBeEnabled());
+  expect(screen.getByLabelText("Title").closest("[inert]")).toBeNull();
+  expect(screen.getByLabelText("Title")).toHaveValue("");
+  expect(addToast).toHaveBeenCalledOnce();
+  expect(push).not.toHaveBeenCalled();
+});
+
+it("refreshes the notifications after a failure, which may have been sent", async () => {
+  const invalidate = vi.spyOn(queryClient, "invalidateQueries");
+  mount();
+  write();
+  choose(/Everyone/);
+  await sendAndFail(new ApiError("No response from server", 503));
+
+  expect(invalidate).toHaveBeenCalledWith({
+    queryKey: notificationQueryKeys.all,
+  });
+});
+
+it("waits for the account, and drops the text of the previous one", async () => {
+  const signIn = (id: string) =>
+    act(() =>
+      useAuthStore.setState({
+        user: { id } as ReturnType<typeof useAuthStore.getState>["user"],
+      }),
+    );
+  useAuthStore.setState({ user: null });
+  render(
+    <NextIntlClientProvider locale="en" messages={en}>
+      <QueryClientProvider client={queryClient}>
+        <SendNotificationPage />
+      </QueryClientProvider>
+    </NextIntlClientProvider>,
+  );
+  expect(screen.getByRole("heading", { name: "Send notification" })).toBeVisible();
+  expect(screen.queryByLabelText("Title")).toBeNull();
+
+  signIn("admin-1");
+  write();
+  signIn("admin-1");
+  expect(screen.getByLabelText("Title")).toHaveValue("Maintenance");
+
+  signIn("admin-2");
+  expect(screen.getByLabelText("Title")).toHaveValue("");
+  useAuthStore.setState({ user: null });
 });
 
 it("offers another try when the people cannot be loaded, without a toast", async () => {

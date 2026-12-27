@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
+import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -17,6 +18,7 @@ import { ApiError } from "@/lib/errors";
 import { useSendNotification } from "../hooks/use-send-notification";
 import {
   sendNotificationSchema,
+  type NotificationRecipient,
   type SendNotificationValues,
 } from "../schemas/send-notification.schema";
 import { findUnavailableRecipients } from "../utils/find-unavailable-recipients";
@@ -40,6 +42,17 @@ const FIELD_IDS = {
 const UNAVAILABLE = "unavailable";
 const SERVER_CHECKED_FIELDS = ["title", "message", "recipients"] as const;
 
+// A key under `errors`.
+function getFailureReason(error: unknown) {
+  const status = error instanceof ApiError ? error.statusCode : 0;
+
+  if (status === 422) return "invalid_recipient";
+  if (status === 403) return "forbidden";
+  if (status >= 400 && status < 500) return "failed";
+  // No answer, or a server failure: it may have been sent.
+  return "unknown";
+}
+
 export function SendNotificationForm() {
   const t = useTranslations("notifications.send");
   const router = useRouter();
@@ -50,6 +63,7 @@ export function SendNotificationForm() {
     control,
     handleSubmit,
     setError,
+    getValues,
     reset,
     formState: { errors },
   } = useForm<SendNotificationValues>({
@@ -71,22 +85,42 @@ export function SendNotificationForm() {
   // A second click can arrive before the button is drawn as disabled.
   const sendingRef = useRef(false);
   const focusAfterDialog = useRef<string | null>(null);
+  const refusedSelection = useRef<NotificationRecipient[] | null>(null);
 
   // Next.js keeps this page alive after leaving it. The answer to a request can
   // then arrive while the user is somewhere else.
   const isOnScreen = useRef(false);
+  const hasLeftSinceSending = useRef(false);
   useEffect(() => {
     isOnScreen.current = true;
     return () => {
       isOnScreen.current = false;
+      hasLeftSinceSending.current = true;
       setIsConfirming(false);
     };
   }, []);
 
-  async function showError(error: unknown, sent: SendNotificationValues) {
-    const status = error instanceof ApiError ? error.statusCode : 0;
+  function showError(error: unknown, sent: SendNotificationValues) {
+    const reason = getFailureReason(error);
 
-    if (error instanceof ApiError && status === 400) {
+    // An error in a form that nobody sees would look like a success.
+    if (!isOnScreen.current) {
+      toast.add({
+        type: "error",
+        description: t(`errors.${reason}`),
+        priority: "high",
+      });
+    }
+
+    if (reason === "invalid_recipient") {
+      setError("recipients", { type: "server", message: reason });
+      focusAfterDialog.current = FIELD_IDS.recipients;
+      void nameRefusedRecipients(sent.recipients);
+      // The list still shows them as active.
+      void queryClient.invalidateQueries({ queryKey: USER_QUERY_KEY });
+      return;
+    }
+    if (error instanceof ApiError && error.statusCode === 400) {
       // The API lists its messages without naming the fields. They are the same
       // sentences as here, in the same language, which tells the field.
       const fields = SERVER_CHECKED_FIELDS.filter((field) =>
@@ -95,37 +129,40 @@ export function SendNotificationForm() {
       for (const field of fields) {
         setError(field, { type: "server", message: field });
       }
-      if (fields.length) focusAfterDialog.current = FIELD_IDS[fields[0]];
-      else setSubmitError("failed");
-    } else if (status === 422) {
-      const people = await findUnavailableRecipients(sent.recipients);
-      setError(
-        "recipients",
-        people.length
-          ? {
-              type: UNAVAILABLE,
-              message: people
-                .map(({ full_name, email }) => `${full_name} (${email})`)
-                .join(", "),
-            }
-          : { type: "server", message: "invalid_recipient" },
-      );
-      focusAfterDialog.current = FIELD_IDS.recipients;
-      // The list still shows them as active.
-      void queryClient.invalidateQueries({ queryKey: USER_QUERY_KEY });
-    } else if (status === 403) {
-      setSubmitError("forbidden");
-    } else if (status >= 400 && status < 500) {
-      setSubmitError("failed");
-    } else {
-      // No answer, or a server failure: it may have been sent.
-      setSubmitError("unknown");
+      if (fields.length) {
+        focusAfterDialog.current = FIELD_IDS[fields[0]];
+        return;
+      }
     }
+    setSubmitError(reason);
+  }
+
+  // One request per person, so the user does not wait for it.
+  async function nameRefusedRecipients(sent: NotificationRecipient[]) {
+    const selection = getValues("recipients");
+    refusedSelection.current = selection;
+    const people = await findUnavailableRecipients(sent);
+
+    // Not after another choice or another attempt.
+    if (
+      !people.length ||
+      refusedSelection.current !== selection ||
+      getValues("recipients") !== selection
+    ) {
+      return;
+    }
+    setError("recipients", {
+      type: UNAVAILABLE,
+      message: people
+        .map(({ full_name, email }) => `${full_name} (${email})`)
+        .join(", "),
+    });
   }
 
   async function confirmSend() {
     if (!draft || sendingRef.current) return;
     sendingRef.current = true;
+    hasLeftSinceSending.current = false;
     setIsSending(true);
 
     try {
@@ -137,9 +174,11 @@ export function SendNotificationForm() {
       });
       // Otherwise the kept page would offer to send the same text again.
       reset();
-      if (isOnScreen.current) router.push(NOTIFICATION_CENTER_PATHS.admin);
+      if (!hasLeftSinceSending.current) {
+        router.push(NOTIFICATION_CENTER_PATHS.admin);
+      }
     } catch (error) {
-      await showError(error, draft);
+      showError(error, draft);
     } finally {
       sendingRef.current = false;
       setIsSending(false);
@@ -157,76 +196,85 @@ export function SendNotificationForm() {
     <form
       noValidate
       className="space-y-6 rounded-lg border bg-card p-4 sm:p-6"
+      aria-busy={isSending}
       onSubmit={(event) => {
         setSubmitError(null);
         void handleSubmit((values) => {
           focusAfterDialog.current = null;
+          refusedSelection.current = null;
           setDraft(values);
           setIsConfirming(true);
         })(event);
       }}
     >
-      <NotificationContentFields
-        title={register("title")}
-        message={register("message")}
-        titleError={errors.title?.message}
-        messageError={errors.message?.message}
-      />
-
-      <FieldSet>
-        <FieldLegend variant="label" id="notification-audience">
-          {t("fields.audience")}
-        </FieldLegend>
-        <Controller
-          control={control}
-          name="audience"
-          render={({ field }) => (
-            <RadioGroup
-              aria-labelledby="notification-audience"
-              className="sm:grid-cols-2"
-              value={field.value}
-              onValueChange={field.onChange}
-            >
-              {AUDIENCES.map((option) => (
-                <label
-                  key={option}
-                  className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm hover:bg-muted/50 has-data-checked:border-primary has-data-checked:bg-primary/5"
-                >
-                  <RadioGroupItem value={option} className="mt-0.5" />
-                  <span>
-                    <span className="block font-medium">
-                      {t(`audience.${option}`)}
-                    </span>
-                    <span className="block text-xs text-muted-foreground">
-                      {t(`audience.${option}_hint`)}
-                    </span>
-                  </span>
-                </label>
-              ))}
-            </RadioGroup>
-          )}
+      {/* Someone who left and came back would otherwise write a new text here,
+          which the end of the earlier request then clears. */}
+      <div
+        inert={isSending}
+        className="space-y-6 transition-opacity inert:opacity-60"
+      >
+        <NotificationContentFields
+          title={register("title")}
+          message={register("message")}
+          titleError={errors.title?.message}
+          messageError={errors.message?.message}
         />
-      </FieldSet>
 
-      {audience === "selected" && (
-        <Controller
-          control={control}
-          name="recipients"
-          render={({ field, fieldState: { error } }) => (
-            <RecipientPicker
-              value={field.value}
-              onChange={field.onChange}
-              error={
-                error &&
-                (error.type === UNAVAILABLE
-                  ? t("errors.unavailable", { names: error.message ?? "" })
-                  : t(`errors.${error.message}`))
-              }
-              inputRef={field.ref}
-            />
-          )}
-        />
-      )}
+        <FieldSet>
+          <FieldLegend variant="label" id="notification-audience">
+            {t("fields.audience")}
+          </FieldLegend>
+          <Controller
+            control={control}
+            name="audience"
+            render={({ field }) => (
+              <RadioGroup
+                aria-labelledby="notification-audience"
+                className="sm:grid-cols-2"
+                value={field.value}
+                onValueChange={field.onChange}
+              >
+                {AUDIENCES.map((option) => (
+                  <label
+                    key={option}
+                    className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm hover:bg-muted/50 has-data-checked:border-primary has-data-checked:bg-primary/5"
+                  >
+                    <RadioGroupItem value={option} className="mt-0.5" />
+                    <span>
+                      <span className="block font-medium">
+                        {t(`audience.${option}`)}
+                      </span>
+                      <span className="block text-xs text-muted-foreground">
+                        {t(`audience.${option}_hint`)}
+                      </span>
+                    </span>
+                  </label>
+                ))}
+              </RadioGroup>
+            )}
+          />
+        </FieldSet>
+
+        {audience === "selected" && (
+          <Controller
+            control={control}
+            name="recipients"
+            render={({ field, fieldState: { error } }) => (
+              <RecipientPicker
+                value={field.value}
+                onChange={field.onChange}
+                error={
+                  error &&
+                  (error.type === UNAVAILABLE
+                    ? t("errors.unavailable", { names: error.message ?? "" })
+                    : t(`errors.${error.message}`))
+                }
+                inputRef={field.ref}
+              />
+            )}
+          />
+        )}
+      </div>
 
       {submitError && (
         <p role="alert" className="text-sm text-destructive">
@@ -242,7 +290,8 @@ export function SendNotificationForm() {
           {t("cancel")}
         </Link>
         <Button type="submit" className="h-11" disabled={isSending}>
-          {t("submit")}
+          {isSending && <Loader2 className="animate-spin" aria-hidden="true" />}
+          {t(isSending ? "confirm.sending" : "submit")}
         </Button>
       </div>
 

@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAuthStore } from "@/stores/use-auth-store";
 import { NOTIFICATION_CENTER_PATHS } from "../utils/get-notification-center-path";
 import { SendNotificationForm } from "./SendNotificationForm";
@@ -28,8 +29,13 @@ export function SendNotificationPage() {
         <p className="mt-1 text-sm text-muted-foreground">{t("description")}</p>
       </header>
       {/* Next.js keeps a page it leaves, so the key drops the draft of the
-          previous account when another one signs in. */}
-      <SendNotificationForm key={userId} />
+          previous account when another one signs in. Without the wait, it would
+          also drop what was typed before the account was known. */}
+      {userId ? (
+        <SendNotificationForm key={userId} />
+      ) : (
+        <Skeleton className="h-96 w-full rounded-lg" />
+      )}
     </div>
   );
 }

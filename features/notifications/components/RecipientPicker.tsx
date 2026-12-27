@@ -69,7 +69,11 @@ export function RecipientPicker({
   const remove = (id: string) =>
     onChange(value.filter((person) => person.id !== id));
 
-  const totalPages = data?.meta.total_pages ?? 1;
+  const totalPages = Math.max(1, data?.meta.total_pages ?? 1);
+  // People were removed since this page was opened.
+  if (data && !isPlaceholderData && search.page > totalPages) {
+    setSearch({ ...search, page: totalPages });
+  }
 
   function renderResults() {
     if (isError) {
@@ -88,7 +92,8 @@ export function RecipientPicker({
         </div>
       );
     }
-    if (!data) {
+    // An empty list that is being replaced says nothing about the new one.
+    if (!data || (isPlaceholderData && !data.items.length)) {
       return (
         <p className="p-6 text-center text-sm text-muted-foreground">
           {t("loading")}
@@ -168,10 +173,15 @@ export function RecipientPicker({
             {value.map((person) => (
               <li
                 key={person.id}
-                title={person.email}
-                className="flex max-w-full items-center rounded-md bg-muted pl-3 text-sm"
+                className="flex max-w-full items-center rounded-md bg-muted py-1 pl-3 text-sm"
               >
-                <span className="min-w-0 truncate">{person.full_name}</span>
+                <span className="min-w-0 wrap-anywhere">
+                  <span className="block">{person.full_name}</span>
+                  {/* Names are not unique. */}
+                  <span className="block text-xs text-muted-foreground">
+                    {person.email}
+                  </span>
+                </span>
                 <Button
                   type="button"
                   variant="ghost"
@@ -247,7 +257,7 @@ export function RecipientPicker({
           : ""}
       </p>
 
-      {data && !isError && (totalPages > 1 || search.page > 1) && (
+      {data && !isError && totalPages > 1 && (
         <div className="flex items-center justify-between gap-3">
           {/* Focusable when disabled, so paging by keyboard keeps its place. */}
           <Button
@@ -267,7 +277,8 @@ export function RecipientPicker({
             type="button"
             variant="outline"
             className="h-11 aria-disabled:pointer-events-none aria-disabled:opacity-50"
-            disabled={search.page >= totalPages}
+            // Until a new search is loaded, the number of pages is unknown.
+            disabled={isPlaceholderData || search.page >= totalPages}
             focusableWhenDisabled
             onClick={() => setSearch({ ...search, page: search.page + 1 })}
           >
