@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 
 import { DataTable } from "@/components/table/DataTable";
 import { Button } from "@/components/ui/button";
@@ -86,9 +86,12 @@ function NotificationList({
   // Marking as read can empty the last page of the unread filter.
   const lastPage = Math.max(1, data?.meta.total_pages ?? 1);
   const outOfRange = Boolean(data && !isPlaceholderData && page > lastPage);
+  // An answer remembered from before may be out of date, so wait for the new one.
+  const shouldLeavePage = outOfRange && !isFetching;
+  const moveToPage = useEffectEvent((target: number) => setPage(target, true));
   useEffect(() => {
-    if (outOfRange) setPage(lastPage, true);
-  });
+    if (shouldLeavePage) moveToPage(lastPage);
+  }, [shouldLeavePage, lastPage]);
 
   // A notification that leaves the list takes keyboard focus with it.
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -203,8 +206,10 @@ function NotificationList({
         tabIndex={-1}
         aria-busy={isLoading || isPlaceholderData}
         className="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        onFocus={() => {
-          focusWasInside.current = true;
+        onFocus={(event) => {
+          // React also reports focus in the page size menu, which is rendered
+          // outside this element.
+          focusWasInside.current = event.currentTarget.contains(event.target);
         }}
         onBlur={() => {
           focusWasInside.current = false;

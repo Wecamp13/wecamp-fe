@@ -204,6 +204,7 @@ afterEach(() => {
   cleanup();
   queryClient.clear();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("who sees what", () => {
@@ -312,6 +313,31 @@ describe("filter and pages", () => {
     expect(window.location.search).toBe("");
   });
 
+  it("returns to the first page when the filter has more pages too", async () => {
+    table = many(25);
+    signIn(["CUSTOMER"]);
+    mount("customer", { search: "?page=2" });
+    await screen.findByRole("link", { name: "Title n11" });
+
+    fireEvent.click(button("Unread"));
+    await screen.findByRole("link", { name: "Title n1" });
+    expect(window.location.search).toBe("?is_read=false");
+  });
+
+  it("returns to the first page when the page size changes", async () => {
+    table = many(45);
+    signIn(["CUSTOMER"]);
+    mount("customer", { search: "?page=2" });
+    await screen.findByRole("link", { name: "Title n11" });
+
+    fireEvent.click(screen.getByRole("combobox"));
+    const option = await screen.findByRole("option", { name: "20" });
+    fireEvent.pointerDown(option);
+    fireEvent.click(option);
+    await waitFor(() => expect(window.location.search).toBe("?limit=20"));
+    await screen.findByText("Title n1");
+  });
+
   it("goes to the last page and stops there", async () => {
     table = many(12);
     signIn(["CUSTOMER"]);
@@ -351,10 +377,36 @@ describe("filter and pages", () => {
   it("moves to the last page when the address is beyond it", async () => {
     table = many(12);
     signIn(["CUSTOMER"]);
+    const pushState = vi.spyOn(window.history, "pushState");
     mount("customer", { search: "?page=9" });
 
     await waitFor(() => expect(titles()).toEqual(["Title n11", "Title n12"]));
     expect(window.location.search).toBe("?page=2");
+    // Otherwise the back button would return to the page that does not exist.
+    expect(pushState).not.toHaveBeenCalled();
+  });
+
+  it("opens a page that was empty before and has notifications again", async () => {
+    table = many(11);
+    signIn(["CUSTOMER"]);
+    mount("customer", { search: "?is_read=false&page=2" });
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Mark as read: Title n11" }),
+    );
+    await waitFor(() => expect(titles()).toHaveLength(10));
+    expect(window.location.search).toBe("?is_read=false");
+
+    table = [...table, stored("new1"), stored("new2")];
+    await act(() =>
+      queryClient.invalidateQueries({ queryKey: ["notifications"] }),
+    );
+    await waitFor(() => expect(button("Go to next page")).toBeEnabled());
+
+    fireEvent.click(button("Go to next page"));
+    // The answer remembered for page 2 still says that it does not exist.
+    expect(screen.getByRole("status")).toHaveTextContent("Loading");
+    await waitFor(() => expect(titles()).toEqual(["Title new1", "Title new2"]));
+    expect(window.location.search).toBe("?is_read=false&page=2");
   });
 });
 
@@ -409,6 +461,26 @@ describe("marking as read", () => {
     await waitFor(() => expect(titles()).toHaveLength(10));
     // The marked row is gone, so focus moved to the list instead of the page.
     expect(document.activeElement).not.toBe(document.body);
+  });
+
+  it("leaves the focus in the open page size menu when the list refreshes", async () => {
+    table = many(2);
+    signIn(["CUSTOMER"]);
+    mount("customer");
+    await screen.findByRole("link", { name: "Title n1" });
+
+    fireEvent.click(screen.getByRole("combobox"));
+    const option = await screen.findByRole("option", { name: "20" });
+    act(() => option.focus());
+    expect(option).toHaveFocus();
+
+    table = [...table, stored("new")];
+    await act(() =>
+      queryClient.invalidateQueries({ queryKey: ["notifications"] }),
+    );
+    // The open menu hides the page behind it from assistive technology.
+    await screen.findByText("Title new");
+    expect(option).toHaveFocus();
   });
 
   it("marks all of the viewer's notifications, on every page", async () => {
