@@ -8,7 +8,6 @@ import { useTranslations } from "next-intl";
 
 import { AccountDropdown } from "@/components/layout/shared/AccountDropdown";
 import { LanguageSwitcher } from "@/components/layout/shared/LanguageSwitcher";
-import { NotificationBell } from "@/components/layout/shared/NotificationBell";
 import { ThemeToggle } from "@/components/layout/shared/ThemeToggle";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -18,6 +17,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { NotificationBell } from "@/features/notifications/components/NotificationBell";
 import {
   getHeaderNavItems,
   hasCustomerRole,

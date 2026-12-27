@@ -276,6 +276,39 @@
       "next": "Trang sau"
     }
   },
+  "notifications": {
+    "title": "Thông báo",
+    "bell_unread": "Thông báo, {count} chưa đọc",
+    "unread": "Chưa đọc",
+    "view_all": "Xem tất cả thông báo",
+    "loading": "Đang tải thông báo…",
+    "empty": "Bạn chưa có thông báo nào.",
+    "load_error": "Không tải được thông báo.",
+    "retry": "Thử lại",
+    "reason": "Lý do: {reason}",
+    "types": {
+      "APPOINTMENT_CREATED": {
+        "title": "Yêu cầu đặt hẹn mới",
+        "message": "Có yêu cầu đặt hẹn mới cho {pet} tại {clinic} vào ngày {date}."
+      },
+      "APPOINTMENT_CONFIRMED": {
+        "title": "Lịch hẹn đã được xác nhận",
+        "message": "Lịch hẹn của {pet} tại {clinic} vào ngày {date} đã được xác nhận."
+      },
+      "APPOINTMENT_REJECTED": {
+        "title": "Lịch hẹn bị từ chối",
+        "message": "Lịch hẹn của {pet} tại {clinic} vào ngày {date} đã bị từ chối."
+      },
+      "APPOINTMENT_CANCELLED": {
+        "title": "Lịch hẹn đã bị hủy",
+        "message": "Lịch hẹn của {pet} tại {clinic} vào ngày {date} đã bị hủy."
+      },
+      "APPOINTMENT_COMPLETED": {
+        "title": "Lịch hẹn đã hoàn tất",
+        "message": "Lịch hẹn của {pet} tại {clinic} vào ngày {date} đã hoàn tất."
+      }
+    }
+  },
   "index": {
     "home_page": "Trang chủ",
     "hero": {

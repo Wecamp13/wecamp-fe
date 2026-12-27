@@ -1,0 +1,48 @@
+import type { TableResponse } from "@/types/response/table-response.type";
+
+export type AppointmentNotificationType =
+  | "APPOINTMENT_CREATED"
+  | "APPOINTMENT_CONFIRMED"
+  | "APPOINTMENT_REJECTED"
+  | "APPOINTMENT_CANCELLED"
+  | "APPOINTMENT_COMPLETED";
+
+export type NotificationType =
+  | AppointmentNotificationType
+  | "CLINIC_ANNOUNCEMENT"
+  | "SYSTEM_ANNOUNCEMENT";
+
+export interface NotificationData {
+  appointment_id?: string;
+  clinic_id?: string;
+  clinic_name?: string;
+  pet_name?: string;
+  service_name?: string | null;
+  appointment_date?: string;
+  reason?: string;
+}
+
+export interface Notification {
+  id: string;
+  type: NotificationType;
+  title: string;
+  message: string;
+  data: NotificationData | null;
+  is_read: boolean;
+  read_at: string | null;
+  created_at: string;
+  // Only present when an ADMIN reads the list.
+  recipient?: { id: string; full_name: string; email: string };
+}
+
+// GET /api/notifications
+export interface NotificationListParams {
+  page?: number;
+  limit?: number;
+  is_read?: boolean;
+  type?: NotificationType;
+  user_id?: string;
+}
+
+export type NotificationListResponse = TableResponse<Notification>;
+export type NotificationListData = NotificationListResponse["data"];

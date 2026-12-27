@@ -4,7 +4,7 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 import { AccountDropdown } from "@/components/layout/shared/AccountDropdown";
 import { LanguageSwitcher } from "@/components/layout/shared/LanguageSwitcher";
 import { ThemeToggle } from "@/components/layout/shared/ThemeToggle";
-import { NotificationBell } from "./NotificationBell";
+import { NotificationBell } from "@/features/notifications/components/NotificationBell";
 
 type Portal = "admin" | "clinic-admin";
 
