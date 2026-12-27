@@ -19,6 +19,7 @@ import { ApiError } from "@/lib/errors";
 import en from "@/messages/en.json";
 import vi_ from "@/messages/vi.json";
 import { useAuthStore } from "@/stores/use-auth-store";
+import { notificationQueryKeys } from "../hooks/notification-query-keys";
 import { SendClinicNotificationPage } from "./SendClinicNotificationPage";
 
 const push = vi.hoisted(() => vi.fn());
@@ -626,5 +627,208 @@ it("looks for new clinics whenever the page is shown again", async () => {
   // It was never chosen, and now there is a choice.
   await waitFor(async () =>
     expect(await select()).toHaveTextContent("Choose a clinic"),
+  );
+});
+
+// Leaves the page, and comes back once the assignments have changed.
+async function returnTo(
+  rerender: (ui: React.ReactElement) => void,
+  clinics: typeof assigned,
+) {
+  const loaded = get.mock.calls.length;
+  rerender(tree("en", "hidden"));
+  assigned = clinics;
+  rerender(tree());
+  await waitFor(() => expect(get.mock.calls.length).toBeGreaterThan(loaded));
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  });
+}
+
+it.each([
+  ["replaces the only one", [clinic("a")], [clinic("b")]],
+  ["is the only one left", [clinic("a"), clinic("b")], [clinic("b")]],
+])("does not give the written text to a clinic that %s", async (_name, before, after) => {
+  assigned = before;
+  const { rerender } = mount();
+  await select();
+  write();
+  await returnTo(rerender, after);
+
+  expect(await select()).toHaveTextContent("Choose a clinic");
+  expect(screen.getByLabelText("Title")).toHaveValue("Holiday");
+  expect(screen.getByLabelText("Message")).toHaveValue("Closed on Friday");
+
+  // What the field shows is also what would be sent.
+  fireEvent.click(button("Send"));
+  await clinicError("Choose a clinic.");
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+
+  await choose("b");
+  expect(await submit()).toHaveTextContent("all customers of Clinic b.");
+  fireEvent.click(button("Send now"));
+  await waitFor(() => expect(push).toHaveBeenCalledOnce());
+  expect(post.mock.calls.map(([url]) => url)).toEqual([
+    "/api/clinics/b/notifications",
+  ]);
+});
+
+it("does not give the text to another clinic when the list is loaded again on the page", async () => {
+  assigned = [clinic("a")];
+  mount();
+  await select();
+  type("Message", "Closed on Friday");
+  assigned = [clinic("b")];
+  await act(() => queryClient.invalidateQueries({ queryKey: ["clinics"] }));
+
+  await waitFor(async () =>
+    expect(await select()).toHaveTextContent("Choose a clinic"),
+  );
+  expect(screen.getByLabelText("Message")).toHaveValue("Closed on Friday");
+});
+
+it("keeps the only clinic, and the text, when nothing has changed", async () => {
+  assigned = [clinic("a")];
+  const { rerender } = mount();
+  await select();
+  write();
+  await returnTo(rerender, [clinic("a")]);
+
+  expect(await select()).toHaveTextContent("Clinic a");
+  expect(await submit()).toHaveTextContent("all customers of Clinic a.");
+});
+
+it("starts with the new only clinic while nothing is written", async () => {
+  assigned = [clinic("a")];
+  const { rerender } = mount();
+  await select();
+  write();
+  write("", "");
+  await returnTo(rerender, [clinic("b")]);
+
+  expect(await select()).toHaveTextContent("Clinic b");
+});
+
+it("stops asking for a clinic once there is one in the field", async () => {
+  const { rerender } = mount();
+  await select();
+  fireEvent.click(button("Send"));
+  await clinicError("Choose a clinic.");
+  await returnTo(rerender, [clinic("b")]);
+
+  expect(await select()).toHaveTextContent("Clinic b");
+  expect(await description()).not.toContain("error");
+  expect(await select()).toHaveAttribute("aria-invalid", "false");
+});
+
+it("says that no clinic is left, also after another attempt", async () => {
+  assigned = [clinic("a")];
+  const { rerender } = mount();
+  await select();
+  write();
+  await returnTo(rerender, []);
+
+  const none = "No clinic is assigned to you, so there is no one to notify.";
+  expect(await select()).toHaveAccessibleDescription(none);
+  fireEvent.click(button("Send"));
+  await waitFor(async () => expect(await select()).toHaveFocus());
+  expect(await select()).toHaveAccessibleDescription(none);
+  expect(await select()).toHaveAttribute("aria-invalid", "true");
+  expect(screen.getByLabelText("Title")).toHaveValue("Holiday");
+  expect(post).not.toHaveBeenCalled();
+
+  // There is nothing to choose from.
+  fireEvent.click(await select());
+  expect(await select()).toHaveAttribute("aria-expanded", "false");
+  expect(screen.queryByRole("listbox")).toBeNull();
+});
+
+it("says both why nothing was sent and that no clinic is left", async () => {
+  assigned = [clinic("a")];
+  mount();
+  await select();
+  write();
+  post.mockImplementationOnce(async () => {
+    assigned = [];
+    throw new ApiError("Clinic not found", 404);
+  });
+  await confirm();
+
+  await clinicError("No clinic is assigned to you");
+  await clinicError("Nothing was sent: this clinic no longer exists");
+});
+
+it.each([
+  ["a 500", new ApiError("down", 500), vi_.notifications.clinic_send.errors.unknown],
+  ["a 403", new ApiError("no", 403), vi_.notifications.send.errors.forbidden],
+])("shows the message for %s in the language that is chosen later", async (_name, error, text) => {
+  post.mockRejectedValueOnce(error);
+  const { rerender } = mount();
+  await writeAndConfirm();
+  rerender(tree("vi"));
+
+  expect(screen.getByRole("alert")).toHaveTextContent(text);
+});
+
+it("reports an empty clinic once to a user who has come back", async () => {
+  const { answer } = holdRequest();
+  const { rerender } = mount();
+  await choose("a");
+  write();
+  await submit();
+  fireEvent.click(button("Send now"));
+  rerender(tree("en", "hidden"));
+  rerender(tree());
+  answer(created(0));
+
+  await clinicError("No one was notified");
+  expect(addToast).not.toHaveBeenCalled();
+  expect(push).not.toHaveBeenCalled();
+});
+
+it("returns to the list after sending, also for a user who once left", async () => {
+  const { rerender } = mount();
+  await returnTo(rerender, assigned);
+  await writeAndConfirm();
+  expect(push).toHaveBeenCalledOnce();
+});
+
+it("forgets the last failure at the next attempt", async () => {
+  post.mockRejectedValueOnce(new ApiError("down", 500));
+  mount();
+  await writeAndConfirm();
+  expect(screen.getByRole("alert")).toBeVisible();
+
+  await submit();
+  expect(screen.queryByText(/may already have it/)).toBeNull();
+});
+
+it("returns the focus to the button when a later attempt is cancelled", async () => {
+  post.mockResolvedValueOnce(created(0));
+  mount();
+  await writeAndConfirm();
+  await waitFor(async () => expect(await select()).toHaveFocus());
+
+  fireEvent.keyDown(await submit(), { key: "Escape" });
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+  await waitFor(() => expect(button("Send")).toHaveFocus());
+});
+
+it("refreshes the notifications after a failure, which may have been sent", async () => {
+  const invalidate = vi.spyOn(queryClient, "invalidateQueries");
+  post.mockRejectedValueOnce(new ApiError("No response from server", 503));
+  mount();
+  await writeAndConfirm();
+  expect(invalidate).toHaveBeenCalledWith({
+    queryKey: notificationQueryKeys.all,
+  });
+});
+
+it("marks the clinic as invalid only while there is a problem", async () => {
+  mount();
+  expect(await select()).toHaveAttribute("aria-invalid", "false");
+  fireEvent.click(button("Send"));
+  await waitFor(async () =>
+    expect(await select()).toHaveAttribute("aria-invalid", "true"),
   );
 });

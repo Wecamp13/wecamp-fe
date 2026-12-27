@@ -12,7 +12,6 @@ import { ApiError } from "@/lib/errors";
 import { useConfirmSend } from "../hooks/use-confirm-send";
 import { useSendClinicNotification } from "../hooks/use-send-clinic-notification";
 import {
-  findChosenClinic,
   sendClinicNotificationSchema,
   type SendClinicNotificationInput,
   type SendClinicNotificationValues,
@@ -31,6 +30,7 @@ import { SendFormLayout } from "./SendFormLayout";
 const FIELD_IDS = { title: TITLE_FIELD_ID, message: MESSAGE_FIELD_ID };
 const SERVER_CHECKED_FIELDS = ["title", "message"] as const;
 
+type FailureReason = ReturnType<typeof getFailureReason>;
 type ClinicProblem = "clinic_unavailable" | "clinic_inactive" | "no_customers";
 
 // Answers that are about the clinic rather than the text.
@@ -46,39 +46,47 @@ export function SendClinicNotificationForm({ clinics }: { clinics: Clinic[] }) {
   const t = useTranslations("notifications.clinic_send");
   const sendT = useTranslations("notifications.send");
   const router = useRouter();
+  // The only clinic is chosen in advance. Once something is written, that text
+  // was meant for the clinic shown at that time and for no other.
+  const soleClinicId = clinics.length === 1 ? clinics[0].id : "";
+  const [assumedClinicId, setAssumedClinicId] = useState(soleClinicId);
+  // An empty id means that nothing was chosen by hand.
+  const findClinic = (id: string) =>
+    clinics.find(
+      (clinic) =>
+        clinic.id === (id || (assumedClinicId === soleClinicId && soleClinicId)),
+    );
   const { mutateAsync: send } = useSendClinicNotification();
   const {
     register,
     control,
     handleSubmit,
     setError,
-    setValue,
     reset,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<
     SendClinicNotificationInput,
     unknown,
     SendClinicNotificationValues
   >({
-    resolver: zodResolver(sendClinicNotificationSchema(clinics)),
+    resolver: zodResolver(sendClinicNotificationSchema(findClinic)),
     defaultValues: { title: "", message: "", clinic: "" },
   });
+  if (!isDirty && assumedClinicId !== soleClinicId) {
+    setAssumedClinicId(soleClinicId);
+  }
   // Before the other fields are registered, because the first invalid one in
   // that order gets the focus.
   const { field: clinicField } = useController({ control, name: "clinic" });
-  const clinic = findChosenClinic(clinics, clinicField.value);
-  const clinicProblem =
-    errors.clinic?.message ??
-    (clinic && !clinic.is_active ? "clinic_inactive" : undefined);
-  // Already translated.
-  const [submitError, setSubmitError] = useState<string | null>(null);
+  const clinic = findClinic(clinicField.value);
+  const [submitError, setSubmitError] = useState<FailureReason | null>(null);
   const { draft, isSending, askToConfirm, focusAfterClosing, dialogProps } =
     useConfirmSend<SendClinicNotificationValues>({
       send,
-      onSent: (count, sent, hasLeft) => {
+      onSent: (count, sent, { hasLeft, isOnScreen }) => {
         if (count === 0) {
           // Nothing was sent, so the text is kept for another clinic.
-          showClinicProblem("no_customers", hasLeft);
+          showClinicProblem("no_customers", !isOnScreen);
           return;
         }
         toast.add({
@@ -92,6 +100,24 @@ export function SendClinicNotificationForm({ clinics }: { clinics: Clinic[] }) {
       },
       onFailed: (error, _sent, isOnScreen) => showError(error, !isOnScreen),
     });
+
+  // The clinics can be loaded again after an attempt, so whatever this form
+  // finds by itself is about the clinic that is in the field now.
+  function getClinicError() {
+    if (errors.clinic?.type === "server") {
+      return t(`errors.${errors.clinic.message}`);
+    }
+    if (clinic) {
+      return clinic.is_active ? undefined : t("errors.clinic_inactive");
+    }
+    // Without any clinic, the field already says so.
+    return errors.clinic && clinics.length ? t("errors.clinic") : undefined;
+  }
+
+  // The shared text for an unknown result points to the notification list, where
+  // a clinic admin does not see what they sent.
+  const describeFailure = (reason: FailureReason) =>
+    reason === "unknown" ? t("errors.unknown") : sendT(`errors.${reason}`);
 
   // A problem in a form that nobody sees would look like a success.
   function warnElsewhere(description: string) {
@@ -112,11 +138,7 @@ export function SendClinicNotificationForm({ clinics }: { clinics: Clinic[] }) {
     }
 
     const reason = getFailureReason(error);
-    // The shared text points to the notification list, where a clinic admin
-    // does not see what they sent.
-    const description =
-      reason === "unknown" ? t("errors.unknown") : sendT(`errors.${reason}`);
-    if (isElsewhere) warnElsewhere(description);
+    if (isElsewhere) warnElsewhere(describeFailure(reason));
 
     const fields = getRefusedFields(error, SERVER_CHECKED_FIELDS, (field) =>
       sendT(`errors.${field}`),
@@ -128,22 +150,17 @@ export function SendClinicNotificationForm({ clinics }: { clinics: Clinic[] }) {
       focusAfterClosing(FIELD_IDS[fields[0]]);
       return;
     }
-    setSubmitError(description);
+    setSubmitError(reason);
   }
 
   return (
     <SendFormLayout
       isSending={isSending}
-      error={submitError}
+      error={submitError && describeFailure(submitError)}
       cancelHref={NOTIFICATION_CENTER_PATHS.clinic_admin}
       onSubmit={(event) => {
         setSubmitError(null);
-        void handleSubmit((values) => {
-          // From here on it is a choice. If this clinic goes away, the one that
-          // is left must not take its place.
-          setValue("clinic", values.clinic.id);
-          askToConfirm(values);
-        })(event);
+        void handleSubmit(askToConfirm)(event);
       }}
       dialog={
         <ConfirmSendDialog
@@ -159,7 +176,7 @@ export function SendClinicNotificationForm({ clinics }: { clinics: Clinic[] }) {
       <ClinicSelect
         clinics={clinics}
         value={clinic}
-        error={clinicProblem && t(`errors.${clinicProblem}`)}
+        error={getClinicError()}
         onChange={clinicField.onChange}
         onBlur={clinicField.onBlur}
         triggerRef={clinicField.ref}

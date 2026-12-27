@@ -39,12 +39,19 @@ export function ClinicSelect({
   triggerRef,
 }: ClinicSelectProps) {
   const t = useTranslations("notifications.clinic_send.clinic");
+  // Someone can lose their last clinic while the form is open.
+  const isEmpty = !clinics.length;
+  const isInvalid = isEmpty || Boolean(error);
 
   return (
-    <Field data-invalid={Boolean(error)}>
+    <Field data-invalid={isInvalid}>
       <FieldLabel htmlFor={CLINIC_FIELD_ID}>{t("label")}</FieldLabel>
       <Select
         value={value?.id ?? null}
+        onOpenChange={(_open, details) => {
+          // There would be nothing in the list.
+          if (isEmpty) details.cancel();
+        }}
         onValueChange={(id) => id && onChange(id)}
       >
         <SelectTrigger
@@ -52,7 +59,7 @@ export function ClinicSelect({
           ref={triggerRef}
           className="min-w-0"
           aria-required="true"
-          aria-invalid={Boolean(error)}
+          aria-invalid={isInvalid}
           aria-describedby={`${CLINIC_FIELD_ID}-hint${error ? ` ${CLINIC_FIELD_ID}-error` : ""}`}
           onBlur={onBlur}
         >
@@ -86,7 +93,7 @@ export function ClinicSelect({
         </SelectContent>
       </Select>
       <FieldDescription id={`${CLINIC_FIELD_ID}-hint`}>
-        {t("hint")}
+        {t(isEmpty ? "empty" : "hint")}
       </FieldDescription>
       {error && (
         <FieldError id={`${CLINIC_FIELD_ID}-error`}>{error}</FieldError>

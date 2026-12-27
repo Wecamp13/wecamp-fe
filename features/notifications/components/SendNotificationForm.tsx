@@ -71,7 +71,7 @@ export function SendNotificationForm() {
   const { draft, isSending, askToConfirm, focusAfterClosing, dialogProps } =
     useConfirmSend<SendNotificationValues>({
       send,
-      onSent: (count, _sent, hasLeft) => {
+      onSent: (count, _sent, { hasLeft }) => {
         toast.add({
           type: "success",
           description: t("success", { count }),

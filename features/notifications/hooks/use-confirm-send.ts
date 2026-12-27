@@ -6,7 +6,11 @@ interface ConfirmSendOptions<Draft> {
   // Resolves with the number of people who were notified.
   send: (draft: Draft) => Promise<number>;
   // `hasLeft` stays true for someone who left and came back meanwhile.
-  onSent: (count: number, draft: Draft, hasLeft: boolean) => void;
+  onSent: (
+    count: number,
+    draft: Draft,
+    user: { hasLeft: boolean; isOnScreen: boolean },
+  ) => void;
   onFailed: (error: unknown, draft: Draft, isOnScreen: boolean) => void;
 }
 
@@ -56,7 +60,10 @@ export function useConfirmSend<Draft extends object>({
 
     try {
       const count = await send(draft);
-      onSent(count, draft, hasLeftSinceSending.current);
+      onSent(count, draft, {
+        hasLeft: hasLeftSinceSending.current,
+        isOnScreen: isOnScreen.current,
+      });
     } catch (error) {
       onFailed(error, draft, isOnScreen.current);
     } finally {
