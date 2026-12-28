@@ -162,9 +162,9 @@
       "otherSpecies": "Other species name (optional)",
       "filterOwner": "Filter by owner {name}",
       "removeOwner": "Remove owner filter",
-      "search": "Search",
+      "search": "Search pets",
       "hint": "Pet name, owner name, email or phone",
-      "clear": "Reset filters",
+      "clear": "Reset filter",
       "all": "All",
       "sort": "Sort by",
       "created": "Date added",
@@ -724,7 +724,7 @@
       "error": "Could not load the clinic list.",
       "retry": "Try again",
       "total": "{count, plural, one {# clinic} other {# clinics}}",
-      "search": "Search",
+      "search": "Search clinics",
       "clear": "Reset filters",
       "name": "Clinic name",
       "namePlaceholder": "Search by clinic name",
@@ -1238,7 +1238,7 @@
     },
     "search": "Search roles",
     "search_placeholder": "Search by role name...",
-    "clear": "Clear",
+    "clear": "Reset filter",
     "empty": "No roles found.",
     "empty_search": "No roles match your search.",
     "not_available": "Not available",
@@ -1307,7 +1307,7 @@
     "not_available": "Not available",
     "search": "Search users",
     "search_placeholder": "Search by name or email...",
-    "clear": "Clear",
+    "clear": "Reset filter",
     "filter": {
       "status": "Status",
       "all": "All",
@@ -1489,7 +1489,8 @@
         "success_title": "User deactivated",
         "success_description": "The user can no longer use the system."
       }
-    }
+    },
+    "create_action": "Create user"
   },
   "clinicRegister": {
     "badge": "Clinic Registration",

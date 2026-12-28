@@ -162,7 +162,7 @@
       "otherSpecies": "Tên loài khác (không bắt buộc)",
       "filterOwner": "Lọc theo chủ nuôi {name}",
       "removeOwner": "Bỏ lọc theo chủ nuôi",
-      "search": "Tìm kiếm",
+      "search": "Tìm thú cưng",
       "hint": "Tên thú cưng, tên chủ, email hoặc số điện thoại",
       "clear": "Đặt lại bộ lọc",
       "all": "Tất cả",
@@ -724,7 +724,7 @@
       "error": "Không thể tải danh sách phòng khám.",
       "retry": "Thử lại",
       "total": "{count, number} phòng khám",
-      "search": "Tìm kiếm",
+      "search": "Tìm phòng khám",
       "clear": "Đặt lại bộ lọc",
       "name": "Tên phòng khám",
       "namePlaceholder": "Tìm theo tên phòng khám",
@@ -1238,7 +1238,7 @@
     },
     "search": "Tìm vai trò",
     "search_placeholder": "Tìm theo tên vai trò...",
-    "clear": "Xóa",
+    "clear": "Đặt lại bộ lọc",
     "empty": "Không tìm thấy vai trò nào.",
     "empty_search": "Không có vai trò phù hợp với tìm kiếm.",
     "not_available": "Không có sẵn",
@@ -1307,7 +1307,7 @@
     "not_available": "Không có sẵn",
     "search": "Tìm người dùng",
     "search_placeholder": "Tìm theo tên hoặc email...",
-    "clear": "Xóa",
+    "clear": "Đặt lại bộ lọc",
     "filter": {
       "status": "Trạng thái",
       "all": "Tất cả",
@@ -1489,7 +1489,8 @@
         "success_title": "Đã tạm ngừng hoạt động người dùng",
         "success_description": "Người dùng không thể sử dụng hệ thống nữa."
       }
-    }
+    },
+    "create_action": "Tạo người dùng"
   },
   "clinicRegister": {
     "badge": "Đăng ký phòng khám",

@@ -23,6 +23,7 @@ import DeleteUserDialog from "./DeleteUserDialog";
 
 import type { QueryListUser, User } from "../types/user.types";
 import { getUserColumns } from "./columns";
+import Link from "next/link";
 
 const USERS_URI = "/admin/users";
 
@@ -171,13 +172,20 @@ export default function UserListPage() {
   return (
     <div className="w-full min-w-0 space-y-5 p-3">
       {/* Page heading */}
-      <div>
-        <h1 className="text-xl font-bold text-primary sm:text-2xl">
-          {t("title")}
-        </h1>
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h1 className="text-xl font-bold text-primary sm:text-2xl">
+            {t("title")}
+          </h1>
 
-        <p className="mt-1 text-sm text-muted-foreground">{t("description")}</p>
-      </div>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {t("description")}
+          </p>
+        </div>
+        <Link href="/admin/users/create" className="shrink-0">
+          <Button className="h-11 min-h-11">{t("create_action")}</Button>
+        </Link>
+      </header>
 
       {/* Filter section */}
       <div className="rounded-lg border border-border/30 bg-card p-3 shadow-sm dark:border-border dark:bg-card sm:p-4">
@@ -386,7 +394,7 @@ export default function UserListPage() {
             onPageChange={handlePageChange}
             onLimitChange={handleLimitChange}
             loading={isLoadingState}
-            allowAdd={true}
+            allowAdd={false}
             allowDelete={false}
           />
         </div>
