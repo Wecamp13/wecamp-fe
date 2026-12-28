@@ -16,6 +16,7 @@ import type { PetDetails as Profile } from "../types/pet.types";
 import { PetAccessGuard, PetRequestError } from "./PetAccessGuard";
 import { PetAvatar } from "./PetAvatar";
 import { PetDetailsSkeleton } from "./PetDetailsSkeleton";
+import { PetVaccinationHistory } from "./PetVaccinationHistory";
 
 export function PetDetails({ petId }: { petId: string }) {
   const t = useTranslations("pets.details");
@@ -36,6 +37,8 @@ function PetDetailsQuery({ userId, petId, checking }: { userId: string; petId: s
   const query = usePetDetails(userId, petId);
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [historyPage, setHistoryPage] = useState(1);
   const trigger = useRef<HTMLButtonElement>(null);
   const deletion = useDeletePet(userId, petId);
   const t = useTranslations("pets.delete");
@@ -69,6 +72,14 @@ function PetDetailsQuery({ userId, petId, checking }: { userId: string; petId: s
   return (
     <div className="space-y-8 [overflow-wrap:anywhere]">
       <PetProfile pet={query.data} />
+      <PetVaccinationHistory
+        userId={userId}
+        petId={query.data.id}
+        open={historyOpen}
+        onOpenChange={setHistoryOpen}
+        page={historyPage}
+        onPageChange={setHistoryPage}
+      />
       <section className="flex flex-col gap-4 border-t pt-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 space-y-1">
           <h2 className="text-lg font-semibold">{t("heading")}</h2>
