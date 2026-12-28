@@ -1273,7 +1273,8 @@
       "save": "Save",
       "cancel": "Cancel",
       "saving": "Saving..."
-    }
+    },
+    "name": "Role name"
   },
   "users": {
     "title": "Users",
@@ -1317,7 +1318,10 @@
       "active": "Active",
       "inactive": "Inactive",
       "role": "Filter by role",
-      "loading_roles": "Loading roles..."
+      "loading_roles": "Loading roles...",
+      "email": "Email",
+      "full_name": "Full name",
+      "phone": "Phone number"
     },
     "empty": "No users found.",
     "empty_search": "No users match your search.",
@@ -1763,8 +1767,8 @@
       "all_clinics": "All clinics",
       "loading_clinics": "Loading clinics..."
     },
-    "search": "Search",
-    "clear": "Clear",
+    "search": "Search records",
+    "clear": "Reset filter",
     "loading": "Loading medical records...",
     "empty": "No medical records found.",
     "empty_search": "No medical records match your search.",

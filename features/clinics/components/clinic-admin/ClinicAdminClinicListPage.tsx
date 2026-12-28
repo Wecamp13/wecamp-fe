@@ -32,24 +32,28 @@ export function ClinicAdminClinicListPage() {
     ...clinicColumns,
     {
       id: "actions",
-      header: adminT("columns.actions"),
-      cell: ({ row: { original: clinic } }) =>
-        clinic.is_active ? (
-          <Link
-            href={`/clinic-admin/clinics/${clinic.id}/edit`}
-            prefetch={false}
-            aria-label={adminT("editNamed", { name: clinic.name })}
-            title={adminT("editNamed", { name: clinic.name })}
-            className="inline-flex size-11 items-center justify-center rounded-lg text-primary hover:bg-secondary dark:text-secondary-foreground dark:hover:bg-secondary/10"
-          >
-            <Pencil aria-hidden className="size-5" />
-          </Link>
-        ) : (
-          // GET /api/clinics/:id returns 404 to CLINIC_ADMIN for an inactive clinic.
-          <span className="text-sm text-muted-foreground">
-            {t("inactiveHint")}
-          </span>
-        ),
+      header: () => (
+        <div className="flex justify-end">{adminT("columns.actions")}</div>
+      ),
+      cell: ({ row: { original: clinic } }) => (
+        <div className="flex items-center justify-end gap-1">
+          {clinic.is_active ? (
+            <Link
+              href={`/clinic-admin/clinics/${clinic.id}/edit`}
+              prefetch={false}
+              aria-label={adminT("editNamed", { name: clinic.name })}
+              title={adminT("editNamed", { name: clinic.name })}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-primary hover:bg-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-primary dark:hover:bg-primary/20"
+            >
+              <Pencil aria-hidden className="h-4 w-4" />
+            </Link>
+          ) : (
+            <span className="px-2 text-sm text-muted-foreground">
+              {t("inactiveHint")}
+            </span>
+          )}
+        </div>
+      ),
     },
   ];
 

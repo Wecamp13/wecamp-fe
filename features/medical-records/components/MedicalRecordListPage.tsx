@@ -52,7 +52,9 @@ const DEFAULT_FILTERS: MedicalRecordFilters = {
 };
 
 function getBasePath(area: MedicalRecordArea) {
-  return area === "admin" ? "/admin/medical-records" : "/clinic-admin/medical-records";
+  return area === "admin"
+    ? "/admin/medical-records"
+    : "/clinic-admin/medical-records";
 }
 
 function AdminClinicFilter({
@@ -74,34 +76,38 @@ function AdminClinicFilter({
   const selectedClinic = clinics.find((clinic) => clinic.id === value);
 
   return (
-    <Select
-      value={value}
-      onValueChange={(next) => onChange(next ?? ALL_CLINICS)}
-      disabled={isLoading}
-    >
-      <SelectTrigger
-        aria-label={t("filter.clinic")}
-        className="h-11 w-full border-border/40 focus:ring-primary/30 dark:border-border"
+    <div className="grid min-w-0 gap-1.5">
+      <label className="text-sm font-medium">{t("filter.clinic")}</label>
+
+      <Select
+        value={value}
+        onValueChange={(next) => onChange(next ?? ALL_CLINICS)}
+        disabled={isLoading}
       >
-        <SelectValue placeholder={t("filter.clinic")}>
-          {isLoading
-            ? t("filter.loading_clinics")
-            : selectedClinic
+        <SelectTrigger
+          aria-label={t("filter.clinic")}
+          className="h-11 w-full border-border/40 focus:ring-primary/30 dark:border-border"
+        >
+          <SelectValue placeholder={t("filter.clinic")}>
+            {isLoading
+              ? t("filter.loading_clinics")
+              : selectedClinic
               ? selectedClinic.name
               : t("filter.all_clinics")}
-        </SelectValue>
-      </SelectTrigger>
+          </SelectValue>
+        </SelectTrigger>
 
-      <SelectContent>
-        <SelectItem value={ALL_CLINICS}>{t("filter.all_clinics")}</SelectItem>
+        <SelectContent>
+          <SelectItem value={ALL_CLINICS}>{t("filter.all_clinics")}</SelectItem>
 
-        {clinics.map((clinic) => (
-          <SelectItem key={clinic.id} value={clinic.id}>
-            {clinic.name}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+          {clinics.map((clinic) => (
+            <SelectItem key={clinic.id} value={clinic.id}>
+              {clinic.name}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   );
 }
 
@@ -149,7 +155,7 @@ export default function MedicalRecordListPage({
         onView: (record: MedicalRecordResponse) =>
           router.push(`${basePath}/${record.id}`),
       }),
-    [t, router, basePath],
+    [t, router, basePath]
   );
 
   // Search
@@ -220,59 +226,67 @@ export default function MedicalRecordListPage({
       <div className="rounded-lg border border-border/30 bg-card p-3 shadow-sm dark:border-border dark:bg-card sm:p-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {/* Sort by */}
-          <Select
-            value={sortBy}
-            onValueChange={(value) =>
-              setSortBy((value as MedicalRecordSortBy) || DEFAULT_SORT_BY)
-            }
-          >
-            <SelectTrigger
-              aria-label={t("sort_by")}
-              className="h-11 w-full border-border/40 focus:ring-primary/30 dark:border-border"
-            >
-              <SelectValue placeholder={t("sort_by")}>
-                {t(`sort_options.${sortBy}`)}
-              </SelectValue>
-            </SelectTrigger>
+          <div className="grid min-w-0 gap-1.5">
+            <label className="text-sm font-medium">{t("sort_by")}</label>
 
-            <SelectContent>
-              {SORT_BY_OPTIONS.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {t(`sort_options.${option.value}`)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            <Select
+              value={sortBy}
+              onValueChange={(value) =>
+                setSortBy((value as MedicalRecordSortBy) || DEFAULT_SORT_BY)
+              }
+            >
+              <SelectTrigger
+                aria-label={t("sort_by")}
+                className="h-11 w-full border-border/40 focus:ring-primary/30 dark:border-border"
+              >
+                <SelectValue placeholder={t("sort_by")}>
+                  {t(`sort_options.${sortBy}`)}
+                </SelectValue>
+              </SelectTrigger>
+
+              <SelectContent>
+                {SORT_BY_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {t(`sort_options.${option.value}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
           {/* Sort order */}
-          <Select
-            value={sortOrder}
-            onValueChange={(value) =>
-              setSortOrder(
-                (value as MedicalRecordSortOrder) || DEFAULT_SORT_ORDER,
-              )
-            }
-          >
-            <SelectTrigger
-              aria-label={t("sort_order")}
-              className="h-11 w-full border-border/40 focus:ring-primary/30 dark:border-border"
-            >
-              <SelectValue placeholder={t("sort_order")}>
-                {t(`sort_options.${sortOrder}`)}
-              </SelectValue>
-            </SelectTrigger>
+          <div className="grid min-w-0 gap-1.5">
+            <label className="text-sm font-medium">{t("sort_order")}</label>
 
-            <SelectContent>
-              {SORT_ORDER_OPTIONS.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {t(`sort_options.${option.value}`)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            <Select
+              value={sortOrder}
+              onValueChange={(value) =>
+                setSortOrder(
+                  (value as MedicalRecordSortOrder) || DEFAULT_SORT_ORDER
+                )
+              }
+            >
+              <SelectTrigger
+                aria-label={t("sort_order")}
+                className="h-11 w-full border-border/40 focus:ring-primary/30 dark:border-border"
+              >
+                <SelectValue placeholder={t("sort_order")}>
+                  {t(`sort_options.${sortOrder}`)}
+                </SelectValue>
+              </SelectTrigger>
+
+              <SelectContent>
+                {SORT_ORDER_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {t(`sort_options.${option.value}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
           {/* Clinic filter (ADMIN only) */}
-          {isAdmin ? (
+          {isAdmin && (
             <AdminClinicFilter
               value={filter.clinic_id}
               onChange={(clinicId) =>
@@ -282,7 +296,7 @@ export default function MedicalRecordListPage({
                 }))
               }
             />
-          ) : null}
+          )}
         </div>
 
         {/* Actions */}

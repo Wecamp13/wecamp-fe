@@ -1273,7 +1273,8 @@
       "save": "Lưu",
       "cancel": "Hủy",
       "saving": "Đang lưu..."
-    }
+    },
+    "name": "Tên vai trò"
   },
   "users": {
     "title": "Người dùng",
@@ -1317,7 +1318,10 @@
       "active": "Hoạt động",
       "inactive": "Không hoạt động",
       "role": "Lọc theo vai trò",
-      "loading_roles": "Đang tải danh sách vai trò..."
+      "loading_roles": "Đang tải danh sách vai trò...",
+      "email": "Email",
+      "full_name": "Họ tên",
+      "phone": "Số điện thoại"
     },
     "empty": "Không tìm thấy người dùng nào.",
     "empty_search": "Không tìm thấy người dùng phù hợp.",
@@ -1763,8 +1767,8 @@
       "all_clinics": "Tất cả phòng khám",
       "loading_clinics": "Đang tải phòng khám..."
     },
-    "search": "Tìm kiếm",
-    "clear": "Xóa",
+    "search": "Tìm hồ sơ",
+    "clear": "Đặt lại bộ lọc",
     "loading": "Đang tải hồ sơ bệnh án...",
     "empty": "Không tìm thấy hồ sơ bệnh án nào.",
     "empty_search": "Không tìm thấy hồ sơ bệnh án phù hợp.",

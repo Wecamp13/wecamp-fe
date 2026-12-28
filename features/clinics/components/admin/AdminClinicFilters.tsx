@@ -17,7 +17,7 @@ import {
 import type { ClinicSortBy, ClinicSortOrder } from "../../types/clinic.types";
 
 const control =
-  "h-11 w-full border-border/40 focus:ring-primary/30 dark:border-border";
+  "h-11 w-full border-border/40 font-normal focus:ring-primary/30 dark:border-border";
 
 const label = "grid min-w-0 gap-1.5 text-sm font-medium";
 
@@ -41,6 +41,12 @@ export function AdminClinicFilters({
 }) {
   const t = useTranslations("clinics.admin");
 
+  const isClearDisabled =
+    !values.name.trim() &&
+    !values.city.trim() &&
+    values.sort_by === "created_at" &&
+    values.sort_order === "DESC";
+
   return (
     <form
       role="search"
@@ -51,7 +57,6 @@ export function AdminClinicFilters({
         {/* Name */}
         <label className={label}>
           {t("name")}
-
           <Input
             type="search"
             value={values.name}
@@ -66,7 +71,6 @@ export function AdminClinicFilters({
         {/* City */}
         <label className={label}>
           {t("city")}
-
           <Input
             type="search"
             value={values.city}
@@ -81,7 +85,6 @@ export function AdminClinicFilters({
         {/* Sort by */}
         <label className={label}>
           {t("sort")}
-
           <Select
             value={values.sort_by}
             onValueChange={(value) =>
@@ -103,9 +106,7 @@ export function AdminClinicFilters({
 
             <SelectContent>
               <SelectItem value="created_at">{t("created")}</SelectItem>
-
               <SelectItem value="name">{t("name")}</SelectItem>
-
               <SelectItem value="city">{t("city")}</SelectItem>
             </SelectContent>
           </Select>
@@ -114,7 +115,6 @@ export function AdminClinicFilters({
         {/* Sort order */}
         <label className={label}>
           {t("order")}
-
           <Select
             value={values.sort_order}
             onValueChange={(value) =>
@@ -132,7 +132,6 @@ export function AdminClinicFilters({
 
             <SelectContent>
               <SelectItem value="DESC">{t("desc")}</SelectItem>
-
               <SelectItem value="ASC">{t("asc")}</SelectItem>
             </SelectContent>
           </Select>
@@ -143,7 +142,7 @@ export function AdminClinicFilters({
       <div className="flex flex-wrap justify-end gap-3">
         <Button
           type="submit"
-          className="h-11 rounded-md bg-primary px-5 text-primary-foreground"
+          className="h-11 rounded-md bg-primary px-5 text-primary-foreground hover:bg-primary/90"
         >
           <Search className="mr-2 h-4 w-4" />
           {t("search")}
@@ -153,8 +152,9 @@ export function AdminClinicFilters({
         <Button
           type="button"
           variant="outline"
+          disabled={isClearDisabled}
           onClick={onClear}
-          className="h-11 rounded-md border-border/60 px-4 text-primary hover:bg-secondary hover:text-primary disabled:opacity-40 dark:border-border dark:text-secondary-foreground dark:hover:bg-primary/20"
+          className="h-11 rounded-md border-border/60 px-4 text-primary hover:bg-secondary hover:text-primary disabled:pointer-events-none disabled:opacity-40 disabled:hover:bg-transparent dark:border-border dark:text-primary dark:hover:bg-primary/20 dark:disabled:hover:bg-transparent"
         >
           <X className="mr-2 h-4 w-4" />
           {t("clear")}
