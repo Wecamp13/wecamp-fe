@@ -7,10 +7,12 @@ interface Props {
   meta: PetListMeta;
   busy: boolean;
   onChange: (page: number) => void;
+  labels?: "pets.pagination" | "pets.vaccinationHistory.pagination";
 }
 
-export function PetListPagination({ meta, busy, onChange }: Props) {
+export function PetListPagination({ meta, busy, onChange, labels = "pets.pagination" }: Props) {
   const t = useTranslations("pets.pagination");
+  const translateList = useTranslations(labels);
   const { page, total, limit, total_pages: pages } = meta;
   if (pages <= 1) return null;
 
@@ -18,9 +20,9 @@ export function PetListPagination({ meta, busy, onChange }: Props) {
   const visible = Array.from({ length: Math.min(3, pages) }, (_, i) => start + i);
 
   return (
-    <nav aria-label={t("label")} className="flex flex-wrap items-center justify-center gap-3 sm:justify-between">
+    <nav aria-label={translateList("label")} className="flex flex-wrap items-center justify-center gap-3 sm:justify-between">
       <p className="hidden text-sm text-muted-foreground sm:block">
-        {t("range", { from: (page - 1) * limit + 1, to: Math.min(page * limit, total), total })}
+        {translateList("range", { from: (page - 1) * limit + 1, to: Math.min(page * limit, total), total })}
       </p>
       <div className="flex items-center gap-2">
         <Button

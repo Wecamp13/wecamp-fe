@@ -3,7 +3,8 @@ import axiosClient from "@/api/axios-client";
 import type { CreatePetPayload } from "../schemas/create-pet.schema";
 import { adminPetListSchema, createdPetSchema, petListSchema } from "../schemas/pet-list.schema";
 import { adminPetDetailsSchema, deletePetSchema, petDetailsSchema, petIdSchema, type AdminPetProfile } from "../schemas/pet.schema";
-import type { AdminPetListParams, AdminPetListResponse, PetDetails, PetListParams, PetListResponse } from "../types/pet.types";
+import { petVaccinationHistorySchema } from "../schemas/pet-vaccination-history.schema";
+import type { AdminPetListParams, AdminPetListResponse, PetDetails, PetListParams, PetListResponse, VaccinationHistory } from "../types/pet.types";
 
 async function fetchPetList(params: PetListParams, signal: AbortSignal): Promise<unknown> {
   const { data } = await axiosClient.get<unknown>("/api/pets", { params, signal });
@@ -22,6 +23,23 @@ export async function getMyPets(
   signal: AbortSignal,
 ): Promise<PetListResponse["data"]> {
   return petListSchema.parse(await fetchPetList(params, signal)).data;
+}
+
+export async function getPetVaccinationHistory(
+  id: string,
+  page: number,
+  limit: number,
+  signal: AbortSignal,
+): Promise<VaccinationHistory> {
+  const petId = petIdSchema.parse(id).toLowerCase();
+  const { data } = await axiosClient.get<unknown>(`/api/pets/${petId}/vaccinations`, {
+    params: { scope: "mine", page, limit },
+    signal,
+  });
+  return petVaccinationHistorySchema.refine(
+    (response) => response.data.pet.id.toLowerCase() === petId,
+    { path: ["data", "pet", "id"] },
+  ).parse(data).data;
 }
 
 export function getPetById(id: string, signal: AbortSignal): Promise<PetDetails> {

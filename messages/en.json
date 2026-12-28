@@ -268,6 +268,26 @@
       "clear": "Clear search",
       "empty": "No pets match your search."
     },
+    "vaccinationHistory": {
+      "title": "Vaccination history",
+      "loading": "Loading vaccination history…",
+      "empty": "No vaccinations have been recorded for this pet yet.",
+      "error": "We couldn’t load the vaccination history. Please try again.",
+      "invalid": "The vaccination history data is invalid.",
+      "invalidRequest": "The vaccination history request is invalid.",
+      "denied": "You don’t have permission to view this vaccination history.",
+      "administered": "Vaccination date",
+      "next": "Next dose due",
+      "location": "Vaccination site",
+      "source": "Recorded by",
+      "SELF_REPORTED": "Pet owner",
+      "CLINIC_RECORDED": "Clinic",
+      "ADMIN_RECORDED": "Administrator",
+      "pagination": {
+        "label": "Vaccination history pages",
+        "range": "Showing {from, number}–{to, number} of {total, number} vaccinations"
+      }
+    },
     "pagination": {
       "label": "Pet list pages",
       "range": "Showing {from}–{to} of {total} pets",
@@ -1571,6 +1591,24 @@
       "discard": "Discard"
     },
     "title": "Vaccinations",
+    "details": {
+      "title": "Vaccination details",
+      "view": "View details",
+      "open": "View {vaccine} for {pet}, {date}",
+      "back": "Back to vaccinations",
+      "vaccination": "Vaccination information",
+      "record": "Record information",
+      "batch": "Batch number",
+      "medicalRecord": "Medical record ID",
+      "notes": "Notes",
+      "updated": "Last updated",
+      "missing": "Not provided",
+      "loading": "Loading vaccination details…",
+      "invalid": "This vaccination link is invalid.",
+      "forbidden": "You don’t have permission to view this vaccination.",
+      "notFound": "This vaccination could not be found or is outside your access.",
+      "error": "We couldn’t load the vaccination details."
+    },
     "pet": "Pet",
     "clinic": "Recording clinic",
     "location": "Vaccination site",
