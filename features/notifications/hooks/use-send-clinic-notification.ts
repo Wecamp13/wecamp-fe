@@ -17,6 +17,9 @@ export function useSendClinicNotification() {
       sendClinicNotification(clinic.id, { title, message }),
     // Every request that arrives sends again.
     retry: false,
+    // By default a notification confirmed without a connection waits, and leaves
+    // by itself later, when the user may be elsewhere or signed out.
+    networkMode: "always",
     onError: (error) => {
       // The clinic is gone, not assigned any more, or inactive, which the list
       // of clinics does not show yet.

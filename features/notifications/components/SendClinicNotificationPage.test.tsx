@@ -1,4 +1,4 @@
-import { QueryClientProvider } from "@tanstack/react-query";
+import { onlineManager, QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
   cleanup,
@@ -64,6 +64,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   queryClient.clear();
+  onlineManager.setOnline(true);
   queryClient.setDefaultOptions({
     ...queryClient.getDefaultOptions(),
     queries: { ...queryClient.getDefaultOptions().queries, retry: 1 },
@@ -419,6 +420,28 @@ it.each([
   expect(addToast).not.toHaveBeenCalled();
   // Only a problem with the clinic asks for the clinics again.
   expect(get).toHaveBeenCalledOnce();
+});
+
+it("fails at once without a connection, and sends nothing later", async () => {
+  mount();
+  await choose("a");
+  write();
+  post.mockRejectedValueOnce(new ApiError("No response from server", 503));
+  act(() => onlineManager.setOnline(false));
+  await confirm();
+
+  expect(screen.getByRole("alert")).toHaveTextContent(/may already have it/);
+  expect(screen.getByLabelText("Title")).toHaveValue("Holiday");
+  expect(screen.getByLabelText("Message")).toHaveValue("Closed on Friday");
+  expect(await select()).toHaveTextContent("Clinic a");
+
+  // Long enough for a request that was waiting for the connection to leave.
+  await act(async () => {
+    onlineManager.setOnline(true);
+    await new Promise((resolve) => setTimeout(resolve, 30));
+  });
+  expect(post).toHaveBeenCalledOnce();
+  expect(push).not.toHaveBeenCalled();
 });
 
 it("sends once however often the button is pressed", async () => {
