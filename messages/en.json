@@ -1810,7 +1810,10 @@
       "diagnoses": "Diagnoses"
     },
     "actions": {
-      "view_all": "View All Diagnoses"
+      "view_all": "View All Diagnoses",
+      "add": "Add Diagnosis",
+      "edit": "Edit",
+      "delete": "Delete"
     },
     "list": {
       "loading": "Loading diagnoses...",
@@ -1828,6 +1831,41 @@
       "moderate": "Moderate",
       "severe": "Severe",
       "not_specified": "Not specified"
+    },
+    "form": {
+      "create_title": "Create Diagnosis",
+      "create_description": "Add a new diagnosis to this medical record.",
+      "update_title": "Update Diagnosis",
+      "update_description": "Edit the selected diagnosis.",
+      "name": "Name",
+      "name_placeholder": "Enter diagnosis name",
+      "description": "Description",
+      "description_placeholder": "Enter description (optional)",
+      "severity": "Severity",
+      "severity_placeholder": "Select severity (optional)",
+      "cancel": "Cancel",
+      "create": "Create",
+      "update": "Update",
+      "saving": "Saving...",
+      "create_success_title": "Diagnosis created",
+      "create_success_description": "The diagnosis was created successfully.",
+      "create_error_title": "Failed to create diagnosis",
+      "create_error_description": "Please try again.",
+      "update_success_title": "Diagnosis updated",
+      "update_success_description": "The diagnosis was updated successfully.",
+      "update_error_title": "Failed to update diagnosis",
+      "update_error_description": "Please try again."
+    },
+    "delete": {
+      "title": "Delete Diagnosis",
+      "description": "Are you sure you want to permanently delete \"{name}\"?",
+      "cancel": "Cancel",
+      "confirm": "Delete",
+      "deleting": "Deleting...",
+      "success_title": "Diagnosis deleted",
+      "success_description": "The diagnosis was deleted successfully.",
+      "error_title": "Failed to delete diagnosis",
+      "error_description": "Please try again."
     }
   }
 }
