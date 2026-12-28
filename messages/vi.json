@@ -1754,6 +1754,52 @@
     "theme_toggle": "Chuyển giao diện",
     "language_switch": "Chuyển ngôn ngữ"
   },
+  "prescriptions": {
+    "title": "Đơn thuốc",
+    "description": "Đơn thuốc của các lần khám đã có hồ sơ bệnh án.",
+    "loading": "Đang tải đơn thuốc...",
+    "empty": "Chưa có hồ sơ bệnh án nên chưa có đơn thuốc để hiển thị.",
+    "error": "Không thể tải đơn thuốc. Vui lòng thử lại.",
+    "retry": "Thử lại",
+    "row_error": "Không thể tải dòng này.",
+    "none": "Chưa có đơn thuốc",
+    "not_available": "—",
+    "columns": {
+      "pet": "Thú cưng",
+      "clinic": "Phòng khám",
+      "visit_date": "Ngày khám",
+      "issued_at": "Ngày kê đơn",
+      "action": "Thao tác"
+    },
+    "view": "Xem đơn thuốc của {pet}, ngày khám {date}",
+    "view_unnamed": "Xem đơn thuốc, ngày khám {date}",
+    "detail": {
+      "title": "Chi tiết đơn thuốc",
+      "description": "Xem đơn thuốc của lần khám này và các loại thuốc.",
+      "back": "Quay lại Đơn thuốc",
+      "loading": "Đang tải đơn thuốc...",
+      "not_found": "Không tìm thấy đơn thuốc.",
+      "not_found_hint": "Đơn thuốc có thể đã bị xóa hoặc đường dẫn không hợp lệ.",
+      "error": "Không thể tải đơn thuốc. Vui lòng thử lại.",
+      "visit": "Thông tin lần khám",
+      "prescription": "Đơn thuốc",
+      "examiner": "Người khám",
+      "instructions": "Hướng dẫn",
+      "no_instructions": "Không có hướng dẫn."
+    },
+    "items": {
+      "title": "Thuốc",
+      "loading": "Đang tải thuốc...",
+      "empty": "Đơn thuốc này không có thuốc",
+      "error": "Không thể tải thuốc. Vui lòng thử lại.",
+      "medication_name": "Tên thuốc",
+      "dosage": "Liều lượng",
+      "frequency": "Tần suất",
+      "duration": "Thời gian dùng",
+      "instructions": "Hướng dẫn",
+      "days": "{count} ngày"
+    }
+  },
   "medical_records": {
     "title": "Hồ sơ bệnh án",
     "description": "Xem hồ sơ bệnh án, thông tin khám, chẩn đoán và ghi chú điều trị.",

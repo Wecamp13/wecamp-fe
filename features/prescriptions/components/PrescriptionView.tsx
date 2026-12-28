@@ -1,0 +1,184 @@
+"use client";
+
+import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+
+import { DataTable } from "@/components/table/DataTable";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  formatAppointmentDate,
+  InfoGrid,
+  InfoItem,
+  NotesBlock,
+  Section,
+} from "@/features/medical-records/components/MedicalRecordDetails";
+import {
+  usePrescription,
+  usePrescriptionItems,
+} from "../hooks/use-prescriptions";
+import type { Prescription } from "../types/prescription.types";
+import { isNotFound } from "../utils/is-not-found";
+import { usePrescriptionItemColumns } from "./prescription-columns";
+import { EmptyCard, ErrorCard } from "./StateCard";
+
+export function PrescriptionNotFound() {
+  const t = useTranslations("prescriptions.detail");
+
+  return (
+    <EmptyCard>
+      <p role="alert" className="font-medium text-foreground">
+        {t("not_found")}
+      </p>
+      <p>{t("not_found_hint")}</p>
+    </EmptyCard>
+  );
+}
+
+function PrescriptionItems({
+  viewerId,
+  prescriptionId,
+}: {
+  viewerId: string;
+  prescriptionId: string;
+}) {
+  const t = useTranslations("prescriptions");
+  const [{ page, limit }, setPagination] = useState({ page: 1, limit: 10 });
+  const { data, error, isPlaceholderData, isFetching, refetch } =
+    usePrescriptionItems(viewerId, prescriptionId, { page, limit });
+  const columns = usePrescriptionItemColumns();
+
+  if (!data && isNotFound(error)) return <PrescriptionNotFound />;
+
+  if (!data && isFetching) {
+    return (
+      <div role="status">
+        <span className="sr-only">{t("items.loading")}</span>
+        <Skeleton className="h-40 w-full rounded-lg" />
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <ErrorCard
+        message={t("items.error")}
+        retryLabel={t("retry")}
+        isRetrying={isFetching}
+        onRetry={() => void refetch()}
+      />
+    );
+  }
+
+  if (!data.meta.total) {
+    return (
+      <EmptyCard>
+        <p role="status">{t("items.empty")}</p>
+      </EmptyCard>
+    );
+  }
+
+  return (
+    <DataTable
+      columns={columns}
+      data={data.items}
+      page={page}
+      limit={limit}
+      total={data.meta.total}
+      loading={isPlaceholderData}
+      onPageChange={(next) => setPagination({ page: next, limit })}
+      onLimitChange={(next) => setPagination({ page: 1, limit: next })}
+      allowAdd={false}
+      allowDelete={false}
+    />
+  );
+}
+
+function PrescriptionContent({
+  viewerId,
+  prescription,
+}: {
+  viewerId: string;
+  prescription: Prescription;
+}) {
+  const t = useTranslations("prescriptions");
+  const locale = useLocale();
+
+  return (
+    <>
+      <Section title={t("detail.prescription")}>
+        <InfoGrid>
+          <InfoItem label={t("columns.issued_at")}>
+            {formatAppointmentDate(prescription.issued_at, locale)}
+          </InfoItem>
+        </InfoGrid>
+        <div className="mt-4 space-y-2">
+          <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            {t("detail.instructions")}
+          </h3>
+          <NotesBlock
+            text={prescription.instructions}
+            emptyLabel={t("detail.no_instructions")}
+          />
+        </div>
+      </Section>
+      <section className="min-w-0 space-y-3">
+        <h2 className="text-base font-semibold text-foreground">
+          {t("items.title")}
+        </h2>
+        <PrescriptionItems
+          key={prescription.id}
+          viewerId={viewerId}
+          prescriptionId={prescription.id}
+        />
+      </section>
+    </>
+  );
+}
+
+// The prescription of one medical record with its medicines. It handles its own
+// states, so it can sit inside any page that knows the medical record.
+export function PrescriptionView({
+  viewerId,
+  medicalRecordId,
+}: {
+  viewerId: string;
+  medicalRecordId: string;
+}) {
+  const t = useTranslations("prescriptions");
+  const { data, error, isFetching, refetch } = usePrescription(
+    viewerId,
+    medicalRecordId,
+  );
+
+  if (data) {
+    return <PrescriptionContent viewerId={viewerId} prescription={data} />;
+  }
+
+  if (data === null) {
+    return (
+      <EmptyCard>
+        <p role="status">{t("none")}</p>
+      </EmptyCard>
+    );
+  }
+
+  if (isNotFound(error)) return <PrescriptionNotFound />;
+
+  if (isFetching) {
+    return (
+      <div role="status">
+        <span className="sr-only">{t("detail.loading")}</span>
+        <Skeleton className="h-40 w-full rounded-lg" />
+      </div>
+    );
+  }
+
+  return (
+    <ErrorCard
+      message={t("detail.error")}
+      retryLabel={t("retry")}
+      isRetrying={isFetching}
+      onRetry={() => void refetch()}
+    />
+  );
+}
