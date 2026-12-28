@@ -12,3 +12,6 @@ export interface DiagnosisResponse {
 }
 
 export type DiagnosisListResponse = DataResponse<DiagnosisResponse[]>;
+
+// POST /api/medical-records/{medicalRecordId}/diagnoses
+export type CreateDiagnosisResponse = DataResponse<DiagnosisResponse>;

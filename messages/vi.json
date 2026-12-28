@@ -1810,7 +1810,10 @@
       "diagnoses": "Chẩn đoán"
     },
     "actions": {
-      "view_all": "Xem tất cả chẩn đoán"
+      "view_all": "Xem tất cả chẩn đoán",
+      "add": "Thêm chẩn đoán",
+      "edit": "Sửa",
+      "delete": "Xóa"
     },
     "list": {
       "loading": "Đang tải chẩn đoán...",
@@ -1828,6 +1831,41 @@
       "moderate": "Trung bình",
       "severe": "Nặng",
       "not_specified": "Không xác định"
+    },
+    "form": {
+      "create_title": "Tạo chẩn đoán",
+      "create_description": "Thêm chẩn đoán mới vào hồ sơ bệnh án này.",
+      "update_title": "Cập nhật chẩn đoán",
+      "update_description": "Chỉnh sửa chẩn đoán đã chọn.",
+      "name": "Tên",
+      "name_placeholder": "Nhập tên chẩn đoán",
+      "description": "Mô tả",
+      "description_placeholder": "Nhập mô tả (tùy chọn)",
+      "severity": "Mức độ",
+      "severity_placeholder": "Chọn mức độ (tùy chọn)",
+      "cancel": "Hủy",
+      "create": "Tạo",
+      "update": "Cập nhật",
+      "saving": "Đang lưu...",
+      "create_success_title": "Đã tạo chẩn đoán",
+      "create_success_description": "Chẩn đoán đã được tạo thành công.",
+      "create_error_title": "Không thể tạo chẩn đoán",
+      "create_error_description": "Vui lòng thử lại.",
+      "update_success_title": "Đã cập nhật chẩn đoán",
+      "update_success_description": "Chẩn đoán đã được cập nhật thành công.",
+      "update_error_title": "Không thể cập nhật chẩn đoán",
+      "update_error_description": "Vui lòng thử lại."
+    },
+    "delete": {
+      "title": "Xóa chẩn đoán",
+      "description": "Bạn có chắc chắn muốn xóa vĩnh viễn \"{name}\"?",
+      "cancel": "Hủy",
+      "confirm": "Xóa",
+      "deleting": "Đang xóa...",
+      "success_title": "Đã xóa chẩn đoán",
+      "success_description": "Chẩn đoán đã được xóa thành công.",
+      "error_title": "Không thể xóa chẩn đoán",
+      "error_description": "Vui lòng thử lại."
     }
   }
 }

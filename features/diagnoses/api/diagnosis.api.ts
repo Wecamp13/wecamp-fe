@@ -1,48 +1,47 @@
 import axiosClient from "@/api/axios-client";
 import {
+  CreateDiagnosisFormValues,
+  UpdateDiagnosisFormValues,
+} from "../schemas/diagnosis.schemas";
+import {
+  CreateDiagnosisResponse,
   DiagnosisListResponse,
   DiagnosisResponse,
 } from "../types/diagnosis.types";
-
-export interface CreateDiagnosisPayload {
-  name: string;
-  description?: string | null;
-  severity?: string | null;
-}
-
-export interface UpdateDiagnosisPayload {
-  name?: string;
-  description?: string | null;
-  severity?: string | null;
-}
 
 const diagnosisApi = {
   list: async (medicalRecordId: string): Promise<DiagnosisListResponse> => {
     const response = await axiosClient.get<DiagnosisListResponse>(
       `/api/medical-records/${medicalRecordId}/diagnoses`
     );
+
     return response.data;
   },
+
   create: async (
     medicalRecordId: string,
-    payload: CreateDiagnosisPayload,
-  ): Promise<DiagnosisResponse> => {
-    const response = await axiosClient.post<DiagnosisResponse>(
+    payload: CreateDiagnosisFormValues
+  ): Promise<CreateDiagnosisResponse> => {
+    const response = await axiosClient.post<CreateDiagnosisResponse>(
       `/api/medical-records/${medicalRecordId}/diagnoses`,
-      payload,
+      payload
     );
+
     return response.data;
   },
+
   update: async (
     id: string,
-    payload: UpdateDiagnosisPayload,
+    payload: UpdateDiagnosisFormValues
   ): Promise<DiagnosisResponse> => {
     const response = await axiosClient.patch<DiagnosisResponse>(
       `/api/diagnoses/${id}`,
-      payload,
+      payload
     );
+
     return response.data;
   },
+
   remove: async (id: string): Promise<void> => {
     await axiosClient.delete(`/api/diagnoses/${id}`);
   },

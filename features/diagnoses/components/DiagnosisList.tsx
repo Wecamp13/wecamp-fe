@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import useDiagnosis from "../hooks/use-diagnosis";
+import type { DiagnosisResponse } from "../types/diagnosis.types";
 import type { DiagnosisSeverity } from "../types/diagnosis.types";
 import { getSeverityClassName } from "../utils/diagnosis-severity";
 
@@ -56,9 +57,13 @@ function ListSkeleton({ compact }: { compact: boolean }) {
 export default function DiagnosisList({
   medicalRecordId,
   variant = "default",
+  onEdit,
+  onDelete,
 }: {
   medicalRecordId: string;
   variant?: DiagnosisListVariant;
+  onEdit?: (diagnosis: DiagnosisResponse) => void;
+  onDelete?: (diagnosis: DiagnosisResponse) => void;
 }) {
   const t = useTranslations("diagnoses");
   const { useDiagnosisList } = useDiagnosis();
@@ -149,16 +154,40 @@ export default function DiagnosisList({
                 </p>
               </div>
 
-              <Badge
-                variant="outline"
-                className={`shrink-0 ${getSeverityClassName(diagnosis.severity)}`}
-              >
-                <span
-                  className="size-1.5 rounded-full bg-current"
-                  aria-hidden="true"
-                />
-                {getSeverityLabel(t, diagnosis.severity)}
-              </Badge>
+              <div className="flex shrink-0 items-center gap-2">
+                <Badge
+                  variant="outline"
+                  className={`shrink-0 ${getSeverityClassName(diagnosis.severity)}`}
+                >
+                  <span
+                    className="size-1.5 rounded-full bg-current"
+                    aria-hidden="true"
+                  />
+                  {getSeverityLabel(t, diagnosis.severity)}
+                </Badge>
+
+                {onEdit && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => onEdit(diagnosis)}
+                  >
+                    {t("actions.edit")}
+                  </Button>
+                )}
+
+                {onDelete && (
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => onDelete(diagnosis)}
+                  >
+                    {t("actions.delete")}
+                  </Button>
+                )}
+              </div>
             </div>
           </li>
         );
