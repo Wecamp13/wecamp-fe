@@ -1,0 +1,143 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import { afterEach, expect, it, vi } from "vitest";
+import axiosClient from "@/api/axios-client";
+import { ApiError } from "@/lib/errors";
+import en from "@/messages/en.json";
+import vietnamese from "@/messages/vi.json";
+import { useAuthStore } from "@/stores/use-auth-store";
+import { getVaccinationById } from "../api/vaccination.api";
+import type { Area } from "../types/vaccination.types";
+import { VaccinationDetailsPage } from "./VaccinationDetailsPage";
+
+vi.mock("next/navigation", () => ({
+  useParams: () => ({ id: location.pathname.split("/").at(-1) }),
+  useSearchParams: () => new URLSearchParams(location.search),
+}));
+vi.mock("@/api/axios-client", () => ({ default: { get: vi.fn() } }));
+
+const get = vi.mocked(axiosClient.get);
+const labels = en.vaccinations.details;
+const record = {
+  id: crypto.randomUUID(),
+  pet: { id: crypto.randomUUID(), name: "Mít", species: "Dog", avatar_url: null },
+  vaccine_name: "Rabies",
+  administered_at: "2026-03-01",
+  next_due_at: "2027-03-01",
+  source: "CLINIC_RECORDED",
+  administering_clinic_name: "Main Street",
+  recorded_by_clinic: { id: crypto.randomUUID(), name: "Happy Pet" },
+  batch_number: "AB-24",
+  medical_record_id: crypto.randomUUID(),
+  notes: "Follow up",
+  created_at: "2026-03-01T09:00:00.000Z",
+  updated_at: "2026-03-02T10:00:00.000Z",
+  can_edit: false,
+  can_delete: false,
+};
+
+function show(area: Area, id = record.id, query = "", locale = "en") {
+  history.replaceState(null, "", "/" + area + "/vaccinations/" + id + query);
+  const roles = ["ADMIN", "CLINIC_ADMIN", "CUSTOMER"] as const;
+  useAuthStore.getState().setSession({
+    id: "viewer", email: "", full_name: "", phone: "", avatar_url: null,
+    created_at: "", updated_at: "", roles: [...roles],
+  }, [...roles]);
+  const client = new QueryClient();
+  render(
+    <NextIntlClientProvider locale={locale} messages={locale === "vi" ? vietnamese : en} timeZone="America/Los_Angeles">
+      <QueryClientProvider client={client}>
+        <VaccinationDetailsPage area={area} />
+      </QueryClientProvider>
+    </NextIntlClientProvider>,
+  );
+  return client;
+}
+
+afterEach(() => {
+  cleanup();
+  useAuthStore.getState().clearAuth();
+  get.mockReset();
+});
+
+it.each([
+  ["admin", "all"], ["clinic-admin", "clinic"], ["customer", "mine"],
+] as const)("uses the %s route scope and preserves only list state on return", async (area, scope) => {
+  get.mockResolvedValueOnce({ data: { data: record } });
+  const suffix = "?page=2&source=CLINIC_RECORDED&sort_by=vaccine_name&searchKey=" + crypto.randomUUID();
+  const client = show(area, record.id, suffix + "&scope=bad&search=private");
+  expect(screen.getByRole("status")).toHaveTextContent(labels.loading);
+  await screen.findByText("Rabies");
+  expect(get).toHaveBeenCalledWith("/api/vaccinations/" + record.id, {
+    params: { scope }, signal: expect.any(AbortSignal),
+  });
+  expect(client.getQueryData(["vaccinations", "detail", "viewer", scope, record.id])).toEqual(record);
+  expect(screen.getByRole("link", { name: labels.back })).toHaveAttribute("href", "/" + area + "/vaccinations" + suffix);
+  for (const value of ["Mít", "Happy Pet", "Main Street", "AB-24", "Mar 1, 2026", record.medical_record_id, "Follow up"]) {
+    expect(screen.getByText(value)).toBeVisible();
+  }
+});
+
+it("supports direct navigation to a self-reported record with optional fields missing", async () => {
+  get.mockResolvedValueOnce({ data: { data: {
+    ...record, source: "SELF_REPORTED", can_edit: true, can_delete: true,
+    batch_number: null, medical_record_id: null, next_due_at: null, notes: null,
+    recorded_by_clinic: null, administering_clinic_name: null,
+  } } });
+  show("customer", record.id, "", "vi");
+  await screen.findByText(vietnamese.vaccinations.SELF_REPORTED);
+  expect(screen.getAllByText(vietnamese.vaccinations.details.missing)).toHaveLength(6);
+  expect(screen.getByRole("link")).toHaveAttribute("href", "/customer/vaccinations");
+  expect(screen.queryByRole("button")).toBeNull();
+});
+
+it.each([
+  [true, true], [false, true], [true, false], [false, false],
+])("retains independent edit (%s) and delete (%s) permissions", async (can_edit, can_delete) => {
+  get.mockResolvedValueOnce({ data: { data: { ...record, can_edit, can_delete } } });
+  const result = await getVaccinationById(record.id, "clinic", new AbortController().signal);
+  expect(result).toMatchObject({ can_edit, can_delete });
+});
+
+it("rejects an invalid ID before fetching", () => {
+  show("admin", "invalid");
+  expect(screen.getByRole("alert")).toHaveTextContent(labels.invalid);
+  expect(get).not.toHaveBeenCalled();
+});
+
+it("drops the previous record when the viewer changes and blocks a missing role", async () => {
+  get.mockResolvedValueOnce({ data: { data: record } })
+    .mockRejectedValueOnce(new ApiError("missing", 404));
+  show("customer");
+  await screen.findByText("Rabies");
+  const { user, setSession } = useAuthStore.getState();
+  if (!user) throw new Error("Expected an authenticated viewer");
+  act(() => setSession({ ...user, id: "second" }, ["CUSTOMER"]));
+  expect(screen.queryByText("Rabies")).toBeNull();
+  expect(await screen.findByRole("alert")).toHaveTextContent(labels.notFound);
+  act(() => setSession(user, ["ADMIN"]));
+  expect(screen.getByRole("alert")).toHaveTextContent(labels.forbidden);
+  expect(get).toHaveBeenCalledTimes(2);
+});
+
+it.each([
+  [400, labels.invalid], [401, en.vaccinations.expired], [403, labels.forbidden], [404, labels.notFound],
+] as const)("handles HTTP %i without retrying", async (status, message) => {
+  get.mockRejectedValueOnce(new ApiError("failure", status));
+  show("customer");
+  expect(await screen.findByRole("alert")).toHaveTextContent(message);
+  expect(screen.queryByRole("button")).toBeNull();
+  expect(get).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+  { ...record, id: crypto.randomUUID() }, { ...record, can_edit: "false" },
+])("rejects invalid data and recovers on retry", async (data) => {
+  get.mockResolvedValueOnce({ data: { data } }).mockResolvedValueOnce({ data: { data: record } });
+  show("admin");
+  expect(await screen.findByRole("alert")).toHaveTextContent(labels.error);
+  expect(screen.queryByText("Rabies")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: en.vaccinations.retry }));
+  await screen.findByText("Rabies");
+});

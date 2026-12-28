@@ -63,7 +63,26 @@ it.each([
   expect(router.push.mock.calls[0][0]).toBe("/" + area + "/vaccinations?pet_id=" + record.pet.id);
   fireEvent.click(screen.getByText("Happy Clinic"));
   expect(router.push.mock.calls[1][0]).toContain("clinic_id=" + record.recorded_by_clinic.id);
-  expect(vaccinationHref(area, defaults, record.id)).toBe("/" + area + "/vaccinations/" + record.id);
+  expect(screen.getByText("DHPP").closest("a,button")).toBeNull();
+  const labels = en.vaccinations;
+  expect(screen.getAllByRole("columnheader").map((header) => header.textContent)).toEqual([
+    labels.pet, labels.vaccine_name, labels.administered_at, labels.next_due_at, labels.clinic, labels.details.view,
+  ]);
+  const details = screen.getByRole("link", { name: /DHPP/ });
+  expect(details.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+  expect(details).toHaveAttribute("href", vaccinationHref(area, defaults, record.id));
+});
+
+it("preserves the filtered page in the details link without exposing the search term", async () => {
+  const key = crypto.randomUUID();
+  vaccinationSearch.remember("viewer:mine:" + key, "Coco");
+  const suffix = "?page=2&source=CLINIC_RECORDED&sort_by=vaccine_name&searchKey=" + key;
+  get.mockResolvedValue({ data: { data: {
+    items: [record], meta: { ...meta, page: 2, total: 11, total_pages: 2 },
+  } } });
+  show("customer", "/" + suffix);
+  const link = await screen.findByRole("link", { name: /DHPP/ });
+  expect(link).toHaveAttribute("href", "/customer/vaccinations/" + record.id + suffix);
 });
 
 it("restores a private search on return and isolates scopes", async () => {
