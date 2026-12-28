@@ -413,6 +413,22 @@
         "unknown": "We couldn’t confirm whether the notification was sent. Your customers may already have it, and sending it again could notify them twice."
       }
     },
+    "delete": {
+      "label": "Delete “{title}” sent to {recipient}",
+      "title": "Delete this notification?",
+      "description": "“{title}”, sent to {recipient} on {time}, will be permanently deleted. This can’t be undone.",
+      "unknown_recipient": "an unknown recipient",
+      "submit": "Delete",
+      "deleting": "Deleting…",
+      "cancel": "Cancel",
+      "success": "The notification was deleted.",
+      "already_deleted": "This notification had already been deleted.",
+      "errors": {
+        "forbidden": "The notification wasn’t deleted: your account isn’t allowed to delete notifications.",
+        "failed": "The notification wasn’t deleted. Please try again.",
+        "unknown": "We couldn’t confirm whether the notification was deleted. Check the list before trying again."
+      }
+    },
     "types": {
       "APPOINTMENT_CREATED": {
         "title": "New appointment request",
@@ -499,7 +515,6 @@
       "pets": "Pets",
       "appointments": "Appointments",
       "medical_records": "Medical Records",
-      "diagnoses": "Diagnoses",
       "prescriptions": "Prescriptions",
       "vaccinations": "Vaccinations",
       "notifications": "Notifications",
@@ -1538,6 +1553,45 @@
     "terms_of_service": "Terms of Service",
     "privacy_policy": "Privacy Policy"
   },
+  "vaccinations": {
+    "title": "Vaccinations",
+    "pet": "Pet",
+    "clinic": "Recording clinic",
+    "location": "Vaccination site",
+    "vaccine_name": "Vaccine",
+    "administered_at": "Vaccination date",
+    "next_due_at": "Next dose due",
+    "created_at": "Date added",
+    "source": "Record source",
+    "SELF_REPORTED": "Pet owner",
+    "CLINIC_RECORDED": "Clinic",
+    "ADMIN_RECORDED": "Administrator",
+    "search": "Pet or vaccine name",
+    "from_date": "Vaccinated from",
+    "to_date": "Vaccinated through",
+    "chooseDate": "Choose date",
+    "clearDate": "Clear date",
+    "sort_by": "Sort by",
+    "sort_order": "Order",
+    "ASC": "Ascending",
+    "DESC": "Descending",
+    "all": "All sources",
+    "apply": "Apply filters",
+    "reset": "Reset",
+    "remove": "Remove filter",
+    "filterPet": "Filter by pet {name}",
+    "filterClinic": "Filter by recording clinic {name}",
+    "invalidRange": "The end date must be on or after the start date.",
+    "tooLong": "Enter up to 100 characters.",
+    "loading": "Loading vaccinations…",
+    "empty": "No vaccinations recorded yet.",
+    "none": "No vaccinations match your filters.",
+    "expiredSearch": "Your previous search is unavailable. Enter the search again.",
+    "error": "Couldn’t load vaccinations.",
+    "forbidden": "You don’t have access to these vaccinations.",
+    "expired": "Your session has expired. Sign in again.",
+    "retry": "Try again"
+  },
   "common": {
     "table": {
       "no_results": "No results"
@@ -1629,9 +1683,6 @@
       "COMPLETED": "Completed",
       "CANCELLED": "Cancelled"
     },
-    "actions": {
-      "view": "View medical record"
-    },
     "detail": {
       "title": "Medical Record Detail",
       "description": "View the examination, diagnosis, and treatment information for this medical record.",
@@ -1689,7 +1740,152 @@
       "empty_staff_text": "This appointment does not have a medical record yet.",
       "forbidden": "You do not have permission to view this medical record.",
       "error": "Failed to load the medical record. Please try again.",
-      "retry": "Try again"
+      "retry": "Try again",
+      "not_found": "Medical record not found.",
+      "not_found_hint": "It may have been removed, or the link may be invalid.",
+      "create": {
+        "title": "Create Medical Record",
+        "description": "Record the examination, diagnosis, and treatment for this appointment.",
+        "back": "Back to appointment",
+        "load_error": "Failed to load appointment.",
+        "load_error_description": "Unable to retrieve the appointment details. Please try again.",
+        "pet_info": "Pet Information",
+        "pet_name": "Pet name",
+        "clinic_name": "Clinic",
+        "appointment_date": "Appointment date",
+        "appointment_status": "Appointment status",
+        "not_available": "Not provided",
+        "examination_section": "Examination",
+        "examination_description": "Record the examination and treatment details for this visit.",
+        "examination_notes": "Examination notes",
+        "examination_notes_placeholder": "Enter examination notes",
+        "treatment_notes": "Treatment notes",
+        "treatment_notes_placeholder": "Enter treatment notes",
+        "diagnoses": "Diagnoses",
+        "diagnosis_name": "Diagnosis name",
+        "diagnosis_name_placeholder": "Enter diagnosis name",
+        "diagnosis_description": "Description",
+        "diagnosis_description_placeholder": "Enter description",
+        "diagnosis_severity": "Severity",
+        "severity_select": "Select severity",
+        "severity_mild": "Mild",
+        "severity_moderate": "Moderate",
+        "severity_severe": "Severe",
+        "add_diagnosis": "Add diagnosis",
+        "remove_diagnosis": "Remove diagnosis",
+        "no_diagnoses_hint": "No diagnoses added yet.",
+        "save": "Save Medical Record",
+        "saving": "Saving...",
+        "save_success": "Medical record created successfully.",
+        "save_error": "Failed to create medical record. Please try again.",
+        "cancel": "Cancel",
+        "follow_up_actions": "Vaccination & Prescription",
+        "follow_up_description": "Available after the medical record is saved.",
+        "vaccination": "Vaccination",
+        "prescription": "Prescription",
+        "vaccination_unavailable": "Vaccination records are not available yet.",
+        "prescription_unavailable": "Prescriptions are not available yet.",
+        "save_first_hint": "Save the medical record first to enable vaccination and prescription actions."
+      },
+      "edit": "Edit"
+    },
+    "actions": {
+      "edit": "Edit",
+      "view": "View medical record"
+    },
+    "dialog": {
+      "title": "Edit Medical Record",
+      "description": "Update the examination and treatment notes below.",
+      "success_title": "Medical record updated.",
+      "success_description": "The medical record has been updated successfully.",
+      "error_title": "Update failed.",
+      "error_description": "Failed to update the medical record. Please try again."
+    },
+    "fields": {
+      "examination_notes": "Examination Notes",
+      "examination_notes_placeholder": "Enter examination notes",
+      "treatment_notes": "Treatment Notes",
+      "treatment_notes_placeholder": "Enter treatment notes"
+    },
+    "buttons": {
+      "save": "Save",
+      "save_changes": "Save Changes",
+      "saving": "Saving...",
+      "cancel": "Cancel"
+    }
+  },
+  "diagnoses": {
+    "title": "Diagnoses",
+    "description": "Review the diagnoses recorded for this medical record.",
+    "back": {
+      "medical_record": "Back to Medical Record",
+      "appointment": "Back to Appointment Medical Record"
+    },
+    "breadcrumb": {
+      "dashboard": "Dashboard",
+      "medical_records": "Medical Records",
+      "medical_record": "Medical Record",
+      "appointments": "Appointments",
+      "appointment_medical_record": "Appointment Medical Record",
+      "diagnoses": "Diagnoses"
+    },
+    "actions": {
+      "view_all": "View All Diagnoses",
+      "add": "Add Diagnosis",
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "list": {
+      "loading": "Loading diagnoses...",
+      "empty": "No diagnoses were recorded for this medical record.",
+      "error": "Failed to load diagnoses. Please try again.",
+      "forbidden": "You do not have permission to view diagnoses for this medical record.",
+      "retry": "Try again",
+      "name": "Diagnosis",
+      "description": "Description",
+      "fallback_name": "Diagnosis {index}",
+      "no_description": "No description was provided."
+    },
+    "severity": {
+      "mild": "Mild",
+      "moderate": "Moderate",
+      "severe": "Severe",
+      "not_specified": "Not specified"
+    },
+    "form": {
+      "create_title": "Create Diagnosis",
+      "create_description": "Add a new diagnosis to this medical record.",
+      "update_title": "Update Diagnosis",
+      "update_description": "Edit the selected diagnosis.",
+      "name": "Name",
+      "name_placeholder": "Enter diagnosis name",
+      "description": "Description",
+      "description_placeholder": "Enter description (optional)",
+      "severity": "Severity",
+      "severity_placeholder": "Select severity (optional)",
+      "cancel": "Cancel",
+      "create": "Create",
+      "update": "Update",
+      "saving": "Saving...",
+      "create_success_title": "Diagnosis created",
+      "create_success_description": "The diagnosis was created successfully.",
+      "create_error_title": "Failed to create diagnosis",
+      "create_error_description": "Please try again.",
+      "update_success_title": "Diagnosis updated",
+      "update_success_description": "The diagnosis was updated successfully.",
+      "update_error_title": "Failed to update diagnosis",
+      "update_error_description": "Please try again."
+    },
+    "delete": {
+      "title": "Delete Diagnosis",
+      "description": "Are you sure you want to permanently delete \"{name}\"?",
+      "cancel": "Cancel",
+      "confirm": "Delete",
+      "deleting": "Deleting...",
+      "success_title": "Diagnosis deleted",
+      "success_description": "The diagnosis was deleted successfully.",
+      "error_title": "Failed to delete diagnosis",
+      "error_description": "Please try again."
     }
   }
 }

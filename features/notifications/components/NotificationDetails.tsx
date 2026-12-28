@@ -15,6 +15,7 @@ import { useMarkNotificationRead } from "../hooks/use-mark-notifications-read";
 import { useNotificationText } from "../hooks/use-notification-text";
 import { useNotification } from "../hooks/use-notifications";
 import type { Notification } from "../types/notification.types";
+import { formatSentTime } from "../utils/format-sent-time";
 import { getAppointmentPath } from "../utils/get-appointment-path";
 
 // 400 is a malformed id in the address. 404 also covers another user's
@@ -109,13 +110,7 @@ function NotificationContent({
   const info = [
     [t("clinic"), data?.clinic_name],
     [t("service"), data?.service_name],
-    [
-      t("received"),
-      new Date(created_at).toLocaleString(locale, {
-        dateStyle: "medium",
-        timeStyle: "short",
-      }),
-    ],
+    [t("received"), formatSentTime(created_at, locale)],
     [
       t("recipient"),
       !isRecipient && `${recipient.full_name} (${recipient.email})`,

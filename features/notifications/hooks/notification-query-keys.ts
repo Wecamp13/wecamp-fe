@@ -4,6 +4,7 @@ import type { NotificationListParams } from "../types/notification.types";
 // account's cached notifications. Invalidate `all` to refresh lists and badge.
 export const notificationQueryKeys = {
   all: ["notifications"] as const,
+  lists: (viewerId: string) => ["notifications", viewerId, "list"] as const,
   list: (viewerId: string, params: NotificationListParams) =>
     ["notifications", viewerId, "list", params] as const,
   detail: (viewerId: string, id: string) =>

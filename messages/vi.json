@@ -413,6 +413,22 @@
         "unknown": "Không xác nhận được thông báo đã gửi hay chưa. Khách hàng có thể đã nhận được, gửi lại có thể khiến họ nhận hai lần."
       }
     },
+    "delete": {
+      "label": "Xóa “{title}” gửi cho {recipient}",
+      "title": "Xóa thông báo này?",
+      "description": "“{title}” gửi cho {recipient} lúc {time} sẽ bị xóa vĩnh viễn và không khôi phục được.",
+      "unknown_recipient": "người nhận không xác định",
+      "submit": "Xóa",
+      "deleting": "Đang xóa…",
+      "cancel": "Hủy",
+      "success": "Đã xóa thông báo.",
+      "already_deleted": "Thông báo này đã bị xóa trước đó.",
+      "errors": {
+        "forbidden": "Chưa xóa thông báo: tài khoản của bạn không có quyền xóa thông báo.",
+        "failed": "Chưa xóa được thông báo. Vui lòng thử lại.",
+        "unknown": "Không xác nhận được thông báo đã bị xóa hay chưa. Hãy xem lại danh sách trước khi thử lại."
+      }
+    },
     "types": {
       "APPOINTMENT_CREATED": {
         "title": "Yêu cầu đặt hẹn mới",
@@ -499,7 +515,6 @@
       "pets": "Thú cưng",
       "appointments": "Lịch hẹn",
       "medical_records": "Hồ sơ y tế",
-      "diagnoses": "Chẩn đoán",
       "prescriptions": "Đơn thuốc",
       "vaccinations": "Tiêm chủng",
       "notifications": "Thông báo",
@@ -1538,6 +1553,45 @@
     "terms_of_service": "Điều khoản dịch vụ",
     "privacy_policy": "Chính sách bảo mật"
   },
+  "vaccinations": {
+    "title": "Tiêm chủng",
+    "pet": "Thú cưng",
+    "clinic": "Phòng khám ghi nhận",
+    "location": "Nơi tiêm",
+    "vaccine_name": "Vắc xin",
+    "administered_at": "Ngày tiêm",
+    "next_due_at": "Ngày tiêm tiếp theo",
+    "created_at": "Ngày tạo",
+    "source": "Nguồn ghi nhận",
+    "SELF_REPORTED": "Chủ nuôi tự khai",
+    "CLINIC_RECORDED": "Phòng khám",
+    "ADMIN_RECORDED": "Quản trị viên",
+    "search": "Tên thú cưng hoặc vắc xin",
+    "from_date": "Tiêm từ ngày",
+    "to_date": "Đến ngày",
+    "chooseDate": "Chọn ngày",
+    "clearDate": "Xóa ngày",
+    "sort_by": "Sắp xếp theo",
+    "sort_order": "Thứ tự",
+    "ASC": "Tăng dần",
+    "DESC": "Giảm dần",
+    "all": "Tất cả nguồn",
+    "apply": "Áp dụng",
+    "reset": "Đặt lại",
+    "remove": "Bỏ bộ lọc",
+    "filterPet": "Lọc theo thú cưng {name}",
+    "filterClinic": "Lọc theo phòng khám ghi nhận {name}",
+    "invalidRange": "Ngày kết thúc phải từ ngày bắt đầu trở đi.",
+    "tooLong": "Nhập tối đa 100 ký tự.",
+    "loading": "Đang tải danh sách tiêm chủng…",
+    "empty": "Chưa có bản ghi tiêm chủng.",
+    "none": "Không có bản ghi tiêm chủng phù hợp với bộ lọc.",
+    "expiredSearch": "Không thể khôi phục từ khóa trước đó. Vui lòng nhập lại.",
+    "error": "Không thể tải danh sách tiêm chủng.",
+    "forbidden": "Bạn không có quyền xem danh sách tiêm chủng này.",
+    "expired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+    "retry": "Thử lại"
+  },
   "common": {
     "table": {
       "no_results": "Không có dữ liệu"
@@ -1629,9 +1683,6 @@
       "COMPLETED": "Đã hoàn tất",
       "CANCELLED": "Đã hủy"
     },
-    "actions": {
-      "view": "Xem hồ sơ bệnh án"
-    },
     "detail": {
       "title": "Chi tiết hồ sơ bệnh án",
       "description": "Xem thông tin khám, chẩn đoán và điều trị của hồ sơ bệnh án này.",
@@ -1689,7 +1740,152 @@
       "empty_staff_text": "Lịch hẹn này chưa có hồ sơ bệnh án.",
       "forbidden": "Bạn không có quyền xem hồ sơ bệnh án này.",
       "error": "Không thể tải hồ sơ bệnh án. Vui lòng thử lại.",
-      "retry": "Thử lại"
+      "retry": "Thử lại",
+      "not_found": "Không tìm thấy hồ sơ bệnh án.",
+      "not_found_hint": "Hồ sơ có thể đã bị xóa hoặc liên kết không hợp lệ.",
+      "create": {
+        "title": "Tạo hồ sơ bệnh án",
+        "description": "Ghi lại thông tin khám, chẩn đoán và điều trị cho lịch hẹn này.",
+        "back": "Quay lại lịch hẹn",
+        "load_error": "Không thể tải lịch hẹn.",
+        "load_error_description": "Không thể lấy thông tin lịch hẹn. Vui lòng thử lại.",
+        "pet_info": "Thông tin thú cưng",
+        "pet_name": "Tên thú cưng",
+        "clinic_name": "Phòng khám",
+        "appointment_date": "Ngày hẹn",
+        "appointment_status": "Trạng thái lịch hẹn",
+        "not_available": "Không được cung cấp",
+        "examination_section": "Thông tin khám",
+        "examination_description": "Ghi lại chi tiết khám và điều trị cho lần khám này.",
+        "examination_notes": "Ghi chú khám",
+        "examination_notes_placeholder": "Nhập ghi chú khám",
+        "treatment_notes": "Ghi chú điều trị",
+        "treatment_notes_placeholder": "Nhập ghi chú điều trị",
+        "diagnoses": "Chẩn đoán",
+        "diagnosis_name": "Tên chẩn đoán",
+        "diagnosis_name_placeholder": "Nhập tên chẩn đoán",
+        "diagnosis_description": "Mô tả",
+        "diagnosis_description_placeholder": "Nhập mô tả",
+        "diagnosis_severity": "Mức độ",
+        "severity_select": "Chọn mức độ",
+        "severity_mild": "Nhẹ",
+        "severity_moderate": "Trung bình",
+        "severity_severe": "Nặng",
+        "add_diagnosis": "Thêm chẩn đoán",
+        "remove_diagnosis": "Bỏ chẩn đoán",
+        "no_diagnoses_hint": "Chưa có chẩn đoán nào được thêm.",
+        "save": "Lưu hồ sơ bệnh án",
+        "saving": "Đang lưu...",
+        "save_success": "Tạo hồ sơ bệnh án thành công.",
+        "save_error": "Không thể tạo hồ sơ bệnh án. Vui lòng thử lại.",
+        "cancel": "Hủy",
+        "follow_up_actions": "Tiêm chủng & Đơn thuốc",
+        "follow_up_description": "Có sẵn sau khi hồ sơ bệnh án được lưu.",
+        "vaccination": "Tiêm chủng",
+        "prescription": "Đơn thuốc",
+        "vaccination_unavailable": "Hồ sơ tiêm chủng chưa có sẵn.",
+        "prescription_unavailable": "Đơn thuốc chưa có sẵn.",
+        "save_first_hint": "Lưu hồ sơ bệnh án trước khi kích hoạt các chức năng tiêm chủng và đơn thuốc."
+      },
+      "edit": "Chỉnh sửa"
+    },
+    "actions": {
+      "edit": "Chỉnh sửa",
+      "view": "Xem hồ sơ bệnh án"
+    },
+    "dialog": {
+      "title": "Chỉnh sửa hồ sơ bệnh án",
+      "description": "Cập nhật ghi chú khám và ghi chú điều trị bên dưới.",
+      "success_title": "Hồ sơ bệnh án đã được cập nhật.",
+      "success_description": "Hồ sơ bệnh án đã được cập nhật thành công.",
+      "error_title": "Cập nhật thất bại.",
+      "error_description": "Không thể cập nhật hồ sơ bệnh án. Vui lòng thử lại."
+    },
+    "fields": {
+      "examination_notes": "Ghi chú khám",
+      "examination_notes_placeholder": "Nhập ghi chú khám",
+      "treatment_notes": "Ghi chú điều trị",
+      "treatment_notes_placeholder": "Nhập ghi chú điều trị"
+    },
+    "buttons": {
+      "save": "Lưu",
+      "save_changes": "Lưu thay đổi",
+      "saving": "Đang lưu...",
+      "cancel": "Hủy"
+    }
+  },
+  "diagnoses": {
+    "title": "Chẩn đoán",
+    "description": "Xem các chẩn đoán được ghi nhận cho hồ sơ bệnh án này.",
+    "back": {
+      "medical_record": "Quay lại Hồ sơ bệnh án",
+      "appointment": "Quay lại Hồ sơ bệnh án của lịch hẹn"
+    },
+    "breadcrumb": {
+      "dashboard": "Trang chủ",
+      "medical_records": "Hồ sơ y tế",
+      "medical_record": "Hồ sơ bệnh án",
+      "appointments": "Lịch hẹn",
+      "appointment_medical_record": "Hồ sơ bệnh án của lịch hẹn",
+      "diagnoses": "Chẩn đoán"
+    },
+    "actions": {
+      "view_all": "Xem tất cả chẩn đoán",
+      "add": "Thêm chẩn đoán",
+      "edit": "Sửa",
+      "delete": "Xóa"
+    },
+    "list": {
+      "loading": "Đang tải chẩn đoán...",
+      "empty": "Hồ sơ bệnh án này chưa ghi nhận chẩn đoán nào.",
+      "error": "Không thể tải chẩn đoán. Vui lòng thử lại.",
+      "forbidden": "Bạn không có quyền xem chẩn đoán của hồ sơ bệnh án này.",
+      "retry": "Thử lại",
+      "name": "Chẩn đoán",
+      "description": "Mô tả",
+      "fallback_name": "Chẩn đoán {index}",
+      "no_description": "Không có mô tả."
+    },
+    "severity": {
+      "mild": "Nhẹ",
+      "moderate": "Trung bình",
+      "severe": "Nặng",
+      "not_specified": "Không xác định"
+    },
+    "form": {
+      "create_title": "Tạo chẩn đoán",
+      "create_description": "Thêm chẩn đoán mới vào hồ sơ bệnh án này.",
+      "update_title": "Cập nhật chẩn đoán",
+      "update_description": "Chỉnh sửa chẩn đoán đã chọn.",
+      "name": "Tên",
+      "name_placeholder": "Nhập tên chẩn đoán",
+      "description": "Mô tả",
+      "description_placeholder": "Nhập mô tả (tùy chọn)",
+      "severity": "Mức độ",
+      "severity_placeholder": "Chọn mức độ (tùy chọn)",
+      "cancel": "Hủy",
+      "create": "Tạo",
+      "update": "Cập nhật",
+      "saving": "Đang lưu...",
+      "create_success_title": "Đã tạo chẩn đoán",
+      "create_success_description": "Chẩn đoán đã được tạo thành công.",
+      "create_error_title": "Không thể tạo chẩn đoán",
+      "create_error_description": "Vui lòng thử lại.",
+      "update_success_title": "Đã cập nhật chẩn đoán",
+      "update_success_description": "Chẩn đoán đã được cập nhật thành công.",
+      "update_error_title": "Không thể cập nhật chẩn đoán",
+      "update_error_description": "Vui lòng thử lại."
+    },
+    "delete": {
+      "title": "Xóa chẩn đoán",
+      "description": "Bạn có chắc chắn muốn xóa vĩnh viễn \"{name}\"?",
+      "cancel": "Hủy",
+      "confirm": "Xóa",
+      "deleting": "Đang xóa...",
+      "success_title": "Đã xóa chẩn đoán",
+      "success_description": "Chẩn đoán đã được xóa thành công.",
+      "error_title": "Không thể xóa chẩn đoán",
+      "error_description": "Vui lòng thử lại."
     }
   }
 }

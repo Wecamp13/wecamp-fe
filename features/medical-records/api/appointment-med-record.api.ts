@@ -1,5 +1,8 @@
 import axiosClient from "@/api/axios-client";
-import { AppointmentMedicalRecordResponse } from "../types/appointment-med-record.types";
+import {
+  AppointmentMedicalRecordResponse,
+  CreateAppointmentMedicalRecordRequest,
+} from "../types/appointment-med-record.types";
 
 const appointmentMedRecordApi = {
   // GET /api/appointments/{appointmentId}/medical-record
@@ -8,6 +11,19 @@ const appointmentMedRecordApi = {
   ): Promise<AppointmentMedicalRecordResponse> => {
     const response = await axiosClient.get<AppointmentMedicalRecordResponse>(
       `/api/appointments/${appointmentId}/medical-record`
+    );
+
+    return response.data;
+  },
+
+  // POST /api/appointments/{appointmentId}/medical-record
+  create: async (
+    appointmentId: string,
+    data: CreateAppointmentMedicalRecordRequest
+  ): Promise<AppointmentMedicalRecordResponse> => {
+    const response = await axiosClient.post<AppointmentMedicalRecordResponse>(
+      `/api/appointments/${appointmentId}/medical-record`,
+      data
     );
 
     return response.data;

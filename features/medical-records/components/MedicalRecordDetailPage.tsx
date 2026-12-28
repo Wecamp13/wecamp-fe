@@ -1,16 +1,19 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Inbox, TriangleAlert } from "lucide-react";
+import { ArrowLeft, FileText, Inbox, TriangleAlert } from "lucide-react";
 
 import { ApiError } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
 
 import useMedicalRecord from "../hooks/use-medical-records";
+import { useProfileIdentity } from "@/features/profile/hooks/use-profile-identity";
 import type { MedicalRecordArea } from "../types/medical-record.types";
 import { DetailSkeleton, MedicalRecordDetails } from "./MedicalRecordDetails";
+import { MedicalRecordUpdateDialog } from "./MedicalRecordUpdateDialog";
 
 function getListPath(area: MedicalRecordArea) {
   return area === "admin" ? "/admin/medical-records" : "/clinic-admin/medical-records";
@@ -41,6 +44,12 @@ export default function MedicalRecordDetailPage({
   const { useMedicalRecordDetail } = useMedicalRecord();
   const { data, isLoading, error, refetch } = useMedicalRecordDetail(id ?? "");
 
+  const { data: profile } = useProfileIdentity();
+  const userRoles = profile?.roles ?? [];
+  const canUpdate = userRoles.includes("ADMIN") || userRoles.includes("CLINIC_ADMIN");
+
+  const [isUpdateDialogOpen, setIsUpdateDialogOpen] = useState(false);
+
   const statusCode = error instanceof ApiError ? error.statusCode : undefined;
   const notFound = !id || statusCode === 400 || statusCode === 404;
   const forbidden = statusCode === 403;
@@ -49,14 +58,28 @@ export default function MedicalRecordDetailPage({
     <div className="w-full min-w-0 space-y-5 p-3">
       <BackLink href={listPath} label={t("detail.back")} />
 
-      <div>
-        <h1 className="text-xl font-bold text-primary sm:text-2xl">
-          {t("detail.title")}
-        </h1>
-
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t("detail.description")}
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold text-primary sm:text-2xl">
+            {t("detail.title")}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {t("detail.description")}
+          </p>
+        </div>
+        {canUpdate && data && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              setIsUpdateDialogOpen(true);
+            }}
+            className="h-10 px-6"
+          >
+            <FileText className="h-4 w-4 mr-2" aria-hidden="true" />
+            {t("actions.edit")}
+          </Button>
+        )}
       </div>
 
       {notFound ? (
@@ -93,7 +116,20 @@ export default function MedicalRecordDetailPage({
           </div>
         </div>
       ) : (
-        <MedicalRecordDetails data={data} />
+        <MedicalRecordDetails
+          data={data}
+          diagnosesHref={`${listPath}/${data.id}/diagnoses`}
+        />
+      )}
+
+      {canUpdate && data && (
+        <MedicalRecordUpdateDialog
+          recordId={data.id}
+          examinationNotes={data.examination_notes}
+          treatmentNotes={data.treatment_notes}
+          open={isUpdateDialogOpen}
+          onOpenChange={setIsUpdateDialogOpen}
+        />
       )}
     </div>
   );

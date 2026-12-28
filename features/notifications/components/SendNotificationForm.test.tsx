@@ -1,4 +1,4 @@
-import { QueryClientProvider } from "@tanstack/react-query";
+import { onlineManager, QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
   cleanup,
@@ -95,6 +95,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   queryClient.clear();
+  onlineManager.setOnline(true);
   vi.restoreAllMocks();
 });
 
@@ -482,6 +483,27 @@ it.each([
   expect(screen.getByLabelText("Title")).toHaveValue("Maintenance");
   expect(post).toHaveBeenCalledOnce();
   expect(addToast).not.toHaveBeenCalled();
+});
+
+it("fails at once without a connection, and sends nothing later", async () => {
+  mount();
+  write();
+  await pick("01");
+  act(() => onlineManager.setOnline(false));
+  await sendAndFail(new ApiError("No response from server", 503));
+
+  expect(screen.getByRole("alert")).toHaveTextContent(/couldn’t confirm/);
+  expect(screen.getByLabelText("Title")).toHaveValue("Maintenance");
+  expect(screen.getByLabelText("Message")).toHaveValue("Tonight at 22:00");
+  expect(await person("01")).toBeChecked();
+
+  // Long enough for a request that was waiting for the connection to leave.
+  await act(async () => {
+    onlineManager.setOnline(true);
+    await new Promise((resolve) => setTimeout(resolve, 30));
+  });
+  expect(post).toHaveBeenCalledOnce();
+  expect(push).not.toHaveBeenCalled();
 });
 
 it("sends once however often the button is pressed", async () => {

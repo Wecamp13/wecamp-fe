@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { PortalKey } from "@/lib/portal";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/use-auth-store";
+import { useDeleteNotification } from "../hooks/use-delete-notification";
 import { useMarkAllNotificationsRead } from "../hooks/use-mark-notifications-read";
 import { useNotificationCenterState } from "../hooks/use-notification-center-state";
 import { useNotificationColumns } from "../hooks/use-notification-columns";
@@ -19,6 +20,7 @@ import {
   useUnreadNotificationCount,
 } from "../hooks/use-notifications";
 import { NOTIFICATION_CENTER_PATHS } from "../utils/get-notification-center-path";
+import { DeleteNotificationDialog } from "./DeleteNotificationDialog";
 
 export function NotificationCenter({ portal }: { portal: PortalKey }) {
   const t = useTranslations("notifications");
@@ -90,13 +92,19 @@ function NotificationList({
   // The viewer's own count, because that is all "mark all" can change.
   const { data: ownUnread = 0 } = useUnreadNotificationCount(userId);
   const markAllRead = useMarkAllNotificationsRead();
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const { askToDelete, dialogProps } = useDeleteNotification({
+    viewerId: userId,
+    listRef: resultsRef,
+  });
   const columns = useNotificationColumns({
     viewerId: userId,
     centerPath,
     showRecipient: showsEveryone,
+    onDelete: showsEveryone ? askToDelete : undefined,
   });
 
-  // Marking as read can empty the last page of the unread filter.
+  // Deleting, or marking as read under the unread filter, can empty the last page.
   const lastPage = Math.max(1, data?.meta.total_pages ?? 1);
   const outOfRange = Boolean(data && !isPlaceholderData && page > lastPage);
   // An answer remembered from before may be out of date, so wait for the new one.
@@ -107,7 +115,6 @@ function NotificationList({
   }, [shouldLeavePage, lastPage]);
 
   // A notification that leaves the list takes keyboard focus with it.
-  const resultsRef = useRef<HTMLDivElement>(null);
   const focusWasInside = useRef(false);
   useEffect(() => {
     const results = resultsRef.current;
@@ -116,16 +123,22 @@ function NotificationList({
     }
   }, [data]);
 
+  // Every row was deleted here, and the next ones have to move up.
+  const awaitsRows = Boolean(
+    data && !isPlaceholderData && !data.items.length && data.meta.total,
+  );
+
   // The rows kept from an emptied page say nothing about the next one.
   const isLoading =
     outOfRange ||
+    (awaitsRows && isFetching) ||
     (!data && !isError) ||
     (isPlaceholderData && !data?.items.length);
 
   function renderResults() {
     if (isLoading) return <ListSkeleton />;
 
-    if (!data) {
+    if (!data || awaitsRows) {
       return (
         <div
           role="alert"
@@ -230,6 +243,8 @@ function NotificationList({
       >
         {renderResults()}
       </div>
+      {/* Outside the table, where it would go away together with the row. */}
+      <DeleteNotificationDialog {...dialogProps} />
     </>
   );
 }

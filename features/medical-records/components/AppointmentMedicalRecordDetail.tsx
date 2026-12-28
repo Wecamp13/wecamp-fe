@@ -1,9 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Inbox, TriangleAlert } from "lucide-react";
+import { ArrowLeft, FileText, Inbox, TriangleAlert } from "lucide-react";
 import { z } from "zod";
 import type { ReactNode } from "react";
 
@@ -11,7 +12,10 @@ import { ApiError } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
 
 import useAppointmentMedRecord from "../hooks/use-appointment-med-record";
+import { useProfileIdentity } from "@/features/profile/hooks/use-profile-identity";
 import { DetailSkeleton, MedicalRecordDetails } from "./MedicalRecordDetails";
+import AppointmentMedicalRecordCreateForm from "./AppointmentMedicalRecordCreateForm";
+import { MedicalRecordUpdateDialog } from "./MedicalRecordUpdateDialog";
 
 export type AppointmentRecordArea =
   | "customer"
@@ -47,10 +51,18 @@ export default function AppointmentMedicalRecordDetail({
   const { data, isLoading, error, refetch } =
     useAppointmentMedRecordDetail(appointmentId);
 
+  const { data: profile } = useProfileIdentity();
+  const userRoles = profile?.roles ?? [];
+  const canUpdate =
+    userRoles.includes("ADMIN") || userRoles.includes("CLINIC_ADMIN");
+
+  const [isUpdateDialogOpen, setIsUpdateDialogOpen] = useState(false);
+
   const valid = z.uuid().safeParse(appointmentId).success;
   const statusCode = error instanceof ApiError ? error.statusCode : undefined;
-  const notFound = !valid || statusCode === 400 || statusCode === 404;
   const forbidden = statusCode === 403;
+  const canCreate = valid && statusCode === 404;
+  const recordExists = !!data;
 
   const backHref = appointmentId
     ? `${BACK_PATHS[area]}/${appointmentId}`
@@ -66,27 +78,36 @@ export default function AppointmentMedicalRecordDetail({
         {t("back")}
       </Link>
 
-      <div>
-        <h1 className="text-xl font-bold text-primary sm:text-2xl">
-          {t("title")}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t("description")}</p>
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold text-primary sm:text-2xl">
+            {t("title")}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t("description")}</p>
+        </div>
+        {canUpdate && recordExists && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              setIsUpdateDialogOpen(true);
+            }}
+            className="h-10 px-6"
+          >
+            <FileText className="h-4 w-4 mr-2" aria-hidden="true" />
+            {t("edit")}
+          </Button>
+        )}
       </div>
 
-      {notFound ? (
+      {!valid || statusCode === 400 ? (
         stateCard(
           <>
             <Inbox className="h-8 w-8 text-primary" />
             <span role="alert" className="text-sm font-medium text-foreground">
-              {area === "customer"
-                ? t("empty_customer_title")
-                : t("empty_staff_title")}
+              {t("not_found")}
             </span>
-            <span className="text-sm">
-              {area === "customer"
-                ? t("empty_customer_text")
-                : t("empty_staff_text")}
-            </span>
+            <span className="text-sm">{t("not_found_hint")}</span>
           </>,
         )
       ) : isLoading ? (
@@ -100,6 +121,11 @@ export default function AppointmentMedicalRecordDetail({
             </span>
           </>,
         )
+      ) : canCreate ? (
+        <AppointmentMedicalRecordCreateForm
+          appointmentId={appointmentId}
+          area={area}
+        />
       ) : error || !data ? (
         stateCard(
           <>
@@ -113,7 +139,24 @@ export default function AppointmentMedicalRecordDetail({
           </>,
         )
       ) : (
-        <MedicalRecordDetails data={data} />
+        <MedicalRecordDetails
+          data={data}
+          diagnosesHref={
+            area === "customer"
+              ? undefined
+              : `/${area}/appointments/${appointmentId}/medical-record/${data.id}/diagnoses`
+          }
+        />
+      )}
+
+      {canUpdate && recordExists && data && (
+        <MedicalRecordUpdateDialog
+          recordId={data.id}
+          examinationNotes={data.examination_notes}
+          treatmentNotes={data.treatment_notes}
+          open={isUpdateDialogOpen}
+          onOpenChange={setIsUpdateDialogOpen}
+        />
       )}
     </div>
   );
