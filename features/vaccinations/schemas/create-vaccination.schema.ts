@@ -6,7 +6,7 @@ export const emptyVaccination = {
   linked: false, medical_record_id: "", administering_clinic_name: "", notes: "",
 };
 
-export function createVaccinationSchema(birth: string | null, timeZone: string) {
+export function createVaccinationSchema(birth: string | null, timeZone: string, area: "admin" | "customer" = "admin") {
   return z.object({
     vaccine_name: z.string().trim().min(1, "required").max(255, "max255"),
     administered_at: z.iso.date("date").refine(value => {
@@ -18,7 +18,7 @@ export function createVaccinationSchema(birth: string | null, timeZone: string) 
     next_due_at: z.string().refine(value => !value || z.iso.date().safeParse(value).success, "due"),
     batch_number: z.string().trim().max(100, "max100"),
     notes: z.string().trim().max(2000, "max2000"),
-    linked: z.boolean(),
+    linked: z.boolean().transform(linked => area === "admin" && linked),
     medical_record_id: z.string(),
     administering_clinic_name: z.string().trim(),
   }).superRefine((values, ctx) => {

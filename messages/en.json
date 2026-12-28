@@ -1601,6 +1601,10 @@
   "vaccinations": {
     "create": {
       "title": "Record vaccination",
+      "customerTitle": "Add vaccination",
+      "customerSuccess": "Added a vaccination for {name}.",
+      "customerInvalid": "Check the vaccination details and try again.",
+      "customerMissing": "This pet could not be found or is outside your access.",
       "choosePet": "Choose a pet to record a vaccination.",
       "changePet": "Change pet",
       "batch": "Batch number",

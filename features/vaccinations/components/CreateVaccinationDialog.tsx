@@ -3,11 +3,11 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useTimeZone, useTranslations } from "next-intl";
-import { Syringe } from "lucide-react";
+import { Plus, Syringe } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { PetAvatar } from "@/features/pets/components/PetAvatar";
-import type { AdminPetProfile } from "@/features/pets/schemas/pet.schema";
+import type { PetDetails } from "@/features/pets/types/pet.types";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import {
@@ -24,30 +24,44 @@ import { VaccinationForm } from "./VaccinationForm";
 import { AdminPetPicker } from "./AdminPetPicker";
 
 type PetSelection = {
-  pet: Pick<AdminPetProfile, "name" | "id" | "avatar_url" | "date_of_birth">;
+  pet: Pick<PetDetails, "name" | "id" | "avatar_url" | "date_of_birth">;
   identity: string;
 };
 
-type Props = { userId: string } & (PetSelection | { pet?: never; identity?: never });
+type Props = { userId: string } & (
+  | ({ area?: "admin" } & (PetSelection | { pet?: never; identity?: never }))
+  | (PetSelection & {
+      area: "customer";
+      open: boolean;
+      onOpenChange: (open: boolean) => void;
+      checking: boolean;
+      onCreated: () => void;
+    })
+);
 
 export function CreateVaccinationDialog(props: Props) {
-  const { userId } = props;
+  const { userId, area = "admin" } = props;
+  const customer = props.area === "customer";
   const t = useTranslations("vaccinations");
   const timeZone = useTimeZone() ?? "Asia/Ho_Chi_Minh";
-  const [open, setOpen] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
+  const open = customer ? props.open : adminOpen;
+  const setOpen = customer ? props.onOpenChange : setAdminOpen;
+  const title = t(customer ? "create.customerTitle" : "create.title");
   const [selected, setSelected] = useState<PetSelection>();
   const pet = props.pet ?? selected?.pet;
   const [confirm, setConfirm] = useState<"close" | "change">();
   const saving = useRef(false);
-  const mutation = useCreateVaccination("admin", userId, pet?.id ?? "");
+  const mutation = useCreateVaccination(area, userId, pet?.id ?? "");
   const form = useForm({
     defaultValues: emptyVaccination,
-    resolver: zodResolver(createVaccinationSchema(pet?.date_of_birth ?? null, timeZone)),
+    resolver: zodResolver(createVaccinationSchema(pet?.date_of_birth ?? null, timeZone, area)),
   });
   const status = mutation.error instanceof ApiError ? mutation.error.statusCode : 0;
   const errors: Record<number, string> = {
-    400: t("create.invalid"), 401: t("expired"), 403: t("create.forbidden"),
-    404: t("create.missing"), 409: t("create.duplicate"),
+    400: t(customer ? "create.customerInvalid" : "create.invalid"), 401: t("expired"),
+    403: t("create.forbidden"), 404: t(customer ? "create.customerMissing" : "create.missing"),
+    409: t("create.duplicate"),
   };
 
   function reset(action: "close" | "change") {
@@ -65,35 +79,40 @@ export function CreateVaccinationDialog(props: Props) {
     else reset(action);
   }
 
-  async function save(payload: CreateVaccinationPayload) {
-    if (!pet || saving.current) return;
-    saving.current = true;
-    try {
-      await mutation.mutateAsync(payload);
-    } catch {
-      // The mutation exposes the error to the form and keeps the draft intact.
-      return;
-    } finally {
-      saving.current = false;
-    }
+  function handleCreated() {
+    if (!pet) return;
     reset("close");
+    if (customer) props.onCreated();
     toast.add({
-      type: "success", title: t("create.success", { name: pet.name }),
+      type: "success", title: t(customer ? "create.customerSuccess" : "create.success", { name: pet.name }),
       description: (
-        <Link className="underline underline-offset-4" href={vaccinationHref("admin", { ...defaults, pet_id: pet.id })}>
+        <Link className="underline underline-offset-4" href={vaccinationHref(area, { ...defaults, pet_id: pet.id })}>
           {t("create.view")}
         </Link>
       ),
     });
   }
 
+  async function save(payload: CreateVaccinationPayload) {
+    if (!pet || saving.current || (customer && props.checking)) return;
+    saving.current = true;
+    try {
+      // Per-call callbacks stop when a change of account or pet unmounts this dialog.
+      await mutation.mutateAsync(payload, { onSuccess: handleCreated });
+    } catch {
+      // The mutation exposes the error to the form and keeps the draft intact.
+    } finally {
+      saving.current = false;
+    }
+  }
+
   return (
     <Dialog open={open} onOpenChange={next => next ? setOpen(true) : requestReset("close")}>
       <DialogTrigger render={<Button type="button" className="min-h-11" />}>
-        <Syringe aria-hidden />{t("create.title")}
+        {customer ? <Plus aria-hidden /> : <Syringe aria-hidden />}{title}
       </DialogTrigger>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl sm:p-6" showCloseButton={!mutation.isPending}>
-        <DialogTitle className="pr-8">{t("create.title")}</DialogTitle>
+        <DialogTitle className="pr-8">{title}</DialogTitle>
         {!pet ? (
           <>
             <DialogDescription>{t("create.choosePet")}</DialogDescription>
@@ -113,6 +132,7 @@ export function CreateVaccinationDialog(props: Props) {
               )}
             </div>
             <VaccinationForm key={pet.id} form={form} userId={userId} petId={pet.id} onSave={save}
+              area={area} checking={customer && props.checking}
               onCancel={() => requestReset("close")} pending={mutation.isPending}
               error={mutation.isError ? errors[status] || t("create.failed") : undefined} />
           </>

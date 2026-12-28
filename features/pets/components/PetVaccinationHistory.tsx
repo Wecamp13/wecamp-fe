@@ -5,14 +5,19 @@ import { ZodError } from "zod";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { CreateVaccinationDialog } from "@/features/vaccinations/components/CreateVaccinationDialog";
 import { ApiError } from "@/lib/errors";
+import { usePetSummary } from "../hooks/use-pet-summary";
 import { usePetVaccinationHistory } from "../hooks/use-pet-vaccination-history";
-import type { VaccinationHistory } from "../types/pet.types";
+import type { PetDetails, VaccinationHistory } from "../types/pet.types";
 import { PetListPagination } from "./PetListPagination";
 
 interface Props {
   userId: string;
-  petId: string;
+  pet: PetDetails;
+  checking: boolean;
+  creating: boolean;
+  onCreatingChange: (creating: boolean) => void;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   page: number;
@@ -55,10 +60,13 @@ function VaccinationRow({ item }: { item: VaccinationHistory["items"][number] })
   );
 }
 
-export function PetVaccinationHistory({ userId, petId, open, onOpenChange, page, onPageChange }: Props) {
+export function PetVaccinationHistory({
+  userId, pet, checking, creating, onCreatingChange, open, onOpenChange, page, onPageChange,
+}: Props) {
   const t = useTranslations("pets.vaccinationHistory");
   const pets = useTranslations("pets");
-  const { data, error, isFetching, refetch } = usePetVaccinationHistory(userId, petId, page, open);
+  const { identity } = usePetSummary(pet, new Date());
+  const { data, error, isFetching, refetch } = usePetVaccinationHistory(userId, pet.id, page, open);
   const lastPage = Math.max(1, data?.meta.total_pages ?? 1);
   const outOfRange = Boolean(open && data && !error && !isFetching && page > lastPage);
   useEffect(() => {
@@ -110,10 +118,18 @@ export function PetVaccinationHistory({ userId, petId, open, onOpenChange, page,
   return (
     <Accordion value={open ? ["history"] : []} onValueChange={(values) => onOpenChange(values.length > 0)}>
       <AccordionItem value="history">
-        <AccordionTrigger className="min-h-11 items-center gap-3 text-2xl leading-8 font-semibold">
-          <Syringe aria-hidden className="size-5 shrink-0 text-primary" />
-          {t("title")}
-        </AccordionTrigger>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <AccordionTrigger className="min-h-11 items-center gap-3 text-2xl leading-8 font-semibold">
+            <Syringe aria-hidden className="size-5 shrink-0 text-primary" />
+            {t("title")}
+          </AccordionTrigger>
+          <CreateVaccinationDialog area="customer" userId={userId} pet={pet} identity={identity}
+            checking={checking} open={creating} onOpenChange={onCreatingChange}
+            onCreated={() => {
+              onPageChange(1);
+              onOpenChange(true);
+            }} />
+        </div>
         <AccordionContent className="pt-2 leading-6 motion-reduce:animate-none">{content()}</AccordionContent>
       </AccordionItem>
     </Accordion>

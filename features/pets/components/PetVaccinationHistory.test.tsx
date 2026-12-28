@@ -1,8 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, expect, it, vi } from "vitest";
 import axiosClient from "@/api/axios-client";
+import { toast } from "@/components/ui/toast";
 import queryClient from "@/api/query-client";
 import { ApiError } from "@/lib/errors";
 import en from "@/messages/en.json";
@@ -11,12 +12,15 @@ import { PetDetails } from "./PetDetails";
 import { PetListPagination } from "./PetListPagination";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }) }));
-vi.mock("@/api/axios-client", () => ({ default: { get: vi.fn() } }));
+vi.mock("@/api/axios-client", () => ({ default: { get: vi.fn(), post: vi.fn() } }));
+vi.mock("@/components/ui/toast", () => ({ toast: { add: vi.fn() } }));
+const viewer = vi.hoisted(() => ({ id: "viewer", roles: ["CUSTOMER"] }));
 vi.mock("@/features/profile/hooks/use-profile-identity", () => ({
-  useProfileIdentity: () => ({ data: { id: "viewer", roles: ["CUSTOMER"] } }),
+  useProfileIdentity: () => ({ data: viewer }),
 }));
 
 const get = vi.mocked(axiosClient.get);
+const post = vi.mocked(axiosClient.post);
 const pet = {
   id: crypto.randomUUID(), name: "Mít", species: "Dog", avatar_url: null,
   breed: null, gender: null, date_of_birth: null, weight: null, color: null, notes: null,
@@ -44,12 +48,109 @@ async function show(locale = "en") {
   const { rerender } = render(profile(pet.id));
   const toggle = await screen.findByRole("button", { name: messages.pets.vaccinationHistory.title });
   expect(get).toHaveBeenCalledTimes(1);
-  return { toggle, changePet: (id: string) => rerender(profile(id)) };
+  return { toggle, client, changePet: (id: string) => rerender(profile(id)) };
 }
 
 afterEach(() => {
   cleanup();
   get.mockReset();
+  post.mockReset();
+  vi.clearAllMocks();
+  viewer.id = "viewer";
+  viewer.roles = ["CUSTOMER"];
+});
+
+const create = en.vaccinations.create;
+
+it.each([false, true])("opens refreshed history on page one after a self-report (from page two: %s)", async fromPageTwo => {
+  const { toggle, client } = await show();
+  if (fromPageTwo) {
+    get.mockResolvedValueOnce(response({ pet, items: [shot], meta }));
+    fireEvent.click(toggle);
+    await screen.findByText("DHPP");
+    get.mockResolvedValueOnce(response({ pet, items: [{ ...shot, vaccine_name: "Older" }], meta: { ...meta, page: 2 } }));
+    fireEvent.click(screen.getByRole("button", { name: en.pets.pagination.next }));
+    await screen.findByText("Older");
+  }
+  const list = ["vaccinations", "list", viewer.id, { scope: "mine" }];
+  const other = ["vaccinations", "list", "someone-else"];
+  client.setQueryData(list, {});
+  client.setQueryData(other, {});
+  fireEvent.click(screen.getByRole("button", { name: create.customerTitle }));
+  const dialog = within(await screen.findByRole("dialog"));
+  expect(toggle).toHaveAttribute("aria-expanded", String(fromPageTwo));
+  expect(get).toHaveBeenCalledTimes(fromPageTwo ? 3 : 1);
+  expect(dialog.getByText(pet.name)).toBeVisible();
+  expect(dialog.queryByText(create.link)).toBeNull();
+  fireEvent.change(dialog.getByLabelText(/Vaccine/), { target: { value: "Rabies" } });
+  fireEvent.click(dialog.getByLabelText(/Vaccination date/));
+  const [firstDay] = await screen.findAllByText("1", { selector: "button[data-day]" });
+  fireEvent.click(firstDay);
+  const self = { ...shot, vaccine_name: "Rabies", source: "SELF_REPORTED", recorded_by_clinic: null };
+  const now = new Date().toISOString();
+  post.mockResolvedValueOnce({ status: 201, data: { code: 201, data: {
+    ...self, pet_id: pet.id, medical_record_id: null, recorded_by_clinic_id: null,
+    batch_number: null, notes: null, created_at: now, updated_at: now,
+  } } });
+  get.mockResolvedValue(response({ pet, items: [self], meta }));
+  const save = dialog.getByText(create.save);
+  fireEvent.click(save);
+  fireEvent.click(save);
+  await screen.findByText("Rabies");
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(toggle).toHaveAttribute("aria-expanded", "true");
+  expect(post).toHaveBeenCalledOnce();
+  expect(get).toHaveBeenLastCalledWith("/api/pets/" + pet.id + "/vaccinations", expect.objectContaining({
+    params: { scope: "mine", page: 1, limit: 5 },
+  }));
+  expect(client.getQueryState(list)?.isInvalidated).toBe(true);
+  expect(client.getQueryState(other)?.isInvalidated).toBe(false);
+  expect(toast.add).toHaveBeenCalledWith(expect.objectContaining({
+    type: "success", description: expect.objectContaining({
+      props: expect.objectContaining({ href: "/customer/vaccinations?pet_id=" + pet.id }),
+    }),
+  }));
+  fireEvent.click(screen.getByRole("button", { name: create.customerTitle }));
+  expect(await screen.findByLabelText(/Vaccine/)).toHaveValue("");
+});
+
+it("keeps the draft during profile refresh and clears it when the pet changes", async () => {
+  const { client, changePet } = await show("vi");
+  const createVi = vietnamese.vaccinations.create;
+  fireEvent.click(screen.getByRole("button", { name: createVi.customerTitle }));
+  const notes = await screen.findByLabelText(createVi.notes);
+  fireEvent.change(notes, { target: { value: "Bản nháp" } });
+  let finish!: () => void;
+  get.mockImplementationOnce(() => new Promise(resolve => { finish = () => resolve(response(pet)); }));
+  void client.invalidateQueries({ queryKey: ["pets", "detail", viewer.id, pet.id] });
+  await waitFor(() => expect(screen.getByText(createVi.save)).toBeDisabled());
+  await act(async () => finish());
+  await waitFor(() => expect(screen.getByText(createVi.save)).toBeEnabled());
+  expect(screen.getByLabelText(createVi.notes)).toHaveValue("Bản nháp");
+  const otherPet = { ...pet, name: "Kem", id: crypto.randomUUID() };
+  get.mockResolvedValueOnce(response(otherPet));
+  changePet(otherPet.id);
+  await screen.findByRole("heading", { name: otherPet.name });
+  expect(screen.queryByRole("dialog")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: createVi.customerTitle }));
+  expect(await screen.findByLabelText(createVi.notes)).toHaveValue("");
+});
+
+it("clears the draft on account change and respects the existing mixed-role guard", async () => {
+  const { changePet } = await show();
+  fireEvent.click(screen.getByRole("button", { name: create.customerTitle }));
+  fireEvent.change(await screen.findByLabelText(create.notes), { target: { value: "private" } });
+  viewer.id = "second";
+  get.mockRejectedValueOnce(new ApiError("missing", 404));
+  changePet(pet.id);
+  await screen.findByRole("alert");
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.queryByDisplayValue("private")).toBeNull();
+  viewer.roles = ["ADMIN", "CUSTOMER"];
+  changePet(pet.id);
+  expect(screen.getByRole("alert")).toHaveTextContent(en.pets.forbidden);
+  expect(screen.queryByText(create.customerTitle)).toBeNull();
+  expect(post).not.toHaveBeenCalled();
 });
 
 it("loads only the selected pet on expansion and retains the page across toggles", async () => {
