@@ -39,6 +39,7 @@ function PetDetailsQuery({ userId, petId, checking }: { userId: string; petId: s
   const [open, setOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [historyPage, setHistoryPage] = useState(1);
+  const [addingVaccination, setAddingVaccination] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const deletion = useDeletePet(userId, petId);
   const t = useTranslations("pets.delete");
@@ -49,7 +50,8 @@ function PetDetailsQuery({ userId, petId, checking }: { userId: string; petId: s
       return <PetRequestError view="details" error={deletion.error} retry={() => deletion.reset()} />;
     }
   }
-  if (deletion.isSuccess || query.isPending || ((checking || query.isFetching) && !deletion.isPending)) {
+  const refreshing = checking || query.isFetching;
+  if (deletion.isSuccess || query.isPending || (refreshing && !deletion.isPending && !addingVaccination)) {
     return <PetDetailsSkeleton />;
   }
   if (query.isError) {
@@ -74,7 +76,10 @@ function PetDetailsQuery({ userId, petId, checking }: { userId: string; petId: s
       <PetProfile pet={query.data} />
       <PetVaccinationHistory
         userId={userId}
-        petId={query.data.id}
+        pet={query.data}
+        checking={refreshing}
+        creating={addingVaccination}
+        onCreatingChange={setAddingVaccination}
         open={historyOpen}
         onOpenChange={setHistoryOpen}
         page={historyPage}

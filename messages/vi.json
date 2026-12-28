@@ -1601,6 +1601,10 @@
   "vaccinations": {
     "create": {
       "title": "Ghi nhận tiêm chủng",
+      "customerTitle": "Thêm mũi tiêm",
+      "customerSuccess": "Đã thêm mũi tiêm cho {name}.",
+      "customerInvalid": "Kiểm tra thông tin mũi tiêm và thử lại.",
+      "customerMissing": "Không tìm thấy thú cưng hoặc bạn không có quyền truy cập.",
       "choosePet": "Chọn thú cưng cần ghi nhận mũi tiêm.",
       "changePet": "Đổi thú cưng",
       "batch": "Số lô",

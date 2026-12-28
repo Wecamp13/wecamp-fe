@@ -18,6 +18,19 @@ const get = vi.mocked(axiosClient.get);
 const post = vi.mocked(axiosClient.post);
 const t = en.vaccinations.create;
 
+function customerDialog() {
+  const onCreated = vi.fn();
+  render(
+    <NextIntlClientProvider locale="en" messages={en} timeZone="Asia/Ho_Chi_Minh">
+      <QueryClientProvider client={new QueryClient()}>
+        <CreateVaccinationDialog area="customer" userId="owner" pet={pet} identity="Dog"
+          open checking={false} onOpenChange={vi.fn()} onCreated={onCreated} />
+      </QueryClientProvider>
+    </NextIntlClientProvider>,
+  );
+  return onCreated;
+}
+
 async function open(locale = "en", fromList = false) {
   const client = new QueryClient();
   const messages = locale === "en" ? en : vietnamese;
@@ -52,6 +65,51 @@ const dog = {
   owner: { id: crypto.randomUUID(), full_name: "An Nguyen" },
 };
 const cat = { ...dog, id: crypto.randomUUID(), name: "Mimi", species: "Cat" };
+
+it.each([
+  [400, t.customerInvalid], [401, en.vaccinations.expired], [403, t.forbidden],
+  [404, t.customerMissing], [409, t.duplicate], [500, t.failed], [0, t.failed],
+] as const)("keeps the customer's draft and pet after a failed save (%i)", async (status, message) => {
+  post.mockRejectedValueOnce(status ? new ApiError("failed", status) : new Error("offline"));
+  const created = customerDialog();
+  await screen.findByRole("dialog");
+  expect(screen.getByText(pet.name)).toBeVisible();
+  expect(screen.queryByText(t.changePet)).toBeNull();
+  expect(screen.queryByRole("checkbox")).toBeNull();
+  expect(screen.queryByRole("searchbox")).toBeNull();
+  await fill();
+  fireEvent.change(screen.getByLabelText(en.vaccinations.location), { target: { value: " Vet A " } });
+  fireEvent.click(screen.getByText(t.save));
+  expect(await screen.findByRole("alert")).toHaveTextContent(message);
+  expect(screen.getByLabelText(/Vaccine/)).toHaveValue("DHPP");
+  expect(screen.getByLabelText(en.vaccinations.location)).toHaveValue(" Vet A ");
+  expect(get).not.toHaveBeenCalled();
+  expect(post).toHaveBeenCalledOnce();
+  expect(post).toHaveBeenCalledWith("/api/pets/" + pet.id + "/vaccinations",
+    { vaccine_name: "DHPP", administered_at: expect.any(String), administering_clinic_name: "Vet A" },
+    { params: { scope: "mine" } });
+  expect(created).not.toHaveBeenCalled();
+  expect(toast.add).not.toHaveBeenCalled();
+});
+
+it.each([
+  [200, {}], [201, { pet_id: crypto.randomUUID() }], [201, { source: "ADMIN_RECORDED" }],
+  [201, { medical_record_id: record.id }], [201, { recorded_by_clinic_id: crypto.randomUUID() }],
+] as const)("rejects unexpected customer creation response %#", async (status, overrides) => {
+  post.mockResolvedValueOnce({ status, data: { code: 201, data: {
+    id: crypto.randomUUID(), pet_id: pet.id, vaccine_name: "DHPP", source: "SELF_REPORTED",
+    administered_at: "2025-01-01", next_due_at: null, administering_clinic_name: null,
+    medical_record_id: null, recorded_by_clinic_id: null, batch_number: null, notes: null,
+    created_at: record.examined_at, updated_at: record.examined_at, ...overrides,
+  } } });
+  const created = customerDialog();
+  await screen.findByRole("dialog");
+  await fill();
+  fireEvent.click(screen.getByText(t.save));
+  await screen.findByText(t.failed);
+  expect(created).not.toHaveBeenCalled();
+  expect(toast.add).not.toHaveBeenCalled();
+});
 function pets(items: typeof dog[], pageInfo = meta) {
   return { data: { code: 200, message: "OK", data: { items, meta: pageInfo } } };
 }
