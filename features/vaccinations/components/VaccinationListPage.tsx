@@ -10,6 +10,8 @@ import { useAuthStore } from "@/stores/use-auth-store";
 import { areas } from "../constants/vaccination.constants";
 import { useVaccinationListState, vaccinationHref } from "../hooks/use-vaccination-list-state";
 import { useVaccinations } from "../hooks/use-vaccinations";
+import { useDeleteVaccination } from "../hooks/use-delete-vaccination";
+import { DeleteVaccinationDialog } from "./DeleteVaccinationDialog";
 import type { Area } from "../types/vaccination.types";
 import { VaccinationFilters } from "./VaccinationFilters";
 import { useVaccinationColumns } from "./columns";
@@ -28,9 +30,12 @@ function List({ area, userId }: { area: Area; userId: string }) {
   const list = useVaccinationListState(area, userId);
   const { page, limit, search, source, from_date, to_date, pet_id, clinic_id } = list.params;
   const filtered = Boolean(search || source || from_date || to_date || pet_id || clinic_id);
-  const columns = useVaccinationColumns(list.filterBy, (id) => vaccinationHref(area, list.state, id));
   const query = useVaccinations(userId, list.params);
   const { data, error, isFetching } = query;
+  const deletion = useDeleteVaccination(userId, list.params.scope);
+  const admin = area === "admin";
+  const columns = useVaccinationColumns(list.filterBy, id => vaccinationHref(area, list.state, id),
+    admin ? { open: deletion.open, disabled: deletion.isSuccess && isFetching } : undefined);
   const status = error instanceof ApiError ? error.statusCode : undefined;
   const last = Math.max(1, data?.meta.total_pages ?? 1);
   const correction = data && !error && !isFetching && page > last
@@ -43,6 +48,7 @@ function List({ area, userId }: { area: Area; userId: string }) {
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-5 p-3 sm:p-5">
       <h1 className="text-2xl font-bold text-primary">{t("title")}</h1>
       <VaccinationFilters key={list.href} list={list} />
+      {admin && <DeleteVaccinationDialog {...deletion.dialog} />}
       {list.missingSearch && <p role="status">{t("expiredSearch")}</p>}
       {error ? (
         <div role="alert" className="space-y-3 rounded-xl border p-6 text-center">
@@ -57,19 +63,20 @@ function List({ area, userId }: { area: Area; userId: string }) {
         <p role="status" className="rounded-xl border bg-card p-8 text-center">{t(filtered ? "none" : "empty")}</p>
       ) : (
         <section aria-label={t("title")} aria-busy={isFetching}
-          className="@container min-w-0
+          className={`@container min-w-0
+            ${admin ? "[&_th:last-child]:w-28 @max-3xl:[&_td:first-child]:pr-24" : "[&_th:last-child]:w-24 @max-3xl:[&_td:first-child]:pr-12"}
             [&_table]:w-full [&_table]:table-fixed [&_th]:whitespace-normal [&_td]:whitespace-normal
             [&_th]:wrap-anywhere [&_td]:wrap-anywhere [&_th]:px-2 [&_td]:px-2
-            [&_th:last-child]:w-24 [&_th:last-child]:text-center [&_td:last-child]:text-center
+            [&_th:last-child]:text-center [&_td:last-child]:text-center
             @max-3xl:[&_thead]:sr-only @max-3xl:[&_tbody]:block @max-3xl:[&_table]:block
             @max-3xl:[&_tbody_tr]:relative @max-3xl:[&_tbody_tr]:grid @max-3xl:[&_tbody_tr]:grid-cols-2
             @max-3xl:[&_tbody_tr]:gap-3 @max-3xl:[&_tbody_tr]:p-4 @max-3xl:[&_tbody_tr]:border-border
             @max-3xl:[&_td]:p-0 @max-3xl:[&_td:nth-child(-n+2)]:col-span-full
-            @max-3xl:[&_td:first-child]:pr-12 @max-3xl:[&_td:nth-last-child(2)]:col-span-full
+            @max-3xl:[&_td:nth-last-child(2)]:col-span-full
             @max-3xl:[&_td:last-child]:absolute @max-3xl:[&_td:last-child]:right-4 @max-3xl:[&_td:last-child]:top-4
             @max-3xl:[&_.mt-2.flex]:flex-col @max-3xl:[&_.mt-2.flex]:gap-3 @max-3xl:[&_.mt-2.flex]:px-0
             @max-3xl:[&_.space-x-6]:flex-wrap @max-3xl:[&_.space-x-6]:justify-center
-            @max-3xl:[&_.space-x-6]:gap-2 @max-3xl:[&_.space-x-6]:space-x-0">
+            @max-3xl:[&_.space-x-6]:gap-2 @max-3xl:[&_.space-x-6]:space-x-0`}>
           <DataTable columns={columns} data={data.items} page={page} limit={limit}
             total={data.meta.total} onPageChange={list.setPage} onLimitChange={list.setLimit}
             allowAdd={false} allowDelete={false} />

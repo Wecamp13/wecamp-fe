@@ -25,3 +25,9 @@ export async function getVaccinationById(
   if (record.id !== recordId) throw new Error("Unexpected vaccination ID in response");
   return record;
 }
+
+export async function deleteVaccination(id: string, scope: VaccinationScope): Promise<void> {
+  const recordId = vaccinationIdSchema.parse(id);
+  const response = await axiosClient.delete(`/api/vaccinations/${recordId}`, { params: { scope } });
+  if (response.status !== 204) throw new Error("Unexpected vaccination deletion response");
+}

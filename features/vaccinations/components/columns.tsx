@@ -1,9 +1,10 @@
 import type { ColumnDef } from "@tanstack/react-table";
-import { Eye } from "lucide-react";
+import { Eye, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import type { tableFeaturesConfig } from "@/components/table/config/table-features";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import type { VaccinationListState } from "../hooks/use-vaccination-list-state";
 import type { Vaccination } from "../types/vaccination.types";
 
@@ -12,6 +13,7 @@ const link = "min-h-11 max-w-48 cursor-pointer text-left whitespace-normal wrap-
 export function useVaccinationColumns(
   filterBy: VaccinationListState["filterBy"],
   detailsHref: (id: string) => string,
+  deletion?: { open: (record: Vaccination, button: HTMLButtonElement) => void; disabled: boolean },
 ): ColumnDef<typeof tableFeaturesConfig, Vaccination>[] {
   const t = useTranslations("vaccinations");
   const format = useFormatter();
@@ -70,19 +72,30 @@ export function useVaccinationColumns(
     },
     {
       id: "details",
-      header: t("details.view"),
+      header: t(deletion ? "delete.actions" : "details.view"),
       cell: ({ row: { original: record } }) => (
-        <Link
-          href={detailsHref(record.id)}
-          prefetch={false}
-          title={t("details.view")}
-          className="inline-flex size-11 items-center justify-center rounded-lg text-primary hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring dark:text-secondary-foreground dark:hover:bg-secondary/10"
-          aria-label={t("details.open", {
-            vaccine: record.vaccine_name, pet: record.pet.name, date: date(record.administered_at),
-          })}
-        >
-          <Eye aria-hidden className="size-5" />
-        </Link>
+        <div className="flex items-center justify-center gap-1">
+          <Link
+            href={detailsHref(record.id)}
+            prefetch={false}
+            title={t("details.view")}
+            className="inline-flex size-11 items-center justify-center rounded-lg text-primary hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring dark:text-secondary-foreground dark:hover:bg-secondary/10"
+            aria-label={t("details.open", {
+              vaccine: record.vaccine_name, pet: record.pet.name, date: date(record.administered_at),
+            })}
+          >
+            <Eye aria-hidden className="size-5" />
+          </Link>
+          {deletion && (
+            <Button id={"delete-vaccination-" + record.id} type="button" variant="ghost" size="icon" disabled={deletion.disabled}
+              className="size-11 text-destructive hover:bg-destructive/10 hover:text-destructive"
+              title={t("delete.action")} aria-label={t("delete.trigger", {
+                vaccine: record.vaccine_name, pet: record.pet.name, date: date(record.administered_at),
+              })} onClick={event => deletion.open(record, event.currentTarget)}>
+              <Trash2 aria-hidden className="size-5" />
+            </Button>
+          )}
+        </div>
       ),
     },
   ];
