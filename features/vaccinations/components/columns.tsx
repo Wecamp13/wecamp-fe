@@ -1,4 +1,6 @@
 import type { ColumnDef } from "@tanstack/react-table";
+import { Eye } from "lucide-react";
+import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import type { tableFeaturesConfig } from "@/components/table/config/table-features";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -9,6 +11,7 @@ const link = "min-h-11 max-w-48 cursor-pointer text-left whitespace-normal wrap-
 
 export function useVaccinationColumns(
   filterBy: VaccinationListState["filterBy"],
+  detailsHref: (id: string) => string,
 ): ColumnDef<typeof tableFeaturesConfig, Vaccination>[] {
   const t = useTranslations("vaccinations");
   const format = useFormatter();
@@ -34,21 +37,53 @@ export function useVaccinationColumns(
         );
       },
     },
-    { accessorKey: "vaccine_name", header: t("vaccine_name") },
-    { id: "administered_at", header: t("administered_at"), cell: ({ row }) => date(row.original.administered_at) },
-    { id: "next_due_at", header: t("next_due_at"), cell: ({ row }) => date(row.original.next_due_at) },
-    { id: "source", header: t("source"), cell: ({ row }) => t(row.original.source) },
-    { id: "location", header: t("location"), cell: ({ row }) => row.original.administering_clinic_name ?? "—" },
+    {
+      accessorKey: "vaccine_name",
+      header: t("vaccine_name"),
+      cell: ({ row }) => <span className="font-medium">{row.original.vaccine_name}</span>,
+    },
+    ...(["administered_at", "next_due_at"] as const).map((field): ColumnDef<typeof tableFeaturesConfig, Vaccination> => ({
+      id: field,
+      header: t(field),
+      cell: ({ row }) => (
+        <>
+          <span aria-hidden className="block text-xs text-muted-foreground @3xl:hidden">{t(field)}</span>
+          {date(row.original[field])}
+        </>
+      ),
+    })),
     {
       id: "clinic",
       header: t("clinic"),
       cell: ({ row }) => {
         const clinic = row.original.recorded_by_clinic;
-        return clinic ? (
-          <button type="button" className={link} aria-label={t("filterClinic", { name: clinic.name })}
-            onClick={() => filterBy("clinic_id", clinic)}>{clinic.name}</button>
-        ) : "—";
+        return (
+          <>
+            <span aria-hidden className="block text-xs text-muted-foreground @3xl:hidden">{t("clinic")}</span>
+            {clinic ? (
+              <button type="button" className={link} aria-label={t("filterClinic", { name: clinic.name })}
+                onClick={() => filterBy("clinic_id", clinic)}>{clinic.name}</button>
+            ) : "—"}
+          </>
+        );
       },
+    },
+    {
+      id: "details",
+      header: t("details.view"),
+      cell: ({ row: { original: record } }) => (
+        <Link
+          href={detailsHref(record.id)}
+          prefetch={false}
+          title={t("details.view")}
+          className="inline-flex size-11 items-center justify-center rounded-lg text-primary hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring dark:text-secondary-foreground dark:hover:bg-secondary/10"
+          aria-label={t("details.open", {
+            vaccine: record.vaccine_name, pet: record.pet.name, date: date(record.administered_at),
+          })}
+        >
+          <Eye aria-hidden className="size-5" />
+        </Link>
+      ),
     },
   ];
 }
