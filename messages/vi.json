@@ -1798,6 +1798,32 @@
       "duration": "Thời gian dùng",
       "instructions": "Hướng dẫn",
       "days": "{count} ngày"
+    },
+    "create_for": "Tạo đơn thuốc cho {pet}, ngày khám {date}",
+    "create_unnamed": "Tạo đơn thuốc, ngày khám {date}",
+    "form": {
+      "title": "Tạo đơn thuốc",
+      "description": "Thêm các loại thuốc đầu tiên. Đơn thuốc cần ít nhất một loại thuốc.",
+      "general_instructions": "Hướng dẫn chung",
+      "general_instructions_placeholder": "Ví dụ: Cho uống cùng thức ăn.",
+      "medicine": "Thuốc {number}",
+      "add_medicine": "Thêm thuốc khác",
+      "remove": "Xóa thuốc {number}",
+      "medication_name_placeholder": "Ví dụ: Amoxicillin",
+      "dosage_placeholder": "Ví dụ: 250mg",
+      "frequency_placeholder": "Ví dụ: 2 lần mỗi ngày",
+      "duration_days": "Thời gian dùng (ngày)",
+      "duration_days_placeholder": "Ví dụ: 7",
+      "item_instructions_placeholder": "Ví dụ: Cho uống sau khi ăn.",
+      "required": "Vui lòng nhập thông tin này.",
+      "date_invalid": "Vui lòng chọn ngày kê đơn hợp lệ.",
+      "duration_invalid": "Vui lòng nhập số nguyên từ 1 đến {max}.",
+      "cancel": "Hủy",
+      "create": "Tạo đơn",
+      "saving": "Đang lưu...",
+      "success": "Đã tạo đơn thuốc.",
+      "already_exists": "Lần khám này đã có đơn thuốc nên không lưu thêm.",
+      "error": "Không thể tạo đơn thuốc. Vui lòng thử lại."
     }
   },
   "medical_records": {

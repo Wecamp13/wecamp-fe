@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useEffectEvent } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 import { DataTable } from "@/components/table/DataTable";
@@ -12,6 +13,7 @@ import {
   usePrescriptionRecords,
   usePrescriptionRows,
 } from "../hooks/use-prescriptions";
+import { CreatePrescriptionDialog } from "./CreatePrescriptionDialog";
 import { usePrescriptionColumns } from "./prescription-columns";
 import { EmptyCard, ErrorCard } from "./StateCard";
 
@@ -34,6 +36,9 @@ function PrescriptionList({
   viewerId: string;
 }) {
   const t = useTranslations("prescriptions");
+  const router = useRouter();
+  const [recordId, setRecordId] = useState("");
+  const [isCreating, setIsCreating] = useState(false);
   const { page, limit, detailHref, setPage, setLimit } =
     usePrescriptionListState(area);
   const { data, isPlaceholderData, isFetching, refetch } =
@@ -43,7 +48,10 @@ function PrescriptionList({
     viewerId,
     data && !isPlaceholderData ? data.items : [],
   );
-  const columns = usePrescriptionColumns(detailHref);
+  const columns = usePrescriptionColumns(detailHref, (id) => {
+    setRecordId(id);
+    setIsCreating(true);
+  });
 
   const lastPage = Math.max(1, data?.meta.total_pages ?? 1);
   const outOfRange = Boolean(data && !isPlaceholderData && page > lastPage);
@@ -76,18 +84,28 @@ function PrescriptionList({
   }
 
   return (
-    <DataTable
-      columns={columns}
-      data={rows}
-      page={page}
-      limit={limit}
-      total={data.meta.total}
-      loading={isPlaceholderData}
-      onPageChange={setPage}
-      onLimitChange={setLimit}
-      allowAdd={false}
-      allowDelete={false}
-    />
+    <>
+      <DataTable
+        columns={columns}
+        data={rows}
+        page={page}
+        limit={limit}
+        total={data.meta.total}
+        loading={isPlaceholderData}
+        onPageChange={setPage}
+        onLimitChange={setLimit}
+        allowAdd={false}
+        allowDelete={false}
+      />
+      {/* Outside the table, because its cells are rebuilt when a row reloads. */}
+      <CreatePrescriptionDialog
+        viewerId={viewerId}
+        medicalRecordId={recordId}
+        open={isCreating}
+        onOpenChange={setIsCreating}
+        onReady={() => router.push(detailHref(recordId))}
+      />
+    </>
   );
 }
 

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useLocale, useTranslations } from "next-intl";
-import { Eye } from "lucide-react";
+import { Eye, Plus } from "lucide-react";
 
 import type { tableFeaturesConfig } from "@/components/table/config/table-features";
 import { Button } from "@/components/ui/button";
@@ -63,14 +63,36 @@ function IssueDateCell({ row }: { row: PrescriptionRow }) {
   );
 }
 
-function DetailsLink({ row, href }: { row: PrescriptionRow; href: string }) {
+function RowActions({
+  row,
+  href,
+  onCreate,
+}: {
+  row: PrescriptionRow;
+  href: string;
+  onCreate: () => void;
+}) {
   const t = useTranslations("prescriptions");
   const locale = useLocale();
   const date = formatAppointmentDate(row.visitDate, locale);
   const pet = row.details.data?.pet?.name;
 
   return (
-    <div className="flex justify-end">
+    <div className="flex items-center justify-end gap-2">
+      {row.prescription.data === null && (
+        <Button
+          type="button"
+          variant="outline"
+          className="h-11"
+          aria-label={
+            pet ? t("create_for", { pet, date }) : t("create_unnamed", { date })
+          }
+          onClick={onCreate}
+        >
+          <Plus aria-hidden />
+          {t("form.title")}
+        </Button>
+      )}
       <Link
         href={href}
         prefetch={false}
@@ -87,6 +109,7 @@ function DetailsLink({ row, href }: { row: PrescriptionRow; href: string }) {
 
 export function usePrescriptionColumns(
   detailHref: (medicalRecordId: string) => string,
+  onCreate: (medicalRecordId: string) => void,
 ): ColumnDef<typeof tableFeaturesConfig, PrescriptionRow>[] {
   const t = useTranslations("prescriptions.columns");
   const locale = useLocale();
@@ -127,7 +150,11 @@ export function usePrescriptionColumns(
       id: "actions",
       header: () => <div className="text-right">{t("action")}</div>,
       cell: ({ row: { original } }) => (
-        <DetailsLink row={original} href={detailHref(original.id)} />
+        <RowActions
+          row={original}
+          href={detailHref(original.id)}
+          onCreate={() => onCreate(original.id)}
+        />
       ),
     },
   ];

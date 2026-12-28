@@ -13,6 +13,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import axiosClient from "@/api/axios-client";
 import queryClient from "@/api/query-client";
+import { toast } from "@/components/ui/toast";
+import { today } from "@/features/appointments/schemas/create-appointment.schema";
 import type { MedicalRecordArea } from "@/features/medical-records/types/medical-record.types";
 import { ApiError } from "@/lib/errors";
 import en from "@/messages/en.json";
@@ -20,6 +22,7 @@ import vietnamese from "@/messages/vi.json";
 import { useAuthStore } from "@/stores/use-auth-store";
 import PrescriptionDetailPage from "./PrescriptionDetailPage";
 import PrescriptionListPage from "./PrescriptionListPage";
+import { PrescriptionView } from "./PrescriptionView";
 
 vi.mock("next/navigation", async () => {
   const { useSyncExternalStore } = await import("react");
@@ -45,9 +48,14 @@ vi.mock("next/navigation", async () => {
     },
   };
 });
-vi.mock("@/api/axios-client", () => ({ default: { get: vi.fn() } }));
+vi.mock("@/api/axios-client", () => ({
+  default: { get: vi.fn(), post: vi.fn() },
+}));
+vi.mock("@/components/ui/toast", () => ({ toast: { add: vi.fn() } }));
 
 const get = vi.mocked(axiosClient.get);
+const post = vi.mocked(axiosClient.post);
+const addToast = vi.mocked(toast.add);
 const labels = en.prescriptions;
 
 const FIRST = "7c125d08-1861-476a-a712-0df2bf4d3150";
@@ -150,6 +158,8 @@ afterEach(() => {
   queryClient.clear();
   useAuthStore.getState().clearAuth();
   get.mockReset();
+  post.mockReset();
+  addToast.mockReset();
 });
 
 describe("list", () => {
@@ -341,5 +351,212 @@ describe("details", () => {
     fireEvent.click(screen.getByRole("button", { name: labels.retry }));
     expect(await screen.findByText("Medicine 1")).toBeVisible();
     await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+  });
+});
+
+describe("create", () => {
+  const url = `/admin/prescriptions/${FIRST}`;
+  const form = labels.form;
+
+  const type = (label: string, value: string, index = 0) =>
+    fireEvent.change(
+      screen.getAllByRole("textbox", { name: new RegExp(`^${label}`) })[index],
+      { target: { value } },
+    );
+  function fillMedicine(index = 0, days = "7") {
+    type("Medicine", `Medicine ${index + 1}`, index);
+    type("Dosage", "250mg", index);
+    type("Frequency", "twice daily", index);
+    type("Duration", days, index);
+  }
+  const save = () =>
+    fireEvent.click(screen.getByRole("button", { name: form.create }));
+  async function open() {
+    answers[prescriptionUrl(FIRST)] = null;
+    show(url);
+    fireEvent.click(await screen.findByRole("button", { name: form.title }));
+    await screen.findByRole("dialog");
+  }
+  const sent = {
+    medication_name: "Medicine 1",
+    dosage: "250mg",
+    frequency: "twice daily",
+    duration_days: 7,
+    instructions: null,
+  };
+
+  beforeEach(() => {
+    post.mockResolvedValue({ data: { data: prescription } });
+  });
+
+  it("creates with one medicine and shows it", async () => {
+    await open();
+    expect(screen.getByLabelText(/^Issue date/)).toHaveValue(today());
+    expect(screen.getByRole("button", { name: "Remove medicine 1" })).toBeDisabled();
+
+    fillMedicine();
+    type("General instructions", "  Give with food. ");
+    save();
+
+    expect(await screen.findByText("Medicine 7")).toBeVisible();
+    expect(post).toHaveBeenCalledExactlyOnceWith(
+      prescriptionUrl(FIRST),
+      { issued_at: today(), instructions: "Give with food.", items: [sent] },
+      { skipErrorToast: true },
+    );
+    expect(addToast).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ type: "success", description: form.success }),
+    );
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("creates with several medicines and removes the right one", async () => {
+    await open();
+    for (const index of [0, 1, 2]) {
+      if (index) {
+        fireEvent.click(screen.getByRole("button", { name: form.add_medicine }));
+      }
+      fillMedicine(index);
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Remove medicine 2" }));
+    save();
+
+    await waitFor(() => expect(post).toHaveBeenCalledOnce());
+    expect(post.mock.calls[0][1]).toMatchObject({
+      items: [sent, { ...sent, medication_name: "Medicine 3" }],
+    });
+  });
+
+  it("requires the medicine fields and refuses spaces only", async () => {
+    await open();
+    type("Dosage", "   ");
+    save();
+    expect(await screen.findAllByText(form.required)).toHaveLength(4);
+
+    fireEvent.change(screen.getByLabelText(/^Issue date/), {
+      target: { value: "" },
+    });
+    expect(await screen.findByText(form.date_invalid)).toBeVisible();
+    expect(post).not.toHaveBeenCalled();
+  });
+
+  it.each(["0", "1.5", "1e2", "-1", "2147483648"])(
+    "refuses a duration of %s",
+    async (days) => {
+      await open();
+      fillMedicine(0, days);
+      save();
+      expect(
+        await screen.findByText("Enter a whole number from 1 to 2147483647."),
+      ).toBeVisible();
+      expect(post).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([400, 2147483647])("accepts a duration of %s", async (days) => {
+    await open();
+    fillMedicine(0, String(days));
+    save();
+    await waitFor(() => expect(post).toHaveBeenCalledOnce());
+    expect(post.mock.calls[0][1]).toMatchObject({
+      items: [{ duration_days: days }],
+    });
+  });
+
+  it("sends one request for a double click and stays open while saving", async () => {
+    let finish: (response: unknown) => void = () => {};
+    post.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    await open();
+    fillMedicine();
+    save();
+    save();
+
+    expect(await screen.findByRole("button", { name: form.saving })).toBeDisabled();
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(screen.getByRole("dialog")).toBeVisible();
+    expect(post).toHaveBeenCalledOnce();
+
+    finish({ data: { data: prescription } });
+    expect(await screen.findByText("Medicine 7")).toBeVisible();
+  });
+
+  it("shows the existing prescription after a conflict", async () => {
+    await open();
+    post.mockRejectedValue(new ApiError("exists", 409));
+    answers[prescriptionUrl(FIRST)] = prescription;
+    fillMedicine();
+    save();
+
+    expect(await screen.findByText("Medicine 7")).toBeVisible();
+    expect(addToast).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ description: form.already_exists }),
+    );
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it.each([
+    [400, "Reason from the API", "Reason from the API"],
+    [403, "Reason from the API", "Reason from the API"],
+    [404, "Reason from the API", "Reason from the API"],
+    [500, "Internal server error", form.error],
+  ])("keeps the form after a %s and saves again", async (status, message, shown) => {
+    await open();
+    post.mockRejectedValueOnce(new ApiError(message, status));
+    fillMedicine();
+    save();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(shown);
+    expect(screen.getByDisplayValue("Medicine 1")).toBeVisible();
+
+    save();
+    expect(await screen.findByText("Medicine 7")).toBeVisible();
+    expect(post).toHaveBeenCalledTimes(2);
+  });
+
+  it("starts empty again after the form was closed", async () => {
+    await open();
+    fillMedicine();
+    fireEvent.click(screen.getByRole("button", { name: form.cancel }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+    fireEvent.click(screen.getByRole("button", { name: form.title }));
+    await screen.findByRole("dialog");
+    expect(screen.queryByDisplayValue("Medicine 1")).toBeNull();
+  });
+
+  it("creates from a list row, updates it and opens the details", async () => {
+    show("/clinic-admin/prescriptions?limit=20");
+    const row = await rowOf("Luna");
+    expect((await rowOf("Milo")).queryByRole("button")).toBeNull();
+    fireEvent.click(
+      await row.findByRole("button", {
+        name: "Create prescription for Luna, visit on Dec 20, 2026",
+      }),
+    );
+    await screen.findByRole("dialog");
+    fillMedicine();
+    save();
+
+    await waitFor(() =>
+      expect(window.location.pathname + window.location.search).toBe(
+        `/clinic-admin/prescriptions/${SECOND}?limit=20`,
+      ),
+    );
+    expect(post.mock.calls[0][0]).toBe(prescriptionUrl(SECOND));
+    expect(await screen.findAllByText("Dec 24, 2026")).toHaveLength(2);
+    expect(screen.queryByText(labels.none)).toBeNull();
+  });
+
+  it("has no create button in read-only mode", async () => {
+    answers[prescriptionUrl(FIRST)] = null;
+    render(
+      <NextIntlClientProvider locale="en" messages={en}>
+        <QueryClientProvider client={queryClient}>
+          <PrescriptionView viewerId="viewer" medicalRecordId={FIRST} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+    expect(await screen.findByText(labels.none)).toBeVisible();
+    expect(screen.queryByRole("button")).toBeNull();
   });
 });
