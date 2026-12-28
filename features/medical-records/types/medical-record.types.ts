@@ -22,6 +22,7 @@ export interface MedicalRecordAppointmentResponse {
 // GET /api/medical-records
 // req
 export interface MedicalRecordQuery extends QueryRequest {
+  pet_id?: string;
   clinic_id?: string;
 }
 
