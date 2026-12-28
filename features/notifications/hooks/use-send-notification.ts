@@ -29,6 +29,9 @@ export function useSendNotification() {
           }),
     // Every request that arrives sends again.
     retry: false,
+    // By default a notification confirmed without a connection waits, and leaves
+    // by itself later, when the user may be elsewhere or signed out.
+    networkMode: "always",
     // The sender may be a recipient. Also after a failure, because a request
     // that got no answer may still have been carried out.
     onSettled: () => {
