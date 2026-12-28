@@ -268,6 +268,26 @@
       "clear": "Xóa tìm kiếm",
       "empty": "Không tìm thấy thú cưng phù hợp."
     },
+    "vaccinationHistory": {
+      "title": "Lịch sử tiêm chủng",
+      "loading": "Đang tải lịch sử tiêm chủng…",
+      "empty": "Chưa có mũi tiêm nào được ghi nhận cho bé.",
+      "error": "Không thể tải lịch sử tiêm chủng. Vui lòng thử lại.",
+      "invalid": "Dữ liệu lịch sử tiêm chủng không hợp lệ.",
+      "invalidRequest": "Yêu cầu xem lịch sử tiêm chủng không hợp lệ.",
+      "denied": "Bạn không có quyền xem lịch sử tiêm chủng này.",
+      "administered": "Ngày tiêm",
+      "next": "Ngày tiêm tiếp theo",
+      "location": "Nơi tiêm",
+      "source": "Nguồn ghi nhận",
+      "SELF_REPORTED": "Chủ nuôi tự khai",
+      "CLINIC_RECORDED": "Phòng khám",
+      "ADMIN_RECORDED": "Quản trị viên",
+      "pagination": {
+        "label": "Phân trang lịch sử tiêm chủng",
+        "range": "Hiển thị {from, number}–{to, number} trong {total, number} mũi tiêm"
+      }
+    },
     "pagination": {
       "label": "Phân trang thú cưng",
       "range": "Hiển thị {from}–{to} trong {total} thú cưng",
