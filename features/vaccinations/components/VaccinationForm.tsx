@@ -11,8 +11,10 @@ import { VaccinationDateField } from "./VaccinationDateField";
 
 type Form = UseFormReturn<VaccinationFields, unknown, CreateVaccinationPayload>;
 
-export function VaccinationForm({ form, userId, petId, onSave, onCancel, pending, error }: {
+export function VaccinationForm({ form, userId, petId, area, onSave, onCancel, pending, checking, error }: {
   form: Form;
+  area: "admin" | "customer";
+  checking: boolean;
   userId: string;
   petId: string;
   onSave: (payload: CreateVaccinationPayload) => Promise<void>;
@@ -22,11 +24,12 @@ export function VaccinationForm({ form, userId, petId, onSave, onCancel, pending
 }) {
   const t = useTranslations("vaccinations");
   const { control, register, formState: { errors } } = form;
-  const [linked, recordId] = useWatch({ control, name: ["linked", "medical_record_id"] });
+  const [linkRequested, recordId] = useWatch({ control, name: ["linked", "medical_record_id"] });
+  const linked = area === "admin" && linkRequested;
   const [administeredAt, nextDueAt] = useWatch({ control, name: ["administered_at", "next_due_at"] });
   const invalidDueDate = !!nextDueAt && nextDueAt <= administeredAt;
   const record = useVaccinationRecord(userId, petId, linked ? recordId : "");
-  const blocked = pending || invalidDueDate || (linked && !!recordId && !record.isSuccess);
+  const blocked = pending || checking || invalidDueDate || (linked && !!recordId && !record.isSuccess);
 
   function message(name: keyof VaccinationFields) {
     const key = errors[name]?.message;
@@ -66,7 +69,7 @@ export function VaccinationForm({ form, userId, petId, onSave, onCancel, pending
           ))}
         </div>
         {textField("batch_number", t("create.batch"))}
-        <Controller name="linked" control={control} render={({ field }) => (
+        {area === "admin" && <Controller name="linked" control={control} render={({ field }) => (
           <label className="flex min-h-11 cursor-pointer items-center gap-2">
             <Checkbox checked={field.value} disabled={pending} onCheckedChange={checked => {
               field.onChange(checked);
@@ -75,7 +78,7 @@ export function VaccinationForm({ form, userId, petId, onSave, onCancel, pending
             }} />
             {t("create.link")}
           </label>
-        )} />
+        )} />}
         {linked ? (
           <>
             <Controller name="medical_record_id" control={control} render={({ field }) => (

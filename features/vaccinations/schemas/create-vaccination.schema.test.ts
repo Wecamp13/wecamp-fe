@@ -4,6 +4,20 @@ import { createVaccinationSchema, emptyVaccination } from "./create-vaccination.
 const schema = createVaccinationSchema("2020-01-01", "Asia/Ho_Chi_Minh");
 const valid = { ...emptyVaccination, vaccine_name: "  DHPP ", administered_at: "2021-02-03" };
 
+it("only emits customer input even if a linked record or ownership fields are supplied", () => {
+  const customer = createVaccinationSchema("2020-01-01", "Asia/Ho_Chi_Minh", "customer");
+  const fields = {
+    ...valid, linked: true, medical_record_id: crypto.randomUUID(), administering_clinic_name: " Local Vet ",
+    owner_user_id: "other", created_by_user_id: "other", source: "CLINIC_RECORDED",
+    recorded_by_clinic_id: crypto.randomUUID(), notes: " test ", batch_number: " A1 ", next_due_at: "2022-02-03",
+  };
+  expect(customer.parse(fields)).toEqual({
+    vaccine_name: "DHPP", administered_at: valid.administered_at, next_due_at: "2022-02-03",
+    administering_clinic_name: "Local Vet", notes: "test", batch_number: "A1",
+  });
+  expect(customer.safeParse({ ...fields, administering_clinic_name: "X".repeat(256) }).success).toBe(false);
+});
+
 it.each([
   { vaccine_name: " " }, { vaccine_name: "A".repeat(256) }, { administered_at: "2021-02-29" },
   { administered_at: "2019-12-31" }, { administered_at: "2999-01-01" }, { next_due_at: "2021-02-03" },

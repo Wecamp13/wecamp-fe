@@ -1,8 +1,8 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,8 @@ import { knownSpecies } from "@/features/pets/utils/pet-format";
 import { ApiError } from "@/lib/errors";
 import { useAuthStore } from "@/stores/use-auth-store";
 import { areas } from "../constants/vaccination.constants";
+import { useDeleteVaccination } from "../hooks/use-delete-vaccination";
+import { DeleteVaccinationDialog } from "./DeleteVaccinationDialog";
 import { useVaccinationDetails } from "../hooks/use-vaccination-details";
 import { vaccinationHref } from "../hooks/use-vaccination-list-state";
 import { vaccinationIdSchema } from "../schemas/vaccination-details.schema";
@@ -109,8 +111,12 @@ function RecordDetails({ record }: { record: VaccinationDetails }) {
   );
 }
 
-function DetailsQuery({ userId, scope, id }: { userId: string; scope: VaccinationScope; id: string }) {
+function DetailsQuery({ userId, scope, id, backHref }: {
+  userId: string; scope: VaccinationScope; id: string; backHref: string;
+}) {
   const t = useTranslations("vaccinations");
+  const router = useRouter();
+  const deletion = useDeleteVaccination(userId, scope, () => router.replace(backHref));
   const query = useVaccinationDetails(userId, scope, id);
   if (query.isPending) return <DetailsSkeleton />;
   if (query.isError) {
@@ -133,7 +139,21 @@ function DetailsQuery({ userId, scope, id }: { userId: string; scope: Vaccinatio
       </div>
     );
   }
-  return <RecordDetails record={query.data} />;
+  const record = query.data;
+  return (
+    <>
+      <RecordDetails record={record} />
+      {scope === areas.admin.scope && record.can_delete && (
+        <div className="flex justify-end border-t pt-5">
+          <Button type="button" variant="destructive" className="min-h-11"
+            disabled={deletion.isSuccess} onClick={event => deletion.open(record, event.currentTarget)}>
+            <Trash2 aria-hidden />{t("delete.action")}
+          </Button>
+          <DeleteVaccinationDialog {...deletion.dialog} />
+        </div>
+      )}
+    </>
+  );
 }
 
 export function VaccinationDetailsPage({ area }: { area: Area }) {
@@ -144,10 +164,11 @@ export function VaccinationDetailsPage({ area }: { area: Area }) {
   const { user, status, roles } = useAuthStore();
   const { role, scope } = areas[area];
   const recordId = vaccinationIdSchema.safeParse(id);
+  const backHref = vaccinationHref(area, state);
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 p-3 wrap-anywhere sm:p-5">
-      <Link href={vaccinationHref(area, state)}
+      <Link href={backHref}
         className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-primary hover:underline focus-visible:ring-2">
         <ArrowLeft className="size-4" aria-hidden />{t("back")}
       </Link>
@@ -157,7 +178,8 @@ export function VaccinationDetailsPage({ area }: { area: Area }) {
       ) : !recordId.success ? (
         <p role="alert">{t("invalid")}</p>
       ) : (
-        <DetailsQuery userId={user.id} scope={scope} id={recordId.data} />
+        <DetailsQuery key={user.id + scope + recordId.data} userId={user.id} scope={scope}
+          id={recordId.data} backHref={backHref} />
       )}
     </div>
   );
