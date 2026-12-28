@@ -1654,6 +1654,19 @@
       "notFound": "This vaccination could not be found or is outside your access.",
       "error": "We couldn’t load the vaccination details."
     },
+    "delete": {
+      "actions": "Actions",
+      "action": "Delete vaccination",
+      "trigger": "Delete {vaccine} for {pet}, {date}",
+      "title": "Delete this vaccination?",
+      "description": "This dose will no longer appear in the vaccination list or the pet’s vaccination history.",
+      "cancel": "Cancel",
+      "pending": "Deleting…",
+      "success": "Deleted the {vaccine} vaccination for {pet}.",
+      "invalid": "The vaccination ID or request is invalid.",
+      "forbidden": "You don’t have permission to delete this vaccination.",
+      "unconfirmed": "Couldn’t confirm the deletion. Check the vaccination list before trying again."
+    },
     "pet": "Pet",
     "clinic": "Recording clinic",
     "location": "Vaccination site",

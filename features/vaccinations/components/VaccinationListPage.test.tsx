@@ -1,8 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, expect, it, vi } from "vitest";
 import axiosClient from "@/api/axios-client";
+import { toast } from "@/components/ui/toast";
+import { ApiError } from "@/lib/errors";
 import { AuthService } from "@/api/auth-service";
 import { useAuthStore } from "@/stores/use-auth-store";
 import en from "@/messages/en.json";
@@ -18,7 +20,9 @@ vi.mock("next/navigation", () => ({
   useRouter: () => router,
   useSearchParams: () => new URLSearchParams(location.search),
 }));
-vi.mock("@/api/axios-client", () => ({ default: { get: vi.fn() } }));
+vi.mock("@/api/axios-client", () => ({ default: { get: vi.fn(), delete: vi.fn() } }));
+vi.mock("@/components/ui/toast", () => ({ toast: { add: vi.fn() } }));
+const remove = vi.mocked(axiosClient.delete);
 const get = vi.mocked(axiosClient.get);
 const record = {
   id: crypto.randomUUID(), vaccine_name: "DHPP", source: "CLINIC_RECORDED",
@@ -47,6 +51,7 @@ function show(area: Area, href = "/", locale = "en") {
 afterEach(() => {
   cleanup();
   vaccinationSearch.clear();
+  remove.mockReset();
   vi.restoreAllMocks();
   vi.clearAllMocks();
 });
@@ -66,11 +71,92 @@ it.each([
   expect(screen.getByText("DHPP").closest("a,button")).toBeNull();
   const labels = en.vaccinations;
   expect(screen.getAllByRole("columnheader").map((header) => header.textContent)).toEqual([
-    labels.pet, labels.vaccine_name, labels.administered_at, labels.next_due_at, labels.clinic, labels.details.view,
+    labels.pet, labels.vaccine_name, labels.administered_at, labels.next_due_at, labels.clinic,
+    area === "admin" ? labels.delete.actions : labels.details.view,
   ]);
+  expect(!!screen.queryByRole("button", { name: /Delete DHPP/ })).toBe(area === "admin");
   const details = screen.getByRole("link", { name: /DHPP/ });
   expect(details.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
   expect(details).toHaveAttribute("href", vaccinationHref(area, defaults, record.id));
+});
+
+const deletion = en.vaccinations.delete;
+
+async function openDeletion() {
+  get.mockResolvedValueOnce({ data: { data: { items: [record], meta } } });
+  show("admin");
+  const trigger = await screen.findByRole("button", { name: /Delete DHPP/ });
+  fireEvent.click(trigger);
+  const dialog = await screen.findByRole("alertdialog");
+  return { trigger, dialog: within(dialog) };
+}
+
+it("uses row data without a detail GET and restores focus on cancellation", async () => {
+  const { dialog } = await openDeletion();
+  for (const label of [record.pet.name, record.vaccine_name, "Jan 1, 2026"]) {
+    expect(dialog.getByText(label)).toBeVisible();
+  }
+  expect(get).toHaveBeenCalledTimes(1);
+  await waitFor(() => expect(dialog.getByText(deletion.cancel)).toHaveFocus());
+  fireEvent.click(dialog.getByText(deletion.cancel));
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+  const trigger = screen.getByRole("button", { name: /Delete DHPP/ });
+  await waitFor(() => expect(trigger).toHaveFocus());
+  fireEvent.click(trigger);
+  const cancel = await screen.findByText(deletion.cancel);
+  fireEvent.keyDown(cancel, { key: "Escape" });
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+  expect(remove).not.toHaveBeenCalled();
+});
+
+it("deletes only the selected row, blocks repeated clicks and corrects the last page", async () => {
+  const suffix = "?page=2&source=CLINIC_RECORDED";
+  get.mockResolvedValueOnce({ data: { data: {
+    items: [record], meta: { ...meta, page: 2, total: 11, total_pages: 2 },
+  } } }).mockResolvedValueOnce({ data: { data: {
+    items: [], meta: { ...meta, page: 2, total: 10 },
+  } } });
+  let finish!: () => void;
+  remove.mockImplementationOnce(() => new Promise(resolve => {
+    finish = () => resolve({ status: 204 });
+  }));
+  show("admin", "/" + suffix);
+  fireEvent.click(await screen.findByRole("button", { name: /Delete DHPP/ }));
+  const confirm = await screen.findByRole("button", { name: deletion.action });
+  fireEvent.click(confirm);
+  fireEvent.click(confirm);
+  await screen.findByText(deletion.pending);
+  expect(confirm).toBeDisabled();
+  expect(screen.getByText(deletion.cancel)).toBeDisabled();
+  expect(remove).toHaveBeenCalledOnce();
+  expect(remove).toHaveBeenCalledWith("/api/vaccinations/" + record.id, { params: { scope: "all" } });
+  expect(toast.add).not.toHaveBeenCalled();
+  finish();
+  await waitFor(() => expect(router.replace).toHaveBeenCalledWith(
+    "/admin/vaccinations?source=CLINIC_RECORDED", { scroll: false },
+  ));
+  expect(toast.add).toHaveBeenCalledOnce();
+  expect(get.mock.calls.map(([url]) => url)).toEqual(["/api/vaccinations", "/api/vaccinations"]);
+});
+
+it.each([
+  [400, deletion.invalid], [401, en.vaccinations.expired], [403, deletion.forbidden],
+  [404, en.vaccinations.details.notFound], [500, deletion.unconfirmed], [0, deletion.unconfirmed],
+  [200, deletion.unconfirmed],
+] as const)("keeps the row and reports an unsuccessful DELETE (%i)", async (status, message) => {
+  if (status === 200) remove.mockResolvedValueOnce({ status });
+  else remove.mockRejectedValueOnce(status ? new ApiError("failed", status) : new Error("offline"));
+  const { dialog } = await openDeletion();
+  fireEvent.click(dialog.getByText(deletion.action));
+  expect(await dialog.findByRole("alert")).toHaveTextContent(message);
+  expect(dialog.getByRole("button", { name: deletion.action })).toBeDisabled();
+  expect(remove).toHaveBeenCalledOnce();
+  expect(toast.add).not.toHaveBeenCalled();
+  expect(router.replace).not.toHaveBeenCalled();
+  fireEvent.click(dialog.getByText(deletion.cancel));
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+  expect(screen.getByText(record.vaccine_name)).toBeVisible();
+  expect(get).toHaveBeenCalledOnce();
 });
 
 it("preserves the filtered page in the details link without exposing the search term", async () => {

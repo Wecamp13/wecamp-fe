@@ -1,21 +1,26 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, expect, it, vi } from "vitest";
 import axiosClient from "@/api/axios-client";
+import { toast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/errors";
 import en from "@/messages/en.json";
 import vietnamese from "@/messages/vi.json";
 import { useAuthStore } from "@/stores/use-auth-store";
-import { getVaccinationById } from "../api/vaccination.api";
+import { deleteVaccination, getVaccinationById } from "../api/vaccination.api";
 import type { Area } from "../types/vaccination.types";
 import { VaccinationDetailsPage } from "./VaccinationDetailsPage";
 
+const router = vi.hoisted(() => ({ replace: vi.fn() }));
 vi.mock("next/navigation", () => ({
+  useRouter: () => router,
   useParams: () => ({ id: location.pathname.split("/").at(-1) }),
   useSearchParams: () => new URLSearchParams(location.search),
 }));
-vi.mock("@/api/axios-client", () => ({ default: { get: vi.fn() } }));
+vi.mock("@/api/axios-client", () => ({ default: { get: vi.fn(), delete: vi.fn() } }));
+vi.mock("@/components/ui/toast", () => ({ toast: { add: vi.fn() } }));
+const remove = vi.mocked(axiosClient.delete);
 
 const get = vi.mocked(axiosClient.get);
 const labels = en.vaccinations.details;
@@ -59,6 +64,58 @@ afterEach(() => {
   cleanup();
   useAuthStore.getState().clearAuth();
   get.mockReset();
+  remove.mockReset();
+  vi.clearAllMocks();
+});
+
+it.each([
+  ["admin", false], ["clinic-admin", true], ["customer", true],
+] as const)("hides delete for %s with can_delete=%s", async (area, can_delete) => {
+  get.mockResolvedValueOnce({ data: { data: { ...record, can_edit: true, can_delete } } });
+  show(area);
+  await screen.findByText(record.vaccine_name);
+  expect(screen.queryByRole("button", { name: en.vaccinations.delete.action })).toBeNull();
+});
+
+it("returns to the filtered admin list after deletion and invalidates only affected caches", async () => {
+  const suffix = "?page=2&source=CLINIC_RECORDED&sort_by=vaccine_name&searchKey=" + crypto.randomUUID();
+  get.mockResolvedValueOnce({ data: { data: { ...record, can_delete: true } } });
+  remove.mockResolvedValueOnce({ status: 204 });
+  const client = show("admin", record.id, suffix, "vi");
+  const list = ["vaccinations", "list", "viewer", { scope: "all", page: 2 }];
+  const history = ["pets", "vaccination-history", "viewer", record.pet.id, "mine", 1, 5];
+  const unrelated = ["vaccinations", "list", "other"];
+  for (const key of [list, history, unrelated]) client.setQueryData(key, {});
+  const action = vietnamese.vaccinations.delete.action;
+  fireEvent.click(await screen.findByRole("button", { name: action }));
+  const dialog = within(await screen.findByRole("alertdialog"));
+  expect(remove).not.toHaveBeenCalled();
+  fireEvent.click(dialog.getByRole("button", { name: action }));
+  await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/admin/vaccinations" + suffix));
+  expect(remove).toHaveBeenCalledWith("/api/vaccinations/" + record.id, { params: { scope: "all" } });
+  expect(toast.add).toHaveBeenCalledOnce();
+  expect(client.getQueryState(list)?.isInvalidated).toBe(true);
+  expect(client.getQueryState(history)?.isInvalidated).toBe(true);
+  expect(client.getQueryState(unrelated)?.isInvalidated).toBe(false);
+  expect(get).toHaveBeenCalledOnce();
+});
+
+it("keeps a failed deletion on the detail page without a success message", async () => {
+  get.mockResolvedValueOnce({ data: { data: { ...record, can_delete: true } } });
+  remove.mockRejectedValueOnce(new ApiError("denied", 403));
+  show("admin");
+  const action = en.vaccinations.delete.action;
+  fireEvent.click(await screen.findByRole("button", { name: action }));
+  const dialog = within(await screen.findByRole("alertdialog"));
+  fireEvent.click(dialog.getByRole("button", { name: action }));
+  expect(await dialog.findByRole("alert")).toHaveTextContent(en.vaccinations.delete.forbidden);
+  expect(router.replace).not.toHaveBeenCalled();
+  expect(toast.add).not.toHaveBeenCalled();
+});
+
+it("rejects an invalid ID before deleting", async () => {
+  await expect(deleteVaccination("invalid", "all")).rejects.toThrow();
+  expect(remove).not.toHaveBeenCalled();
 });
 
 it.each([

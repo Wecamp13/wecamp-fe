@@ -1654,6 +1654,19 @@
       "notFound": "Không tìm thấy bản ghi tiêm chủng hoặc bạn không có quyền truy cập.",
       "error": "Không thể tải chi tiết tiêm chủng."
     },
+    "delete": {
+      "actions": "Thao tác",
+      "action": "Xóa mũi tiêm",
+      "trigger": "Xóa mũi tiêm {vaccine} của {pet}, ngày {date}",
+      "title": "Xóa mũi tiêm này?",
+      "description": "Mũi tiêm sẽ không còn hiển thị trong danh sách và lịch sử tiêm chủng của thú cưng.",
+      "cancel": "Hủy",
+      "pending": "Đang xóa…",
+      "success": "Đã xóa mũi tiêm {vaccine} của {pet}.",
+      "invalid": "Mã mũi tiêm hoặc yêu cầu xóa không hợp lệ.",
+      "forbidden": "Bạn không có quyền xóa mũi tiêm này.",
+      "unconfirmed": "Chưa thể xác nhận kết quả xóa. Hãy kiểm tra danh sách tiêm chủng trước khi thử lại."
+    },
     "pet": "Thú cưng",
     "clinic": "Phòng khám ghi nhận",
     "location": "Nơi tiêm",
