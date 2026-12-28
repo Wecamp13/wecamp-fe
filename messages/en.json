@@ -1696,6 +1696,52 @@
     "theme_toggle": "Toggle theme",
     "language_switch": "Switch language"
   },
+  "prescriptions": {
+    "title": "Prescriptions",
+    "description": "Prescriptions of every visit that has a medical record.",
+    "loading": "Loading prescriptions...",
+    "empty": "No medical records yet, so there are no prescriptions to show.",
+    "error": "Failed to load prescriptions. Please try again.",
+    "retry": "Try again",
+    "row_error": "Could not load this row.",
+    "none": "No prescription yet",
+    "not_available": "—",
+    "columns": {
+      "pet": "Pet",
+      "clinic": "Clinic",
+      "visit_date": "Visit date",
+      "issued_at": "Issue date",
+      "action": "Actions"
+    },
+    "view": "View prescription of {pet}, visit on {date}",
+    "view_unnamed": "View prescription, visit on {date}",
+    "detail": {
+      "title": "Prescription Details",
+      "description": "View the prescription of this visit and its medicines.",
+      "back": "Back to Prescriptions",
+      "loading": "Loading prescription...",
+      "not_found": "Prescription not found.",
+      "not_found_hint": "It may have been removed, or the link may be invalid.",
+      "error": "Failed to load the prescription. Please try again.",
+      "visit": "Visit Information",
+      "prescription": "Prescription",
+      "examiner": "Examined by",
+      "instructions": "Instructions",
+      "no_instructions": "No instructions were provided."
+    },
+    "items": {
+      "title": "Medicines",
+      "loading": "Loading medicines...",
+      "empty": "No medicines in this prescription",
+      "error": "Failed to load medicines. Please try again.",
+      "medication_name": "Medicine",
+      "dosage": "Dosage",
+      "frequency": "Frequency",
+      "duration": "Duration",
+      "instructions": "Instructions",
+      "days": "{count, plural, one {# day} other {# days}}"
+    }
+  },
   "medical_records": {
     "title": "Medical Records",
     "description": "Review medical records, examinations, diagnoses, and treatment notes.",

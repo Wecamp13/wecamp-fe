@@ -1,0 +1,178 @@
+"use client";
+
+import Link from "next/link";
+import type { ColumnDef } from "@tanstack/react-table";
+import { useLocale, useTranslations } from "next-intl";
+import { Eye } from "lucide-react";
+
+import type { tableFeaturesConfig } from "@/components/table/config/table-features";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { formatAppointmentDate } from "@/features/medical-records/components/MedicalRecordDetails";
+import type { PrescriptionRow } from "../hooks/use-prescriptions";
+import type { PrescriptionItem } from "../types/prescription.types";
+
+// The shared table keeps every cell on one line, so long text wraps here.
+const wrap = "block min-w-24 max-w-36 whitespace-normal sm:max-w-52 wrap-anywhere";
+
+function NameCell({
+  details,
+  name,
+}: {
+  details: PrescriptionRow["details"];
+  name: string | undefined;
+}) {
+  const t = useTranslations("prescriptions");
+
+  if (details.isPending) return <Skeleton className="h-4 w-28" />;
+  return <span className={wrap}>{name || t("not_available")}</span>;
+}
+
+function IssueDateCell({ row }: { row: PrescriptionRow }) {
+  const t = useTranslations("prescriptions");
+  const locale = useLocale();
+  const { details, prescription } = row;
+  const failed = [details, prescription].filter((query) => query.isError);
+
+  return (
+    <div className="space-y-1">
+      {prescription.isPending ? (
+        <Skeleton className="h-4 w-28" />
+      ) : prescription.data ? (
+        <span>{formatAppointmentDate(prescription.data.issued_at, locale)}</span>
+      ) : prescription.data === null ? (
+        <span className="text-muted-foreground">{t("none")}</span>
+      ) : null}
+      {failed.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span role="alert" className="text-destructive">
+            {t("row_error")}
+          </span>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11"
+            disabled={failed.some((query) => query.isFetching)}
+            onClick={() => failed.forEach((query) => void query.refetch())}
+          >
+            {t("retry")}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function DetailsLink({ row, href }: { row: PrescriptionRow; href: string }) {
+  const t = useTranslations("prescriptions");
+  const locale = useLocale();
+  const date = formatAppointmentDate(row.visitDate, locale);
+  const pet = row.details.data?.pet?.name;
+
+  return (
+    <div className="flex justify-end">
+      <Link
+        href={href}
+        prefetch={false}
+        aria-label={
+          pet ? t("view", { pet, date }) : t("view_unnamed", { date })
+        }
+        className="inline-flex size-11 items-center justify-center rounded-lg text-primary hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring dark:text-secondary-foreground dark:hover:bg-secondary/10"
+      >
+        <Eye aria-hidden className="size-5" />
+      </Link>
+    </div>
+  );
+}
+
+export function usePrescriptionColumns(
+  detailHref: (medicalRecordId: string) => string,
+): ColumnDef<typeof tableFeaturesConfig, PrescriptionRow>[] {
+  const t = useTranslations("prescriptions.columns");
+  const locale = useLocale();
+
+  return [
+    {
+      id: "pet",
+      header: t("pet"),
+      cell: ({ row: { original } }) => (
+        <NameCell
+          details={original.details}
+          name={original.details.data?.pet?.name}
+        />
+      ),
+    },
+    {
+      id: "clinic",
+      header: t("clinic"),
+      cell: ({ row: { original } }) => (
+        <NameCell
+          details={original.details}
+          name={original.details.data?.clinic?.name}
+        />
+      ),
+    },
+    {
+      id: "visit_date",
+      header: t("visit_date"),
+      cell: ({ row: { original } }) =>
+        formatAppointmentDate(original.visitDate, locale),
+    },
+    {
+      id: "issued_at",
+      header: t("issued_at"),
+      cell: ({ row: { original } }) => <IssueDateCell row={original} />,
+    },
+    {
+      id: "actions",
+      header: () => <div className="text-right">{t("action")}</div>,
+      cell: ({ row: { original } }) => (
+        <DetailsLink row={original} href={detailHref(original.id)} />
+      ),
+    },
+  ];
+}
+
+export function usePrescriptionItemColumns(): ColumnDef<
+  typeof tableFeaturesConfig,
+  PrescriptionItem
+>[] {
+  const t = useTranslations("prescriptions");
+
+  return [
+    {
+      id: "medication_name",
+      header: t("items.medication_name"),
+      cell: ({ row }) => (
+        <span className={`${wrap} font-medium`}>
+          {row.original.medication_name}
+        </span>
+      ),
+    },
+    {
+      id: "dosage",
+      header: t("items.dosage"),
+      cell: ({ row }) => <span className={wrap}>{row.original.dosage}</span>,
+    },
+    {
+      id: "frequency",
+      header: t("items.frequency"),
+      cell: ({ row }) => <span className={wrap}>{row.original.frequency}</span>,
+    },
+    {
+      id: "duration",
+      header: t("items.duration"),
+      cell: ({ row }) =>
+        t("items.days", { count: row.original.duration_days }),
+    },
+    {
+      id: "instructions",
+      header: t("items.instructions"),
+      cell: ({ row }) => (
+        <span className={`${wrap} text-muted-foreground`}>
+          {row.original.instructions?.trim() || t("not_available")}
+        </span>
+      ),
+    },
+  ];
+}

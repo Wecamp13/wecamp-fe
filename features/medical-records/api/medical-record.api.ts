@@ -7,23 +7,33 @@ import {
 } from "../types/medical-record.types";
 import { UpdateMedicalRecordSchema } from "../schemas/medical-record.schemas";
 
+interface RequestOptions {
+  signal?: AbortSignal;
+  skipErrorToast?: boolean;
+}
+
 const medicalRecordApi = {
   // GET /api/medical-records
   list: async (
-    params: MedicalRecordQuery
+    params: MedicalRecordQuery,
+    options?: RequestOptions
   ): Promise<MedicalRecordListResponse> => {
     const response = await axiosClient.get<MedicalRecordListResponse>(
       "/api/medical-records",
-      { params }
+      { ...options, params }
     );
 
     return response.data;
   },
 
   // GET /api/medical-records/{id}
-  detail: async (id: string): Promise<MedicalRecordDetailResponse> => {
+  detail: async (
+    id: string,
+    options?: RequestOptions
+  ): Promise<MedicalRecordDetailResponse> => {
     const response = await axiosClient.get<MedicalRecordDetailResponse>(
-      `/api/medical-records/${id}`
+      `/api/medical-records/${id}`,
+      options
     );
 
     return response.data;

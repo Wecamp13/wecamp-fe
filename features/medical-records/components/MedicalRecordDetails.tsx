@@ -46,11 +46,11 @@ export function formatAppointmentDate(value: string, locale: string) {
   }).format(date);
 }
 
-function InfoGrid({ children }: { children: ReactNode }) {
+export function InfoGrid({ children }: { children: ReactNode }) {
   return <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">{children}</dl>;
 }
 
-function InfoItem({ label, children }: { label: string; children: ReactNode }) {
+export function InfoItem({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="min-w-0 space-y-1 rounded-lg bg-muted/50 p-3">
       <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
@@ -64,7 +64,7 @@ function InfoItem({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function Section({
+export function Section({
   title,
   action,
   children,
@@ -104,7 +104,7 @@ function StatusBadge({
   );
 }
 
-function NotesBlock({
+export function NotesBlock({
   text,
   emptyLabel,
 }: {
