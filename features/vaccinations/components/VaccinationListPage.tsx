@@ -14,6 +14,7 @@ import { useDeleteVaccination } from "../hooks/use-delete-vaccination";
 import { DeleteVaccinationDialog } from "./DeleteVaccinationDialog";
 import type { Area } from "../types/vaccination.types";
 import { VaccinationFilters } from "./VaccinationFilters";
+import { CreateVaccinationDialog } from "./CreateVaccinationDialog";
 import { useVaccinationColumns } from "./columns";
 
 export function VaccinationListPage({ area }: { area: Area }) {
@@ -46,7 +47,10 @@ function List({ area, userId }: { area: Area; userId: string }) {
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-5 p-3 sm:p-5">
-      <h1 className="text-2xl font-bold text-primary">{t("title")}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold text-primary">{t("title")}</h1>
+        {area === "admin" && <CreateVaccinationDialog userId={userId} />}
+      </div>
       <VaccinationFilters key={list.href} list={list} />
       {admin && <DeleteVaccinationDialog {...deletion.dialog} />}
       {list.missingSearch && <p role="status">{t("expiredSearch")}</p>}

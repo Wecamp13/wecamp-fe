@@ -5,6 +5,7 @@ import {
   refreshAccessToken,
   restoreSession,
 } from "@/api/auth-session";
+import queryClient from "@/api/query-client";
 import { useAuthStore } from "@/stores/use-auth-store";
 
 const { axiosGet, axiosPost, axiosCreate, tokens } = vi.hoisted(() => ({
@@ -121,6 +122,17 @@ describe("restoreSession role normalization", () => {
 
     expect(session?.roles).toEqual(["ADMIN", "CLINIC_ADMIN"]);
     expect(useAuthStore.getState().roles).toEqual(["ADMIN", "CLINIC_ADMIN"]);
+  });
+});
+
+describe("clearAuthSession query cleanup", () => {
+  it("removes cached Dashboard data before another account signs in", () => {
+    const key = ["dashboard", "recent-medical-records"] as const;
+    queryClient.setQueryData(key, [{ id: "private-record" }]);
+
+    clearAuthSession();
+
+    expect(queryClient.getQueryData(key)).toBeUndefined();
   });
 });
 
