@@ -1,3 +1,4 @@
+//
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
@@ -50,10 +51,14 @@ export function useClinicColumns(): ColumnDef<
       cell: ({ row: { original: clinic } }) => (
         <div className="flex items-center gap-3">
           <ClinicLogoCell clinic={clinic} />
+
           <div className="max-w-56 whitespace-normal wrap-anywhere">
             <div className="font-semibold">{clinic.name}</div>
+
             {clinic.email && (
-              <div className="text-xs text-muted-foreground">{clinic.email}</div>
+              <div className="text-xs text-muted-foreground">
+                {clinic.email}
+              </div>
             )}
           </div>
         </div>
@@ -82,6 +87,7 @@ export function useClinicColumns(): ColumnDef<
       header: t("columns.status"),
       cell: ({ row }) => {
         const isActive = row.original.is_active;
+
         return (
           <Badge
             variant="outline"
@@ -110,7 +116,7 @@ export function useClinicColumns(): ColumnDef<
 
 export function useAdminClinicColumns(
   onChangeStatus: (clinic: Clinic) => void,
-  onDelete: (clinic: Clinic) => void,
+  onDelete: (clinic: Clinic) => void
 ): ColumnDef<typeof tableFeaturesConfig, Clinic>[] {
   const t = useTranslations("clinics.admin");
   const clinicColumns = useClinicColumns();
@@ -119,33 +125,42 @@ export function useAdminClinicColumns(
     ...clinicColumns,
     {
       id: "actions",
-      header: t("columns.actions"),
+      header: () => (
+        <div className="flex justify-end">{t("columns.actions")}</div>
+      ),
       cell: ({ row: { original: clinic } }) => (
-        <div className="flex items-center gap-1">
+        <div className="flex items-center justify-end gap-1">
+          {/* View clinic admins */}
           <Link
             href={`/admin/clinics/${clinic.id}/admins`}
             prefetch={false}
             aria-label={t("viewAdminsNamed", { name: clinic.name })}
             title={t("viewAdminsNamed", { name: clinic.name })}
-            className="inline-flex size-11 items-center justify-center rounded-lg text-primary hover:bg-secondary dark:text-secondary-foreground dark:hover:bg-secondary/10"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-primary hover:bg-secondary hover:text-primary dark:text-primary dark:hover:bg-primary/20"
           >
-            <Users aria-hidden className="size-5" />
+            <Users aria-hidden className="h-4 w-4" />
           </Link>
+
+          {/* Edit */}
           <Link
             href={`/admin/clinics/${clinic.id}/edit`}
             prefetch={false}
             aria-label={t("editNamed", { name: clinic.name })}
-            className="inline-flex size-11 items-center justify-center rounded-lg text-primary hover:bg-secondary dark:text-secondary-foreground dark:hover:bg-secondary/10"
+            title={t("editNamed", { name: clinic.name })}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
           >
-            <Pencil aria-hidden className="size-5" />
+            <Pencil aria-hidden className="h-4 w-4" />
           </Link>
+
+          {/* Activate / Deactivate */}
           <Button
             type="button"
             variant="ghost"
+            size="icon"
             className={
               clinic.is_active
-                ? "size-11 text-amber-600 hover:bg-amber-50 hover:text-amber-700 dark:text-amber-400 dark:hover:bg-amber-950/40"
-                : "size-11 text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700 dark:text-emerald-400 dark:hover:bg-emerald-950/40"
+                ? "h-8 w-8 text-amber-600 hover:bg-amber-50 hover:text-amber-700 dark:text-amber-400 dark:hover:bg-amber-950/40"
+                : "h-8 w-8 text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700 dark:text-emerald-400 dark:hover:bg-emerald-950/40"
             }
             aria-label={
               clinic.is_active
@@ -160,20 +175,23 @@ export function useAdminClinicColumns(
             onClick={() => onChangeStatus(clinic)}
           >
             {clinic.is_active ? (
-              <Ban aria-hidden className="size-5" />
+              <Ban aria-hidden className="h-4 w-4" />
             ) : (
-              <Check aria-hidden className="size-5" />
+              <Check aria-hidden className="h-4 w-4" />
             )}
           </Button>
+
+          {/* Delete */}
           <Button
             type="button"
             variant="ghost"
-            className="size-11 text-destructive hover:bg-destructive/10 hover:text-destructive"
+            size="icon"
+            className="h-8 w-8 text-destructive hover:bg-destructive/10 hover:text-destructive"
             aria-label={t("deleteNamed", { name: clinic.name })}
             title={t("deleteNamed", { name: clinic.name })}
             onClick={() => onDelete(clinic)}
           >
-            <Trash2 aria-hidden className="size-5" />
+            <Trash2 aria-hidden className="h-4 w-4" />
           </Button>
         </div>
       ),

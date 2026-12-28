@@ -18,14 +18,14 @@ export const PUBLIC_NAV_ITEMS: readonly HeaderNavItem[] = [
 
 export const CUSTOMER_NAV_ITEMS: readonly HeaderNavItem[] = [
   {
-    key: "dashboard",
-    href: "/customer/dashboard",
-    labelKey: "dashboard.title",
-  },
-  {
     key: "clinics",
     href: "/clinics",
     labelKey: "index.cta.exploreClinics",
+  },
+  {
+    key: "dashboard",
+    href: "/customer/dashboard",
+    labelKey: "dashboard.title",
   },
   {
     key: "pets",
@@ -41,11 +41,6 @@ export const CUSTOMER_NAV_ITEMS: readonly HeaderNavItem[] = [
     key: "vaccinations",
     href: "/customer/vaccinations",
     labelKey: "vaccinations.title",
-  },
-  {
-    key: "clinic-register",
-    href: "/clinic-register",
-    labelKey: "index.cta.clinicRegister",
   },
 ];
 

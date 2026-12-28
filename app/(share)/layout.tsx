@@ -4,7 +4,7 @@ import { ServerAuthGate } from "@/components/auth/server-auth-gate";
 import { ClientAuthGuard } from "@/components/auth/client-auth-guard";
 
 import { PublicHeader } from "@/components/layout/PublicHeader";
-import Footer from "@/components/layout/Footer";
+import PublicFooter from "@/components/layout/public/PublicFooter";
 
 const beVietnamPro = Be_Vietnam_Pro({
   variable: "--font-be-vietnam",
@@ -13,11 +13,7 @@ const beVietnamPro = Be_Vietnam_Pro({
   display: "swap",
 });
 
-export default function ShareLayout({
-  children,
-}: {
-  children: ReactNode;
-}) {
+export default function ShareLayout({ children }: { children: ReactNode }) {
   return (
     <ServerAuthGate
       shell={(content) => (
@@ -30,7 +26,7 @@ export default function ShareLayout({
             <main>{content}</main>
           </ClientAuthGuard>
 
-          <Footer />
+          <PublicFooter />
         </div>
       )}
     >

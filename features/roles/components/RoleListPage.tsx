@@ -75,7 +75,10 @@ export default function RoleListPage() {
   const total = data?.meta?.total ?? 0;
 
   // Table columns
-  const columns = useMemo(() => getRoleColumns({ t, onUpdate: handleUpdate }), [t, handleUpdate]);
+  const columns = useMemo(
+    () => getRoleColumns({ t, onUpdate: handleUpdate }),
+    [t, handleUpdate]
+  );
 
   // Search
   const handleSearch = () => {
@@ -142,64 +145,78 @@ export default function RoleListPage() {
       <div className="rounded-lg border border-border/30 bg-card p-3 shadow-sm dark:border-border dark:bg-card sm:p-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {/* Sort by */}
-          <Select
-            value={sortBy}
-            onValueChange={(value) => setSortBy(value || DEFAULT_SORT_BY)}
-          >
-            <SelectTrigger className="h-11 w-full border-border/40 focus:ring-primary/30 dark:border-border">
-              <SelectValue placeholder={t("sort_by")}>
-                {t(`sort_options.${sortBy}`)}
-              </SelectValue>
-            </SelectTrigger>
+          <div className="grid min-w-0 gap-1.5">
+            <label className="text-sm font-medium">{t("sort_by")}</label>
 
-            <SelectContent>
-              {SORT_BY_OPTIONS.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {t(`sort_options.${option.value}`)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            <Select
+              value={sortBy}
+              onValueChange={(value) => setSortBy(value || DEFAULT_SORT_BY)}
+            >
+              <SelectTrigger className="h-11 w-full border-border/40 focus:ring-primary/30 dark:border-border">
+                <SelectValue placeholder={t("sort_by")}>
+                  {t(`sort_options.${sortBy}`)}
+                </SelectValue>
+              </SelectTrigger>
+
+              <SelectContent>
+                {SORT_BY_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {t(`sort_options.${option.value}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
           {/* Sort order */}
-          <Select
-            value={sortOrder}
-            onValueChange={(value) => setSortOrder(value || DEFAULT_SORT_ORDER)}
-          >
-            <SelectTrigger className="h-11 w-full border-border/40 focus:ring-primary/30 dark:border-border">
-              <SelectValue placeholder={t("sort_order")}>
-                {t(`sort_options.${sortOrder}`)}
-              </SelectValue>
-            </SelectTrigger>
+          <div className="grid min-w-0 gap-1.5">
+            <label className="text-sm font-medium">{t("sort_order")}</label>
 
-            <SelectContent>
-              {SORT_ORDER_OPTIONS.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {t(`sort_options.${option.value}`)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            <Select
+              value={sortOrder}
+              onValueChange={(value) =>
+                setSortOrder(value || DEFAULT_SORT_ORDER)
+              }
+            >
+              <SelectTrigger className="h-11 w-full border-border/40 focus:ring-primary/30 dark:border-border">
+                <SelectValue placeholder={t("sort_order")}>
+                  {t(`sort_options.${sortOrder}`)}
+                </SelectValue>
+              </SelectTrigger>
+
+              <SelectContent>
+                {SORT_ORDER_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {t(`sort_options.${option.value}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
           {/* Role name */}
-          <div className="relative min-w-0">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <label className="grid min-w-0 gap-1.5">
+            <span className="text-sm font-medium">{t("name")}</span>
 
-            <Input
-              value={filter.name}
-              onChange={(event) =>
-                setFilter((prev) => ({
-                  ...prev,
-                  name: event.target.value,
-                }))
-              }
-              onKeyDown={(event) => {
-                if (event.key === "Enter") handleSearch();
-              }}
-              placeholder={t("search_placeholder")}
-              className="h-11 pl-9 border-border/40 focus-visible:ring-primary/30 dark:border-border"
-            />
-          </div>
+            <div className="relative min-w-0">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+
+              <Input
+                value={filter.name}
+                onChange={(event) =>
+                  setFilter((prev) => ({
+                    ...prev,
+                    name: event.target.value,
+                  }))
+                }
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") handleSearch();
+                }}
+                placeholder={t("search_placeholder")}
+                className="h-11 border-border/40 pl-9 focus-visible:ring-primary/30 dark:border-border"
+              />
+            </div>
+          </label>
         </div>
 
         {/* Actions */}

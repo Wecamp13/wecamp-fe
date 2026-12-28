@@ -46,7 +46,7 @@
   },
   "visits": {
     "review": "Kiểm tra yêu cầu đặt hẹn",
-    "mine": "Lịch hẹn của tôi",
+    "mine": "Lịch hẹn",
     "work": "Danh sách yêu cầu hẹn",
     "staffHint": "Xem yêu cầu theo ngày khám mong muốn.",
     "hint": "Theo dõi phản hồi của phòng khám và những lần khám trước.",
@@ -65,6 +65,7 @@
     "service": "Dịch vụ",
     "date": "Ngày mong muốn",
     "status": "Trạng thái",
+    "action": "Thao tác",
     "view": "Xem yêu cầu",
     "all": "Tất cả trạng thái",
     "from_date": "Từ ngày",
@@ -76,6 +77,7 @@
     "range": "Ngày kết thúc không được trước ngày bắt đầu.",
     "retry": "Không tải được. Thử lại",
     "empty": "Không tìm thấy lịch hẹn.",
+    "error": "Không thể tải danh sách lịch hẹn.",
     "updated": "Đã cập nhật lịch hẹn",
     "notFound": "Không tìm thấy lịch hẹn.",
     "back": "Quay lại",
@@ -100,7 +102,8 @@
     "optional": "Lý do (không bắt buộc)",
     "invalid": "Kiểm tra yêu cầu và thử lại.",
     "confirm": "Xác nhận",
-    "medicalRecord": "Xem hồ sơ bệnh án"
+    "medicalRecord": "Xem hồ sơ bệnh án",
+    "search": "Tìm lịch hẹn"
   },
   "booking": {
     "title": "Đặt lịch khám",
@@ -162,7 +165,7 @@
       "otherSpecies": "Tên loài khác (không bắt buộc)",
       "filterOwner": "Lọc theo chủ nuôi {name}",
       "removeOwner": "Bỏ lọc theo chủ nuôi",
-      "search": "Tìm kiếm",
+      "search": "Tìm thú cưng",
       "hint": "Tên thú cưng, tên chủ, email hoặc số điện thoại",
       "clear": "Đặt lại bộ lọc",
       "all": "Tất cả",
@@ -285,7 +288,7 @@
       }
     },
     "nav": "Thú cưng",
-    "title": "Thú cưng của tôi",
+    "title": "Thú cưng",
     "description": "Theo dõi thông tin của từng bé trong danh sách của bạn.",
     "loading": "Đang tải danh sách thú cưng…",
     "empty": "Bạn chưa có thú cưng nào",
@@ -575,7 +578,7 @@
       "badge": "Mọi bé cưng đều xứng đáng được chăm sóc tốt nhất",
       "heading": "Sức khỏe của bé cưng bắt đầu từ sự chăm sóc thích hợp",
       "description": "Tìm kiếm phòng khám thú y uy tín và tiến hành bước tiếp theo để chăm sóc sức khỏe tốt hơn cho bạn đồng hành bốn chân yêu quý của bạn.",
-      "exploreClinics": "Khám phá phòng khám",
+      "exploreClinics": "Phòng khám",
       "createAccount": "Tạo tài khoản",
       "clinicRegister": "Đăng ký phòng khám"
     },
@@ -724,7 +727,7 @@
       "error": "Không thể tải danh sách phòng khám.",
       "retry": "Thử lại",
       "total": "{count, number} phòng khám",
-      "search": "Tìm kiếm",
+      "search": "Tìm phòng khám",
       "clear": "Đặt lại bộ lọc",
       "name": "Tên phòng khám",
       "namePlaceholder": "Tìm theo tên phòng khám",
@@ -1238,7 +1241,7 @@
     },
     "search": "Tìm vai trò",
     "search_placeholder": "Tìm theo tên vai trò...",
-    "clear": "Xóa",
+    "clear": "Đặt lại bộ lọc",
     "empty": "Không tìm thấy vai trò nào.",
     "empty_search": "Không có vai trò phù hợp với tìm kiếm.",
     "not_available": "Không có sẵn",
@@ -1270,7 +1273,8 @@
       "save": "Lưu",
       "cancel": "Hủy",
       "saving": "Đang lưu..."
-    }
+    },
+    "name": "Tên vai trò"
   },
   "users": {
     "title": "Người dùng",
@@ -1307,14 +1311,17 @@
     "not_available": "Không có sẵn",
     "search": "Tìm người dùng",
     "search_placeholder": "Tìm theo tên hoặc email...",
-    "clear": "Xóa",
+    "clear": "Đặt lại bộ lọc",
     "filter": {
       "status": "Trạng thái",
       "all": "Tất cả",
       "active": "Hoạt động",
       "inactive": "Không hoạt động",
       "role": "Lọc theo vai trò",
-      "loading_roles": "Đang tải danh sách vai trò..."
+      "loading_roles": "Đang tải danh sách vai trò...",
+      "email": "Email",
+      "full_name": "Họ tên",
+      "phone": "Số điện thoại"
     },
     "empty": "Không tìm thấy người dùng nào.",
     "empty_search": "Không tìm thấy người dùng phù hợp.",
@@ -1489,7 +1496,8 @@
         "success_title": "Đã tạm ngừng hoạt động người dùng",
         "success_description": "Người dùng không thể sử dụng hệ thống nữa."
       }
-    }
+    },
+    "create_action": "Tạo người dùng"
   },
   "clinicRegister": {
     "badge": "Đăng ký phòng khám",
@@ -1848,8 +1856,8 @@
       "all_clinics": "Tất cả phòng khám",
       "loading_clinics": "Đang tải phòng khám..."
     },
-    "search": "Tìm kiếm",
-    "clear": "Xóa",
+    "search": "Tìm hồ sơ",
+    "clear": "Đặt lại bộ lọc",
     "loading": "Đang tải hồ sơ bệnh án...",
     "empty": "Không tìm thấy hồ sơ bệnh án nào.",
     "empty_search": "Không tìm thấy hồ sơ bệnh án phù hợp.",

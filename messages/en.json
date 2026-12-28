@@ -46,7 +46,7 @@
   },
   "visits": {
     "review": "Review your request",
-    "mine": "My appointments",
+    "mine": "Appointments",
     "work": "Appointment requests",
     "staffHint": "Review requests by preferred visit date.",
     "hint": "Track clinic responses and past visits.",
@@ -65,6 +65,7 @@
     "service": "Service",
     "date": "Preferred date",
     "status": "Status",
+    "action": "Actions",
     "view": "View request",
     "all": "All statuses",
     "from_date": "From",
@@ -76,6 +77,7 @@
     "range": "End date must be on or after start date.",
     "retry": "Couldn’t load. Try again",
     "empty": "No appointments found.",
+    "error": "Could not load appointments.",
     "updated": "Appointment updated",
     "notFound": "Appointment not found.",
     "back": "Go back",
@@ -100,7 +102,8 @@
     "optional": "Reason (optional)",
     "invalid": "Check the request and try again.",
     "confirm": "Confirm",
-    "medicalRecord": "View medical record"
+    "medicalRecord": "View medical record",
+    "search": "Search appointments"
   },
   "booking": {
     "title": "Request an appointment",
@@ -162,9 +165,9 @@
       "otherSpecies": "Other species name (optional)",
       "filterOwner": "Filter by owner {name}",
       "removeOwner": "Remove owner filter",
-      "search": "Search",
+      "search": "Search pets",
       "hint": "Pet name, owner name, email or phone",
-      "clear": "Reset filters",
+      "clear": "Reset filter",
       "all": "All",
       "sort": "Sort by",
       "created": "Date added",
@@ -285,7 +288,7 @@
       }
     },
     "nav": "Pets",
-    "title": "My Pets",
+    "title": "Pets",
     "description": "Check each pet’s details at a glance.",
     "loading": "Loading your pets…",
     "empty": "You don’t have any pets yet",
@@ -575,7 +578,7 @@
       "badge": "Because every pet deserves the best care",
       "heading": "Your Pet's Health Starts with the Right Care",
       "description": "Find trusted veterinary clinics and take the next step toward better healthcare for your beloved companion.",
-      "exploreClinics": "Explore Clinics",
+      "exploreClinics": "Clinics",
       "createAccount": "Create an Account",
       "clinicRegister": "Register a Clinic"
     },
@@ -724,7 +727,7 @@
       "error": "Could not load the clinic list.",
       "retry": "Try again",
       "total": "{count, plural, one {# clinic} other {# clinics}}",
-      "search": "Search",
+      "search": "Search clinics",
       "clear": "Reset filters",
       "name": "Clinic name",
       "namePlaceholder": "Search by clinic name",
@@ -1238,7 +1241,7 @@
     },
     "search": "Search roles",
     "search_placeholder": "Search by role name...",
-    "clear": "Clear",
+    "clear": "Reset filter",
     "empty": "No roles found.",
     "empty_search": "No roles match your search.",
     "not_available": "Not available",
@@ -1270,7 +1273,8 @@
       "save": "Save",
       "cancel": "Cancel",
       "saving": "Saving..."
-    }
+    },
+    "name": "Role name"
   },
   "users": {
     "title": "Users",
@@ -1307,14 +1311,17 @@
     "not_available": "Not available",
     "search": "Search users",
     "search_placeholder": "Search by name or email...",
-    "clear": "Clear",
+    "clear": "Reset filter",
     "filter": {
       "status": "Status",
       "all": "All",
       "active": "Active",
       "inactive": "Inactive",
       "role": "Filter by role",
-      "loading_roles": "Loading roles..."
+      "loading_roles": "Loading roles...",
+      "email": "Email",
+      "full_name": "Full name",
+      "phone": "Phone number"
     },
     "empty": "No users found.",
     "empty_search": "No users match your search.",
@@ -1489,7 +1496,8 @@
         "success_title": "User deactivated",
         "success_description": "The user can no longer use the system."
       }
-    }
+    },
+    "create_action": "Create user"
   },
   "clinicRegister": {
     "badge": "Clinic Registration",
@@ -1848,8 +1856,8 @@
       "all_clinics": "All clinics",
       "loading_clinics": "Loading clinics..."
     },
-    "search": "Search",
-    "clear": "Clear",
+    "search": "Search records",
+    "clear": "Reset filter",
     "loading": "Loading medical records...",
     "empty": "No medical records found.",
     "empty_search": "No medical records match your search.",
