@@ -5,6 +5,7 @@ export interface ClinicService {
   clinic_id: string;
   name: string;
   description: string | null;
+  symptoms: string | null;
   price: number;
   duration_minutes: number;
   is_active: boolean;
@@ -18,6 +19,7 @@ export interface ClinicServiceDetails extends ClinicService {
 export interface CreateClinicServiceRequest {
   name: string;
   description?: string;
+  symptoms?: string;
   price: number;
   duration_minutes: number;
   is_active: boolean;
@@ -26,6 +28,7 @@ export interface CreateClinicServiceRequest {
 export interface UpdateClinicServiceRequest {
   name?: string;
   description?: string | null;
+  symptoms?: string | null;
   price?: number;
   duration_minutes?: number;
 }

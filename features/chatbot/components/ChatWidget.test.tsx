@@ -44,6 +44,7 @@ const recommendation: ChatbotRecommendation = {
       id: "20000000-0000-4000-8000-000000000006",
       name: "General Check-up",
       description: "Routine health check",
+      symptoms: "Sốt, nôn",
       price: "200000.00",
       duration_minutes: 30,
     },
@@ -204,6 +205,9 @@ describe("ChatWidget", () => {
     expect(within(card).getByText("General Check-up")).toBeInTheDocument();
     expect(within(card).getByText(/200,000/)).toBeInTheDocument();
     expect(within(card).getByText("30 min")).toBeInTheDocument();
+    expect(
+      within(card).getByText("Symptoms: Sốt, nôn"),
+    ).toBeInTheDocument();
     expect(
       within(card).getByRole("link", {
         name: "View clinic Sunrise Pet Clinic",

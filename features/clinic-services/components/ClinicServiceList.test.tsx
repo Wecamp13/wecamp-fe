@@ -31,6 +31,7 @@ const services: ClinicService[] = [
     clinic_id: clinicId,
     name: "Khám tổng quát",
     description: "Kiểm tra sức khỏe ban đầu",
+    symptoms: "Sốt, nôn",
     price: 150_000,
     duration_minutes: 30,
     is_active: true,
@@ -40,6 +41,7 @@ const services: ClinicService[] = [
     clinic_id: clinicId,
     name: "Tiêm phòng",
     description: null,
+    symptoms: null,
     price: 89_000,
     duration_minutes: 15,
     is_active: true,
@@ -88,6 +90,9 @@ describe("ClinicServiceList", () => {
       screen.getAllByText(messages.clinicServices.active),
     ).toHaveLength(2);
     expect(screen.getByText("Kiểm tra sức khỏe ban đầu")).toBeInTheDocument();
+    expect(
+      screen.getByText("Triệu chứng phù hợp: Sốt, nôn"),
+    ).toBeInTheDocument();
     expect(screen.getByText("Tiêm phòng")).toBeInTheDocument();
     expect(screen.getByText("30 phút")).toBeInTheDocument();
     expect(screen.getByText("15 phút")).toBeInTheDocument();

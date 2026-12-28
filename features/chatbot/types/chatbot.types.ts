@@ -13,6 +13,7 @@ export interface ChatbotService {
   id: string;
   name: string;
   description: string | null;
+  symptoms: string | null;
   /** Decimal string as returned by the API (e.g. "200000.00"). */
   price: string;
   duration_minutes: number;

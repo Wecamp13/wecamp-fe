@@ -112,6 +112,11 @@ export function ClinicCard({
                           minutes: service.duration_minutes,
                         })}
                       </p>
+                      {service.symptoms ? (
+                        <p className="mt-1 text-[10px] leading-snug text-muted-foreground [overflow-wrap:anywhere]">
+                          {t("symptoms", { symptoms: service.symptoms })}
+                        </p>
+                      ) : null}
                     </div>
                     <span className="shrink-0 rounded-lg bg-secondary/80 px-2 py-1 text-xs leading-none font-semibold text-primary">
                       {formattedPrice}
