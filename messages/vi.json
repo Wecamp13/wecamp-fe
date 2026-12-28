@@ -65,6 +65,7 @@
     "service": "Dịch vụ",
     "date": "Ngày mong muốn",
     "status": "Trạng thái",
+    "action": "Thao tác",
     "view": "Xem yêu cầu",
     "all": "Tất cả trạng thái",
     "from_date": "Từ ngày",
@@ -76,6 +77,7 @@
     "range": "Ngày kết thúc không được trước ngày bắt đầu.",
     "retry": "Không tải được. Thử lại",
     "empty": "Không tìm thấy lịch hẹn.",
+    "error": "Không thể tải danh sách lịch hẹn.",
     "updated": "Đã cập nhật lịch hẹn",
     "notFound": "Không tìm thấy lịch hẹn.",
     "back": "Quay lại",
@@ -100,7 +102,8 @@
     "optional": "Lý do (không bắt buộc)",
     "invalid": "Kiểm tra yêu cầu và thử lại.",
     "confirm": "Xác nhận",
-    "medicalRecord": "Xem hồ sơ bệnh án"
+    "medicalRecord": "Xem hồ sơ bệnh án",
+    "search": "Tìm lịch hẹn"
   },
   "booking": {
     "title": "Đặt lịch khám",

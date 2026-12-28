@@ -3,7 +3,7 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import type { useTranslations } from "next-intl";
 import dayjs from "dayjs";
-import { Eye } from "lucide-react";
+import { Eye, FileHeart } from "lucide-react";
 
 import { tableFeaturesConfig } from "@/components/table/config/table-features";
 import { Badge } from "@/components/ui/badge";
@@ -39,7 +39,7 @@ function MedicalRecordActionsCell({
         type="button"
         variant="ghost"
         size="icon"
-        className="h-8 w-8 text-muted-foreground hover:bg-muted hover:text-foreground"
+        className="h-8 w-8 text-primary hover:bg-secondary hover:text-primary dark:text-primary dark:hover:bg-primary/20"
         onClick={() => onView(record)}
       >
         <Eye className="h-4 w-4" aria-hidden="true" />
@@ -68,19 +68,25 @@ export const getMedicalRecordColumns = ({
       const status = record.appointment?.status;
 
       return (
-        <div className="space-y-1">
-          <span className="block text-sm font-medium text-foreground">
-            {formatDate(appointmentDate)}
-          </span>
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-secondary text-primary dark:bg-primary/20 dark:text-secondary-foreground">
+            <FileHeart className="h-5 w-5" aria-hidden="true" />
+          </div>
 
-          {status ? (
-            <Badge
-              variant="outline"
-              className={getAppointmentStatusClassName(status)}
-            >
-              {getAppointmentStatusLabel(t, status)}
-            </Badge>
-          ) : null}
+          <div className="space-y-1">
+            <span className="block text-sm font-medium text-foreground">
+              {formatDate(appointmentDate)}
+            </span>
+
+            {status ? (
+              <Badge
+                variant="outline"
+                className={getAppointmentStatusClassName(status)}
+              >
+                {getAppointmentStatusLabel(t, status)}
+              </Badge>
+            ) : null}
+          </div>
         </div>
       );
     },

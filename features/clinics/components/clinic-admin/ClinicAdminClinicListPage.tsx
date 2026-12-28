@@ -55,7 +55,7 @@ export function ClinicAdminClinicListPage() {
 
   const lastPage = Math.max(1, data?.meta.total_pages ?? 1);
   const outOfRange = Boolean(
-    data && !isError && !isPlaceholderData && !isFetching && page > lastPage,
+    data && !isError && !isPlaceholderData && !isFetching && page > lastPage
   );
 
   if (outOfRange) setPage(lastPage);

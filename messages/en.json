@@ -65,6 +65,7 @@
     "service": "Service",
     "date": "Preferred date",
     "status": "Status",
+    "action": "Actions",
     "view": "View request",
     "all": "All statuses",
     "from_date": "From",
@@ -76,6 +77,7 @@
     "range": "End date must be on or after start date.",
     "retry": "Couldn’t load. Try again",
     "empty": "No appointments found.",
+    "error": "Could not load appointments.",
     "updated": "Appointment updated",
     "notFound": "Appointment not found.",
     "back": "Go back",
@@ -100,7 +102,8 @@
     "optional": "Reason (optional)",
     "invalid": "Check the request and try again.",
     "confirm": "Confirm",
-    "medicalRecord": "View medical record"
+    "medicalRecord": "View medical record",
+    "search": "Search appointments"
   },
   "booking": {
     "title": "Request an appointment",
