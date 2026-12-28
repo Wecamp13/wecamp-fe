@@ -1,7 +1,7 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { ComponentProps } from "react";
 
 import {
@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useNotificationText } from "../hooks/use-notification-text";
 import type { Notification } from "../types/notification.types";
+import { formatSentTime } from "../utils/format-sent-time";
 
 interface DeleteNotificationDialogProps {
   notification: Notification | null;
@@ -35,6 +36,7 @@ export function DeleteNotificationDialog({
   finalFocus,
 }: DeleteNotificationDialogProps) {
   const t = useTranslations("notifications.delete");
+  const locale = useLocale();
   const getText = useNotificationText();
 
   if (!notification) return null;
@@ -61,6 +63,8 @@ export function DeleteNotificationDialog({
               recipient: recipient
                 ? `${recipient.full_name} (${recipient.email})`
                 : t("unknown_recipient"),
+              // Automatic notifications often share a title and a recipient.
+              time: formatSentTime(notification.created_at, locale),
             })}
           </AlertDialogDescription>
         </AlertDialogHeader>

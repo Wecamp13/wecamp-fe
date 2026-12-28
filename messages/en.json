@@ -396,7 +396,7 @@
     "delete": {
       "label": "Delete “{title}” sent to {recipient}",
       "title": "Delete this notification?",
-      "description": "“{title}”, sent to {recipient}, will be permanently deleted. This can’t be undone.",
+      "description": "“{title}”, sent to {recipient} on {time}, will be permanently deleted. This can’t be undone.",
       "unknown_recipient": "an unknown recipient",
       "submit": "Delete",
       "deleting": "Deleting…",

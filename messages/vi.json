@@ -396,7 +396,7 @@
     "delete": {
       "label": "Xóa “{title}” gửi cho {recipient}",
       "title": "Xóa thông báo này?",
-      "description": "“{title}” gửi cho {recipient} sẽ bị xóa vĩnh viễn và không khôi phục được.",
+      "description": "“{title}” gửi cho {recipient} lúc {time} sẽ bị xóa vĩnh viễn và không khôi phục được.",
       "unknown_recipient": "người nhận không xác định",
       "submit": "Xóa",
       "deleting": "Đang xóa…",

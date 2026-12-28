@@ -1,4 +1,8 @@
-import { QueryClientProvider } from "@tanstack/react-query";
+import {
+  notifyManager,
+  onlineManager,
+  QueryClientProvider,
+} from "@tanstack/react-query";
 import {
   act,
   cleanup,
@@ -245,6 +249,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   queryClient.clear();
+  onlineManager.setOnline(true);
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -321,10 +326,24 @@ describe("asking first", () => {
 
     expect(dialog).toHaveAccessibleName("Delete this notification?");
     expect(dialog).toHaveTextContent(
-      "“Title 2”, sent to Lan (lan@example.com), will be permanently deleted. This can’t be undone.",
+      /“Title 2”, sent to Lan \(lan@example\.com\) on Dec 2\d, 2026, \d+:\d\d [AP]M, will be permanently deleted\. This can’t be undone\./,
     );
     expect(remove).not.toHaveBeenCalled();
     expect(window.location.pathname).toBe("/admin/notifications");
+  });
+
+  it("tells apart two with the same title and recipient by their time", async () => {
+    table = [
+      stored(1),
+      { ...stored(2), title: "Title 1", created_at: "2026-11-05T04:30:00.000Z" },
+    ];
+    mount();
+    const buttons = await screen.findAllByRole("button", {
+      name: /^Delete “Title 1”/,
+    });
+    fireEvent.click(buttons[1]);
+    const dialog = await screen.findByRole("alertdialog");
+    expect(dialog).toHaveTextContent(/on Nov \d, 2026/);
   });
 
   it("leaves the rows as they are", async () => {
@@ -337,7 +356,7 @@ describe("asking first", () => {
   it("still makes sense without a recipient", async () => {
     mount();
     expect(await ask("Title 3")).toHaveTextContent(
-      "“Title 3”, sent to an unknown recipient, will be permanently deleted.",
+      /“Title 3”, sent to an unknown recipient on .+, will be permanently deleted\./,
     );
   });
 
@@ -391,6 +410,40 @@ describe("deleting", () => {
     await waitFor(() => expect(titles()).toEqual(["Title 1", "Title 3"]));
     await settle();
     expect(titles()).toEqual(["Title 1", "Title 3"]);
+    expect(screen.getByRole("status")).toHaveTextContent("2 notifications");
+  });
+
+  it("leaves an emptied last page even when the list cannot be refreshed", async () => {
+    table = many(11);
+    signIn(["ADMIN"]);
+    mount({}, "?page=2");
+    await ask("Title 11");
+    get.mockRejectedValue(new ApiError("Server text", 403));
+    confirm();
+
+    await waitFor(() => expect(window.location.search).toBe(""));
+  });
+
+  it("does not focus the button of a deleted row that is still drawn", async () => {
+    table = many(3);
+    signIn(["ADMIN"]);
+    mount();
+    await ask("Title 1");
+    const focused: (string | null | undefined)[] = [];
+    const record = () =>
+      focused.push(document.activeElement?.getAttribute("aria-label"));
+    // The list is told about the change well after the dialog has closed.
+    notifyManager.setScheduler((callback) => setTimeout(callback, 60));
+    document.addEventListener("focusin", record);
+    try {
+      confirm();
+      await waitFor(() => expect(titles()).toEqual(["Title 2", "Title 3"]));
+    } finally {
+      document.removeEventListener("focusin", record);
+      notifyManager.setScheduler((callback) => setTimeout(callback, 0));
+    }
+    expect(focused).not.toContain("Delete “Title 1” sent to Lan");
+    expect(document.activeElement).toContainElement(screen.getByRole("table"));
   });
 
   it("goes back a page when the last row there is deleted", async () => {
@@ -558,6 +611,29 @@ describe("when it does not work", () => {
     expect(titles()).toEqual(["Title 1", "Title 3"]);
   });
 
+  it("fails at once without a connection, and sends nothing later", async () => {
+    table = many(3);
+    signIn(["ADMIN"]);
+    mount();
+    await ask("Title 2");
+    remove.mockRejectedValueOnce(new ApiError("No response from server", 503));
+    act(() => onlineManager.setOnline(false));
+    confirm();
+
+    await waitFor(() =>
+      expect(toasts()).toEqual([
+        ["error", expect.stringContaining("couldn’t confirm")],
+      ]),
+    );
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    const sent = remove.mock.calls.length;
+
+    act(() => onlineManager.setOnline(true));
+    await settle();
+    expect(remove).toHaveBeenCalledTimes(sent);
+    expect(table).toHaveLength(3);
+  });
+
   it("drops the row when a request without an answer did arrive", async () => {
     table = many(3);
     signIn(["ADMIN"]);
@@ -587,7 +663,7 @@ describe("when it does not work", () => {
     );
     const dialog = await screen.findByRole("alertdialog");
     expect(dialog).toHaveTextContent(
-      "“Title 1” gửi cho Lan (lan@example.com) sẽ bị xóa vĩnh viễn và không khôi phục được.",
+      /“Title 1” gửi cho Lan \(lan@example\.com\) lúc \d\d:\d\d 2\d thg 12, 2026 sẽ bị xóa vĩnh viễn và không khôi phục được\./,
     );
     remove.mockRejectedValueOnce(new ApiError("Server text", 500));
     fireEvent.click(button("Xóa"));

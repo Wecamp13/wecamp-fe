@@ -64,7 +64,6 @@ export function useDeleteNotification({
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   // A second click can arrive before the button is drawn as disabled.
   const isConfirmed = useRef(false);
-  const goneId = useRef<string | null>(null);
 
   // Next.js keeps this page alive after leaving it, so the dialog would still be
   // open on the way back.
@@ -78,11 +77,13 @@ export function useDeleteNotification({
   const { mutate } = useMutation({
     mutationFn: ({ id }: Notification) => deleteNotification(id),
     retry: false,
+    // By default a deletion confirmed without a connection waits, and leaves by
+    // itself later, when the user may be elsewhere or signed out.
+    networkMode: "always",
     onSettled: (_data, error, { id }) => {
       const isGone = !error || isAlreadyDeleted(error);
 
       if (isGone) {
-        goneId.current = id;
         // The server has confirmed it, so the row leaves even if the refresh
         // below fails.
         queryClient.setQueriesData<NotificationListData>(
@@ -149,10 +150,9 @@ export function useDeleteNotification({
       onConfirm: confirm,
       finalFocus: () => {
         const id = confirmation?.notification.id;
-        const button =
-          id && id !== goneId.current
-            ? document.getElementById(getDeleteButtonId(id))
-            : null;
+        // A deleted row is already gone here: it leaves the list in the same
+        // update that closes the dialog.
+        const button = id && document.getElementById(getDeleteButtonId(id));
         if (button) return button;
 
         // Returning the list would focus its first link instead, and pressing
