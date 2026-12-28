@@ -393,6 +393,22 @@
         "unknown": "We couldn’t confirm whether the notification was sent. Your customers may already have it, and sending it again could notify them twice."
       }
     },
+    "delete": {
+      "label": "Delete “{title}” sent to {recipient}",
+      "title": "Delete this notification?",
+      "description": "“{title}”, sent to {recipient} on {time}, will be permanently deleted. This can’t be undone.",
+      "unknown_recipient": "an unknown recipient",
+      "submit": "Delete",
+      "deleting": "Deleting…",
+      "cancel": "Cancel",
+      "success": "The notification was deleted.",
+      "already_deleted": "This notification had already been deleted.",
+      "errors": {
+        "forbidden": "The notification wasn’t deleted: your account isn’t allowed to delete notifications.",
+        "failed": "The notification wasn’t deleted. Please try again.",
+        "unknown": "We couldn’t confirm whether the notification was deleted. Check the list before trying again."
+      }
+    },
     "types": {
       "APPOINTMENT_CREATED": {
         "title": "New appointment request",

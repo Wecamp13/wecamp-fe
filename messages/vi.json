@@ -393,6 +393,22 @@
         "unknown": "Không xác nhận được thông báo đã gửi hay chưa. Khách hàng có thể đã nhận được, gửi lại có thể khiến họ nhận hai lần."
       }
     },
+    "delete": {
+      "label": "Xóa “{title}” gửi cho {recipient}",
+      "title": "Xóa thông báo này?",
+      "description": "“{title}” gửi cho {recipient} lúc {time} sẽ bị xóa vĩnh viễn và không khôi phục được.",
+      "unknown_recipient": "người nhận không xác định",
+      "submit": "Xóa",
+      "deleting": "Đang xóa…",
+      "cancel": "Hủy",
+      "success": "Đã xóa thông báo.",
+      "already_deleted": "Thông báo này đã bị xóa trước đó.",
+      "errors": {
+        "forbidden": "Chưa xóa thông báo: tài khoản của bạn không có quyền xóa thông báo.",
+        "failed": "Chưa xóa được thông báo. Vui lòng thử lại.",
+        "unknown": "Không xác nhận được thông báo đã bị xóa hay chưa. Hãy xem lại danh sách trước khi thử lại."
+      }
+    },
     "types": {
       "APPOINTMENT_CREATED": {
         "title": "Yêu cầu đặt hẹn mới",
