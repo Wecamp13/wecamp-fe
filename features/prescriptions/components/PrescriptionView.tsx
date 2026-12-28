@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { Plus } from "lucide-react";
 
 import { DataTable } from "@/components/table/DataTable";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   formatAppointmentDate,
@@ -18,6 +20,7 @@ import {
 } from "../hooks/use-prescriptions";
 import type { Prescription } from "../types/prescription.types";
 import { isNotFound } from "../utils/is-not-found";
+import { CreatePrescriptionDialog } from "./CreatePrescriptionDialog";
 import { usePrescriptionItemColumns } from "./prescription-columns";
 import { EmptyCard, ErrorCard } from "./StateCard";
 
@@ -135,14 +138,54 @@ function PrescriptionContent({
   );
 }
 
-// The prescription of one medical record with its medicines. It handles its own
-// states, so it can sit inside any page that knows the medical record.
-export function PrescriptionView({
+function NoPrescription({
   viewerId,
   medicalRecordId,
+  canEdit,
 }: {
   viewerId: string;
   medicalRecordId: string;
+  canEdit: boolean;
+}) {
+  const t = useTranslations("prescriptions");
+  const [isCreating, setIsCreating] = useState(false);
+
+  return (
+    <EmptyCard>
+      <p role="status">{t("none")}</p>
+      {canEdit && (
+        <>
+          <Button
+            type="button"
+            className="mt-1 h-11"
+            onClick={() => setIsCreating(true)}
+          >
+            <Plus aria-hidden />
+            {t("form.title")}
+          </Button>
+          <CreatePrescriptionDialog
+            viewerId={viewerId}
+            medicalRecordId={medicalRecordId}
+            open={isCreating}
+            onOpenChange={setIsCreating}
+          />
+        </>
+      )}
+    </EmptyCard>
+  );
+}
+
+// The prescription of one medical record with its medicines. It handles its own
+// states, so it can sit inside any page that knows the medical record. It is
+// read-only unless canEdit is set.
+export function PrescriptionView({
+  viewerId,
+  medicalRecordId,
+  canEdit = false,
+}: {
+  viewerId: string;
+  medicalRecordId: string;
+  canEdit?: boolean;
 }) {
   const t = useTranslations("prescriptions");
   const { data, error, isFetching, refetch } = usePrescription(
@@ -156,9 +199,11 @@ export function PrescriptionView({
 
   if (data === null) {
     return (
-      <EmptyCard>
-        <p role="status">{t("none")}</p>
-      </EmptyCard>
+      <NoPrescription
+        viewerId={viewerId}
+        medicalRecordId={medicalRecordId}
+        canEdit={canEdit}
+      />
     );
   }
 

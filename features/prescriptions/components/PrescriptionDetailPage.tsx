@@ -69,7 +69,11 @@ function PrescriptionDetails({
           </InfoItem>
         </InfoGrid>
       </Section>
-      <PrescriptionView viewerId={viewerId} medicalRecordId={medicalRecordId} />
+      <PrescriptionView
+        viewerId={viewerId}
+        medicalRecordId={medicalRecordId}
+        canEdit
+      />
     </>
   );
 }

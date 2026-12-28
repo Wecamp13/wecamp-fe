@@ -1798,6 +1798,32 @@
       "duration": "Duration",
       "instructions": "Instructions",
       "days": "{count, plural, one {# day} other {# days}}"
+    },
+    "create_for": "Create prescription for {pet}, visit on {date}",
+    "create_unnamed": "Create prescription, visit on {date}",
+    "form": {
+      "title": "Create prescription",
+      "description": "Add the first medicines now. A prescription needs at least one.",
+      "general_instructions": "General instructions",
+      "general_instructions_placeholder": "For example: Give with food.",
+      "medicine": "Medicine {number}",
+      "add_medicine": "Add another medicine",
+      "remove": "Remove medicine {number}",
+      "medication_name_placeholder": "For example: Amoxicillin",
+      "dosage_placeholder": "For example: 250mg",
+      "frequency_placeholder": "For example: twice daily",
+      "duration_days": "Duration (days)",
+      "duration_days_placeholder": "For example: 7",
+      "item_instructions_placeholder": "For example: Give after meals.",
+      "required": "This field is required.",
+      "date_invalid": "Choose a valid issue date.",
+      "duration_invalid": "Enter a whole number from 1 to {max}.",
+      "cancel": "Cancel",
+      "create": "Create",
+      "saving": "Saving...",
+      "success": "Prescription created.",
+      "already_exists": "This visit already has a prescription, so nothing new was saved.",
+      "error": "Could not create the prescription. Please try again."
     }
   },
   "medical_records": {
