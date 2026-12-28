@@ -1460,5 +1460,47 @@
     "logout": "Logout",
     "theme_toggle": "Toggle theme",
     "language_switch": "Switch language"
+  },
+  "chatbot": {
+    "open": "Open clinic assistant",
+    "close": "Close clinic assistant",
+    "title": "Clinic Assistant",
+    "subtitle": "Ask about clinics, services & prices",
+    "launcherLabel": "AI Assistant",
+    "online": "Online",
+    "reset": "New conversation",
+    "welcomeTitle": "Hi there! How can I help your furry friend?",
+    "welcome": "Describe symptoms or ask about clinics, services, and prices — I'll look up real clinic data to help.",
+    "disclaimer": "For reference only; not a substitute for a veterinarian. If your pet has emergency signs, take them to the nearest clinic right away.",
+    "suggestionsLabel": "Quick prompts",
+    "suggestions": [
+      "My pet is vomiting and has diarrhea",
+      "Which clinics offer vaccination?",
+      "General check-up price list"
+    ],
+    "placeholder": "Ask about clinics, services...",
+    "inputLabel": "Your message",
+    "send": "Send message",
+    "inputHint": "Enter to send, Shift + Enter for a new line",
+    "thinking": "Writing a reply...",
+    "messagesLabel": "Conversation",
+    "degraded": "Fallback mode",
+    "degradedHint": "Part of the automated processing failed; the answer is still based on real clinic data.",
+    "recommendations": "Suggested clinics",
+    "errors": {
+      "busy": "Your previous message is still being processed. Please try again in a moment.",
+      "rateLimited": "You're sending messages too quickly! Please wait about a minute and try again.",
+      "unavailable": "The assistant is temporarily unavailable. Please try again in a few minutes.",
+      "invalid": "Invalid message. Please enter 1 to 1000 characters.",
+      "generic": "Something went wrong while sending your message. Please try again."
+    },
+    "clinicCard": {
+      "viewClinic": "View clinic",
+      "viewClinicNamed": "View clinic {name}",
+      "generalCheckup": "General check-up",
+      "duration": "{minutes} min",
+      "whyRecommended": "Why it matches",
+      "matchingServices": "Matching services"
+    }
   }
 }

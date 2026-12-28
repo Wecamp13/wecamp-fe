@@ -1460,5 +1460,47 @@
     "logout": "Đăng xuất",
     "theme_toggle": "Chuyển giao diện",
     "language_switch": "Chuyển ngôn ngữ"
+  },
+  "chatbot": {
+    "open": "Mở trợ lý phòng khám",
+    "close": "Đóng trợ lý phòng khám",
+    "title": "Trợ lý phòng khám",
+    "subtitle": "Hỏi về phòng khám, dịch vụ và giá",
+    "launcherLabel": "Trợ lý AI",
+    "online": "Trực tuyến",
+    "reset": "Cuộc trò chuyện mới",
+    "welcomeTitle": "Xin chào! Mình có thể giúp gì cho bé yêu nhà bạn?",
+    "welcome": "Mô tả triệu chứng hoặc hỏi về phòng khám, dịch vụ, giá cả — mình sẽ tra dữ liệu phòng khám thật để gợi ý cho bạn.",
+    "disclaimer": "Chỉ mang tính tham khảo, không thay thế bác sĩ thú y. Khi thú cưng có dấu hiệu khẩn cấp, hãy đưa bé đến phòng khám gần nhất ngay.",
+    "suggestionsLabel": "Gợi ý nhanh",
+    "suggestions": [
+      "Thú cưng của tôi bị nôn và tiêu chảy",
+      "Phòng khám nào có dịch vụ tiêm phòng?",
+      "Bảng giá khám tổng quát"
+    ],
+    "placeholder": "Nhập câu hỏi về phòng khám, dịch vụ...",
+    "inputLabel": "Tin nhắn của bạn",
+    "send": "Gửi tin nhắn",
+    "inputHint": "Enter để gửi, Shift + Enter để xuống dòng",
+    "thinking": "Đang soạn câu trả lời...",
+    "messagesLabel": "Nội dung cuộc trò chuyện",
+    "degraded": "Chế độ dự phòng",
+    "degradedHint": "Một phần xử lý tự động gặp sự cố, câu trả lời vẫn dựa trên dữ liệu phòng khám thật.",
+    "recommendations": "Phòng khám gợi ý",
+    "errors": {
+      "busy": "Tin nhắn trước đang được xử lý, vui lòng thử lại sau giây lát.",
+      "rateLimited": "Bạn gửi hơi nhanh rồi! Vui lòng chờ khoảng 1 phút rồi thử lại.",
+      "unavailable": "Trợ lý tạm thời chưa phản hồi được. Vui lòng thử lại sau ít phút.",
+      "invalid": "Tin nhắn không hợp lệ. Vui lòng nhập từ 1 đến 1000 ký tự.",
+      "generic": "Có lỗi xảy ra khi gửi tin nhắn. Vui lòng thử lại."
+    },
+    "clinicCard": {
+      "viewClinic": "Xem phòng khám",
+      "viewClinicNamed": "Xem phòng khám {name}",
+      "generalCheckup": "Khám tổng quát",
+      "duration": "{minutes} phút",
+      "whyRecommended": "Vì sao phù hợp",
+      "matchingServices": "Dịch vụ phù hợp"
+    }
   }
 }
