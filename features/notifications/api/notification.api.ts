@@ -1,4 +1,5 @@
 import axiosClient from "@/api/axios-client";
+import { ApiError } from "@/lib/errors";
 import type {
   BroadcastNotificationPayload,
   NotificationListData,
@@ -46,6 +47,19 @@ export async function markNotificationRead(id: string): Promise<void> {
 // PATCH /api/notifications/read-all. Only affects the signed-in user.
 export async function markAllNotificationsRead(): Promise<void> {
   await axiosClient.patch("/api/notifications/read-all", undefined, {
+    skipErrorToast: true,
+  });
+}
+
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+// DELETE /api/notifications/:id. ADMIN only, and it cannot be undone. The same
+// address without an id deletes the notifications of every user, and an id such
+// as "" or "." leads there, so anything but a UUID is refused before sending.
+export async function deleteNotification(id: string): Promise<void> {
+  if (!UUID.test(id)) throw new ApiError("Invalid notification id", 400);
+
+  await axiosClient.delete(`/api/notifications/${id}`, {
     skipErrorToast: true,
   });
 }
