@@ -46,7 +46,7 @@
   },
   "visits": {
     "review": "Review your request",
-    "mine": "My appointments",
+    "mine": "Appointments",
     "work": "Appointment requests",
     "staffHint": "Review requests by preferred visit date.",
     "hint": "Track clinic responses and past visits.",
@@ -288,7 +288,7 @@
       }
     },
     "nav": "Pets",
-    "title": "My Pets",
+    "title": "Pets",
     "description": "Check each pet’s details at a glance.",
     "loading": "Loading your pets…",
     "empty": "You don’t have any pets yet",
@@ -578,7 +578,7 @@
       "badge": "Because every pet deserves the best care",
       "heading": "Your Pet's Health Starts with the Right Care",
       "description": "Find trusted veterinary clinics and take the next step toward better healthcare for your beloved companion.",
-      "exploreClinics": "Explore Clinics",
+      "exploreClinics": "Clinics",
       "createAccount": "Create an Account",
       "clinicRegister": "Register a Clinic"
     },

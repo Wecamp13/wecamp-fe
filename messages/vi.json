@@ -46,7 +46,7 @@
   },
   "visits": {
     "review": "Kiểm tra yêu cầu đặt hẹn",
-    "mine": "Lịch hẹn của tôi",
+    "mine": "Lịch hẹn",
     "work": "Danh sách yêu cầu hẹn",
     "staffHint": "Xem yêu cầu theo ngày khám mong muốn.",
     "hint": "Theo dõi phản hồi của phòng khám và những lần khám trước.",
@@ -288,7 +288,7 @@
       }
     },
     "nav": "Thú cưng",
-    "title": "Thú cưng của tôi",
+    "title": "Thú cưng",
     "description": "Theo dõi thông tin của từng bé trong danh sách của bạn.",
     "loading": "Đang tải danh sách thú cưng…",
     "empty": "Bạn chưa có thú cưng nào",
@@ -578,7 +578,7 @@
       "badge": "Mọi bé cưng đều xứng đáng được chăm sóc tốt nhất",
       "heading": "Sức khỏe của bé cưng bắt đầu từ sự chăm sóc thích hợp",
       "description": "Tìm kiếm phòng khám thú y uy tín và tiến hành bước tiếp theo để chăm sóc sức khỏe tốt hơn cho bạn đồng hành bốn chân yêu quý của bạn.",
-      "exploreClinics": "Khám phá phòng khám",
+      "exploreClinics": "Phòng khám",
       "createAccount": "Tạo tài khoản",
       "clinicRegister": "Đăng ký phòng khám"
     },
