@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/components/ui/toast";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -43,6 +43,19 @@ function PetDetailsQuery({ userId, petId, checking }: { userId: string; petId: s
   const trigger = useRef<HTMLButtonElement>(null);
   const deletion = useDeletePet(userId, petId);
   const t = useTranslations("pets.delete");
+  const checkedAnchor = useRef(false);
+
+  useEffect(() => {
+    if (checkedAnchor.current || !query.isSuccess || query.isFetching || checking) return;
+    if (window.location.hash !== "#vaccination-history") return;
+    const frame = requestAnimationFrame(() => {
+      checkedAnchor.current = true;
+      setHistoryOpen(true);
+      document.getElementById("vaccination-history")?.scrollIntoView({ block: "start" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [checking, query.isFetching, query.isSuccess]);
+
   const status = deletion.error instanceof ApiError ? deletion.error.statusCode : undefined;
   if (status && deletion.error) {
     if (status === 403) return <p role="alert">{t("denied")}</p>;

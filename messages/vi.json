@@ -1653,6 +1653,7 @@
       "view": "Xem chi tiết",
       "open": "Xem mũi tiêm {vaccine} của {pet}, ngày {date}",
       "back": "Quay lại danh sách tiêm chủng",
+      "backToPet": "Quay lại hồ sơ {name}",
       "vaccination": "Thông tin tiêm chủng",
       "record": "Thông tin ghi nhận",
       "batch": "Số lô",

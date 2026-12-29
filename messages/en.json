@@ -1653,6 +1653,7 @@
       "view": "View details",
       "open": "View {vaccine} for {pet}, {date}",
       "back": "Back to vaccinations",
+      "backToPet": "Back to {name}’s profile",
       "vaccination": "Vaccination information",
       "record": "Record information",
       "batch": "Batch number",

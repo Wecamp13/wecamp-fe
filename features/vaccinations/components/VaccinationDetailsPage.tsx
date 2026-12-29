@@ -111,13 +111,18 @@ function RecordDetails({ record }: { record: VaccinationDetails }) {
   );
 }
 
-function DetailsQuery({ userId, scope, id, backHref }: {
-  userId: string; scope: VaccinationScope; id: string; backHref: string;
+function petHistoryHref(petId: string) {
+  return "/customer/pets/" + petId + "#vaccination-history";
+}
+
+function DetailsContent({ userId, scope, query, backHref }: {
+  userId: string; scope: VaccinationScope; query: ReturnType<typeof useVaccinationDetails>; backHref: string;
 }) {
   const t = useTranslations("vaccinations");
   const router = useRouter();
-  const deletion = useDeleteVaccination(userId, scope, () => router.replace(backHref));
-  const query = useVaccinationDetails(userId, scope, id);
+  const deletion = useDeleteVaccination(userId, scope, petId => {
+    router.replace(scope === areas.customer.scope ? petHistoryHref(petId) : backHref);
+  });
   if (query.isPending) return <DetailsSkeleton />;
   if (query.isError) {
     const status = query.error instanceof ApiError ? query.error.statusCode : undefined;
@@ -143,7 +148,7 @@ function DetailsQuery({ userId, scope, id, backHref }: {
   return (
     <>
       <RecordDetails record={record} />
-      {scope === areas.admin.scope && record.can_delete && (
+      {(scope === areas.admin.scope || scope === areas.customer.scope) && record.can_delete && (
         <div className="flex justify-end border-t pt-5">
           <Button type="button" variant="destructive" className="min-h-11"
             disabled={deletion.isSuccess} onClick={event => deletion.open(record, event.currentTarget)}>
@@ -164,13 +169,23 @@ export function VaccinationDetailsPage({ area }: { area: Area }) {
   const { user, status, roles } = useAuthStore();
   const { role, scope } = areas[area];
   const recordId = vaccinationIdSchema.safeParse(id);
-  const backHref = vaccinationHref(area, state);
+  const canView = status !== "loading" && user && roles.includes(role) && recordId.success;
+  const query = useVaccinationDetails(canView ? user.id : "", scope, recordId.data ?? "");
+  const pet = canView && query.isSuccess ? query.data.pet : undefined;
+  const pets = useTranslations("pets.details");
+  const customer = area === "customer";
+  const backHref = customer
+    ? pet ? petHistoryHref(pet.id) : "/customer/pets"
+    : vaccinationHref(area, state);
+  const backLabel = customer
+    ? pet ? t("backToPet", { name: pet.name }) : pets("back")
+    : t("back");
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 p-3 wrap-anywhere sm:p-5">
       <Link href={backHref}
         className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-primary hover:underline focus-visible:ring-2">
-        <ArrowLeft className="size-4" aria-hidden />{t("back")}
+        <ArrowLeft className="size-4" aria-hidden />{backLabel}
       </Link>
       <h1 className="text-2xl font-bold text-primary sm:text-3xl">{t("title")}</h1>
       {status === "loading" ? <DetailsSkeleton /> : !user || !roles.includes(role) ? (
@@ -178,8 +193,8 @@ export function VaccinationDetailsPage({ area }: { area: Area }) {
       ) : !recordId.success ? (
         <p role="alert">{t("invalid")}</p>
       ) : (
-        <DetailsQuery key={user.id + scope + recordId.data} userId={user.id} scope={scope}
-          id={recordId.data} backHref={backHref} />
+        <DetailsContent key={user.id + scope + recordId.data} userId={user.id} scope={scope}
+          query={query} backHref={backHref} />
       )}
     </div>
   );

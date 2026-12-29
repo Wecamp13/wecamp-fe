@@ -6,7 +6,7 @@ import { ApiError } from "@/lib/errors";
 import { deleteVaccination } from "../api/vaccination.api";
 import type { Vaccination, VaccinationScope } from "../types/vaccination.types";
 
-export function useDeleteVaccination(userId: string, scope: VaccinationScope, onDeleted?: () => void) {
+export function useDeleteVaccination(userId: string, scope: VaccinationScope, onDeleted?: (petId: string) => void) {
   const client = useQueryClient();
   const t = useTranslations("vaccinations");
   const [target, setTarget] = useState<Vaccination | null>(null);
@@ -45,7 +45,7 @@ export function useDeleteVaccination(userId: string, scope: VaccinationScope, on
           toast.add({ type: "success", title: t("delete.success", {
             vaccine: target.vaccine_name, pet: target.pet.name,
           }) });
-          onDeleted?.();
+          onDeleted?.(target.pet.id);
         },
       });
     } catch {
