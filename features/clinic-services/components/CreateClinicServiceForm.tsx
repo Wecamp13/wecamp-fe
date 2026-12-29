@@ -24,7 +24,7 @@ import {
 import { useCreateClinicService } from "../hooks/use-clinic-services";
 
 type FieldErrors = Partial<
-  Record<"name" | "price" | "durationMinutes", string>
+  Record<"name" | "symptoms" | "price" | "durationMinutes", string>
 >;
 
 const SERVICE_MANAGER_ROLES = ["ADMIN", "CLINIC_ADMIN"] as const;
@@ -47,6 +47,7 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [symptoms, setSymptoms] = useState("");
   const [price, setPrice] = useState("");
   const [durationMinutes, setDurationMinutes] = useState("");
   const [isActive, setIsActive] = useState(true);
@@ -58,6 +59,7 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
   function resetForm() {
     setName("");
     setDescription("");
+    setSymptoms("");
     setPrice("");
     setDurationMinutes("");
     setIsActive(true);
@@ -107,6 +109,9 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
     if (!name.trim()) {
       errors.name = t("nameRequired");
     }
+    if (symptoms.trim().length > 1000) {
+      errors.symptoms = t("symptomsTooLong");
+    }
     if (!price.trim()) {
       errors.price = t("priceRequired");
     } else if (!Number.isFinite(parsedPrice) || parsedPrice < 0) {
@@ -133,6 +138,7 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
       await createMutation.mutateAsync({
         name: name.trim(),
         ...(description.trim() ? { description: description.trim() } : {}),
+        ...(symptoms.trim() ? { symptoms: symptoms.trim() } : {}),
         price: parsedPrice,
         duration_minutes: parsedDuration,
         is_active: isActive,
@@ -213,6 +219,37 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
                 rows={4}
                 className="min-h-24"
               />
+            </div>
+
+            <div className="space-y-2">
+              <label
+                htmlFor="clinic-service-symptoms"
+                className="text-sm font-medium text-[#291F2B] dark:text-foreground"
+              >
+                {t("symptomsLabel")}
+              </label>
+              <Textarea
+                id="clinic-service-symptoms"
+                value={symptoms}
+                onChange={(event) => setSymptoms(event.target.value)}
+                placeholder={t("symptomsPlaceholder")}
+                maxLength={1000}
+                rows={3}
+                className="min-h-20"
+                aria-invalid={Boolean(fieldErrors.symptoms)}
+                aria-describedby="clinic-service-symptoms-hint"
+              />
+              <p
+                id="clinic-service-symptoms-hint"
+                className="text-xs leading-5 text-[#665B66] dark:text-muted-foreground"
+              >
+                {t("symptomsHint")}
+              </p>
+              {fieldErrors.symptoms ? (
+                <p className="text-sm text-destructive">
+                  {fieldErrors.symptoms}
+                </p>
+              ) : null}
             </div>
 
             <div className="grid gap-5 sm:grid-cols-2">

@@ -8,6 +8,7 @@ import QueryProvider from "@/components/providers/query-provider";
 import RequestLocaleProvider from "@/components/providers/request-locale-provider";
 import AuthProvider from "@/components/providers/auth-provider";
 import { Toaster } from "@/components/ui/toast";
+import { ChatWidget } from "@/features/chatbot/components/ChatWidget";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -46,6 +47,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               <QueryProvider>
                 <AuthProvider>
                   {children}
+                  <ChatWidget />
                   <Toaster />
                 </AuthProvider>
               </QueryProvider>
