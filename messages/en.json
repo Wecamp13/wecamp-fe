@@ -1895,6 +1895,18 @@
       "not_found": "This medicine no longer exists, so your changes were not saved.",
       "error": "Could not update the medicine. Please try again."
     },
+    "remove_medicine": {
+      "title": "Remove medicine",
+      "description": "Remove {name} from this prescription? This cannot be undone.",
+      "last": "This is the last medicine. The prescription will stay, with no medicines.",
+      "action": "Remove {name}",
+      "cancel": "Cancel",
+      "submit": "Remove",
+      "pending": "Removing...",
+      "success": "Medicine removed.",
+      "not_found": "This medicine was already removed.",
+      "error": "Could not remove the medicine. Please try again."
+    },
     "edit": {
       "title": "Edit prescription",
       "description": "Change the issue date and the general instructions. Medicines are not changed here.",
