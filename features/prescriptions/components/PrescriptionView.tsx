@@ -18,10 +18,11 @@ import {
   usePrescription,
   usePrescriptionItems,
 } from "../hooks/use-prescriptions";
-import type { Prescription } from "../types/prescription.types";
+import type { Prescription, PrescriptionItem } from "../types/prescription.types";
 import { isNotFound } from "../utils/is-not-found";
 import { AddMedicineDialog } from "./AddMedicineDialog";
 import { CreatePrescriptionDialog } from "./CreatePrescriptionDialog";
+import { EditMedicineDialog } from "./EditMedicineDialog";
 import { EditPrescriptionDialog } from "./EditPrescriptionDialog";
 import { usePrescriptionItemColumns } from "./prescription-columns";
 import { EmptyCard, ErrorCard } from "./StateCard";
@@ -51,9 +52,23 @@ function PrescriptionItems({
   const t = useTranslations("prescriptions");
   const [{ page, limit }, setPagination] = useState({ page: 1, limit: 10 });
   const [isAdding, setIsAdding] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  // Kept after closing, so the dialog does not go blank while it fades out.
+  const [medicine, setMedicine] = useState<PrescriptionItem | null>(null);
   const { data, error, isPlaceholderData, isFetching, refetch } =
     usePrescriptionItems(viewerId, prescription.id, { page, limit });
-  const columns = usePrescriptionItemColumns();
+  const columns = usePrescriptionItemColumns(canEdit ? openEdit : undefined);
+  const lastPage = Math.max(1, Math.ceil((data?.meta.total ?? 0) / limit));
+
+  // The page can disappear when someone else removed its last medicine.
+  if (data && !isPlaceholderData && page > lastPage) {
+    setPagination({ page: lastPage, limit });
+  }
+
+  function openEdit(item: PrescriptionItem) {
+    setMedicine(item);
+    setIsEditing(true);
+  }
 
   const addButton = canEdit && (
     <Button type="button" className="h-11" onClick={() => setIsAdding(true)}>
@@ -126,6 +141,15 @@ function PrescriptionItems({
           prescription={prescription}
           open={isAdding}
           onOpenChange={setIsAdding}
+        />
+      )}
+      {canEdit && medicine && (
+        <EditMedicineDialog
+          viewerId={viewerId}
+          prescription={prescription}
+          medicine={medicine}
+          open={isEditing}
+          onOpenChange={setIsEditing}
         />
       )}
     </section>
@@ -250,6 +274,9 @@ export function PrescriptionView({
     medicalRecordId,
   );
 
+  // First, so a prescription that is gone does not stay visible.
+  if (isNotFound(error)) return <PrescriptionNotFound />;
+
   if (data) {
     return (
       <PrescriptionContent
@@ -270,8 +297,6 @@ export function PrescriptionView({
       />
     );
   }
-
-  if (isNotFound(error)) return <PrescriptionNotFound />;
 
   if (isFetching) {
     return (

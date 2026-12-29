@@ -1885,6 +1885,16 @@
       "not_found": "Đơn thuốc này không còn tồn tại nên thuốc chưa được lưu.",
       "error": "Không thể thêm thuốc. Vui lòng thử lại."
     },
+    "edit_medicine": {
+      "title": "Chỉnh sửa thuốc",
+      "description": "Thay đổi thông tin của thuốc này. Các loại thuốc khác được giữ nguyên.",
+      "action": "Chỉnh sửa {name}",
+      "submit": "Lưu thay đổi",
+      "success": "Đã cập nhật thuốc.",
+      "success_renamed": "Đã cập nhật thuốc. Danh sách được sắp xếp theo tên nên thuốc có thể nằm ở trang khác.",
+      "not_found": "Thuốc này không còn tồn tại nên thay đổi chưa được lưu.",
+      "error": "Không thể cập nhật thuốc. Vui lòng thử lại."
+    },
     "edit": {
       "title": "Chỉnh sửa đơn thuốc",
       "description": "Thay đổi ngày kê đơn và hướng dẫn chung. Các loại thuốc không thay đổi ở đây.",

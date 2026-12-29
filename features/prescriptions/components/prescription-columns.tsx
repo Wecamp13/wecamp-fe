@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useLocale, useTranslations } from "next-intl";
-import { Eye, Plus } from "lucide-react";
+import { Eye, Pencil, Plus } from "lucide-react";
 
 import type { tableFeaturesConfig } from "@/components/table/config/table-features";
 import { Button } from "@/components/ui/button";
@@ -160,13 +160,13 @@ export function usePrescriptionColumns(
   ];
 }
 
-export function usePrescriptionItemColumns(): ColumnDef<
-  typeof tableFeaturesConfig,
-  PrescriptionItem
->[] {
+// The table is read-only without onEdit.
+export function usePrescriptionItemColumns(
+  onEdit?: (medicine: PrescriptionItem) => void,
+): ColumnDef<typeof tableFeaturesConfig, PrescriptionItem>[] {
   const t = useTranslations("prescriptions");
 
-  return [
+  const columns: ColumnDef<typeof tableFeaturesConfig, PrescriptionItem>[] = [
     {
       id: "medication_name",
       header: t("items.medication_name"),
@@ -202,4 +202,28 @@ export function usePrescriptionItemColumns(): ColumnDef<
       ),
     },
   ];
+
+  if (onEdit) {
+    columns.push({
+      id: "actions",
+      header: () => <div className="text-right">{t("columns.action")}</div>,
+      cell: ({ row: { original } }) => (
+        <div className="flex justify-end">
+          <Button
+            type="button"
+            variant="ghost"
+            className="size-11 p-0 text-primary dark:text-secondary-foreground"
+            aria-label={t("edit_medicine.action", {
+              name: original.medication_name,
+            })}
+            onClick={() => onEdit(original)}
+          >
+            <Pencil aria-hidden className="size-5" />
+          </Button>
+        </div>
+      ),
+    });
+  }
+
+  return columns;
 }

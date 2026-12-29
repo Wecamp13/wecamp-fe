@@ -31,6 +31,32 @@ export const prescriptionItemSchema = z.object({
 export type PrescriptionItemFields = z.input<typeof prescriptionItemSchema>;
 export type PrescriptionItemPayload = z.output<typeof prescriptionItemSchema>;
 
+export type UpdatePrescriptionItemPayload = Partial<PrescriptionItemPayload>;
+
+// The API keeps the fields that are not sent, and refuses an empty body.
+export function changedMedicineFields(
+  before: PrescriptionItemPayload,
+  after: PrescriptionItemFields | PrescriptionItemPayload,
+): UpdatePrescriptionItemPayload {
+  const medication_name = after.medication_name.trim();
+  const dosage = after.dosage.trim();
+  const frequency = after.frequency.trim();
+  const duration_days = Number(after.duration_days);
+  const instructions = after.instructions?.trim() || null;
+
+  return {
+    ...(medication_name !== before.medication_name.trim() && {
+      medication_name,
+    }),
+    ...(dosage !== before.dosage.trim() && { dosage }),
+    ...(frequency !== before.frequency.trim() && { frequency }),
+    ...(duration_days !== before.duration_days && { duration_days }),
+    ...(instructions !== (before.instructions?.trim() || null) && {
+      instructions,
+    }),
+  };
+}
+
 export const createPrescriptionSchema = z.object({
   issued_at: z.iso.date("date_invalid"),
   instructions: optionalText,
