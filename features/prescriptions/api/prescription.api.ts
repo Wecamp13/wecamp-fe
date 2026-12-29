@@ -3,6 +3,7 @@ import type { DataResponse } from "@/types/response/data-response.type";
 import type {
   CreatePrescriptionPayload,
   PrescriptionItemPayload,
+  UpdatePrescriptionPayload,
 } from "../schemas/prescription.schema";
 import type {
   Prescription,
@@ -32,6 +33,20 @@ export async function createPrescription(
 ): Promise<Prescription> {
   const { data } = await axiosClient.post<DataResponse<Prescription>>(
     `/api/medical-records/${medicalRecordId}/prescription`,
+    payload,
+    { skipErrorToast: true },
+  );
+
+  return data.data;
+}
+
+// PATCH /api/prescriptions/{prescriptionId}
+export async function updatePrescription(
+  prescriptionId: string,
+  payload: UpdatePrescriptionPayload,
+): Promise<Prescription> {
+  const { data } = await axiosClient.patch<DataResponse<Prescription>>(
+    `/api/prescriptions/${prescriptionId}`,
     payload,
     { skipErrorToast: true },
   );

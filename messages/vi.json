@@ -1874,6 +1874,14 @@
       "not_found": "Đơn thuốc này không còn tồn tại nên thuốc chưa được lưu.",
       "error": "Không thể thêm thuốc. Vui lòng thử lại."
     },
+    "edit": {
+      "title": "Chỉnh sửa đơn thuốc",
+      "description": "Thay đổi ngày kê đơn và hướng dẫn chung. Các loại thuốc không thay đổi ở đây.",
+      "submit": "Lưu thay đổi",
+      "success": "Đã cập nhật đơn thuốc.",
+      "not_found": "Đơn thuốc này không còn tồn tại nên thay đổi chưa được lưu.",
+      "error": "Không thể cập nhật đơn thuốc. Vui lòng thử lại."
+    },
     "create_for": "Tạo đơn thuốc cho {pet}, ngày khám {date}",
     "create_unnamed": "Tạo đơn thuốc, ngày khám {date}",
     "form": {

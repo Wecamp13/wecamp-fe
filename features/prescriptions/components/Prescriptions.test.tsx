@@ -49,12 +49,13 @@ vi.mock("next/navigation", async () => {
   };
 });
 vi.mock("@/api/axios-client", () => ({
-  default: { get: vi.fn(), post: vi.fn() },
+  default: { get: vi.fn(), post: vi.fn(), patch: vi.fn() },
 }));
 vi.mock("@/components/ui/toast", () => ({ toast: { add: vi.fn() } }));
 
 const get = vi.mocked(axiosClient.get);
 const post = vi.mocked(axiosClient.post);
+const patch = vi.mocked(axiosClient.patch);
 const addToast = vi.mocked(toast.add);
 const labels = en.prescriptions;
 
@@ -159,6 +160,7 @@ afterEach(() => {
   useAuthStore.getState().clearAuth();
   get.mockReset();
   post.mockReset();
+  patch.mockReset();
   addToast.mockReset();
 });
 
@@ -739,5 +741,184 @@ describe("add medicine", () => {
     );
     expect(await screen.findByText(text)).toBeVisible();
     expect(screen.queryByRole("button", { name: add.title })).toBeNull();
+  });
+});
+
+describe("edit", () => {
+  const url = `/admin/prescriptions/${FIRST}`;
+  const edit = labels.edit;
+  const form = labels.form;
+
+  const date = () => screen.getByLabelText(/^Issue date/);
+  const instructions = () =>
+    screen.getByRole("textbox", { name: form.general_instructions });
+  const type = (field: HTMLElement, value: string) =>
+    fireEvent.change(field, { target: { value } });
+  const saveButton = () => screen.getByRole("button", { name: edit.submit });
+  const save = () => fireEvent.click(saveButton());
+  async function open(address = url) {
+    show(address);
+    fireEvent.click(await screen.findByRole("button", { name: edit.title }));
+    await screen.findByRole("dialog");
+  }
+
+  beforeEach(() => {
+    patch.mockImplementation(async (_url, body) => ({
+      data: { data: { ...prescription, ...(body as object) } },
+    }));
+  });
+
+  it.each(["admin", "clinic-admin"])("opens with the current values in %s", async (area) => {
+    await open(`/${area}/prescriptions/${FIRST}`);
+    expect(date()).toHaveValue("2026-12-24");
+    expect(instructions()).toHaveValue("Give after meals");
+    expect(saveButton()).toBeDisabled();
+  });
+
+  it.each([
+    ["the date", () => type(date(), "2026-12-25"), { issued_at: "2026-12-25" }, "Dec 25, 2026"],
+    ["the instructions", () => type(instructions(), " Give at night "), { instructions: "Give at night" }, "Give at night"],
+    ["cleared instructions", () => type(instructions(), "  "), { instructions: null }, labels.detail.no_instructions],
+  ])("sends only %s and shows it", async (_name, change, body, shown) => {
+    await open();
+    change();
+    save();
+
+    expect(await screen.findByText(shown)).toBeVisible();
+    expect(patch).toHaveBeenCalledExactlyOnceWith(
+      `/api/prescriptions/${PRESCRIPTION}`,
+      body,
+      { skipErrorToast: true },
+    );
+    expect(addToast).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ type: "success", description: edit.success }),
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("sends both fields when both changed", async () => {
+    await open();
+    type(date(), "2026-12-25");
+    type(instructions(), "Give at night");
+    save();
+    await screen.findByText("Give at night");
+    expect(patch.mock.calls[0][1]).toEqual({
+      issued_at: "2026-12-25",
+      instructions: "Give at night",
+    });
+  });
+
+  it("cannot save without a real change", async () => {
+    await open();
+    type(instructions(), " Give after meals ");
+    expect(saveButton()).toBeDisabled();
+
+    type(date(), "2026-12-25");
+    expect(saveButton()).toBeEnabled();
+    type(date(), "2026-12-24");
+    expect(saveButton()).toBeDisabled();
+  });
+
+  it("refuses an empty date", async () => {
+    await open();
+    type(date(), "");
+    save();
+    expect(await screen.findByText(form.date_invalid)).toBeVisible();
+    expect(patch).not.toHaveBeenCalled();
+  });
+
+  it("does not send back a value that someone else changed meanwhile", async () => {
+    await open();
+    answers[prescriptionUrl(FIRST)] = {
+      ...prescription,
+      instructions: "Changed elsewhere",
+    };
+    await act(() => queryClient.invalidateQueries());
+    expect(await screen.findByText("Changed elsewhere")).toBeInTheDocument();
+
+    type(date(), "2026-12-25");
+    save();
+    await waitFor(() => expect(patch).toHaveBeenCalledOnce());
+    expect(patch.mock.calls[0][1]).toEqual({ issued_at: "2026-12-25" });
+  });
+
+  it("works for a prescription without medicines", async () => {
+    answers[ITEMS] = page([]);
+    await open();
+    type(instructions(), "Give at night");
+    save();
+    expect(await screen.findByText("Give at night")).toBeVisible();
+  });
+
+  it("sends one request for a double click and stays open while saving", async () => {
+    let finish: (response: unknown) => void = () => {};
+    patch.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    await open();
+    type(date(), "2026-12-25");
+    save();
+    save();
+
+    expect(await screen.findByRole("button", { name: form.saving })).toBeDisabled();
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(screen.getByRole("dialog")).toBeVisible();
+    expect(patch).toHaveBeenCalledOnce();
+
+    finish({ data: { data: prescription } });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("refreshes the page when the prescription no longer exists", async () => {
+    await open();
+    patch.mockRejectedValue(new ApiError("missing", 404));
+    answers[prescriptionUrl(FIRST)] = null;
+    type(date(), "2026-12-25");
+    save();
+
+    expect(await screen.findByText(labels.none)).toBeVisible();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(addToast).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ type: "info", description: edit.not_found }),
+    );
+  });
+
+  it.each([
+    [400, "Reason from the API", "Reason from the API"],
+    [403, "Reason from the API", "Reason from the API"],
+    [500, "Internal server error", edit.error],
+  ])("keeps the form after a %s and saves again", async (status, message, shown) => {
+    await open();
+    patch.mockRejectedValueOnce(new ApiError(message, status));
+    type(instructions(), "Give at night");
+    save();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(shown);
+    expect(instructions()).toHaveValue("Give at night");
+
+    save();
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(patch).toHaveBeenCalledTimes(2);
+  });
+
+  it("drops unsaved changes when the dialog is cancelled", async () => {
+    await open();
+    type(instructions(), "Give at night");
+    fireEvent.click(screen.getByRole("button", { name: form.cancel }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+    fireEvent.click(screen.getByRole("button", { name: edit.title }));
+    await screen.findByRole("dialog");
+    expect(instructions()).toHaveValue("Give after meals");
+  });
+
+  it("has no edit button in read-only mode", async () => {
+    render(
+      <NextIntlClientProvider locale="en" messages={en}>
+        <QueryClientProvider client={queryClient}>
+          <PrescriptionView viewerId="viewer" medicalRecordId={FIRST} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+    expect(await screen.findByText("Medicine 1")).toBeVisible();
+    expect(screen.queryByRole("button", { name: edit.title })).toBeNull();
   });
 });
