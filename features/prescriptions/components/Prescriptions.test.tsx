@@ -1323,3 +1323,182 @@ describe("remove medicine", () => {
     expect(screen.queryByRole("button", { name: /^Remove/ })).toBeNull();
   });
 });
+
+describe("delete", () => {
+  const url = `/admin/prescriptions/${FIRST}`;
+  const text = labels.delete;
+
+  const dialog = () => screen.getByRole("alertdialog");
+  const closed = () =>
+    waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+  const button = () => screen.findByRole("button", { name: text.title });
+  const confirm = () =>
+    fireEvent.click(within(dialog()).getByRole("button", { name: text.submit }));
+  async function open(address = url) {
+    show(address);
+    await screen.findByText(labels.items.empty);
+    fireEvent.click(await button());
+    await screen.findByRole("alertdialog");
+  }
+
+  beforeEach(() => {
+    answers[ITEMS] = page([]);
+    remove.mockImplementation(async () => {
+      answers[prescriptionUrl(FIRST)] = null;
+      return { data: { data: null } };
+    });
+  });
+
+  it.each(["admin", "clinic-admin"])("deletes an empty prescription in %s", async (area) => {
+    await open(`/${area}/prescriptions/${FIRST}`);
+    expect(screen.queryByText(text.remove_first)).toBeNull();
+    expect(dialog()).toHaveTextContent("This cannot be undone.");
+    expect(remove).not.toHaveBeenCalled();
+    confirm();
+
+    expect(await screen.findByText(labels.none)).toBeVisible();
+    expect(screen.getByRole("button", { name: labels.form.title })).toBeEnabled();
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(screen.queryByText("Give after meals")).toBeNull();
+    // The visit stays.
+    expect(screen.getByText("Milo Clinic")).toBeVisible();
+    expect(remove).toHaveBeenCalledExactlyOnceWith(
+      `/api/prescriptions/${PRESCRIPTION}`,
+      { skipErrorToast: true },
+    );
+    expect(addToast).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ type: "success", description: text.success }),
+    );
+  });
+
+  it("is disabled with a reason while medicines remain", async () => {
+    answers[ITEMS] = page([medicine(1)]);
+    show(url);
+    expect(await screen.findByText(text.remove_first)).toBeVisible();
+    expect(await button()).toBeDisabled();
+    expect(await button()).toHaveAccessibleDescription(text.remove_first);
+  });
+
+  it("is disabled until the medicines have loaded", async () => {
+    let finish: (response: unknown) => void = () => {};
+    get.mockImplementation((to) =>
+      to === ITEMS
+        ? new Promise((resolve) => (finish = resolve))
+        : Promise.resolve({ data: { data: answers[to] } }),
+    );
+    show(url);
+    expect(await button()).toBeDisabled();
+    expect(screen.queryByText(text.remove_first)).toBeNull();
+
+    finish({ data: { data: page([]) } });
+    await waitFor(async () => expect(await button()).toBeEnabled());
+  });
+
+  it("stays disabled when the medicines cannot be loaded", async () => {
+    answers[ITEMS] = new ApiError("failure", 409);
+    show(url);
+    expect(await screen.findByText(labels.items.error)).toBeVisible();
+    expect(await button()).toBeDisabled();
+  });
+
+  it("is enabled once the last medicine is removed", async () => {
+    answers[ITEMS] = page([medicine(1)]);
+    remove.mockImplementation(async () => {
+      answers[ITEMS] = page([]);
+      return { data: { data: null } };
+    });
+    show(url);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Remove Medicine 1" }),
+    );
+    fireEvent.click(
+      within(await screen.findByRole("alertdialog")).getByRole("button", {
+        name: labels.remove_medicine.submit,
+      }),
+    );
+    await closed();
+    expect(await button()).toBeEnabled();
+    expect(screen.queryByText(text.remove_first)).toBeNull();
+  });
+
+  it("deletes nothing after Cancel", async () => {
+    await open();
+    fireEvent.click(within(dialog()).getByRole("button", { name: text.cancel }));
+    await closed();
+    expect(remove).not.toHaveBeenCalled();
+    expect(screen.getByText("Give after meals")).toBeVisible();
+  });
+
+  it("shows a medicine that was added meanwhile", async () => {
+    await open();
+    remove.mockRejectedValue(new ApiError("has items", 409));
+    answers[ITEMS] = page([medicine(1)]);
+    confirm();
+
+    await closed();
+    expect(screen.getByText("Medicine 1")).toBeVisible();
+    expect(await button()).toBeDisabled();
+    expect(remove).toHaveBeenCalledOnce();
+    expect(addToast).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ type: "info", description: text.has_medicines }),
+    );
+  });
+
+  it("refreshes the page when it was already deleted", async () => {
+    await open();
+    remove.mockRejectedValue(new ApiError("missing", 404));
+    answers[prescriptionUrl(FIRST)] = null;
+    confirm();
+
+    expect(await screen.findByText(labels.none)).toBeVisible();
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(addToast).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ type: "info", description: text.not_found }),
+    );
+  });
+
+  it.each([
+    [403, "Reason from the API", "Reason from the API"],
+    [500, "Internal server error", text.error],
+  ])("shows a %s in the dialog and can try again", async (status, message, shown) => {
+    await open();
+    remove.mockRejectedValueOnce(new ApiError(message, status));
+    confirm();
+
+    expect(await within(dialog()).findByRole("alert")).toHaveTextContent(shown);
+    expect(addToast).not.toHaveBeenCalled();
+    confirm();
+    expect(await screen.findByText(labels.none)).toBeVisible();
+    expect(remove).toHaveBeenCalledTimes(2);
+  });
+
+  it("sends one request for a double click and stays open while deleting", async () => {
+    let finish: (response: unknown) => void = () => {};
+    remove.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    await open();
+    const submit = within(dialog()).getByRole("button", { name: text.submit });
+    fireEvent.click(submit);
+    fireEvent.click(submit);
+
+    expect(await screen.findByRole("button", { name: text.pending })).toBeDisabled();
+    fireEvent.keyDown(dialog(), { key: "Escape" });
+    expect(dialog()).toBeVisible();
+    expect(remove).toHaveBeenCalledOnce();
+
+    answers[prescriptionUrl(FIRST)] = null;
+    finish({ data: { data: null } });
+    expect(await screen.findByText(labels.none)).toBeVisible();
+  });
+
+  it("has no delete button in read-only mode", async () => {
+    render(
+      <NextIntlClientProvider locale="en" messages={en}>
+        <QueryClientProvider client={queryClient}>
+          <PrescriptionView viewerId="viewer" medicalRecordId={FIRST} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+    expect(await screen.findByText(labels.items.empty)).toBeVisible();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+});

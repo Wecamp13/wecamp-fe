@@ -55,6 +55,15 @@ export async function updatePrescription(
   return data.data;
 }
 
+// DELETE /api/prescriptions/{prescriptionId}
+export async function deletePrescription(
+  prescriptionId: string,
+): Promise<void> {
+  await axiosClient.delete(`/api/prescriptions/${prescriptionId}`, {
+    skipErrorToast: true,
+  });
+}
+
 // GET /api/prescriptions/{prescriptionId}/items
 export async function getPrescriptionItems(
   prescriptionId: string,

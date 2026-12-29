@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Pencil, Plus } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 
 import { DataTable } from "@/components/table/DataTable";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,7 @@ import type { Prescription, PrescriptionItem } from "../types/prescription.types
 import { isNotFound } from "../utils/is-not-found";
 import { AddMedicineDialog } from "./AddMedicineDialog";
 import { CreatePrescriptionDialog } from "./CreatePrescriptionDialog";
+import { DeletePrescriptionDialog } from "./DeletePrescriptionDialog";
 import { EditMedicineDialog } from "./EditMedicineDialog";
 import { EditPrescriptionDialog } from "./EditPrescriptionDialog";
 import { usePrescriptionItemColumns } from "./prescription-columns";
@@ -41,33 +42,50 @@ export function PrescriptionNotFound() {
   );
 }
 
-function PrescriptionItems({
-  viewerId,
-  prescription,
-  canEdit,
-}: {
-  viewerId: string;
-  prescription: Prescription;
-  canEdit: boolean;
-}) {
-  const t = useTranslations("prescriptions");
+function usePagedItems(viewerId: string, prescriptionId: string) {
   const [{ page, limit }, setPagination] = useState({ page: 1, limit: 10 });
-  const [isAdding, setIsAdding] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
-  const [isRemoving, setIsRemoving] = useState(false);
-  // Kept after closing, so the dialog does not go blank while it fades out.
-  const [medicine, setMedicine] = useState<PrescriptionItem | null>(null);
-  const { data, error, isPlaceholderData, isFetching, refetch } =
-    usePrescriptionItems(viewerId, prescription.id, { page, limit });
-  const columns = usePrescriptionItemColumns(
-    canEdit ? { onEdit: openEdit, onRemove: openRemove } : undefined,
-  );
+  const query = usePrescriptionItems(viewerId, prescriptionId, { page, limit });
+  const { data, isPlaceholderData } = query;
   const lastPage = Math.max(1, Math.ceil((data?.meta.total ?? 0) / limit));
 
   // The page disappears when its last medicine is removed, here or elsewhere.
   if (data && !isPlaceholderData && page > lastPage) {
     setPagination({ page: lastPage, limit });
   }
+
+  return { ...query, page, limit, setPagination };
+}
+
+function PrescriptionItems({
+  viewerId,
+  prescription,
+  medicines,
+  canEdit,
+}: {
+  viewerId: string;
+  prescription: Prescription;
+  medicines: ReturnType<typeof usePagedItems>;
+  canEdit: boolean;
+}) {
+  const t = useTranslations("prescriptions");
+  const [isAdding, setIsAdding] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [isRemoving, setIsRemoving] = useState(false);
+  // Kept after closing, so the dialog does not go blank while it fades out.
+  const [medicine, setMedicine] = useState<PrescriptionItem | null>(null);
+  const {
+    data,
+    error,
+    isPlaceholderData,
+    isFetching,
+    refetch,
+    page,
+    limit,
+    setPagination,
+  } = medicines;
+  const columns = usePrescriptionItemColumns(
+    canEdit ? { onEdit: openEdit, onRemove: openRemove } : undefined,
+  );
 
   function openEdit(item: PrescriptionItem) {
     setMedicine(item);
@@ -191,6 +209,11 @@ function PrescriptionContent({
   const t = useTranslations("prescriptions");
   const locale = useLocale();
   const [isEditing, setIsEditing] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const hintId = useId();
+  const medicines = usePagedItems(viewerId, prescription.id);
+  // Unknown until the list has loaded.
+  const total = medicines.data?.meta.total;
 
   return (
     <>
@@ -198,15 +221,35 @@ function PrescriptionContent({
         title={t("detail.prescription")}
         action={
           canEdit && (
-            <Button
-              type="button"
-              variant="outline"
-              className="h-11"
-              onClick={() => setIsEditing(true)}
-            >
-              <Pencil aria-hidden />
-              {t("edit.title")}
-            </Button>
+            <div className="flex flex-col gap-1 sm:items-end">
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-11"
+                  onClick={() => setIsEditing(true)}
+                >
+                  <Pencil aria-hidden />
+                  {t("edit.title")}
+                </Button>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  className="h-11"
+                  disabled={total !== 0}
+                  aria-describedby={total ? hintId : undefined}
+                  onClick={() => setIsDeleting(true)}
+                >
+                  <Trash2 aria-hidden />
+                  {t("delete.title")}
+                </Button>
+              </div>
+              {Boolean(total) && (
+                <p id={hintId} className="text-xs text-muted-foreground">
+                  {t("delete.remove_first")}
+                </p>
+              )}
+            </div>
           )
         }
       >
@@ -228,6 +271,7 @@ function PrescriptionContent({
       <PrescriptionItems
         viewerId={viewerId}
         prescription={prescription}
+        medicines={medicines}
         canEdit={canEdit}
       />
       {canEdit && (
@@ -236,6 +280,14 @@ function PrescriptionContent({
           prescription={prescription}
           open={isEditing}
           onOpenChange={setIsEditing}
+        />
+      )}
+      {canEdit && (
+        <DeletePrescriptionDialog
+          viewerId={viewerId}
+          prescription={prescription}
+          open={isDeleting}
+          onOpenChange={setIsDeleting}
         />
       )}
     </>
