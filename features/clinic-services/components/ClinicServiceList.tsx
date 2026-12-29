@@ -160,6 +160,11 @@ export function ClinicServiceList({ clinicId }: { clinicId: string }) {
                       {service.description}
                     </span>
                   ) : null}
+                  {service.symptoms ? (
+                    <span className="mt-1 block text-sm text-muted-foreground">
+                      {t("symptomsLine", { symptoms: service.symptoms })}
+                    </span>
+                  ) : null}
                 </td>
                 <td className="px-6 py-5 text-right text-foreground tabular-nums">
                   {formatClinicServicePrice(service.price, locale)}

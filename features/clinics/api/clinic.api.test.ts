@@ -222,6 +222,7 @@ describe("getPublicClinicServices", () => {
           clinic_id: clinic.id,
           name: "General Check-up",
           description: "Routine health check and consultation",
+          symptoms: "Sốt, nôn",
           price: 200_000,
           duration_minutes: 30,
           is_active: true,

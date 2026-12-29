@@ -138,6 +138,18 @@ export function ClinicServiceDetail({
         </p>
       </section>
 
+      <section aria-labelledby="service-symptoms-heading" className="space-y-2">
+        <h3
+          id="service-symptoms-heading"
+          className="text-sm font-medium text-muted-foreground"
+        >
+          {t("symptoms")}
+        </h3>
+        <p className="whitespace-pre-wrap break-words text-base leading-7 text-foreground">
+          {data.symptoms ?? t("symptomsUnavailable")}
+        </p>
+      </section>
+
       <dl className="grid gap-4 sm:grid-cols-2">
         <DetailItem label={t("price")}>
           {formatClinicServicePrice(data.price, locale)}

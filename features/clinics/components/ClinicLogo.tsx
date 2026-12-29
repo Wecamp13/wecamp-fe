@@ -6,6 +6,10 @@ import { Stethoscope } from "lucide-react";
 import type { Clinic } from "../types/clinic.types";
 
 const sizes = {
+  sm: {
+    box: "size-11",
+    icon: "size-5",
+  },
   md: {
     box: "size-16 sm:size-20",
     icon: "size-7 sm:size-8",

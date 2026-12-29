@@ -120,6 +120,16 @@ function ServiceItem({ service }: { service: ClinicService }) {
           {service.description}
         </p>
       ) : null}
+      {service.symptoms ? (
+        <div className="space-y-1">
+          <p className="text-sm leading-[21px] text-muted-foreground">
+            {t("symptomsLabel")}
+          </p>
+          <p className="text-sm leading-[21px] font-medium whitespace-pre-wrap">
+            {service.symptoms}
+          </p>
+        </div>
+      ) : null}
       <dl className="grid gap-3 sm:grid-cols-2">
         <div>
           <dt className="text-sm leading-[21px] text-muted-foreground">

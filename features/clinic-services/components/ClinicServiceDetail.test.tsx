@@ -22,6 +22,7 @@ const service: ClinicServiceDetails = {
   clinic_id: clinicId,
   name: "Khám tổng quát",
   description: "Đánh giá sức khỏe toàn diện.\nTư vấn chăm sóc sau khám.",
+  symptoms: "Sốt, nôn, bỏ ăn",
   price: 250_000,
   duration_minutes: 30,
   is_active: true,
@@ -75,6 +76,14 @@ describe("ClinicServiceDetail", () => {
         (_, node) => node?.textContent === service.description,
       ),
     ).toHaveClass("whitespace-pre-wrap");
+    expect(
+      screen.getByRole("heading", {
+        name: messages.clinicServices.symptoms,
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Sốt, nôn, bỏ ăn")).toHaveClass(
+      "whitespace-pre-wrap",
+    );
     expect(screen.getByText(/250\.000.*₫/)).toBeInTheDocument();
     expect(screen.getByText("30 phút")).toBeInTheDocument();
     expect(screen.getByText(messages.clinicServices.active)).toBeInTheDocument();
@@ -94,12 +103,16 @@ describe("ClinicServiceDetail", () => {
     fetchClinicServiceDetailsMock.mockResolvedValue({
       ...service,
       description: null,
+      symptoms: null,
     });
 
     renderServiceDetail();
 
     expect(
       await screen.findByText(messages.clinicServices.descriptionUnavailable),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(messages.clinicServices.symptomsUnavailable),
     ).toBeInTheDocument();
   });
 

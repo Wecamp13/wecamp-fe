@@ -28,6 +28,7 @@ const services: ClinicService[] = [
     clinic_id: clinicId,
     name: "General Check-up",
     description: "Routine health check and consultation",
+    symptoms: "Sốt, nôn, tiêu chảy",
     price: 200_000,
     duration_minutes: 30,
     is_active: true,
@@ -37,6 +38,7 @@ const services: ClinicService[] = [
     clinic_id: clinicId,
     name: "Vaccination",
     description: null,
+    symptoms: null,
     price: 350_000,
     duration_minutes: 20,
     is_active: true,
@@ -105,6 +107,12 @@ describe("PublicClinicServices", () => {
     expect(
       screen.getByText("Routine health check and consultation"),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        viMessages.clinics.details.services.symptomsLabel,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Sốt, nôn, tiêu chảy")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Vaccination" })).toBeInTheDocument();
     expect(screen.getByText("200.000 ₫")).toBeInTheDocument();
     expect(screen.getByText("350.000 ₫")).toBeInTheDocument();
