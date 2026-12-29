@@ -148,7 +148,7 @@ function DetailsContent({ userId, scope, query, backHref }: {
   return (
     <>
       <RecordDetails record={record} />
-      {(scope === areas.admin.scope || scope === areas.customer.scope) && record.can_delete && (
+      {record.can_delete && (
         <div className="flex justify-end border-t pt-5">
           <Button type="button" variant="destructive" className="min-h-11"
             disabled={deletion.isSuccess} onClick={event => deletion.open(record, event.currentTarget)}>

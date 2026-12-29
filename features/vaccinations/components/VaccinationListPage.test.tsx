@@ -75,9 +75,9 @@ it.each([
   expect(document.querySelector('a[href="/clinic-admin/medical-records"]')).toBeNull();
   expect(screen.getAllByRole("columnheader").map((header) => header.textContent)).toEqual([
     labels.pet, labels.vaccine_name, labels.administered_at, labels.next_due_at, labels.clinic,
-    area === "admin" ? labels.delete.actions : labels.details.view,
+    area === "customer" ? labels.details.view : labels.delete.actions,
   ]);
-  expect(!!screen.queryByRole("button", { name: /Delete DHPP/ })).toBe(area === "admin");
+  expect(!!screen.queryByRole("button", { name: /Delete DHPP/ })).toBe(area !== "customer");
   const details = screen.getByRole("link", { name: /DHPP/ });
   expect(details.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
   expect(details).toHaveAttribute("href", vaccinationHref(area, defaults, record.id));
@@ -85,17 +85,28 @@ it.each([
 
 const deletion = en.vaccinations.delete;
 
-async function openDeletion() {
+it.each(["clinic-admin", "admin"] as const)("limits row deletion by source for %s", async area => {
+  const items = [record, ...["SELF_REPORTED", "ADMIN_RECORDED"].map(source => ({
+    ...record, id: crypto.randomUUID(), source, vaccine_name: source, recorded_by_clinic: null,
+  }))];
+  get.mockResolvedValueOnce({ data: { data: { items, meta: { ...meta, total: items.length } } } });
+  show(area, "/?scope=all");
+  await screen.findByRole("button", { name: /Delete DHPP/ });
+  expect(screen.getAllByRole("button", { name: /^Delete / })).toHaveLength(area === "admin" ? 3 : 1);
+  expect(get).toHaveBeenCalledOnce();
+});
+
+async function openDeletion(area: Area) {
   get.mockResolvedValueOnce({ data: { data: { items: [record], meta } } });
-  show("admin");
+  show(area);
   const trigger = await screen.findByRole("button", { name: /Delete DHPP/ });
   fireEvent.click(trigger);
   const dialog = await screen.findByRole("alertdialog");
   return { trigger, dialog: within(dialog) };
 }
 
-it("uses row data without a detail GET and restores focus on cancellation", async () => {
-  const { dialog } = await openDeletion();
+it.each(["admin", "clinic-admin"] as const)("uses %s row data without a detail GET and restores focus on cancellation", async area => {
+  const { dialog } = await openDeletion(area);
   for (const label of [record.pet.name, record.vaccine_name, "Jan 1, 2026"]) {
     expect(dialog.getByText(label)).toBeVisible();
   }
@@ -112,7 +123,9 @@ it("uses row data without a detail GET and restores focus on cancellation", asyn
   expect(remove).not.toHaveBeenCalled();
 });
 
-it("deletes only the selected row, blocks repeated clicks and corrects the last page", async () => {
+it.each([
+  ["admin", "all"], ["clinic-admin", "clinic"],
+] as const)("%s deletes only the selected row, blocks repeated clicks and corrects the last page", async (area, scope) => {
   const suffix = "?page=2&source=CLINIC_RECORDED";
   get.mockResolvedValueOnce({ data: { data: {
     items: [record], meta: { ...meta, page: 2, total: 11, total_pages: 2 },
@@ -123,7 +136,7 @@ it("deletes only the selected row, blocks repeated clicks and corrects the last 
   remove.mockImplementationOnce(() => new Promise(resolve => {
     finish = () => resolve({ status: 204 });
   }));
-  show("admin", "/" + suffix);
+  show(area, "/" + suffix);
   fireEvent.click(await screen.findByRole("button", { name: /Delete DHPP/ }));
   const confirm = await screen.findByRole("button", { name: deletion.action });
   fireEvent.click(confirm);
@@ -132,24 +145,28 @@ it("deletes only the selected row, blocks repeated clicks and corrects the last 
   expect(confirm).toBeDisabled();
   expect(screen.getByText(deletion.cancel)).toBeDisabled();
   expect(remove).toHaveBeenCalledOnce();
-  expect(remove).toHaveBeenCalledWith("/api/vaccinations/" + record.id, { params: { scope: "all" } });
+  expect(remove).toHaveBeenCalledWith("/api/vaccinations/" + record.id, { params: { scope } });
   expect(toast.add).not.toHaveBeenCalled();
   finish();
   await waitFor(() => expect(router.replace).toHaveBeenCalledWith(
-    "/admin/vaccinations?source=CLINIC_RECORDED", { scroll: false },
+    "/" + area + "/vaccinations?source=CLINIC_RECORDED", { scroll: false },
   ));
   expect(toast.add).toHaveBeenCalledOnce();
   expect(get.mock.calls.map(([url]) => url)).toEqual(["/api/vaccinations", "/api/vaccinations"]);
 });
 
-it.each([
+const failures = [
   [400, deletion.invalid], [401, en.vaccinations.expired], [403, deletion.forbidden],
   [404, en.vaccinations.details.notFound], [500, deletion.unconfirmed], [0, deletion.unconfirmed],
   [200, deletion.unconfirmed],
-] as const)("keeps the row and reports an unsuccessful DELETE (%i)", async (status, message) => {
+] as const;
+
+it.each(failures.flatMap(([status, message]) => [
+  ["admin", status, message] as const, ["clinic-admin", status, message] as const,
+]))("%s keeps the row and reports an unsuccessful DELETE (%i)", async (area, status, message) => {
   if (status === 200) remove.mockResolvedValueOnce({ status });
   else remove.mockRejectedValueOnce(status ? new ApiError("failed", status) : new Error("offline"));
-  const { dialog } = await openDeletion();
+  const { dialog } = await openDeletion(area);
   fireEvent.click(dialog.getByText(deletion.action));
   expect(await dialog.findByRole("alert")).toHaveTextContent(message);
   expect(dialog.getByRole("button", { name: deletion.action })).toBeDisabled();

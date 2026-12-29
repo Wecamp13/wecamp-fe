@@ -74,17 +74,15 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-it.each([
-  ["admin", false], ["clinic-admin", true], ["customer", false],
-] as const)("hides delete for %s with can_delete=%s", async (area, can_delete) => {
-  get.mockResolvedValueOnce({ data: { data: { ...record, can_edit: true, can_delete } } });
+it.each(["admin", "clinic-admin", "customer"] as const)("hides delete for %s without delete permission", async area => {
+  get.mockResolvedValueOnce({ data: { data: { ...record, can_edit: true, can_delete: false } } });
   show(area);
   await screen.findByText(record.vaccine_name);
   expect(screen.queryByRole("button", { name: en.vaccinations.delete.action })).toBeNull();
 });
 
 it.each([
-  ["admin", "all", record], ["customer", "mine", selfReported],
+  ["admin", "all", record], ["clinic-admin", "clinic", record], ["customer", "mine", selfReported],
 ] as const)("redirects %s after confirmed deletion and invalidates only affected caches", async (area, scope, target) => {
   const suffix = "?page=2&source=" + target.source + "&sort_by=vaccine_name&searchKey=" + crypto.randomUUID();
   get.mockResolvedValueOnce({ data: { data: { ...target, can_delete: true } } });
@@ -115,7 +113,7 @@ it.each([
   finish();
   const destination = area === "customer"
     ? "/customer/pets/" + target.pet.id + "#vaccination-history"
-    : "/admin/vaccinations" + suffix;
+    : "/" + area + "/vaccinations" + suffix;
   await waitFor(() => expect(router.replace).toHaveBeenCalledWith(destination));
   expect(toast.add).toHaveBeenCalledOnce();
   expect(client.getQueryState(list)?.isInvalidated).toBe(true);
@@ -175,10 +173,10 @@ it.each([
   expect(toast.add).not.toHaveBeenCalled();
 });
 
-it("keeps a failed deletion on the detail page without a success message", async () => {
+it.each(["admin", "clinic-admin"] as const)("keeps a failed deletion on the %s detail page without a success message", async area => {
   get.mockResolvedValueOnce({ data: { data: { ...record, can_delete: true } } });
   remove.mockRejectedValueOnce(new ApiError("denied", 403));
-  show("admin");
+  show(area);
   const action = en.vaccinations.delete.action;
   fireEvent.click(await screen.findByRole("button", { name: action }));
   const dialog = within(await screen.findByRole("alertdialog"));
