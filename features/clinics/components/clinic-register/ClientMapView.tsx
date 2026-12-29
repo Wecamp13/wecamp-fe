@@ -206,6 +206,7 @@ export default function ClientMapView({
         borderRadius: 8,
         border: "1px solid",
         borderColor: "inherit",
+        isolation: "isolate",
       }}
     />
   );

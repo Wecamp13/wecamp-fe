@@ -4,7 +4,7 @@ import { Bell } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +16,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/use-auth-store";
+import { useMarkAllNotificationsRead } from "../hooks/use-mark-notifications-read";
 import {
   useLatestNotifications,
   useUnreadNotificationCount,
@@ -50,8 +51,11 @@ function NotificationMenu({
   const pathname = usePathname();
   const roles = useAuthStore((state) => state.roles);
   const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
   const { data: unread = 0, refetch } = useUnreadNotificationCount(userId);
+  const markAllRead = useMarkAllNotificationsRead();
 
+  const centerPath = getNotificationCenterPath(roles, pathname);
   const label = unread > 0 ? t("bell_unread", { count: unread }) : t("title");
 
   function handleOpenChange(nextOpen: boolean) {
@@ -88,12 +92,36 @@ function NotificationMenu({
         }
       />
 
-      <PopoverContent align="end" className="w-88">
-        <PopoverTitle className="border-b px-4 py-3">{t("title")}</PopoverTitle>
-        <LatestNotifications userId={userId} />
+      <PopoverContent
+        ref={menuRef}
+        // Not on the first button: a second Enter would mark everything read.
+        initialFocus={menuRef}
+        align="end"
+        className="w-88"
+      >
+        <div className="flex items-center justify-between gap-2 border-b py-2 pr-2 pl-4">
+          <PopoverTitle>{t("title")}</PopoverTitle>
+          <Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            className="text-primary aria-disabled:pointer-events-none aria-disabled:opacity-50"
+            disabled={unread === 0 || markAllRead.isPending}
+            // Keeps keyboard focus here once everything is read.
+            focusableWhenDisabled
+            onClick={() => markAllRead.mutate()}
+          >
+            {t("mark_all_read")}
+          </Button>
+        </div>
+        <LatestNotifications
+          userId={userId}
+          centerPath={centerPath}
+          onOpen={() => setOpen(false)}
+        />
         <div className="border-t p-1">
           <Link
-            href={getNotificationCenterPath(roles, pathname)}
+            href={centerPath}
             onClick={() => setOpen(false)}
             className="flex min-h-10 items-center justify-center rounded-md text-sm font-medium text-primary hover:bg-accent"
           >
@@ -105,7 +133,15 @@ function NotificationMenu({
   );
 }
 
-function LatestNotifications({ userId }: { userId: string }) {
+function LatestNotifications({
+  userId,
+  centerPath,
+  onOpen,
+}: {
+  userId: string;
+  centerPath: string;
+  onOpen: () => void;
+}) {
   const t = useTranslations("notifications");
   const { data, isPending, refetch } = useLatestNotifications(userId);
 
@@ -114,7 +150,12 @@ function LatestNotifications({ userId }: { userId: string }) {
       <ul className="divide-y">
         {data.items.map((notification) => (
           <li key={notification.id}>
-            <NotificationItem notification={notification} />
+            <NotificationItem
+              notification={notification}
+              canMarkRead
+              href={`${centerPath}/${notification.id}`}
+              onOpen={onOpen}
+            />
           </li>
         ))}
       </ul>

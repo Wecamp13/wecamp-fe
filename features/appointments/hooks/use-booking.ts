@@ -5,9 +5,11 @@ import {
   listServices,
   requestAppointment,
 } from "../api/appointments";
+import { useRefreshAppointments } from "./use-refresh-appointments";
 
 export function useBooking(userId: string, clinicId: string) {
   const cache = useQueryClient();
+  const refresh = useRefreshAppointments(userId);
   const pets = useQuery({
     queryKey: ["booking-pets", userId],
     queryFn: ({ signal }) => listPets(signal),
@@ -28,7 +30,7 @@ export function useBooking(userId: string, clinicId: string) {
     mutationFn: requestAppointment,
     retry: false,
     onSuccess: (appointment) => {
-      void cache.invalidateQueries({ queryKey: ["appointments"] });
+      void refresh();
       cache.setQueryData(["appointments", userId, appointment.id], appointment);
     },
   });

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { CreateVaccinationDialog } from "@/features/vaccinations/components/CreateVaccinationDialog";
 import { useFormatter, useTranslations } from "next-intl";
 import { useAdminDeletePet } from "../../hooks/use-admin-delete-pet";
 import { DeletePetDialog } from "../DeletePetDialog";
@@ -70,6 +71,7 @@ function PetProfile({ userId, pet }: { userId: string; pet: AdminPetProfile }) {
           <p className="text-sm text-muted-foreground">{summary.identity}</p>
         </div>
         <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+          <CreateVaccinationDialog userId={userId} pet={pet} identity={summary.identity} />
           <Link
             href={`/admin/pets/${pet.id}/edit${suffix}`}
             className={buttonVariants({ variant: "outline", className: "min-h-11" })}

@@ -23,6 +23,11 @@ export const CUSTOMER_NAV_ITEMS: readonly HeaderNavItem[] = [
     labelKey: "index.cta.exploreClinics",
   },
   {
+    key: "dashboard",
+    href: "/customer/dashboard",
+    labelKey: "dashboard.title",
+  },
+  {
     key: "pets",
     href: "/customer/pets",
     labelKey: "pets.title",
@@ -33,9 +38,9 @@ export const CUSTOMER_NAV_ITEMS: readonly HeaderNavItem[] = [
     labelKey: "visits.mine",
   },
   {
-    key: "clinic-register",
-    href: "/clinic-register",
-    labelKey: "index.cta.clinicRegister",
+    key: "vaccinations",
+    href: "/customer/vaccinations",
+    labelKey: "vaccinations.title",
   },
 ];
 

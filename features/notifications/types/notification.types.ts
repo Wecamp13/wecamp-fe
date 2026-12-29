@@ -1,3 +1,4 @@
+import type { DataResponse } from "@/types/response/data-response.type";
 import type { TableResponse } from "@/types/response/table-response.type";
 
 export type AppointmentNotificationType =
@@ -31,7 +32,7 @@ export interface Notification {
   is_read: boolean;
   read_at: string | null;
   created_at: string;
-  // Only present when an ADMIN reads the list.
+  // Only present when an ADMIN reads the list or the details.
   recipient?: { id: string; full_name: string; email: string };
 }
 
@@ -43,6 +44,23 @@ export interface NotificationListParams {
   type?: NotificationType;
   user_id?: string;
 }
+
+// GET /api/notifications/:id
+export type NotificationResponse = DataResponse<Notification>;
+
+// POST /api/notifications/broadcast and /api/clinics/:clinicId/notifications.
+// The server picks the recipients.
+export interface BroadcastNotificationPayload {
+  title: string;
+  message: string;
+}
+
+// POST /api/notifications
+export interface SendNotificationPayload extends BroadcastNotificationPayload {
+  recipient_ids: string[];
+}
+
+export type SendNotificationResponse = DataResponse<{ created_count: number }>;
 
 export type NotificationListResponse = TableResponse<Notification>;
 export type NotificationListData = NotificationListResponse["data"];

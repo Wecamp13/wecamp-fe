@@ -66,7 +66,7 @@ export default function ClinicLocationPicker({
         {resolvedLabels.description}
       </p>
 
-      <div className="relative overflow-hidden rounded-lg border border-border bg-card">
+      <div className="relative isolate overflow-hidden rounded-lg border border-border bg-card">
         {disabled ? (
           <div className="h-[340px] flex items-center justify-center text-muted-foreground">
             {resolvedLabels.disabled}

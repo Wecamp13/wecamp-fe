@@ -3,12 +3,14 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
+import { FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/errors";
 import { colors, visits, type Action } from "../api/visits";
+import { useRefreshAppointments } from "../hooks/use-refresh-appointments";
 import type { Viewer } from "./Appointments";
 import { Booking } from "./AppointmentForm";
 
@@ -21,7 +23,7 @@ export function VisitDetails({
 }) {
   const t = useTranslations("visits");
   const locale = useLocale();
-  const cache = useQueryClient();
+  const refresh = useRefreshAppointments(v.user);
   const dialog = useRef<HTMLDialogElement>(null);
   const [action, setAction] = useState<Action>("approve");
   const [reason, setReason] = useState("");
@@ -40,8 +42,6 @@ export function VisitDetails({
     enabled: !!detail.data,
     retry: false,
   });
-  const refresh = () =>
-    cache.invalidateQueries({ queryKey: ["appointments", v.user] });
   const mutation = useMutation({
     mutationFn: () =>
       visits.act(
@@ -174,6 +174,15 @@ export function VisitDetails({
             )}
           </dl>
           <div className="mt-7 flex flex-wrap gap-3">
+            {a.status === "COMPLETED" && (
+              <Link
+                href={`${v.path}/${id}/medical-record`}
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-border bg-background px-4 text-sm font-medium text-foreground hover:bg-muted dark:border-input dark:bg-input/30 dark:hover:bg-input/50"
+              >
+                <FileText className="size-4" aria-hidden="true" />
+                {t("medicalRecord")}
+              </Link>
+            )}
             {owner && pending && (
               <Button onClick={() => setEditing(true)}>{t("edit")}</Button>
             )}

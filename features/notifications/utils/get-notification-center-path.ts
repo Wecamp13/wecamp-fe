@@ -5,7 +5,7 @@ import {
   type PortalKey,
 } from "@/lib/portal";
 
-const CENTER_PATHS: Record<PortalKey, string> = {
+export const NOTIFICATION_CENTER_PATHS: Record<PortalKey, string> = {
   admin: "/admin/notifications",
   clinic_admin: "/clinic-admin/notifications",
   customer: "/customer/notifications",
@@ -19,7 +19,7 @@ export function getNotificationCenterPath(
   const portals = availablePortals(roles).map(({ key }) => key);
   const current = getCurrentPortal(pathname);
 
-  return CENTER_PATHS[
+  return NOTIFICATION_CENTER_PATHS[
     portals.find((key) => key === current) ?? portals[0] ?? "customer"
   ];
 }

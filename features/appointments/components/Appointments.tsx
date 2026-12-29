@@ -4,12 +4,21 @@ import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, Plus } from "lucide-react";
-import type { ColumnDef } from "@tanstack/react-table";
+import { Inbox, Plus, Search, X } from "lucide-react";
+import { cn } from "cn";
 import { DataTable } from "@/components/table/DataTable";
-import type { tableFeaturesConfig } from "@/components/table/config/table-features";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useProfileIdentity } from "@/features/profile/hooks/use-profile-identity";
-import { colors, visits, type Visit, type Status } from "../api/visits";
+import { colors, visits, type Status, type Visit } from "../api/visits";
+import { getVisitColumns } from "./columns";
 import { VisitDetails } from "./VisitDetails";
 
 export type Viewer = {
@@ -44,7 +53,7 @@ export function Appointments({
     return <p role="alert">{t("denied")}</p>;
   const viewer = { user, staff, admin, path: "/" + area + "/appointments" };
   return (
-    <main className="mx-auto max-w-6xl space-y-6 px-1 py-5 sm:px-6">
+    <main className="w-full min-w-0 space-y-5 p-3">
       {id ? (
         <VisitDetails key={user + id} viewer={viewer} id={id} />
       ) : (
@@ -54,6 +63,11 @@ export function Appointments({
   );
 }
 
+const control =
+  "h-11 w-full border-border/40 focus:ring-primary/30 dark:border-border";
+
+const label = "grid min-w-0 gap-1.5 text-sm font-medium";
+
 function Worklist({ viewer: v }: { viewer: Viewer }) {
   const t = useTranslations("visits");
   const search = useSearchParams();
@@ -62,14 +76,14 @@ function Worklist({ viewer: v }: { viewer: Viewer }) {
   const page = Math.max(1, Number.parseInt(search.get("page") || "1") || 1);
   const limit = Math.min(
     100,
-    Math.max(1, Number.parseInt(search.get("limit") || "10") || 10),
+    Math.max(1, Number.parseInt(search.get("limit") || "10") || 10)
   );
   params.set("page", String(page));
   params.set("limit", String(limit));
   params.set("sort_by", "appointment_date");
   params.set(
     "sort_order",
-    search.get("sort_order") === "DESC" ? "DESC" : "ASC",
+    search.get("sort_order") === "DESC" ? "DESC" : "ASC"
   );
   for (const key of ["status", "from_date", "to_date"]) {
     const value = search.get(key);
@@ -91,154 +105,209 @@ function Worklist({ viewer: v }: { viewer: Viewer }) {
     else params.delete(key);
     router.replace(v.path + "?" + params.toString(), { scroll: false });
   }
-  const columns: ColumnDef<typeof tableFeaturesConfig, Visit>[] = [
-    {
-      accessorKey: "pet",
-      header: () => t("pet"),
-      cell: ({ row }) => (
-        <Link
-          className="font-bold text-[#853653] dark:text-pink-200"
-          href={v.path + "/" + row.original.id}
-        >
-          {row.original.pet.name}
-        </Link>
-      ),
-    },
-    {
-      id: "party",
-      header: () => t(v.staff ? "owner" : "clinic"),
-      cell: ({ row }) =>
-        v.staff
-          ? row.original.requested_by.full_name
-          : row.original.clinic.name,
-    },
-    {
-      accessorKey: "service_name_snapshot",
-      header: () => t("service"),
-      cell: ({ row }) => row.original.service_name_snapshot ?? "—",
-    },
-    {
-      accessorKey: "appointment_date",
-      header: () => t("date"),
-      cell: ({ row }) =>
-        row.original.appointment_date.split("-").reverse().join("/"),
-    },
-    {
-      accessorKey: "status",
-      header: () => t("status"),
-      cell: ({ row }) => (
-        <span
-          className={
-            "rounded-full px-3 py-1 text-xs font-semibold " +
-            colors[row.original.status]
-          }
-        >
-          {t(row.original.status)}
-        </span>
-      ),
-    },
-    {
-      id: "view",
-      header: () => null,
-      cell: ({ row }) => (
-        <Link
-          className="rounded-lg border px-3 py-2"
-          href={v.path + "/" + row.original.id}
-        >
-          {t("view")}
-        </Link>
-      ),
-    },
-  ];
-  const input = "block mt-1 w-full rounded-lg border bg-background p-2.5";
+  const columns = getVisitColumns({ t, path: v.path, staff: v.staff });
+  const statusValue = params.get("status") || "";
+  const sortOrder = params.get("sort_order") === "DESC" ? "DESC" : "ASC";
+
+  const hasActiveSearch =
+    statusValue !== "" ||
+    !!params.get("from_date") ||
+    !!params.get("to_date") ||
+    sortOrder !== "ASC";
+
+  function handleSearch() {
+    const nextParams = new URLSearchParams(params);
+    nextParams.set("page", "1");
+
+    router.replace(v.path + "?" + nextParams.toString(), {
+      scroll: false,
+    });
+  }
+
+  function handleClearFilters() {
+    const nextParams = new URLSearchParams();
+
+    nextParams.set("page", "1");
+    nextParams.set("limit", String(limit));
+    nextParams.set("sort_by", "appointment_date");
+    nextParams.set("sort_order", "ASC");
+
+    router.replace(v.path + "?" + nextParams.toString(), {
+      scroll: false,
+    });
+  }
+
   return (
-    <>
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="w-full min-w-0 space-y-5">
+      {/* Page heading */}
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">
+          <h1 className="text-xl font-bold text-primary sm:text-2xl">
             {t(v.staff ? "work" : "mine")}
           </h1>
-          <p className="mt-2 text-muted-foreground">
+
+          <p className="mt-1 text-sm text-muted-foreground">
             {t(v.staff ? "staffHint" : "hint")}
           </p>
         </div>
+
         {!v.staff && (
           <Link
-            className="flex items-center gap-2 rounded-lg bg-[#853653] px-5 py-3 text-sm font-semibold text-white"
             href={v.path + "/new"}
+            className={cn(
+              buttonVariants({ variant: "default" }),
+              "h-11 min-h-11 shrink-0 bg-primary text-primary-foreground"
+            )}
           >
-            <Plus size={17} />
+            <Plus className="h-4 w-4" aria-hidden="true" />
             {t("new")}
           </Link>
         )}
-      </div>
-      <div className="grid items-end gap-4 rounded-xl border bg-card p-5 text-sm font-medium sm:grid-cols-2 lg:grid-cols-5">
-        <label>
-          {t("status")}
-          <select
-            className={input}
-            value={params.get("status") || ""}
-            onChange={(e) => change("status", e.target.value)}
-          >
-            <option value="">{t("all")}</option>
-            {Object.keys(colors).map((s) => (
-              <option key={s} value={s}>
-                {t(s as Status)}
-              </option>
-            ))}
-          </select>
-        </label>
-        {(["from_date", "to_date"] as const).map((k) => (
-          <label key={k}>
-            {t(k)}
-            <input
-              type="date"
-              className={input}
-              value={params.get(k) || ""}
-              onChange={(e) => change(k, e.target.value)}
-            />
+      </header>
+
+      {/* Filter section */}
+      <div className="rounded-lg border border-border/30 bg-card p-3 shadow-sm dark:border-border dark:bg-card sm:p-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {/* Status */}
+          <label className={label}>
+            {t("status")}
+
+            <Select
+              value={statusValue}
+              onValueChange={(value) => change("status", value ?? "")}
+            >
+              <SelectTrigger aria-label={t("status")} className={control}>
+                <SelectValue placeholder={t("all")}>
+                  {statusValue ? t(statusValue as Status) : t("all")}
+                </SelectValue>
+              </SelectTrigger>
+
+              <SelectContent>
+                <SelectItem value="">{t("all")}</SelectItem>
+
+                {(Object.keys(colors) as Status[]).map((s) => (
+                  <SelectItem key={s} value={s}>
+                    {t(s)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </label>
-        ))}
-        <label>
-          {t("sort")}
-          <select
-            className={input}
-            value={params.get("sort_order")!}
-            onChange={(e) => change("sort_order", e.target.value)}
+
+          {/* Date range */}
+          {(["from_date", "to_date"] as const).map((k) => (
+            <label key={k} className={label}>
+              {t(k)}
+
+              <Input
+                type="date"
+                className={control}
+                value={params.get(k) || ""}
+                onChange={(event) => change(k, event.target.value)}
+              />
+            </label>
+          ))}
+
+          {/* Sort order */}
+          <label className={label}>
+            {t("sort")}
+
+            <Select
+              value={sortOrder}
+              onValueChange={(value) => change("sort_order", value ?? "ASC")}
+            >
+              <SelectTrigger aria-label={t("sort")} className={control}>
+                <SelectValue>
+                  {sortOrder === "DESC" ? t("latest") : t("earliest")}
+                </SelectValue>
+              </SelectTrigger>
+
+              <SelectContent>
+                <SelectItem value="ASC">{t("earliest")}</SelectItem>
+
+                <SelectItem value="DESC">{t("latest")}</SelectItem>
+              </SelectContent>
+            </Select>
+          </label>
+        </div>
+
+        {/* Actions */}
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:justify-end">
+          <Button
+            type="button"
+            onClick={handleSearch}
+            className="h-11 rounded-md bg-primary px-5 text-primary-foreground"
           >
-            <option value="ASC">{t("earliest")}</option>
-            <option value="DESC">{t("latest")}</option>
-          </select>
-        </label>
-        <Link href={v.path} className="p-3 text-center underline">
-          {t("reset")}
-        </Link>
+            <Search className="mr-2 h-4 w-4" />
+            {t("search")}
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleClearFilters}
+            disabled={!hasActiveSearch}
+            className="h-11 rounded-md border-border/60 px-4 text-primary hover:bg-secondary hover:text-primary disabled:opacity-40 dark:border-border dark:text-secondary-foreground dark:hover:bg-primary/20"
+          >
+            <X className="mr-2 h-4 w-4" />
+            {t("reset")}
+          </Button>
+        </div>
       </div>
+
+      {/* Data table / states */}
       {invalid ? (
-        <p role="alert">{t("range")}</p>
+        <p
+          role="alert"
+          className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
+        >
+          {t("range")}
+        </p>
       ) : result.isError ? (
-        <button onClick={() => result.refetch()}>{t("retry")}</button>
+        <div className="rounded-lg border border-border/40 bg-card p-6 shadow-sm dark:border-border dark:bg-card">
+          <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground">
+            <span role="alert" className="text-sm">
+              {t("error")}
+            </span>
+
+            <Button type="button" onClick={() => result.refetch()}>
+              {t("retry")}
+            </Button>
+          </div>
+        </div>
       ) : result.isPending ? (
-        <p role="status">{t("loading")}</p>
+        <div className="rounded-lg border border-border/40 bg-card p-6 shadow-sm dark:border-border dark:bg-card">
+          <p
+            role="status"
+            className="text-center text-sm text-muted-foreground"
+          >
+            {t("loading")}
+          </p>
+        </div>
       ) : !result.data.items.length ? (
-        <div className="rounded-xl border bg-card p-12 text-center">
-          <CalendarDays className="mx-auto mb-4" />
-          {t("empty")}
+        <div className="rounded-lg border border-border/40 bg-card p-6 shadow-sm dark:border-border dark:bg-card">
+          <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground">
+            <Inbox className="h-8 w-8 text-primary" aria-hidden="true" />
+
+            <span className="text-sm">{t("empty")}</span>
+          </div>
         </div>
       ) : (
-        <DataTable
-          columns={columns}
-          data={result.data.items}
-          page={page}
-          limit={limit}
-          total={result.data.meta.total}
-          allowAdd={false}
-          allowDelete={false}
-          onRowClick={(item) => router.push(v.path + "/" + item.id)}
-          onPageChange={(p) => change("page", String(p))}
-          onLimitChange={(n) => change("limit", String(n))}
-        />
+        <div className="w-full min-w-0 overflow-hidden">
+          <DataTable<Visit>
+            columns={columns}
+            data={result.data.items}
+            page={page}
+            limit={limit}
+            total={result.data.meta.total}
+            allowAdd={false}
+            allowDelete={false}
+            onRowClick={(item) => router.push(v.path + "/" + item.id)}
+            onPageChange={(p) => change("page", String(p))}
+            onLimitChange={(n) => change("limit", String(n))}
+          />
+        </div>
       )}
-    </>
+    </div>
   );
 }

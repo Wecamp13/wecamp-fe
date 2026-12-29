@@ -16,17 +16,25 @@ import {
 
 const userApi = {
   // GET /api/users
-  list: async (params: QueryListUser): Promise<UserListResponse> => {
+  list: async (
+    params: QueryListUser,
+    options?: { signal?: AbortSignal; skipErrorToast?: boolean }
+  ): Promise<UserListResponse> => {
     const response = await axiosClient.get<UserListResponse>("/api/users", {
+      ...options,
       params,
     });
     return response.data;
   },
 
   // GET /api/users/{id}
-  detail: async (id: string): Promise<UserDetailResponse> => {
+  detail: async (
+    id: string,
+    options?: { skipErrorToast?: boolean }
+  ): Promise<UserDetailResponse> => {
     const response = await axiosClient.get<UserDetailResponse>(
-      `/api/users/${id}`
+      `/api/users/${id}`,
+      options
     );
     return response.data;
   },

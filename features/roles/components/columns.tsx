@@ -3,7 +3,7 @@
 import type { ColumnDef, Row } from "@tanstack/react-table";
 import type { useTranslations } from "next-intl";
 import dayjs from "dayjs";
-import { ShieldUser } from "lucide-react";
+import { Pencil, ShieldUser } from "lucide-react";
 
 import { tableFeaturesConfig } from "@/components/table/config/table-features";
 import type { Role } from "../types/role.types";
@@ -34,15 +34,15 @@ function RoleActionsCell({
   };
 
   return (
-    <div className="flex w-full">
+    <div className="flex w-full items-center justify-end">
       <Button
         type="button"
-        variant="editBtn"
+        variant="ghost"
         size="sm"
-        className="cursor-pointer"
+        className="h-8 w-8 text-muted-foreground hover:bg-muted hover:text-foreground"
         onClick={handleUpdate}
       >
-        {t("actions.update")}
+        <Pencil className="h-4 w-4" aria-hidden="true" />
       </Button>
     </div>
   );

@@ -5,6 +5,7 @@ import { ClientAuthGuard } from "@/components/auth/client-auth-guard";
 import { CUSTOMER_ROLES } from "@/features/auth/constants/route-roles";
 
 import { PublicHeader } from "@/components/layout/PublicHeader";
+import PublicFooter from "@/components/layout/public/PublicFooter";
 
 const heading = Be_Vietnam_Pro({
   variable: "--font-be-vietnam",
@@ -12,14 +13,14 @@ const heading = Be_Vietnam_Pro({
   weight: ["400", "500", "600", "700"],
 });
 
-export default function CustomerLayout({
-  children,
-}: { children: ReactNode }) {
+export default function CustomerLayout({ children }: { children: ReactNode }) {
   return (
     <ServerAuthGate
       requiredRoles={CUSTOMER_ROLES}
       shell={(content) => (
-        <div className={`${heading.variable} customer-shell min-h-svh bg-background text-foreground`}>
+        <div
+          className={`${heading.variable} customer-shell min-h-svh bg-background text-foreground`}
+        >
           <PublicHeader variant="customer" showGuestActions={false} />
 
           <ClientAuthGuard requiredRoles={CUSTOMER_ROLES}>
@@ -27,6 +28,8 @@ export default function CustomerLayout({
               {content}
             </main>
           </ClientAuthGuard>
+
+          <PublicFooter />
         </div>
       )}
     >

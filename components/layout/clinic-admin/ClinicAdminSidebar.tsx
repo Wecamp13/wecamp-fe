@@ -7,7 +7,6 @@ import {
   Hospital,
   LayoutDashboard,
   Pill,
-  Stethoscope,
   Syringe,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -46,11 +45,6 @@ export function ClinicAdminSidebar() {
           title: t("sidebar.medical_records"),
           href: "/clinic-admin/medical-records",
           icon: ClipboardList,
-        },
-        {
-          title: t("sidebar.diagnoses"),
-          href: "/clinic-admin/diagnoses",
-          icon: Stethoscope,
         },
         {
           title: t("sidebar.prescriptions"),
