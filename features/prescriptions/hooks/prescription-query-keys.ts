@@ -11,6 +11,9 @@ export const prescriptionQueryKeys = {
     ["prescriptions", viewerId, "record", medicalRecordId] as const,
   detail: (viewerId: string, medicalRecordId: string) =>
     ["prescriptions", viewerId, "detail", medicalRecordId] as const,
+  // Every page of medicines of one prescription.
+  itemPages: (viewerId: string, prescriptionId: string) =>
+    ["prescriptions", viewerId, "items", prescriptionId] as const,
   items: (
     viewerId: string,
     prescriptionId: string,

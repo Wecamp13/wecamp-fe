@@ -1866,6 +1866,14 @@
       "instructions": "Hướng dẫn",
       "days": "{count} ngày"
     },
+    "add_medicine": {
+      "title": "Thêm thuốc",
+      "description": "Thêm một loại thuốc vào đơn thuốc này.",
+      "submit": "Thêm",
+      "success": "Đã thêm thuốc. Danh sách được sắp xếp theo tên nên thuốc có thể nằm ở trang khác.",
+      "not_found": "Đơn thuốc này không còn tồn tại nên thuốc chưa được lưu.",
+      "error": "Không thể thêm thuốc. Vui lòng thử lại."
+    },
     "create_for": "Tạo đơn thuốc cho {pet}, ngày khám {date}",
     "create_unnamed": "Tạo đơn thuốc, ngày khám {date}",
     "form": {

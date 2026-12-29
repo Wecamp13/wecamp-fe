@@ -20,6 +20,7 @@ import {
 } from "../hooks/use-prescriptions";
 import type { Prescription } from "../types/prescription.types";
 import { isNotFound } from "../utils/is-not-found";
+import { AddMedicineDialog } from "./AddMedicineDialog";
 import { CreatePrescriptionDialog } from "./CreatePrescriptionDialog";
 import { usePrescriptionItemColumns } from "./prescription-columns";
 import { EmptyCard, ErrorCard } from "./StateCard";
@@ -39,69 +40,105 @@ export function PrescriptionNotFound() {
 
 function PrescriptionItems({
   viewerId,
-  prescriptionId,
+  prescription,
+  canEdit,
 }: {
   viewerId: string;
-  prescriptionId: string;
+  prescription: Prescription;
+  canEdit: boolean;
 }) {
   const t = useTranslations("prescriptions");
   const [{ page, limit }, setPagination] = useState({ page: 1, limit: 10 });
+  const [isAdding, setIsAdding] = useState(false);
   const { data, error, isPlaceholderData, isFetching, refetch } =
-    usePrescriptionItems(viewerId, prescriptionId, { page, limit });
+    usePrescriptionItems(viewerId, prescription.id, { page, limit });
   const columns = usePrescriptionItemColumns();
 
-  if (!data && isNotFound(error)) return <PrescriptionNotFound />;
+  const addButton = canEdit && (
+    <Button type="button" className="h-11" onClick={() => setIsAdding(true)}>
+      <Plus aria-hidden />
+      {t("add_medicine.title")}
+    </Button>
+  );
+  const errorCard = (
+    <ErrorCard
+      message={t("items.error")}
+      retryLabel={t("retry")}
+      isRetrying={isFetching}
+      onRetry={() => void refetch()}
+    />
+  );
 
-  if (!data && isFetching) {
-    return (
-      <div role="status">
-        <span className="sr-only">{t("items.loading")}</span>
-        <Skeleton className="h-40 w-full rounded-lg" />
-      </div>
-    );
-  }
+  function content() {
+    if (!data && isNotFound(error)) return <PrescriptionNotFound />;
 
-  if (!data) {
+    if (!data && isFetching) {
+      return (
+        <div role="status">
+          <span className="sr-only">{t("items.loading")}</span>
+          <Skeleton className="h-40 w-full rounded-lg" />
+        </div>
+      );
+    }
+
+    if (!data) return errorCard;
+
+    if (!data.meta.total) {
+      return (
+        <EmptyCard>
+          <p role="status">{t("items.empty")}</p>
+          {addButton}
+        </EmptyCard>
+      );
+    }
+
     return (
-      <ErrorCard
-        message={t("items.error")}
-        retryLabel={t("retry")}
-        isRetrying={isFetching}
-        onRetry={() => void refetch()}
+      <DataTable
+        columns={columns}
+        data={data.items}
+        page={page}
+        limit={limit}
+        total={data.meta.total}
+        loading={isPlaceholderData}
+        onPageChange={(next) => setPagination({ page: next, limit })}
+        onLimitChange={(next) => setPagination({ page: 1, limit: next })}
+        allowAdd={false}
+        allowDelete={false}
       />
     );
   }
 
-  if (!data.meta.total) {
-    return (
-      <EmptyCard>
-        <p role="status">{t("items.empty")}</p>
-      </EmptyCard>
-    );
-  }
-
   return (
-    <DataTable
-      columns={columns}
-      data={data.items}
-      page={page}
-      limit={limit}
-      total={data.meta.total}
-      loading={isPlaceholderData}
-      onPageChange={(next) => setPagination({ page: next, limit })}
-      onLimitChange={(next) => setPagination({ page: 1, limit: next })}
-      allowAdd={false}
-      allowDelete={false}
-    />
+    <section className="min-w-0 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-base font-semibold text-foreground">
+          {t("items.title")}
+        </h2>
+        {Boolean(data?.meta.total) && addButton}
+      </div>
+      {/* The list below is out of date, for example without a new medicine. */}
+      {data && error && errorCard}
+      {content()}
+      {canEdit && (
+        <AddMedicineDialog
+          viewerId={viewerId}
+          prescription={prescription}
+          open={isAdding}
+          onOpenChange={setIsAdding}
+        />
+      )}
+    </section>
   );
 }
 
 function PrescriptionContent({
   viewerId,
   prescription,
+  canEdit,
 }: {
   viewerId: string;
   prescription: Prescription;
+  canEdit: boolean;
 }) {
   const t = useTranslations("prescriptions");
   const locale = useLocale();
@@ -124,16 +161,12 @@ function PrescriptionContent({
           />
         </div>
       </Section>
-      <section className="min-w-0 space-y-3">
-        <h2 className="text-base font-semibold text-foreground">
-          {t("items.title")}
-        </h2>
-        <PrescriptionItems
-          key={prescription.id}
-          viewerId={viewerId}
-          prescriptionId={prescription.id}
-        />
-      </section>
+      <PrescriptionItems
+        key={prescription.id}
+        viewerId={viewerId}
+        prescription={prescription}
+        canEdit={canEdit}
+      />
     </>
   );
 }
@@ -194,7 +227,13 @@ export function PrescriptionView({
   );
 
   if (data) {
-    return <PrescriptionContent viewerId={viewerId} prescription={data} />;
+    return (
+      <PrescriptionContent
+        viewerId={viewerId}
+        prescription={data}
+        canEdit={canEdit}
+      />
+    );
   }
 
   if (data === null) {

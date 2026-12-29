@@ -1866,6 +1866,14 @@
       "instructions": "Instructions",
       "days": "{count, plural, one {# day} other {# days}}"
     },
+    "add_medicine": {
+      "title": "Add medicine",
+      "description": "Add one medicine to this prescription.",
+      "submit": "Add",
+      "success": "Medicine added. The list is sorted by name, so it may be on another page.",
+      "not_found": "This prescription no longer exists, so the medicine was not saved.",
+      "error": "Could not add the medicine. Please try again."
+    },
     "create_for": "Create prescription for {pet}, visit on {date}",
     "create_unnamed": "Create prescription, visit on {date}",
     "form": {
