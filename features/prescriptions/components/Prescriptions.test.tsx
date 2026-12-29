@@ -922,3 +922,232 @@ describe("edit", () => {
     expect(screen.queryByRole("button", { name: edit.title })).toBeNull();
   });
 });
+
+describe("edit medicine", () => {
+  const url = `/admin/prescriptions/${FIRST}`;
+  const edit = labels.edit_medicine;
+  const form = labels.form;
+  const stored = { ...medicine(1), instructions: "Give after meals." };
+
+  const field = (label: string) =>
+    screen.getByRole("textbox", { name: new RegExp(`^${label}`) });
+  const type = (label: string, value: string) =>
+    fireEvent.change(field(label), { target: { value } });
+  const saveButton = () => screen.getByRole("button", { name: edit.submit });
+  const save = () => fireEvent.click(saveButton());
+  const pressEdit = async (name = "Medicine 1") => {
+    fireEvent.click(await screen.findByRole("button", { name: `Edit ${name}` }));
+    await screen.findByRole("dialog");
+  };
+  async function open(address = url) {
+    show(address);
+    await pressEdit();
+  }
+
+  beforeEach(() => {
+    answers[ITEMS] = page([stored, medicine(7)]);
+    patch.mockImplementation(async (_url, body) => {
+      const updated = { ...stored, ...(body as object) };
+      answers[ITEMS] = page([updated, medicine(7)]);
+      return { data: { data: updated } };
+    });
+  });
+
+  it.each(["admin", "clinic-admin"])("opens with the values of the row in %s", async (area) => {
+    await open(`/${area}/prescriptions/${FIRST}`);
+    expect(field("Medicine")).toHaveValue("Medicine 1");
+    expect(field("Dosage")).toHaveValue("250mg");
+    expect(field("Frequency")).toHaveValue("twice daily");
+    expect(field("Duration")).toHaveValue("1");
+    expect(field("Instructions")).toHaveValue("Give after meals.");
+    expect(saveButton()).toBeDisabled();
+  });
+
+  it.each([
+    ["the name", "Medicine", " Zinc ", { medication_name: "Zinc" }, "Zinc", edit.success_renamed],
+    ["the dosage", "Dosage", "500mg", { dosage: "500mg" }, "500mg", edit.success],
+    ["the frequency", "Frequency", "once", { frequency: "once" }, "once", edit.success],
+    ["the duration", "Duration", "30", { duration_days: 30 }, "30 days", edit.success],
+    ["cleared instructions", "Instructions", "  ", { instructions: null }, "250mg", edit.success],
+  ])("sends only %s and shows it", async (_name, label, value, body, shown, message) => {
+    await open();
+    type(label, value);
+    save();
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect((await screen.findAllByText(shown))[0]).toBeVisible();
+    if (label === "Instructions") {
+      expect(screen.queryByText("Give after meals.")).toBeNull();
+    }
+    expect(patch).toHaveBeenCalledExactlyOnceWith(
+      "/api/prescription-items/item-1",
+      body,
+      { skipErrorToast: true },
+    );
+    expect(addToast).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ type: "success", description: message }),
+    );
+  });
+
+  it("cannot save without a real change", async () => {
+    await open();
+    type("Dosage", " 250mg ");
+    type("Duration", "01");
+    expect(saveButton()).toBeDisabled();
+
+    type("Dosage", "500mg");
+    expect(saveButton()).toBeEnabled();
+    type("Dosage", "250mg");
+    expect(saveButton()).toBeDisabled();
+  });
+
+  it.each(["0", "1.5", "2147483648", "abc"])("refuses the duration %s", async (value) => {
+    await open();
+    type("Duration", value);
+    save();
+    expect(
+      await screen.findByText("Enter a whole number from 1 to 2147483647."),
+    ).toBeVisible();
+    expect(patch).not.toHaveBeenCalled();
+  });
+
+  it("requires the medicine fields", async () => {
+    await open();
+    for (const label of ["Medicine", "Dosage", "Frequency", "Duration"]) {
+      type(label, " ");
+    }
+    save();
+    expect(await screen.findAllByText(form.required)).toHaveLength(4);
+    expect(patch).not.toHaveBeenCalled();
+  });
+
+  it("never shows the values of the medicine that was opened before", async () => {
+    await open();
+    type("Dosage", "999mg");
+    fireEvent.click(screen.getByRole("button", { name: form.cancel }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+    await pressEdit("Medicine 7");
+    expect(field("Medicine")).toHaveValue("Medicine 7");
+    expect(field("Dosage")).toHaveValue("250mg");
+    expect(field("Duration")).toHaveValue("7");
+    expect(field("Instructions")).toHaveValue("");
+  });
+
+  it("does not send back a value that someone else changed meanwhile", async () => {
+    await open();
+    answers[ITEMS] = page([{ ...stored, frequency: "hourly" }, medicine(7)]);
+    await act(() => queryClient.invalidateQueries());
+    expect(await screen.findByText("hourly")).toBeInTheDocument();
+
+    type("Dosage", "500mg");
+    save();
+    await waitFor(() => expect(patch).toHaveBeenCalledOnce());
+    expect(patch.mock.calls[0][1]).toEqual({ dosage: "500mg" });
+  });
+
+  it("sends one request for a double click and stays open while saving", async () => {
+    let finish: (response: unknown) => void = () => {};
+    patch.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    await open();
+    type("Dosage", "500mg");
+    save();
+    save();
+
+    expect(await screen.findByRole("button", { name: form.saving })).toBeDisabled();
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(screen.getByRole("dialog")).toBeVisible();
+    expect(patch).toHaveBeenCalledOnce();
+
+    finish({ data: { data: stored } });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("says that a removed medicine is gone and refreshes the list", async () => {
+    await open();
+    patch.mockRejectedValue(new ApiError("missing", 404));
+    answers[ITEMS] = page([medicine(7)]);
+    type("Dosage", "500mg");
+    save();
+
+    await waitFor(() => expect(screen.queryByText("Medicine 1")).toBeNull());
+    expect(await screen.findByText("Medicine 7")).toBeVisible();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(addToast).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ type: "info", description: edit.not_found }),
+    );
+  });
+
+  it.each([
+    ["was deleted", null, labels.none],
+    ["is out of reach", new ApiError("missing", 404), labels.detail.not_found],
+  ])("refreshes the page when the prescription %s too", async (_name, answer, shown) => {
+    await open();
+    patch.mockRejectedValue(new ApiError("missing", 404));
+    answers[prescriptionUrl(FIRST)] = answer;
+    answers[ITEMS] = new ApiError("missing", 404);
+    type("Dosage", "500mg");
+    save();
+
+    await waitFor(() =>
+      expect(screen.queryByText("Give after meals")).toBeNull(),
+    );
+    expect(await screen.findByText(shown)).toBeVisible();
+    expect(screen.queryByText("Medicine 1")).toBeNull();
+  });
+
+  it("goes back a page when the last medicine of a page was removed", async () => {
+    let total = 11;
+    get.mockImplementation(async (to, config) => {
+      if (to !== ITEMS) return { data: { data: answers[to] } };
+      const items = (config?.params as { page?: number })?.page === 2
+        ? total > 10 ? [stored] : []
+        : [medicine(7)];
+      return { data: { data: page(items, total) } };
+    });
+    show(url);
+    fireEvent.click(await screen.findByRole("button", { name: "Go to next page" }));
+    await pressEdit();
+    patch.mockImplementation(async () => {
+      total = 10;
+      throw new ApiError("missing", 404);
+    });
+    type("Dosage", "500mg");
+    save();
+    await waitFor(() => expect(screen.getByText("Medicine 7")).toBeVisible());
+    expect(calls(ITEMS).at(-1)?.[1]).toMatchObject({ params: { page: 1 } });
+  });
+
+  it.each([
+    [400, "Reason from the API", "Reason from the API"],
+    [403, "Reason from the API", "Reason from the API"],
+    [500, "Internal server error", edit.error],
+  ])("keeps the form after a %s and saves again", async (status, message, shown) => {
+    await open();
+    patch.mockRejectedValueOnce(new ApiError(message, status));
+    type("Dosage", "500mg");
+    save();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(shown);
+    expect(field("Dosage")).toHaveValue("500mg");
+
+    save();
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(patch).toHaveBeenCalledTimes(2);
+  });
+
+  it("has no edit action in read-only mode", async () => {
+    render(
+      <NextIntlClientProvider locale="en" messages={en}>
+        <QueryClientProvider client={queryClient}>
+          <PrescriptionView viewerId="viewer" medicalRecordId={FIRST} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+    expect(await screen.findByText("Medicine 1")).toBeVisible();
+    expect(screen.queryByRole("button", { name: /^Edit/ })).toBeNull();
+    expect(
+      screen.queryByRole("columnheader", { name: labels.columns.action }),
+    ).toBeNull();
+  });
+});

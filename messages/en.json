@@ -1885,6 +1885,16 @@
       "not_found": "This prescription no longer exists, so the medicine was not saved.",
       "error": "Could not add the medicine. Please try again."
     },
+    "edit_medicine": {
+      "title": "Edit medicine",
+      "description": "Change this medicine. The other medicines stay the same.",
+      "action": "Edit {name}",
+      "submit": "Save changes",
+      "success": "Medicine updated.",
+      "success_renamed": "Medicine updated. The list is sorted by name, so it may be on another page.",
+      "not_found": "This medicine no longer exists, so your changes were not saved.",
+      "error": "Could not update the medicine. Please try again."
+    },
     "edit": {
       "title": "Edit prescription",
       "description": "Change the issue date and the general instructions. Medicines are not changed here.",
