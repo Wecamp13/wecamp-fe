@@ -1619,6 +1619,19 @@
     "privacy_policy": "Privacy Policy"
   },
   "vaccinations": {
+    "edit": {
+      "action": "Edit",
+      "title": "Edit vaccination for {name}",
+      "save": "Save changes",
+      "reminder": "The vaccination date changed. Check that the next due date is still correct.",
+      "invalid": "Check the vaccination details and try again.",
+      "forbidden": "You no longer have permission to edit this vaccination.",
+      "conflict": "This vaccination may be a duplicate or the record has changed. Check the details or reload the record.",
+      "failed": "Could not confirm the update. Check the record before trying again.",
+      "reload": "Reload record",
+      "success": "Saved vaccination changes for {name}.",
+      "refreshError": "Changes saved, but the latest details could not be loaded. Please reload the record."
+    },
     "create": {
       "title": "Record vaccination",
       "customerTitle": "Add vaccination",

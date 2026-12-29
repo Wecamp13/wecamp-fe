@@ -1619,6 +1619,19 @@
     "privacy_policy": "Chính sách bảo mật"
   },
   "vaccinations": {
+    "edit": {
+      "action": "Chỉnh sửa",
+      "title": "Chỉnh sửa mũi tiêm của {name}",
+      "save": "Lưu thay đổi",
+      "reminder": "Bạn đã thay đổi ngày tiêm. Vui lòng kiểm tra lại ngày nhắc tiếp theo để đảm bảo lịch tiêm vẫn phù hợp.",
+      "invalid": "Vui lòng kiểm tra thông tin mũi tiêm và thử lại.",
+      "forbidden": "Bạn không còn quyền chỉnh sửa mũi tiêm này.",
+      "conflict": "Mũi tiêm có thể bị trùng hoặc bản ghi đã thay đổi. Hãy kiểm tra thông tin hoặc tải lại bản ghi.",
+      "failed": "Chưa thể xác nhận thay đổi đã được lưu. Hãy kiểm tra bản ghi trước khi thử lại.",
+      "reload": "Tải lại bản ghi",
+      "success": "Đã cập nhật mũi tiêm của {name}.",
+      "refreshError": "Đã lưu thay đổi nhưng chưa tải được thông tin mới nhất. Vui lòng tải lại bản ghi."
+    },
     "create": {
       "title": "Ghi nhận tiêm chủng",
       "customerTitle": "Thêm mũi tiêm",

@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
@@ -12,6 +13,7 @@ import { ApiError } from "@/lib/errors";
 import { useAuthStore } from "@/stores/use-auth-store";
 import { areas } from "../constants/vaccination.constants";
 import { useDeleteVaccination } from "../hooks/use-delete-vaccination";
+import { EditVaccinationDialog } from "./EditVaccinationDialog";
 import { DeleteVaccinationDialog } from "./DeleteVaccinationDialog";
 import { useVaccinationDetails } from "../hooks/use-vaccination-details";
 import { vaccinationHref } from "../hooks/use-vaccination-list-state";
@@ -49,7 +51,7 @@ function DetailGroup({ title, rows }: { title: string; rows: [string, string][] 
   );
 }
 
-function RecordDetails({ record }: { record: VaccinationDetails }) {
+function RecordDetails({ record, children }: { record: VaccinationDetails; children: ReactNode }) {
   const t = useTranslations("vaccinations");
   const species = useTranslations("pets.species");
   const format = useFormatter();
@@ -65,17 +67,20 @@ function RecordDetails({ record }: { record: VaccinationDetails }) {
 
   return (
     <article className="space-y-7">
-      <header className="flex items-center gap-4">
-        <Avatar className="size-14 rounded-2xl after:rounded-2xl">
-          {pet.avatar_url && <AvatarImage src={pet.avatar_url} alt="" className="rounded-2xl" />}
-          <AvatarFallback className="rounded-2xl text-xl font-semibold uppercase" aria-hidden>
-            {Array.from(pet.name)[0]}
-          </AvatarFallback>
-        </Avatar>
-        <div>
-          <h2 className="text-xl font-semibold">{pet.name}</h2>
-          <p className="text-muted-foreground">{kind ? species(kind) : pet.species}</p>
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex min-w-0 flex-1 basis-52 items-center gap-4">
+          <Avatar className="size-14 rounded-2xl after:rounded-2xl">
+            {pet.avatar_url && <AvatarImage src={pet.avatar_url} alt="" className="rounded-2xl" />}
+            <AvatarFallback className="rounded-2xl text-xl font-semibold uppercase" aria-hidden>
+              {Array.from(pet.name)[0]}
+            </AvatarFallback>
+          </Avatar>
+          <div className="min-w-0">
+            <h2 className="text-xl font-semibold">{pet.name}</h2>
+            <p className="text-muted-foreground">{kind ? species(kind) : pet.species}</p>
+          </div>
         </div>
+        {children}
       </header>
       <div className="grid gap-6 lg:grid-cols-2">
         <DetailGroup title={t("details.vaccination")} rows={[
@@ -145,19 +150,25 @@ function DetailsContent({ userId, scope, query, backHref }: {
     );
   }
   const record = query.data;
+  const canEdit = scope !== "mine" && record.can_edit;
   return (
-    <>
-      <RecordDetails record={record} />
-      {record.can_delete && (
-        <div className="flex justify-end border-t pt-5">
-          <Button type="button" variant="destructive" className="min-h-11"
-            disabled={deletion.isSuccess} onClick={event => deletion.open(record, event.currentTarget)}>
-            <Trash2 aria-hidden />{t("delete.action")}
-          </Button>
-          <DeleteVaccinationDialog {...deletion.dialog} />
+    <RecordDetails record={record}>
+      {(canEdit || record.can_delete) && (
+        <div className="flex w-full flex-wrap gap-3 sm:w-auto sm:justify-end [&>button]:grow sm:[&>button]:grow-0">
+          {canEdit && <EditVaccinationDialog userId={userId} scope={scope} record={record}
+            disabled={deletion.isSuccess || query.isFetching} reload={() => void query.refetch()} />}
+          {record.can_delete && (
+            <>
+              <Button type="button" variant="destructive" className="min-h-11"
+                disabled={deletion.isSuccess} onClick={event => deletion.open(record, event.currentTarget)}>
+                <Trash2 aria-hidden />{t("delete.action")}
+              </Button>
+              <DeleteVaccinationDialog {...deletion.dialog} />
+            </>
+          )}
         </div>
       )}
-    </>
+    </RecordDetails>
   );
 }
 

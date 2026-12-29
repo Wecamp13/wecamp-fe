@@ -8,8 +8,9 @@ import { ApiError } from "@/lib/errors";
 import en from "@/messages/en.json";
 import vietnamese from "@/messages/vi.json";
 import { useAuthStore } from "@/stores/use-auth-store";
-import { deleteVaccination, getVaccinationById } from "../api/vaccination.api";
-import type { Area } from "../types/vaccination.types";
+import { vaccinationDetailsSchema } from "../schemas/vaccination-details.schema";
+import { deleteVaccination, getVaccinationById, updateVaccination } from "../api/vaccination.api";
+import type { Area, VaccinationDetails } from "../types/vaccination.types";
 import { VaccinationDetailsPage } from "./VaccinationDetailsPage";
 
 const router = vi.hoisted(() => ({ replace: vi.fn() }));
@@ -18,9 +19,10 @@ vi.mock("next/navigation", () => ({
   useParams: () => ({ id: location.pathname.split("/").at(-1) }),
   useSearchParams: () => new URLSearchParams(location.search),
 }));
-vi.mock("@/api/axios-client", () => ({ default: { get: vi.fn(), delete: vi.fn() } }));
+vi.mock("@/api/axios-client", () => ({ default: { get: vi.fn(), delete: vi.fn(), patch: vi.fn() } }));
 vi.mock("@/components/ui/toast", () => ({ toast: { add: vi.fn() } }));
 const remove = vi.mocked(axiosClient.delete);
+const patch = vi.mocked(axiosClient.patch);
 
 const get = vi.mocked(axiosClient.get);
 const labels = en.vaccinations.details;
@@ -71,6 +73,7 @@ afterEach(() => {
   useAuthStore.getState().clearAuth();
   get.mockReset();
   remove.mockReset();
+  patch.mockReset();
   vi.clearAllMocks();
 });
 
@@ -78,6 +81,7 @@ it.each(["admin", "clinic-admin", "customer"] as const)("hides delete for %s wit
   get.mockResolvedValueOnce({ data: { data: { ...record, can_edit: true, can_delete: false } } });
   show(area);
   await screen.findByText(record.vaccine_name);
+  expect(!!screen.queryByRole("button", { name: en.vaccinations.edit.action })).toBe(area !== "customer");
   expect(screen.queryByRole("button", { name: en.vaccinations.delete.action })).toBeNull();
 });
 
@@ -273,4 +277,192 @@ it.each([
   expect(screen.queryByText("Rabies")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: en.vaccinations.retry }));
   await screen.findByText("Rabies");
+});
+
+const edit = en.vaccinations.edit;
+const writable = { ...record, can_edit: true, can_delete: true };
+const writeResponse = {
+  ...record, pet_id: record.pet.id, recorded_by_clinic_id: record.recorded_by_clinic.id,
+};
+
+async function openEdit(area: "admin" | "clinic-admin" = "admin", overrides: Partial<VaccinationDetails> = {}) {
+  get.mockResolvedValueOnce({ data: { data: { ...writable, ...overrides } } });
+  const client = show(area);
+  fireEvent.click(await screen.findByRole("button", { name: edit.action }));
+  const dialog = within(await screen.findByRole("dialog"));
+  return { client, dialog, save: dialog.getByRole("button", { name: edit.save }) };
+}
+
+it.each([["admin", "all"], ["clinic-admin", "clinic"]] as const)(
+  "saves only changed fields once in %s and refreshes the right queries", async (area, scope) => {
+    const { client, dialog, save } = await openEdit(area);
+    const list = ["vaccinations", "list", "viewer", { scope }];
+    const history = ["pets", "vaccination-history", "viewer", record.pet.id];
+    const other = ["vaccinations", "list", "someone-else"];
+    for (const key of [list, history, other]) client.setQueryData(key, {});
+    expect(dialog.getByDisplayValue("Rabies")).toBeVisible();
+    expect(dialog.getByDisplayValue("AB-24")).toBeVisible();
+    expect(dialog.queryByLabelText(en.vaccinations.location)).toBeNull();
+    expect(dialog.queryByRole("checkbox")).toBeNull();
+    expect(save).toBeDisabled();
+    const notes = dialog.getByDisplayValue(record.notes);
+    fireEvent.change(notes, { target: { value: " Follow up " } });
+    expect(save).toBeDisabled();
+    fireEvent.change(notes, { target: { value: " Updated " } });
+    let finish!: () => void;
+    patch.mockImplementationOnce(() => new Promise(resolve => {
+      finish = () => resolve({ status: 200, data: { code: 200, data: { ...writeResponse, notes: "Updated" } } });
+    }));
+    get.mockResolvedValueOnce({ data: { data: { ...record, notes: "Updated" } } });
+    fireEvent.click(save);
+    fireEvent.click(save);
+    await dialog.findByText(en.vaccinations.create.saving);
+    expect(patch).toHaveBeenCalledOnce();
+    expect(patch).toHaveBeenCalledWith("/api/vaccinations/" + record.id, { notes: "Updated" }, {
+      params: { scope }, skipErrorToast: true,
+    });
+    expect(toast.add).not.toHaveBeenCalled();
+    finish();
+    await screen.findByText("Updated");
+    expect(get).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByRole("button", { name: edit.action })).toBeNull();
+    expect(client.getQueryState(list)?.isInvalidated).toBe(true);
+    expect(client.getQueryState(history)?.isInvalidated).toBe(true);
+    expect(client.getQueryState(other)?.isInvalidated).toBe(false);
+    expect(toast.add).toHaveBeenCalledWith(expect.objectContaining({ type: "success" }));
+  },
+);
+
+async function selectDate(label: RegExp, day: string) {
+  fireEvent.click(screen.getByLabelText(label));
+  fireEvent.click(await screen.findByText(day, { selector: "button[data-day]" }));
+  await waitFor(() => expect(document.querySelector("button[data-day]")).toBeNull());
+}
+
+it("warns when the vaccination date changes and sends the existing reminder", async () => {
+  const { dialog, save } = await openEdit();
+  expect(dialog.queryByText(edit.reminder)).toBeNull();
+  await selectDate(/Vaccination date/, "12");
+  expect(dialog.getByText(edit.reminder)).toBeVisible();
+  patch.mockRejectedValueOnce(new ApiError("Conflict", 409));
+  fireEvent.click(save);
+  await dialog.findByText("Conflict");
+  expect(patch.mock.calls[0][1]).toEqual({ administered_at: "2026-03-12", next_due_at: record.next_due_at });
+});
+
+it("stops warning after a reminder change, explicit removal or reverting the date", async () => {
+  const { dialog, save } = await openEdit("clinic-admin", { administered_at: "2025-03-10" });
+  await selectDate(/Vaccination date/, "12");
+  expect(dialog.getByText(edit.reminder)).toBeVisible();
+  await selectDate(/Vaccination date/, "10");
+  expect(dialog.queryByText(edit.reminder)).toBeNull();
+  expect(save).toBeDisabled();
+  await selectDate(/Vaccination date/, "14");
+  await selectDate(/Next dose due/, "15");
+  expect(dialog.queryByText(edit.reminder)).toBeNull();
+  fireEvent.click(screen.getByLabelText(/Next dose due/));
+  fireEvent.click(await screen.findByText(en.vaccinations.clearDate));
+  expect(dialog.queryByText(edit.reminder)).toBeNull();
+  patch.mockRejectedValueOnce(new ApiError("Duplicate", 409));
+  fireEvent.click(save);
+  await dialog.findByText("Duplicate");
+  expect(patch.mock.calls[0][1]).toEqual({ administered_at: "2025-03-14", next_due_at: null });
+});
+
+it("requires correction when the new date reaches the reminder date", async () => {
+  const { dialog, save } = await openEdit("admin", { next_due_at: "2026-03-12" });
+  await selectDate(/Vaccination date/, "14");
+  expect(dialog.getByText(en.vaccinations.create.due)).toBeVisible();
+  expect(save).toBeDisabled();
+  expect(patch).not.toHaveBeenCalled();
+});
+
+it("allows an admin to clear an unlinked site, batch and notes", async () => {
+  get.mockResolvedValueOnce({ data: { data: { ...selfReported, can_edit: true, notes: record.notes,
+    administering_clinic_name: record.administering_clinic_name, batch_number: record.batch_number } } });
+  show("admin");
+  fireEvent.click(await screen.findByRole("button", { name: edit.action }));
+  const dialog = within(await screen.findByRole("dialog"));
+  for (const value of [record.administering_clinic_name, record.batch_number, record.notes]) {
+    fireEvent.change(dialog.getByDisplayValue(value), { target: { value: " " } });
+  }
+  patch.mockRejectedValueOnce(new ApiError("Invalid", 400));
+  fireEvent.click(dialog.getByText(edit.save));
+  await dialog.findByText("Invalid");
+  expect(patch.mock.calls[0][1]).toEqual({ administering_clinic_name: null, batch_number: null, notes: null });
+});
+
+it.each([
+  [400, "Invalid"], [401, en.vaccinations.expired], [403, edit.forbidden], [404, labels.notFound],
+  [409, "Already updated"], [500, edit.failed], [0, edit.failed],
+] as const)("keeps the draft when PATCH fails (%i)", async (status, message) => {
+  const { dialog, save } = await openEdit();
+  patch.mockRejectedValueOnce(status ? new ApiError(message, status) : new Error("offline"));
+  fireEvent.change(dialog.getByDisplayValue(record.notes), { target: { value: "Draft" } });
+  fireEvent.click(save);
+  expect(await dialog.findByRole("alert")).toHaveTextContent(message);
+  expect(dialog.getByDisplayValue("Draft")).toBeVisible();
+  expect(patch).toHaveBeenCalledOnce();
+  expect(toast.add).not.toHaveBeenCalled();
+  if (status === 403 || status === 404) expect(save).toBeDisabled();
+  fireEvent.click(dialog.getByText(en.vaccinations.create.cancel));
+  await screen.findByRole("alertdialog");
+  fireEvent.click(screen.getByText(en.vaccinations.create.continue));
+  expect(dialog.getByDisplayValue("Draft")).toBeVisible();
+});
+
+it("discards changes only after confirmation", async () => {
+  const { dialog } = await openEdit();
+  fireEvent.change(dialog.getByDisplayValue(record.notes), { target: { value: "Draft" } });
+  fireEvent.click(dialog.getByText(en.vaccinations.create.cancel));
+  await screen.findByRole("alertdialog");
+  fireEvent.click(screen.getByText(en.vaccinations.create.discard));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(screen.getByText(record.notes)).toBeVisible();
+  expect(patch).not.toHaveBeenCalled();
+});
+
+it("distinguishes a saved edit from a failed detail refresh", async () => {
+  const { dialog, save } = await openEdit();
+  patch.mockResolvedValueOnce({ status: 200, data: { code: 200, data: { ...writeResponse, notes: "Saved" } } });
+  get.mockRejectedValueOnce(new Error("offline"));
+  fireEvent.change(dialog.getByDisplayValue(record.notes), { target: { value: "Saved" } });
+  fireEvent.click(save);
+  await waitFor(() => expect(toast.add).toHaveBeenCalledWith({ type: "warning", title: edit.refreshError }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  get.mockResolvedValueOnce({ data: { data: { ...writable, notes: "Saved" } } });
+  fireEvent.click(screen.getByRole("button", { name: en.vaccinations.retry }));
+  await screen.findByText("Saved");
+  expect(patch).toHaveBeenCalledOnce();
+});
+
+it("does not overwrite a draft on background refresh or carry it into another account", async () => {
+  const { client, dialog } = await openEdit();
+  fireEvent.change(dialog.getByDisplayValue(record.notes), { target: { value: "My draft" } });
+  get.mockResolvedValueOnce({ data: { data: { ...writable, notes: "New server value" } } });
+  await act(() => client.invalidateQueries({ queryKey: ["vaccinations", "detail"] }));
+  expect(dialog.getByDisplayValue("My draft")).toBeVisible();
+  const { user, setSession } = useAuthStore.getState();
+  if (!user) throw new Error("No active viewer");
+  get.mockResolvedValueOnce({ data: { data: writable } });
+  act(() => setSession({ ...user, id: "another" }, ["ADMIN"]));
+  await screen.findByText(record.vaccine_name);
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(patch).not.toHaveBeenCalled();
+});
+
+it.each([
+  { id: crypto.randomUUID() }, { pet_id: crypto.randomUUID() }, { medical_record_id: null },
+  { recorded_by_clinic_id: null }, { source: "ADMIN_RECORDED" },
+])("rejects an inconsistent update response %#", async overrides => {
+  patch.mockResolvedValueOnce({ status: 200, data: { code: 200, data: { ...writeResponse, ...overrides } } });
+  await expect(updateVaccination(vaccinationDetailsSchema.parse({ data: writable }).data, "all", { notes: null }))
+    .rejects.toThrow();
+});
+
+it("keeps a linked vaccination site read-only even with a missing clinic summary", async () => {
+  const { dialog } = await openEdit("admin", { recorded_by_clinic: null, medical_record_id: null });
+  expect(dialog.queryByLabelText(en.vaccinations.location)).toBeNull();
+  expect(dialog.getByText(/Main Street/)).toBeVisible();
 });
