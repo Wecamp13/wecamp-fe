@@ -33,10 +33,11 @@ function List({ area, userId }: { area: Area; userId: string }) {
   const filtered = Boolean(search || source || from_date || to_date || pet_id || clinic_id);
   const query = useVaccinations(userId, list.params);
   const { data, error, isFetching } = query;
-  const deletion = useDeleteVaccination(userId, list.params.scope);
-  const admin = area === "admin";
+  const { scope } = list.params;
+  const deletion = useDeleteVaccination(userId, scope);
+  const showActions = scope === "all" || scope === "clinic";
   const columns = useVaccinationColumns(list.filterBy, id => vaccinationHref(area, list.state, id),
-    admin ? { open: deletion.open, disabled: deletion.isSuccess && isFetching } : undefined);
+    showActions ? { scope, open: deletion.open, disabled: deletion.isSuccess && isFetching } : undefined);
   const status = error instanceof ApiError ? error.statusCode : undefined;
   const last = Math.max(1, data?.meta.total_pages ?? 1);
   const correction = data && !error && !isFetching && page > last
@@ -52,7 +53,7 @@ function List({ area, userId }: { area: Area; userId: string }) {
         {area === "admin" && <CreateVaccinationDialog userId={userId} />}
       </div>
       <VaccinationFilters key={list.href} list={list} />
-      {admin && <DeleteVaccinationDialog {...deletion.dialog} />}
+      {showActions && <DeleteVaccinationDialog {...deletion.dialog} />}
       {list.missingSearch && <p role="status">{t("expiredSearch")}</p>}
       {error ? (
         <div role="alert" className="space-y-3 rounded-xl border p-6 text-center">
@@ -68,7 +69,7 @@ function List({ area, userId }: { area: Area; userId: string }) {
       ) : (
         <section aria-label={t("title")} aria-busy={isFetching}
           className={`@container min-w-0
-            ${admin ? "[&_th:last-child]:w-28 @max-3xl:[&_td:first-child]:pr-24" : "[&_th:last-child]:w-24 @max-3xl:[&_td:first-child]:pr-12"}
+            ${showActions ? "[&_th:last-child]:w-28 @max-3xl:[&_td:first-child]:pr-24" : "[&_th:last-child]:w-24 @max-3xl:[&_td:first-child]:pr-12"}
             [&_table]:w-full [&_table]:table-fixed [&_th]:whitespace-normal [&_td]:whitespace-normal
             [&_th]:wrap-anywhere [&_td]:wrap-anywhere [&_th]:px-2 [&_td]:px-2
             [&_th:last-child]:text-center [&_td:last-child]:text-center

@@ -14,7 +14,11 @@ const link =
 export function useVaccinationColumns(
   filterBy: VaccinationListState["filterBy"],
   detailsHref: (id: string) => string,
-  deletion?: { open: (record: Vaccination, button: HTMLButtonElement) => void; disabled: boolean },
+  deletion?: {
+    scope: "all" | "clinic";
+    open: (record: Vaccination, button: HTMLButtonElement) => void;
+    disabled: boolean;
+  },
 ): ColumnDef<typeof tableFeaturesConfig, Vaccination>[] {
   const t = useTranslations("vaccinations");
   const format = useFormatter();
@@ -141,7 +145,7 @@ export function useVaccinationColumns(
           >
             <Eye aria-hidden className="size-4" />
           </Link>
-          {deletion && (
+          {deletion && (deletion.scope === "all" || record.source === "CLINIC_RECORDED") && (
             <Button id={"delete-vaccination-" + record.id} type="button" variant="ghost" size="icon" disabled={deletion.disabled}
               className="size-11 text-destructive hover:bg-destructive/10 hover:text-destructive"
               title={t("delete.action")} aria-label={t("delete.trigger", {
