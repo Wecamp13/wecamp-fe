@@ -1915,6 +1915,18 @@
       "not_found": "Đơn thuốc này không còn tồn tại nên thay đổi chưa được lưu.",
       "error": "Không thể cập nhật đơn thuốc. Vui lòng thử lại."
     },
+    "delete": {
+      "title": "Xóa đơn thuốc",
+      "remove_first": "Hãy xóa hết thuốc trước",
+      "description": "Xóa đơn thuốc này? Thao tác này không thể hoàn tác. Hồ sơ bệnh án vẫn được giữ lại.",
+      "cancel": "Hủy",
+      "submit": "Xóa",
+      "pending": "Đang xóa...",
+      "success": "Đã xóa đơn thuốc.",
+      "has_medicines": "Có người vừa thêm thuốc nên đơn thuốc chưa được xóa.",
+      "not_found": "Đơn thuốc này đã được xóa trước đó.",
+      "error": "Không thể xóa đơn thuốc. Vui lòng thử lại."
+    },
     "create_for": "Tạo đơn thuốc cho {pet}, ngày khám {date}",
     "create_unnamed": "Tạo đơn thuốc, ngày khám {date}",
     "form": {

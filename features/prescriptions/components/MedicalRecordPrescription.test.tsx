@@ -5,6 +5,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
@@ -35,7 +36,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/api/axios-client", () => ({
-  default: { get: vi.fn(), post: vi.fn() },
+  default: { get: vi.fn(), post: vi.fn(), delete: vi.fn() },
 }));
 vi.mock("@/components/ui/toast", () => ({ toast: { add: vi.fn() } }));
 vi.mock("@/features/diagnoses/components/DiagnosisList", () => ({
@@ -44,6 +45,7 @@ vi.mock("@/features/diagnoses/components/DiagnosisList", () => ({
 
 const get = vi.mocked(axiosClient.get);
 const post = vi.mocked(axiosClient.post);
+const remove = vi.mocked(axiosClient.delete);
 const labels = en.prescriptions;
 
 const record = {
@@ -123,6 +125,7 @@ afterEach(() => {
   useAuthStore.getState().clearAuth();
   get.mockReset();
   post.mockReset();
+  remove.mockReset();
 });
 
 describe("staff", () => {
@@ -172,6 +175,27 @@ describe("staff", () => {
     expect(await screen.findByText("Give after meals")).toBeVisible();
     expect(screen.queryByText(labels.none)).toBeNull();
   });
+
+  it.each(staffPages)("keeps the medical record after a delete in the %s page", async (_name, id, page) => {
+    params.id = id;
+    answers[ITEMS_URL] = items();
+    remove.mockImplementation(async () => {
+      answers[PRESCRIPTION_URL] = null;
+      return { data: { data: null } };
+    });
+    show(page);
+    await screen.findByText(labels.items.empty);
+    fireEvent.click(screen.getByRole("button", { name: labels.delete.title }));
+    fireEvent.click(
+      within(await screen.findByRole("alertdialog")).getByRole("button", {
+        name: labels.delete.submit,
+      }),
+    );
+
+    expect(await screen.findByText(labels.none)).toBeVisible();
+    expect(screen.queryByText("Give after meals")).toBeNull();
+    expect(screen.getByText("Rest for a week")).toBeVisible();
+  });
 });
 
 describe("customer", () => {
@@ -193,6 +217,7 @@ describe("customer", () => {
     showCustomer();
     expect(await screen.findByText(labels.items.empty)).toBeVisible();
     expect(screen.getByText("Give after meals")).toBeVisible();
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   it.each([

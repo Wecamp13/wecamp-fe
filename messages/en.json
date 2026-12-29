@@ -1915,6 +1915,18 @@
       "not_found": "This prescription no longer exists, so your changes were not saved.",
       "error": "Could not update the prescription. Please try again."
     },
+    "delete": {
+      "title": "Delete prescription",
+      "remove_first": "Remove all medicines first",
+      "description": "Delete this prescription? This cannot be undone. The medical record stays.",
+      "cancel": "Cancel",
+      "submit": "Delete",
+      "pending": "Deleting...",
+      "success": "Prescription deleted.",
+      "has_medicines": "Someone added a medicine meanwhile, so the prescription was not deleted.",
+      "not_found": "This prescription was already deleted.",
+      "error": "Could not delete the prescription. Please try again."
+    },
     "create_for": "Create prescription for {pet}, visit on {date}",
     "create_unnamed": "Create prescription, visit on {date}",
     "form": {
