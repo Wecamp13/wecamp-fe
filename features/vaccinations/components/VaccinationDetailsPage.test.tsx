@@ -78,10 +78,10 @@ afterEach(() => {
 });
 
 it.each(["admin", "clinic-admin", "customer"] as const)("hides delete for %s without delete permission", async area => {
-  get.mockResolvedValueOnce({ data: { data: { ...record, can_edit: true, can_delete: false } } });
+  get.mockResolvedValueOnce({ data: { data: { ...(area === "customer" ? selfReported : record), can_edit: true, can_delete: false } } });
   show(area);
   await screen.findByText(record.vaccine_name);
-  expect(!!screen.queryByRole("button", { name: en.vaccinations.edit.action })).toBe(area !== "customer");
+  expect(screen.getByRole("button", { name: en.vaccinations.edit.action })).toBeVisible();
   expect(screen.queryByRole("button", { name: en.vaccinations.delete.action })).toBeNull();
 });
 
@@ -129,12 +129,14 @@ it.each([
   await waitFor(() => expect(client.getQueryState(["vaccinations", "detail", "viewer", scope, record.id])).toBeUndefined());
 });
 
-it("hides delete for a self-reported vaccination without delete permission", async () => {
-  get.mockResolvedValueOnce({ data: { data: { ...selfReported, can_edit: true, can_delete: false } } });
-  show("customer");
-  await screen.findByText(record.vaccine_name);
-  expect(screen.queryByRole("button", { name: en.vaccinations.delete.action })).toBeNull();
-});
+it.each([selfReported, record, { ...record, source: "ADMIN_RECORDED" }])(
+  "hides customer editing for $source without permission", async target => {
+    get.mockResolvedValueOnce({ data: { data: target } });
+    show("customer");
+    await screen.findByText(record.vaccine_name);
+    expect(screen.queryByRole("button", { name: en.vaccinations.edit.action })).toBeNull();
+  },
+);
 
 it.each(["cancel", "Escape"])("restores customer focus after %s without deleting", async method => {
   get.mockResolvedValueOnce({ data: { data: selfReported } });
@@ -225,6 +227,7 @@ it("supports direct navigation to a self-reported record with optional fields mi
   expect(screen.getAllByText(vietnamese.vaccinations.details.missing)).toHaveLength(6);
   expect(screen.getByRole("link", { name: "Quay lại hồ sơ Mít" }))
     .toHaveAttribute("href", "/customer/pets/" + selfReported.pet.id + "#vaccination-history");
+  expect(screen.getByRole("button", { name: vietnamese.vaccinations.edit.action })).toBeVisible();
   expect(screen.getByRole("button", { name: vietnamese.vaccinations.delete.action })).toBeVisible();
 });
 
@@ -285,8 +288,9 @@ const writeResponse = {
   ...record, pet_id: record.pet.id, recorded_by_clinic_id: record.recorded_by_clinic.id,
 };
 
-async function openEdit(area: "admin" | "clinic-admin" = "admin", overrides: Partial<VaccinationDetails> = {}) {
-  get.mockResolvedValueOnce({ data: { data: { ...writable, ...overrides } } });
+async function openEdit(area: Area = "admin", overrides: Partial<VaccinationDetails> = {}) {
+  const target = area === "customer" ? { ...selfReported, can_edit: true } : writable;
+  get.mockResolvedValueOnce({ data: { data: { ...target, ...overrides } } });
   const client = show(area);
   fireEvent.click(await screen.findByRole("button", { name: edit.action }));
   const dialog = within(await screen.findByRole("dialog"));
@@ -334,14 +338,39 @@ it.each([["admin", "all"], ["clinic-admin", "clinic"]] as const)(
   },
 );
 
+it("updates a customer vaccination site in mine scope and refreshes details, list and history", async () => {
+  const { client, dialog, save } = await openEdit("customer", { administering_clinic_name: "Old clinic" });
+  const list = ["vaccinations", "list", "viewer", { scope: "mine" }];
+  const history = ["pets", "vaccination-history", "viewer", record.pet.id, "mine", 1, 5];
+  for (const key of [list, history]) client.setQueryData(key, {});
+  expect(save).toBeDisabled();
+  expect(dialog.queryByRole("checkbox")).toBeNull();
+  fireEvent.change(dialog.getByDisplayValue("Old clinic"), { target: { value: " New clinic " } });
+  const updated = { ...selfReported, can_edit: true, administering_clinic_name: "New clinic" };
+  patch.mockResolvedValueOnce({ status: 200, data: { code: 200, data: {
+    ...updated, pet_id: record.pet.id, recorded_by_clinic_id: null,
+  } } });
+  get.mockResolvedValueOnce({ data: { data: updated } });
+  fireEvent.click(save);
+  await screen.findByText("New clinic");
+  expect(patch).toHaveBeenCalledOnce();
+  expect(patch).toHaveBeenCalledWith("/api/vaccinations/" + record.id, { administering_clinic_name: "New clinic" }, {
+    params: { scope: "mine" }, skipErrorToast: true,
+  });
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(client.getQueryState(list)?.isInvalidated).toBe(true);
+  expect(client.getQueryState(history)?.isInvalidated).toBe(true);
+  expect(router.replace).not.toHaveBeenCalled();
+});
+
 async function selectDate(label: RegExp, day: string) {
   fireEvent.click(screen.getByLabelText(label));
   fireEvent.click(await screen.findByText(day, { selector: "button[data-day]" }));
   await waitFor(() => expect(document.querySelector("button[data-day]")).toBeNull());
 }
 
-it("warns when the vaccination date changes and sends the existing reminder", async () => {
-  const { dialog, save } = await openEdit();
+it.each(["admin", "customer"] as const)("warns %s when the date changes and sends the existing reminder", async area => {
+  const { dialog, save } = await openEdit(area, { next_due_at: record.next_due_at });
   expect(dialog.queryByText(edit.reminder)).toBeNull();
   await selectDate(/Vaccination date/, "12");
   expect(dialog.getByText(edit.reminder)).toBeVisible();
@@ -378,10 +407,10 @@ it("requires correction when the new date reaches the reminder date", async () =
   expect(patch).not.toHaveBeenCalled();
 });
 
-it("allows an admin to clear an unlinked site, batch and notes", async () => {
+it.each(["admin", "customer"] as const)("allows %s to clear an unlinked site, batch and notes", async area => {
   get.mockResolvedValueOnce({ data: { data: { ...selfReported, can_edit: true, notes: record.notes,
     administering_clinic_name: record.administering_clinic_name, batch_number: record.batch_number } } });
-  show("admin");
+  show(area);
   fireEvent.click(await screen.findByRole("button", { name: edit.action }));
   const dialog = within(await screen.findByRole("dialog"));
   for (const value of [record.administering_clinic_name, record.batch_number, record.notes]) {

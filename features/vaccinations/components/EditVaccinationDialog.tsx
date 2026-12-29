@@ -11,22 +11,23 @@ import {
 } from "@/components/ui/alert-dialog";
 import { toast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/errors";
+import { areas } from "../constants/vaccination.constants";
 import { useUpdateVaccination } from "../hooks/use-update-vaccination";
 import { emptyVaccination, vaccinationFieldsSchema, type VaccinationFields } from "../schemas/create-vaccination.schema";
 import { editDefaults, siteIsLocked, vaccinationChanges } from "../schemas/update-vaccination.schema";
-import type { VaccinationDetails, VaccinationScope } from "../types/vaccination.types";
+import type { Area, VaccinationDetails } from "../types/vaccination.types";
 import { VaccinationForm } from "./VaccinationForm";
 
-export function EditVaccinationDialog({ userId, scope, record, disabled, reload }: {
+export function EditVaccinationDialog({ userId, area, record, disabled, reload }: {
   userId: string;
-  scope: Exclude<VaccinationScope, "mine">;
+  area: Area;
   record: VaccinationDetails;
   disabled: boolean;
   reload: () => void;
 }) {
   const t = useTranslations("vaccinations");
   const timeZone = useTimeZone() ?? "Asia/Ho_Chi_Minh";
-  const mutation = useUpdateVaccination(userId, scope);
+  const mutation = useUpdateVaccination(userId, areas[area].scope);
   const saving = useRef(false);
   const [original, setOriginal] = useState<VaccinationDetails>();
   const [confirm, setConfirm] = useState<"close" | "reload">();
@@ -93,7 +94,7 @@ export function EditVaccinationDialog({ userId, scope, record, disabled, reload 
           {original.vaccine_name} · {t(original.source)}
         </DialogDescription>
         <VaccinationForm form={form} userId={userId} petId={original.pet.id}
-          area={scope === "all" ? "admin" : "clinic-admin"}
+          area={area}
           edit={{ siteLocked: siteIsLocked(original), unchanged: !changed }}
           checking={disabled || blocked} pending={mutation.isPending}
           onCancel={() => requestClose()} onSave={save}
