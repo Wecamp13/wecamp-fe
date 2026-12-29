@@ -1,8 +1,12 @@
 import axiosClient from "@/api/axios-client";
 import type { DataResponse } from "@/types/response/data-response.type";
-import type { CreatePrescriptionPayload } from "../schemas/prescription.schema";
+import type {
+  CreatePrescriptionPayload,
+  PrescriptionItemPayload,
+} from "../schemas/prescription.schema";
 import type {
   Prescription,
+  PrescriptionItem,
   PrescriptionItemListResponse,
   PrescriptionItemQuery,
   PrescriptionResponse,
@@ -44,6 +48,20 @@ export async function getPrescriptionItems(
   const { data } = await axiosClient.get<PrescriptionItemListResponse>(
     `/api/prescriptions/${prescriptionId}/items`,
     { signal, skipErrorToast: true, params },
+  );
+
+  return data.data;
+}
+
+// POST /api/prescriptions/{prescriptionId}/items
+export async function addPrescriptionItem(
+  prescriptionId: string,
+  payload: PrescriptionItemPayload,
+): Promise<PrescriptionItem> {
+  const { data } = await axiosClient.post<DataResponse<PrescriptionItem>>(
+    `/api/prescriptions/${prescriptionId}/items`,
+    payload,
+    { skipErrorToast: true },
   );
 
   return data.data;

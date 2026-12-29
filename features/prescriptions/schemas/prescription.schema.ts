@@ -28,6 +28,9 @@ export const prescriptionItemSchema = z.object({
   instructions: optionalText,
 });
 
+export type PrescriptionItemFields = z.input<typeof prescriptionItemSchema>;
+export type PrescriptionItemPayload = z.output<typeof prescriptionItemSchema>;
+
 export const createPrescriptionSchema = z.object({
   issued_at: z.iso.date("date_invalid"),
   instructions: optionalText,
@@ -39,7 +42,7 @@ export type CreatePrescriptionPayload = z.output<
   typeof createPrescriptionSchema
 >;
 
-export const emptyPrescriptionItem: z.input<typeof prescriptionItemSchema> = {
+export const emptyPrescriptionItem: PrescriptionItemFields = {
   medication_name: "",
   dosage: "",
   frequency: "",

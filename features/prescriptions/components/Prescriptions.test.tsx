@@ -560,3 +560,184 @@ describe("create", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 });
+
+describe("add medicine", () => {
+  const url = `/admin/prescriptions/${FIRST}`;
+  const add = labels.add_medicine;
+  const form = labels.form;
+
+  const type = (label: string, value: string) =>
+    fireEvent.change(
+      screen.getByRole("textbox", { name: new RegExp(`^${label}`) }),
+      { target: { value } },
+    );
+  function fill() {
+    type("Medicine", " Medicine 3 ");
+    type("Dosage", "250mg");
+    type("Frequency", "twice daily");
+    type("Duration", "3");
+  }
+  const save = () =>
+    fireEvent.click(screen.getByRole("button", { name: add.submit }));
+  async function open(address = url) {
+    show(address);
+    fireEvent.click(await screen.findByRole("button", { name: add.title }));
+    await screen.findByRole("dialog");
+  }
+
+  beforeEach(() => {
+    post.mockImplementation(async () => {
+      answers[ITEMS] = page([medicine(1), medicine(3), medicine(7)]);
+      return { data: { data: medicine(3) } };
+    });
+  });
+
+  it.each(["admin", "clinic-admin"])("adds a medicine in %s", async (area) => {
+    await open(`/${area}/prescriptions/${FIRST}`);
+    fill();
+    save();
+
+    expect(await screen.findByText("Medicine 3")).toBeVisible();
+    expect(post).toHaveBeenCalledExactlyOnceWith(
+      ITEMS,
+      {
+        medication_name: "Medicine 3",
+        dosage: "250mg",
+        frequency: "twice daily",
+        duration_days: 3,
+        instructions: null,
+      },
+      { skipErrorToast: true },
+    );
+    expect(addToast).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ type: "success", description: add.success }),
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("adds to a prescription without medicines", async () => {
+    answers[ITEMS] = page([]);
+    await open();
+    fill();
+    type("Instructions", "Give after meals.");
+    save();
+
+    expect(await screen.findByText("Medicine 3")).toBeVisible();
+    expect(post.mock.calls[0][1]).toMatchObject({
+      instructions: "Give after meals.",
+    });
+    expect(screen.queryByText(labels.items.empty)).toBeNull();
+    expect(screen.getAllByRole("button", { name: add.title })).toHaveLength(1);
+  });
+
+  it("requires the medicine fields and a valid duration", async () => {
+    await open();
+    type("Dosage", "   ");
+    save();
+    expect(await screen.findAllByText(form.required)).toHaveLength(4);
+
+    type("Duration", "1.5");
+    expect(
+      await screen.findByText("Enter a whole number from 1 to 2147483647."),
+    ).toBeVisible();
+    expect(post).not.toHaveBeenCalled();
+  });
+
+  it("sends one request for a double click and stays open while saving", async () => {
+    let finish: (response: unknown) => void = () => {};
+    post.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    await open();
+    fill();
+    save();
+    save();
+
+    expect(await screen.findByRole("button", { name: form.saving })).toBeDisabled();
+    expect(screen.getByRole("button", { name: form.cancel })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(screen.getByRole("dialog")).toBeVisible();
+    expect(post).toHaveBeenCalledOnce();
+
+    finish({ data: { data: medicine(3) } });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it.each([
+    ["was deleted", null, labels.none],
+    ["is out of reach", new ApiError("missing", 404), labels.detail.not_found],
+  ])("refreshes the page when the prescription %s", async (_name, answer, shown) => {
+    await open();
+    post.mockRejectedValue(new ApiError("missing", 404));
+    answers[prescriptionUrl(FIRST)] = answer;
+    fill();
+    save();
+
+    expect(await screen.findByText(shown)).toBeVisible();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByText("Medicine 1")).toBeNull();
+    expect(addToast).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ type: "info", description: add.not_found }),
+    );
+  });
+
+  it.each([
+    [400, "Reason from the API", "Reason from the API"],
+    [403, "Reason from the API", "Reason from the API"],
+    [500, "Internal server error", add.error],
+  ])("keeps the form after a %s and saves again", async (status, message, shown) => {
+    await open();
+    post.mockRejectedValueOnce(new ApiError(message, status));
+    fill();
+    save();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(shown);
+    expect(screen.getByDisplayValue("250mg")).toBeVisible();
+
+    save();
+    expect(await screen.findByText("Medicine 3")).toBeVisible();
+    expect(post).toHaveBeenCalledTimes(2);
+  });
+
+  it("says that the list is out of date when it cannot be refreshed", async () => {
+    await open();
+    post.mockImplementation(async () => {
+      answers[ITEMS] = new ApiError("failure", 409);
+      return { data: { data: medicine(3) } };
+    });
+    fill();
+    save();
+    expect(await screen.findByText(labels.items.error)).toBeVisible();
+
+    answers[ITEMS] = page([medicine(1), medicine(3)]);
+    fireEvent.click(await screen.findByRole("button", { name: labels.retry }));
+    expect(await screen.findByText("Medicine 3")).toBeVisible();
+    expect(screen.queryByText(labels.items.error)).toBeNull();
+  });
+
+  it("starts empty again after the dialog was closed", async () => {
+    await open();
+    fill();
+    fireEvent.click(screen.getByRole("button", { name: form.cancel }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+    fireEvent.click(screen.getByRole("button", { name: add.title }));
+    await screen.findByRole("dialog");
+    expect(screen.queryByDisplayValue("250mg")).toBeNull();
+  });
+
+  it.each([
+    ["with medicines", page([medicine(1)]), "Medicine 1"],
+    ["without medicines", page([]), labels.items.empty],
+  ])("has no add button in read-only mode %s", async (_name, items, text) => {
+    answers[ITEMS] = items;
+    render(
+      <NextIntlClientProvider locale="en" messages={en}>
+        <QueryClientProvider client={queryClient}>
+          <PrescriptionView viewerId="viewer" medicalRecordId={FIRST} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+    expect(await screen.findByText(text)).toBeVisible();
+    expect(screen.queryByRole("button", { name: add.title })).toBeNull();
+  });
+});
