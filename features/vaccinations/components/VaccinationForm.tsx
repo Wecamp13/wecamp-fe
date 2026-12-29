@@ -7,13 +7,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useVaccinationRecord } from "../hooks/use-vaccination-records";
 import type { CreateVaccinationPayload, VaccinationFields } from "../schemas/create-vaccination.schema";
 import { MedicalRecordPicker } from "./MedicalRecordPicker";
+import type { Area } from "../types/vaccination.types";
 import { VaccinationDateField } from "./VaccinationDateField";
 
 type Form = UseFormReturn<VaccinationFields, unknown, CreateVaccinationPayload>;
 
 export function VaccinationForm({ form, userId, petId, area, onSave, onCancel, pending, checking, error }: {
   form: Form;
-  area: "admin" | "customer";
+  area: Area;
   checking: boolean;
   userId: string;
   petId: string;
@@ -92,7 +93,7 @@ export function VaccinationForm({ form, userId, petId, area, onSave, onCancel, p
               </div>
             ) : <p role="status">{record.data ? t("create.site", { name: record.data }) : t("create.loadingRecords")}</p>)}
           </>
-        ) : textField("administering_clinic_name", t("location"))}
+        ) : area !== "clinic-admin" && textField("administering_clinic_name", t("location"))}
         {textField("notes", t("create.notes"))}
       </fieldset>
       {error && <p role="alert" className="text-destructive">{error}</p>}

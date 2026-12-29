@@ -51,6 +51,9 @@ function List({ area, userId }: { area: Area; userId: string }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-primary">{t("title")}</h1>
         {area === "admin" && <CreateVaccinationDialog userId={userId} />}
+        {area === "clinic-admin" && (
+          <CreateVaccinationDialog area="clinic-admin" userId={userId} preferredClinicId={clinic_id} />
+        )}
       </div>
       <VaccinationFilters key={list.href} list={list} />
       {showActions && <DeleteVaccinationDialog {...deletion.dialog} />}

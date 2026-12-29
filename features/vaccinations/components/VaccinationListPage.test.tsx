@@ -70,6 +70,9 @@ it.each([
   expect(router.push.mock.calls[1][0]).toContain("clinic_id=" + record.recorded_by_clinic.id);
   expect(screen.getByText("DHPP").closest("a,button")).toBeNull();
   const labels = en.vaccinations;
+  const add = screen.queryByRole("button", { name: labels.create.clinicTitle });
+  expect(!!add).toBe(area === "clinic-admin");
+  expect(document.querySelector('a[href="/clinic-admin/medical-records"]')).toBeNull();
   expect(screen.getAllByRole("columnheader").map((header) => header.textContent)).toEqual([
     labels.pet, labels.vaccine_name, labels.administered_at, labels.next_due_at, labels.clinic,
     area === "customer" ? labels.details.view : labels.delete.actions,
