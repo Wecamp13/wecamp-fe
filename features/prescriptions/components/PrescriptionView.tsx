@@ -25,6 +25,7 @@ import { CreatePrescriptionDialog } from "./CreatePrescriptionDialog";
 import { EditMedicineDialog } from "./EditMedicineDialog";
 import { EditPrescriptionDialog } from "./EditPrescriptionDialog";
 import { usePrescriptionItemColumns } from "./prescription-columns";
+import { RemoveMedicineDialog } from "./RemoveMedicineDialog";
 import { EmptyCard, ErrorCard } from "./StateCard";
 
 export function PrescriptionNotFound() {
@@ -53,14 +54,17 @@ function PrescriptionItems({
   const [{ page, limit }, setPagination] = useState({ page: 1, limit: 10 });
   const [isAdding, setIsAdding] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [isRemoving, setIsRemoving] = useState(false);
   // Kept after closing, so the dialog does not go blank while it fades out.
   const [medicine, setMedicine] = useState<PrescriptionItem | null>(null);
   const { data, error, isPlaceholderData, isFetching, refetch } =
     usePrescriptionItems(viewerId, prescription.id, { page, limit });
-  const columns = usePrescriptionItemColumns(canEdit ? openEdit : undefined);
+  const columns = usePrescriptionItemColumns(
+    canEdit ? { onEdit: openEdit, onRemove: openRemove } : undefined,
+  );
   const lastPage = Math.max(1, Math.ceil((data?.meta.total ?? 0) / limit));
 
-  // The page can disappear when someone else removed its last medicine.
+  // The page disappears when its last medicine is removed, here or elsewhere.
   if (data && !isPlaceholderData && page > lastPage) {
     setPagination({ page: lastPage, limit });
   }
@@ -68,6 +72,11 @@ function PrescriptionItems({
   function openEdit(item: PrescriptionItem) {
     setMedicine(item);
     setIsEditing(true);
+  }
+
+  function openRemove(item: PrescriptionItem) {
+    setMedicine(item);
+    setIsRemoving(true);
   }
 
   const addButton = canEdit && (
@@ -150,6 +159,20 @@ function PrescriptionItems({
           medicine={medicine}
           open={isEditing}
           onOpenChange={setIsEditing}
+        />
+      )}
+      {canEdit && medicine && (
+        <RemoveMedicineDialog
+          viewerId={viewerId}
+          prescription={prescription}
+          medicine={medicine}
+          isLast={
+            data !== undefined &&
+            data.meta.total <= 1 &&
+            data.items.every(({ id }) => id === medicine.id)
+          }
+          open={isRemoving}
+          onOpenChange={setIsRemoving}
         />
       )}
     </section>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useLocale, useTranslations } from "next-intl";
-import { Eye, Pencil, Plus } from "lucide-react";
+import { Eye, Pencil, Plus, Trash2 } from "lucide-react";
 
 import type { tableFeaturesConfig } from "@/components/table/config/table-features";
 import { Button } from "@/components/ui/button";
@@ -160,9 +160,12 @@ export function usePrescriptionColumns(
   ];
 }
 
-// The table is read-only without onEdit.
+// The table is read-only without actions.
 export function usePrescriptionItemColumns(
-  onEdit?: (medicine: PrescriptionItem) => void,
+  actions?: {
+    onEdit: (medicine: PrescriptionItem) => void;
+    onRemove: (medicine: PrescriptionItem) => void;
+  },
 ): ColumnDef<typeof tableFeaturesConfig, PrescriptionItem>[] {
   const t = useTranslations("prescriptions");
 
@@ -203,12 +206,12 @@ export function usePrescriptionItemColumns(
     },
   ];
 
-  if (onEdit) {
+  if (actions) {
     columns.push({
       id: "actions",
       header: () => <div className="text-right">{t("columns.action")}</div>,
       cell: ({ row: { original } }) => (
-        <div className="flex justify-end">
+        <div className="flex justify-end gap-1">
           <Button
             type="button"
             variant="ghost"
@@ -216,9 +219,20 @@ export function usePrescriptionItemColumns(
             aria-label={t("edit_medicine.action", {
               name: original.medication_name,
             })}
-            onClick={() => onEdit(original)}
+            onClick={() => actions.onEdit(original)}
           >
             <Pencil aria-hidden className="size-5" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            className="size-11 p-0 text-destructive"
+            aria-label={t("remove_medicine.action", {
+              name: original.medication_name,
+            })}
+            onClick={() => actions.onRemove(original)}
+          >
+            <Trash2 aria-hidden className="size-5" />
           </Button>
         </div>
       ),

@@ -96,3 +96,10 @@ export async function updatePrescriptionItem(
 
   return data.data;
 }
+
+// DELETE /api/prescription-items/{id}
+export async function removePrescriptionItem(id: string): Promise<void> {
+  await axiosClient.delete(`/api/prescription-items/${id}`, {
+    skipErrorToast: true,
+  });
+}

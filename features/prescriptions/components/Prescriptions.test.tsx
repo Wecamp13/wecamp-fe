@@ -49,13 +49,14 @@ vi.mock("next/navigation", async () => {
   };
 });
 vi.mock("@/api/axios-client", () => ({
-  default: { get: vi.fn(), post: vi.fn(), patch: vi.fn() },
+  default: { get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() },
 }));
 vi.mock("@/components/ui/toast", () => ({ toast: { add: vi.fn() } }));
 
 const get = vi.mocked(axiosClient.get);
 const post = vi.mocked(axiosClient.post);
 const patch = vi.mocked(axiosClient.patch);
+const remove = vi.mocked(axiosClient.delete);
 const addToast = vi.mocked(toast.add);
 const labels = en.prescriptions;
 
@@ -161,6 +162,7 @@ afterEach(() => {
   get.mockReset();
   post.mockReset();
   patch.mockReset();
+  remove.mockReset();
   addToast.mockReset();
 });
 
@@ -1149,5 +1151,175 @@ describe("edit medicine", () => {
     expect(
       screen.queryByRole("columnheader", { name: labels.columns.action }),
     ).toBeNull();
+  });
+});
+
+describe("remove medicine", () => {
+  const url = `/admin/prescriptions/${FIRST}`;
+  const text = labels.remove_medicine;
+
+  const dialog = () => screen.getByRole("alertdialog");
+  const closed = () =>
+    waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+  const confirm = () =>
+    fireEvent.click(within(dialog()).getByRole("button", { name: text.submit }));
+  const pressRemove = async (name = "Medicine 1") => {
+    fireEvent.click(
+      await screen.findByRole("button", { name: `Remove ${name}` }),
+    );
+    await screen.findByRole("alertdialog");
+  };
+  async function open(address = url) {
+    show(address);
+    await pressRemove();
+  }
+
+  beforeEach(() => {
+    remove.mockImplementation(async () => {
+      answers[ITEMS] = page([medicine(7)]);
+      return { data: { data: null } };
+    });
+  });
+
+  it.each(["admin", "clinic-admin"])("removes only the confirmed medicine in %s", async (area) => {
+    await open(`/${area}/prescriptions/${FIRST}`);
+    expect(dialog()).toHaveTextContent(
+      "Remove Medicine 1 from this prescription? This cannot be undone.",
+    );
+    expect(dialog()).not.toHaveTextContent(text.last);
+    expect(remove).not.toHaveBeenCalled();
+    confirm();
+
+    await closed();
+    expect(screen.queryByText("Medicine 1")).toBeNull();
+    expect(screen.getByText("Medicine 7")).toBeVisible();
+    expect(remove).toHaveBeenCalledExactlyOnceWith(
+      "/api/prescription-items/item-1",
+      { skipErrorToast: true },
+    );
+    expect(addToast).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ type: "success", description: text.success }),
+    );
+  });
+
+  it("removes nothing after Cancel", async () => {
+    await open();
+    fireEvent.click(within(dialog()).getByRole("button", { name: text.cancel }));
+    await closed();
+    expect(remove).not.toHaveBeenCalled();
+    expect(screen.getByText("Medicine 1")).toBeVisible();
+  });
+
+  it("keeps the prescription after its last medicine", async () => {
+    answers[ITEMS] = page([medicine(1)]);
+    remove.mockImplementation(async () => {
+      answers[ITEMS] = page([]);
+      return { data: { data: null } };
+    });
+    await open();
+    expect(dialog()).toHaveTextContent(text.last);
+    confirm();
+
+    await closed();
+    expect(await screen.findByText(labels.items.empty)).toBeVisible();
+    expect(screen.getByText("Give after meals")).toBeVisible();
+    expect(remove).toHaveBeenCalledOnce();
+  });
+
+  it("goes to the last page with medicines when a page becomes empty", async () => {
+    let total = 11;
+    get.mockImplementation(async (to, config) => {
+      if (to !== ITEMS) return { data: { data: answers[to] } };
+      const second = (config?.params as { page?: number })?.page === 2;
+      const items = second ? (total > 10 ? [medicine(1)] : []) : [medicine(7)];
+      return { data: { data: page(items, total) } };
+    });
+    remove.mockImplementation(async () => {
+      total = 10;
+      return { data: { data: null } };
+    });
+    show(url);
+    fireEvent.click(await screen.findByRole("button", { name: "Go to next page" }));
+    await pressRemove();
+    // The only one on this page, but not the only one.
+    expect(dialog()).not.toHaveTextContent(text.last);
+    confirm();
+
+    await closed();
+    expect(await screen.findByText("Medicine 7")).toBeVisible();
+    expect(screen.queryByText("Medicine 1")).toBeNull();
+    expect(screen.queryByText(labels.items.empty)).toBeNull();
+    expect(calls(ITEMS).at(-1)?.[1]).toMatchObject({ params: { page: 1 } });
+  });
+
+  it("says that the medicine was already removed and refreshes the list", async () => {
+    await open();
+    remove.mockRejectedValue(new ApiError("missing", 404));
+    answers[ITEMS] = page([medicine(7)]);
+    confirm();
+
+    await closed();
+    expect(await screen.findByText("Medicine 7")).toBeVisible();
+    expect(screen.queryByText("Medicine 1")).toBeNull();
+    expect(addToast).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ type: "info", description: text.not_found }),
+    );
+  });
+
+  it.each([
+    [403, "Reason from the API", "Reason from the API"],
+    [500, "Internal server error", text.error],
+  ])("shows a %s in the dialog and can try again", async (status, message, shown) => {
+    await open();
+    remove.mockRejectedValueOnce(new ApiError(message, status));
+    confirm();
+
+    expect(await within(dialog()).findByRole("alert")).toHaveTextContent(shown);
+    expect(addToast).not.toHaveBeenCalled();
+    confirm();
+    await closed();
+    expect(remove).toHaveBeenCalledTimes(2);
+  });
+
+  it("forgets an error when the dialog closes", async () => {
+    await open();
+    remove.mockRejectedValueOnce(new ApiError("Reason from the API", 403));
+    confirm();
+    await within(dialog()).findByRole("alert");
+    fireEvent.click(within(dialog()).getByRole("button", { name: text.cancel }));
+    await closed();
+
+    await pressRemove("Medicine 7");
+    expect(dialog()).toHaveTextContent("Remove Medicine 7");
+    expect(within(dialog()).queryByRole("alert")).toBeNull();
+  });
+
+  it("sends one request for a double click and stays open while removing", async () => {
+    let finish: (response: unknown) => void = () => {};
+    remove.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    await open();
+    const button = within(dialog()).getByRole("button", { name: text.submit });
+    fireEvent.click(button);
+    fireEvent.click(button);
+
+    expect(await screen.findByRole("button", { name: text.pending })).toBeDisabled();
+    fireEvent.keyDown(dialog(), { key: "Escape" });
+    expect(dialog()).toBeVisible();
+    expect(remove).toHaveBeenCalledOnce();
+
+    finish({ data: { data: null } });
+    await closed();
+  });
+
+  it("has no remove action in read-only mode", async () => {
+    render(
+      <NextIntlClientProvider locale="en" messages={en}>
+        <QueryClientProvider client={queryClient}>
+          <PrescriptionView viewerId="viewer" medicalRecordId={FIRST} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+    expect(await screen.findByText("Medicine 1")).toBeVisible();
+    expect(screen.queryByRole("button", { name: /^Remove/ })).toBeNull();
   });
 });
