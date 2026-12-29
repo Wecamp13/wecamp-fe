@@ -7,7 +7,7 @@ export const emptyVaccination = {
   linked: false, medical_record_id: "", administering_clinic_name: "", notes: "",
 };
 
-export function createVaccinationSchema(birth: string | null, timeZone: string, area: Area = "admin", fixedRecordId?: string) {
+export function vaccinationFieldsSchema(birth: string | null, timeZone: string, area: Area = "admin", fixedRecordId?: string) {
   return z.object({
     vaccine_name: z.string().trim().min(1, "required").max(255, "max255"),
     administered_at: z.iso.date("date").refine(value => {
@@ -32,7 +32,11 @@ export function createVaccinationSchema(birth: string | null, timeZone: string, 
     if (!values.linked && values.administering_clinic_name.length > 255) {
       ctx.addIssue({ code: "custom", path: ["administering_clinic_name"], message: "max255" });
     }
-  }).transform(values => ({
+  });
+}
+
+export function createVaccinationSchema(birth: string | null, timeZone: string, area: Area = "admin", fixedRecordId?: string) {
+  return vaccinationFieldsSchema(birth, timeZone, area, fixedRecordId).transform(values => ({
     vaccine_name: values.vaccine_name,
     administered_at: values.administered_at,
     ...(values.next_due_at && { next_due_at: values.next_due_at }),

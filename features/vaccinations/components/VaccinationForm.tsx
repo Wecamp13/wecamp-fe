@@ -5,20 +5,21 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useVaccinationRecord } from "../hooks/use-vaccination-records";
-import type { CreateVaccinationPayload, VaccinationFields } from "../schemas/create-vaccination.schema";
+import type { VaccinationFields } from "../schemas/create-vaccination.schema";
 import { MedicalRecordPicker } from "./MedicalRecordPicker";
 import type { Area } from "../types/vaccination.types";
 import { VaccinationDateField } from "./VaccinationDateField";
 
-type Form = UseFormReturn<VaccinationFields, unknown, CreateVaccinationPayload>;
+type EditOptions = { siteLocked: boolean; unchanged: boolean };
 
-export function VaccinationForm({ form, userId, petId, area, onSave, onCancel, pending, checking, error }: {
-  form: Form;
+export function VaccinationForm<Payload>({ edit, form, userId, petId, area, onSave, onCancel, pending, checking, error }: {
+  form: UseFormReturn<VaccinationFields, unknown, Payload>;
+  edit?: EditOptions;
   area: Area;
   checking: boolean;
   userId: string;
   petId: string;
-  onSave: (payload: CreateVaccinationPayload) => Promise<void>;
+  onSave: (payload: Payload) => Promise<void>;
   onCancel: () => void;
   pending: boolean;
   error?: string;
@@ -26,11 +27,14 @@ export function VaccinationForm({ form, userId, petId, area, onSave, onCancel, p
   const t = useTranslations("vaccinations");
   const { control, register, formState: { errors } } = form;
   const [linkRequested, recordId] = useWatch({ control, name: ["linked", "medical_record_id"] });
-  const linked = area === "admin" && linkRequested;
+  const linked = !edit && area === "admin" && linkRequested;
   const [administeredAt, nextDueAt] = useWatch({ control, name: ["administered_at", "next_due_at"] });
   const invalidDueDate = !!nextDueAt && nextDueAt <= administeredAt;
   const record = useVaccinationRecord(userId, petId, linked ? recordId : "");
-  const blocked = pending || checking || invalidDueDate || (linked && !!recordId && !record.isSuccess);
+  const blocked = pending || checking || edit?.unchanged || invalidDueDate || (linked && !!recordId && !record.isSuccess);
+  const initial = form.formState.defaultValues;
+  const remind = edit && administeredAt && administeredAt !== initial?.administered_at &&
+    nextDueAt && nextDueAt === initial?.next_due_at && !invalidDueDate;
 
   function message(name: keyof VaccinationFields) {
     const key = errors[name]?.message;
@@ -69,8 +73,13 @@ export function VaccinationForm({ form, userId, petId, area, onSave, onCancel, p
             )} />
           ))}
         </div>
+        {remind && (
+          <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950 dark:text-amber-100">
+            {t("edit.reminder")}
+          </p>
+        )}
         {textField("batch_number", t("create.batch"))}
-        {area === "admin" && <Controller name="linked" control={control} render={({ field }) => (
+        {!edit && area === "admin" && <Controller name="linked" control={control} render={({ field }) => (
           <label className="flex min-h-11 cursor-pointer items-center gap-2">
             <Checkbox checked={field.value} disabled={pending} onCheckedChange={checked => {
               field.onChange(checked);
@@ -80,7 +89,11 @@ export function VaccinationForm({ form, userId, petId, area, onSave, onCancel, p
             {t("create.link")}
           </label>
         )} />}
-        {linked ? (
+        {edit?.siteLocked ? (
+          <p className="rounded-lg bg-muted p-3 text-sm">
+            {t("create.site", { name: initial?.administering_clinic_name || t("details.missing") })}
+          </p>
+        ) : linked ? (
           <>
             <Controller name="medical_record_id" control={control} render={({ field }) => (
               <MedicalRecordPicker userId={userId} petId={petId} value={field.value}
@@ -102,7 +115,7 @@ export function VaccinationForm({ form, userId, petId, area, onSave, onCancel, p
           {t("create.cancel")}
         </Button>
         <Button type="submit" className="min-h-11" disabled={blocked}>
-          {t(pending ? "create.saving" : "create.save")}
+          {t(pending ? "create.saving" : edit ? "edit.save" : "create.save")}
         </Button>
       </div>
     </form>
