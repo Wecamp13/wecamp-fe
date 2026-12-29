@@ -19,7 +19,7 @@ import { useVaccinationDetails } from "../hooks/use-vaccination-details";
 import { vaccinationHref } from "../hooks/use-vaccination-list-state";
 import { vaccinationIdSchema } from "../schemas/vaccination-details.schema";
 import { listStateSchema } from "../schemas/vaccination-filter.schema";
-import type { Area, VaccinationDetails, VaccinationScope } from "../types/vaccination.types";
+import type { Area, VaccinationDetails } from "../types/vaccination.types";
 
 function DetailsSkeleton() {
   const t = useTranslations("vaccinations.details");
@@ -120,11 +120,12 @@ function petHistoryHref(petId: string) {
   return "/customer/pets/" + petId + "#vaccination-history";
 }
 
-function DetailsContent({ userId, scope, query, backHref }: {
-  userId: string; scope: VaccinationScope; query: ReturnType<typeof useVaccinationDetails>; backHref: string;
+function DetailsContent({ userId, area, query, backHref }: {
+  userId: string; area: Area; query: ReturnType<typeof useVaccinationDetails>; backHref: string;
 }) {
   const t = useTranslations("vaccinations");
   const router = useRouter();
+  const { scope } = areas[area];
   const deletion = useDeleteVaccination(userId, scope, petId => {
     router.replace(scope === areas.customer.scope ? petHistoryHref(petId) : backHref);
   });
@@ -150,12 +151,11 @@ function DetailsContent({ userId, scope, query, backHref }: {
     );
   }
   const record = query.data;
-  const canEdit = scope !== "mine" && record.can_edit;
   return (
     <RecordDetails record={record}>
-      {(canEdit || record.can_delete) && (
+      {(record.can_edit || record.can_delete) && (
         <div className="flex w-full flex-wrap gap-3 sm:w-auto sm:justify-end [&>button]:grow sm:[&>button]:grow-0">
-          {canEdit && <EditVaccinationDialog userId={userId} scope={scope} record={record}
+          {record.can_edit && <EditVaccinationDialog userId={userId} area={area} record={record}
             disabled={deletion.isSuccess || query.isFetching} reload={() => void query.refetch()} />}
           {record.can_delete && (
             <>
@@ -204,7 +204,7 @@ export function VaccinationDetailsPage({ area }: { area: Area }) {
       ) : !recordId.success ? (
         <p role="alert">{t("invalid")}</p>
       ) : (
-        <DetailsContent key={user.id + scope + recordId.data} userId={user.id} scope={scope}
+        <DetailsContent key={user.id + scope + recordId.data} userId={user.id} area={area}
           query={query} backHref={backHref} />
       )}
     </div>
