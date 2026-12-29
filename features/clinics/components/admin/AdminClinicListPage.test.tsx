@@ -256,7 +256,7 @@ describe("AdminClinicListPage", () => {
     fireEvent.change(screen.getByLabelText("City"), {
       target: { value: "Hue" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    fireEvent.click(screen.getByRole("button", { name: en.clinics.admin.search }));
 
     await waitFor(() => {
       expect(get).toHaveBeenCalledWith("/api/clinics", {
@@ -279,13 +279,15 @@ describe("AdminClinicListPage", () => {
     show();
     await screen.findByText("Sunrise Pet Clinic");
 
-    fireEvent.change(screen.getByLabelText("Sort by"), {
-      target: { value: "name" },
-    });
-    fireEvent.change(screen.getByLabelText("Order"), {
-      target: { value: "ASC" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    fireEvent.click(screen.getByRole("combobox", { name: en.clinics.admin.sort }));
+    const sortOption = await screen.findByRole("option", { name: en.clinics.admin.name });
+    fireEvent.pointerDown(sortOption);
+    fireEvent.click(sortOption);
+    fireEvent.click(screen.getByRole("combobox", { name: en.clinics.admin.order }));
+    const orderOption = await screen.findByRole("option", { name: en.clinics.admin.asc });
+    fireEvent.pointerDown(orderOption);
+    fireEvent.click(orderOption);
+    fireEvent.click(screen.getByRole("button", { name: en.clinics.admin.search }));
 
     await waitFor(() => {
       expect(get).toHaveBeenCalledWith("/api/clinics", {
@@ -366,7 +368,7 @@ describe("AdminClinicListPage", () => {
     fireEvent.change(screen.getByLabelText("Clinic name"), {
       target: { value: "No Match" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    fireEvent.click(screen.getByRole("button", { name: en.clinics.admin.search }));
     expect(
       await screen.findByText("No clinics match the current filters."),
     ).toBeInTheDocument();
@@ -379,7 +381,7 @@ describe("AdminClinicListPage", () => {
     expect(await screen.findByText("Closed Riverside Clinic")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Quản lý phòng khám" })).toBeInTheDocument();
     expect(screen.getByText("Không hoạt động")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Tìm kiếm" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: viMessages.clinics.admin.search })).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Ngừng hoạt động Sunrise Pet Clinic" }),
     ).toBeInTheDocument();

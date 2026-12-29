@@ -14,7 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import type { PetFilters } from "../../schemas/admin-pet-filter.schema";
+import { defaultFilters, type PetFilters } from "../../schemas/admin-pet-filter.schema";
 import { genders, species } from "../../schemas/create-pet.schema";
 import type { Owner } from "./columns";
 
@@ -43,7 +43,7 @@ export function AdminPetFilters({
     control: formControl,
     handleSubmit,
     setValue,
-    formState: { isDirty },
+    formState: { isDirty, defaultValues: applied },
   } = form;
 
   const speciesValue = useWatch({
@@ -67,6 +67,10 @@ export function AdminPetFilters({
   });
 
   const other = speciesValue === "Other";
+  const hasAppliedFilters = Boolean(
+    owner || applied?.search || applied?.species || applied?.gender ||
+    applied?.sort_by !== defaultFilters.sort_by || applied?.sort_order !== defaultFilters.sort_order
+  );
 
   return (
     <form
@@ -240,7 +244,7 @@ export function AdminPetFilters({
           type="button"
           variant="outline"
           onClick={clear}
-          disabled={!isDirty}
+          disabled={!isDirty && !hasAppliedFilters}
           className="h-11 rounded-md border-border/60 px-4 text-primary hover:bg-secondary hover:text-primary disabled:opacity-40 dark:border-border dark:text-secondary-foreground dark:hover:bg-primary/20"
         >
           <X className="mr-2 h-4 w-4" />

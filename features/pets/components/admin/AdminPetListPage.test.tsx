@@ -89,7 +89,7 @@ describe("Admin pet management", () => {
     get.mockResolvedValue({ data: response });
     show();
     const input = await screen.findByRole("searchbox");
-    const submit = screen.getByRole("button", { name: "Search" });
+    const submit = screen.getByRole("button", { name: en.pets.admin.search });
     fireEvent.change(input, { target: { value: "An" } });
     fireEvent.click(submit);
     await waitFor(() => expect(window.location.search).toContain("searchKey="));
@@ -112,6 +112,7 @@ describe("Admin pet management", () => {
     show();
     fireEvent.click(await screen.findByRole("button", { name: "Filter by owner An" }));
     expect(window.location.search).toBe("?owner_user_id=" + owner.id);
+    expect(screen.getByRole("button", { name: en.pets.admin.clear })).toBeEnabled();
     cleanup();
     sessionStorage.clear();
     show();
@@ -139,7 +140,7 @@ describe("Admin pet management", () => {
     show();
     await screen.findByText("Mít");
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "owner@example.com" } });
-    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    fireEvent.click(screen.getByRole("button", { name: en.pets.admin.search }));
     await waitFor(() => expect(get.mock.lastCall?.[1]?.params).toMatchObject({ search: "owner@example.com" }));
     fireEvent.click(await screen.findByRole("button", { name: "Go to next page" }));
     await waitFor(() => expect(get.mock.lastCall?.[1]?.params).toMatchObject({ page: 2 }));
@@ -243,22 +244,32 @@ describe("Admin pet management", () => {
     const defaults = { page: 1, limit: 10, sort_by: "created_at", sort_order: "DESC" };
     await check({ ...defaults, page: 2 });
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: " An " } });
-    fireEvent.change(screen.getByRole("combobox", { name: "Gender" }), { target: { value: "Male" } });
-    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    fireEvent.click(screen.getByRole("combobox", { name: en.pets.details.fields.gender }));
+    const genderOption = await screen.findByRole("option", { name: en.pets.details.gender.Male });
+    fireEvent.pointerDown(genderOption);
+    fireEvent.click(genderOption);
+    fireEvent.click(screen.getByRole("button", { name: en.pets.admin.search }));
     await check({ ...defaults, gender: "Male", search: "An" });
+    expect(screen.getByRole("button", { name: en.pets.admin.clear })).toBeEnabled();
     fireEvent.click(await screen.findByRole("button", { name: "Filter by owner An" }));
     await check({ ...defaults, gender: "Male", owner_user_id: owner.id });
     expect(screen.getByRole("searchbox")).toHaveValue("");
-    fireEvent.click(screen.getByRole("button", { name: "Reset filters" }));
+    const clear = screen.getByRole("button", { name: en.pets.admin.clear });
+    expect(clear).toBeEnabled();
+    fireEvent.click(clear);
     await check(defaults);
+    await waitFor(() => expect(clear).toBeDisabled());
   });
 
   it("filters all other species or a specific name and distinguishes empty states", async () => {
     get.mockResolvedValue({ data: empty });
     show();
     await screen.findByText(en.pets.admin.empty);
-    fireEvent.change(screen.getByRole("combobox", { name: "Species" }), { target: { value: "Other" } });
-    const submit = screen.getByRole("button", { name: "Search" });
+    fireEvent.click(screen.getByRole("combobox", { name: en.pets.details.fields.species }));
+    const speciesOption = await screen.findByRole("option", { name: en.pets.create.Other });
+    fireEvent.pointerDown(speciesOption);
+    fireEvent.click(speciesOption);
+    const submit = screen.getByRole("button", { name: en.pets.admin.search });
     fireEvent.click(submit);
     await screen.findByText(en.pets.admin.none);
     expect(get.mock.lastCall?.[1]?.params).toMatchObject({ species: "Other" });
