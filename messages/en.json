@@ -2165,5 +2165,8 @@
       "error_title": "Failed to delete diagnosis",
       "error_description": "Please try again."
     }
+  },
+  "clinic_register": {
+    "title": "Clinic register"
   }
 }

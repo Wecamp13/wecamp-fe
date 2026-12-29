@@ -2165,5 +2165,8 @@
       "error_title": "Không thể xóa chẩn đoán",
       "error_description": "Vui lòng thử lại."
     }
+  },
+  "clinic_register": {
+    "title": "Đăng ký phòng khám"
   }
 }
