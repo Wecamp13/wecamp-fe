@@ -19,8 +19,10 @@ import { ApiError } from "@/lib/errors";
 import { useCreateVaccination } from "../hooks/use-create-vaccination";
 import { vaccinationHref } from "../hooks/use-vaccination-list-state";
 import { defaults } from "../schemas/vaccination-filter.schema";
-import { createVaccinationSchema, emptyVaccination, type CreateVaccinationPayload } from "../schemas/create-vaccination.schema";
+import { createVaccinationSchema, emptyVaccination, type CreatedVaccination, type CreateVaccinationPayload } from "../schemas/create-vaccination.schema";
 import { VaccinationForm } from "./VaccinationForm";
+import type { ClinicSelection } from "../hooks/use-clinic-appointments";
+import { ClinicAppointmentPicker } from "./ClinicAppointmentPicker";
 import { AdminPetPicker } from "./AdminPetPicker";
 
 type PetSelection = {
@@ -30,6 +32,8 @@ type PetSelection = {
 
 type Props = { userId: string } & (
   | ({ area?: "admin" } & (PetSelection | { pet?: never; identity?: never }))
+  | (ClinicSelection & { area: "clinic-admin" })
+  | { area: "clinic-admin"; preferredClinicId?: string; pet?: never; identity?: never }
   | (PetSelection & {
       area: "customer";
       open: boolean;
@@ -42,31 +46,35 @@ type Props = { userId: string } & (
 export function CreateVaccinationDialog(props: Props) {
   const { userId, area = "admin" } = props;
   const customer = props.area === "customer";
+  const clinic = props.area === "clinic-admin";
+  const [visit, setVisit] = useState<ClinicSelection>();
+  const context = clinic && props.pet ? props : visit;
   const t = useTranslations("vaccinations");
   const timeZone = useTimeZone() ?? "Asia/Ho_Chi_Minh";
-  const [adminOpen, setAdminOpen] = useState(false);
-  const open = customer ? props.open : adminOpen;
-  const setOpen = customer ? props.onOpenChange : setAdminOpen;
-  const title = t(customer ? "create.customerTitle" : "create.title");
+  const [localOpen, setLocalOpen] = useState(false);
+  const open = customer ? props.open : localOpen;
+  const setOpen = customer ? props.onOpenChange : setLocalOpen;
+  const title = t(customer ? "create.customerTitle" : clinic ? "create.clinicTitle" : "create.title");
   const [selected, setSelected] = useState<PetSelection>();
-  const pet = props.pet ?? selected?.pet;
+  const pet = props.pet ?? visit?.pet ?? selected?.pet;
   const [confirm, setConfirm] = useState<"close" | "change">();
   const saving = useRef(false);
   const mutation = useCreateVaccination(area, userId, pet?.id ?? "");
   const form = useForm({
     defaultValues: emptyVaccination,
-    resolver: zodResolver(createVaccinationSchema(pet?.date_of_birth ?? null, timeZone, area)),
+    resolver: zodResolver(createVaccinationSchema(pet?.date_of_birth ?? null, timeZone, area, context?.recordId)),
   });
   const status = mutation.error instanceof ApiError ? mutation.error.statusCode : 0;
   const errors: Record<number, string> = {
     400: t(customer ? "create.customerInvalid" : "create.invalid"), 401: t("expired"),
-    403: t("create.forbidden"), 404: t(customer ? "create.customerMissing" : "create.missing"),
+    403: t(clinic ? "create.clinicForbidden" : "create.forbidden"), 404: t(customer ? "create.customerMissing" : "create.missing"),
     409: t("create.duplicate"),
   };
 
   function reset(action: "close" | "change") {
     setConfirm(undefined);
     setSelected(undefined);
+    setVisit(undefined);
     if (action === "close") setOpen(false);
     form.reset();
     mutation.reset();
@@ -79,14 +87,19 @@ export function CreateVaccinationDialog(props: Props) {
     else reset(action);
   }
 
-  function handleCreated() {
+  function handleCreated(record: CreatedVaccination) {
     if (!pet) return;
+    if (clinic && record.recorded_by_clinic_id !== context?.clinicId) {
+      form.setError("root", { message: t("create.failed") });
+      return;
+    }
     reset("close");
     if (customer) props.onCreated();
     toast.add({
       type: "success", title: t(customer ? "create.customerSuccess" : "create.success", { name: pet.name }),
       description: (
-        <Link className="underline underline-offset-4" href={vaccinationHref(area, { ...defaults, pet_id: pet.id })}>
+        <Link className="underline underline-offset-4"
+          href={vaccinationHref(area, { ...defaults, pet_id: pet.id, clinic_id: context?.clinicId })}>
           {t("create.view")}
         </Link>
       ),
@@ -115,8 +128,13 @@ export function CreateVaccinationDialog(props: Props) {
         <DialogTitle className="pr-8">{title}</DialogTitle>
         {!pet ? (
           <>
-            <DialogDescription>{t("create.choosePet")}</DialogDescription>
-            {open && <AdminPetPicker userId={userId} onSelect={(pet, identity) => setSelected({ pet, identity })} />}
+            <DialogDescription>{t(clinic ? "create.chooseVisit" : "create.choosePet")}</DialogDescription>
+            {open && (clinic ? (
+              <ClinicAppointmentPicker userId={userId} onSelect={setVisit}
+                preferredClinicId={"preferredClinicId" in props ? props.preferredClinicId : undefined} />
+            ) : (
+              <AdminPetPicker userId={userId} onSelect={(pet, identity) => setSelected({ pet, identity })} />
+            ))}
           </>
         ) : (
           <>
@@ -124,17 +142,17 @@ export function CreateVaccinationDialog(props: Props) {
               <PetAvatar pet={pet} />
               <DialogDescription className="min-w-0 flex-[1_1_9rem] wrap-anywhere">
                 <strong className="block text-base text-foreground">{pet.name}</strong>
-                {props.identity ?? selected?.identity}
+                {props.identity ?? visit?.identity ?? selected?.identity}
               </DialogDescription>
               {!props.pet && (
                 <Button type="button" variant="outline" className="min-h-11" disabled={mutation.isPending}
-                  onClick={() => requestReset("change")}>{t("create.changePet")}</Button>
+                  onClick={() => requestReset("change")}>{t(clinic ? "create.changeVisit" : "create.changePet")}</Button>
               )}
             </div>
             <VaccinationForm key={pet.id} form={form} userId={userId} petId={pet.id} onSave={save}
               area={area} checking={customer && props.checking}
               onCancel={() => requestReset("close")} pending={mutation.isPending}
-              error={mutation.isError ? errors[status] || t("create.failed") : undefined} />
+              error={mutation.isError ? errors[status] || t("create.failed") : form.formState.errors.root?.message} />
           </>
         )}
         {pet && <AlertDialog open={!!confirm} onOpenChange={next => { if (!next) setConfirm(undefined); }}>

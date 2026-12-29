@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 
 import useAppointmentMedRecord from "../hooks/use-appointment-med-record";
 import { MedicalRecordPrescription } from "@/features/prescriptions/components/MedicalRecordPrescription";
+import { ClinicVaccinationAction } from "@/features/vaccinations/components/ClinicVaccinationAction";
 import { useProfileIdentity } from "@/features/profile/hooks/use-profile-identity";
 import { DetailSkeleton, MedicalRecordDetails } from "./MedicalRecordDetails";
 import AppointmentMedicalRecordCreateForm from "./AppointmentMedicalRecordCreateForm";
@@ -86,18 +87,21 @@ export default function AppointmentMedicalRecordDetail({
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">{t("description")}</p>
         </div>
-        {canUpdate && recordExists && (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              setIsUpdateDialogOpen(true);
-            }}
-            className="h-10 px-6"
-          >
-            <FileText className="h-4 w-4 mr-2" aria-hidden="true" />
-            {t("edit")}
-          </Button>
+        {canUpdate && data && (
+          <div className="flex flex-wrap items-center gap-2">
+            {area === "clinic-admin" && !isLoading && !error && valid && data.appointment_id === appointmentId && (
+              <ClinicVaccinationAction record={data} profile={profile} />
+            )}
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setIsUpdateDialogOpen(true)}
+              className="h-10 px-6"
+            >
+              <FileText className="h-4 w-4 mr-2" aria-hidden="true" />
+              {t("edit")}
+            </Button>
+          </div>
         )}
       </div>
 

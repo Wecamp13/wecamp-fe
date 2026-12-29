@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 
 import useMedicalRecord from "../hooks/use-medical-records";
 import { MedicalRecordPrescription } from "@/features/prescriptions/components/MedicalRecordPrescription";
+import { ClinicVaccinationAction } from "@/features/vaccinations/components/ClinicVaccinationAction";
 import { useProfileIdentity } from "@/features/profile/hooks/use-profile-identity";
 import type { MedicalRecordArea } from "../types/medical-record.types";
 import { DetailSkeleton, MedicalRecordDetails } from "./MedicalRecordDetails";
@@ -69,17 +70,20 @@ export default function MedicalRecordDetailPage({
           </p>
         </div>
         {canUpdate && data && (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              setIsUpdateDialogOpen(true);
-            }}
-            className="h-10 px-6"
-          >
-            <FileText className="h-4 w-4 mr-2" aria-hidden="true" />
-            {t("actions.edit")}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            {area === "clinic-admin" && !isLoading && !error && data.id === id && (
+              <ClinicVaccinationAction record={data} profile={profile} />
+            )}
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setIsUpdateDialogOpen(true)}
+              className="h-10 px-6"
+            >
+              <FileText className="h-4 w-4 mr-2" aria-hidden="true" />
+              {t("actions.edit")}
+            </Button>
+          </div>
         )}
       </div>
 
