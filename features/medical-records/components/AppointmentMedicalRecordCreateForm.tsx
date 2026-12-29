@@ -64,10 +64,8 @@ function formatAppointmentDate(value: string | undefined, locale: string) {
 
 export default function AppointmentMedicalRecordCreateForm({
   appointmentId,
-  area,
 }: {
   appointmentId: string;
-  area: "customer" | "clinic-admin" | "admin";
 }) {
   const t = useTranslations("medical_records.appointment.create");
   const locale = useLocale();

@@ -1,3 +1,9 @@
 ignoredBuiltDependencies:
   - sharp
   - unrs-resolver
+  # Both packages ship prebuilt platform binaries (installed as optional
+  # dependencies), so their install scripts are not needed. Their scripts only
+  # build or validate a native binary. Keep them ignored under the pnpm
+  # build-script security policy instead of approving script execution.
+  - "@parcel/watcher"
+  - "@swc/core"

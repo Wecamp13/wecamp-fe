@@ -26,11 +26,9 @@ const formatDate = (value: string) =>
 
 function MedicalRecordActionsCell({
   record,
-  t,
   onView,
 }: {
   record: MedicalRecordResponse;
-  t: TFunction;
   onView: (record: MedicalRecordResponse) => void;
 }) {
   return (
@@ -173,7 +171,7 @@ export const getMedicalRecordColumns = ({
     id: "actions",
     header: () => <div className="flex justify-end">{t("columns.action")}</div>,
     cell: ({ row }) => (
-      <MedicalRecordActionsCell record={row.original} t={t} onView={onView} />
+      <MedicalRecordActionsCell record={row.original} onView={onView} />
     ),
   },
 ];

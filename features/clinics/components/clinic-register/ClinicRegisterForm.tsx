@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -23,10 +23,16 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import ErrorInput from "@/components/ErrorInput";
 import { toast } from "@/components/ui/toast";
+import type { FieldError } from "react-hook-form";
 
 import { AuthService } from "@/api/auth-service";
-import { clearAuthSession } from "@/api/auth-session";
+import {
+  clearAuthSession,
+  refreshSession,
+  type AuthSession,
+} from "@/api/auth-session";
 import useAuth from "@/features/auth/hooks/use-auth";
+import { resolvePostLoginPath } from "@/features/auth/utils/get-redirect-path";
 import { useProfileIdentity } from "@/features/profile/hooks/use-profile-identity";
 import useClinicRegister from "@/features/clinics/hooks/use-clinic-register";
 import ClinicLogoUpload from "./ClinicLogoUpload";
@@ -46,6 +52,20 @@ function emptyToUndefined(value: unknown) {
   return trimmed === "" ? undefined : trimmed;
 }
 
+function translateFieldError(
+  error: FieldError | undefined,
+  t: (key: string) => string
+): FieldError | undefined {
+  if (!error?.message) {
+    return error;
+  }
+
+  return {
+    ...error,
+    message: t(`form.errors.${error.message}`),
+  };
+}
+
 export default function ClinicRegisterForm() {
   const t = useTranslations("clinicRegister");
   const tIndex = useTranslations("index");
@@ -57,9 +77,12 @@ export default function ClinicRegisterForm() {
 
   const profile = useProfileIdentity();
 
-  const isAuthLoading = profile.isPending || (profile.isError && profile.isFetching);
+  const isAuthLoading =
+    profile.isPending || (profile.isError && profile.isFetching);
   const isAuthenticated = !!AuthService.getAccessToken();
-  const userRoles = profile.isSuccess ? profile.data.roles : AuthService.getRoles();
+  const userRoles = profile.isSuccess
+    ? profile.data.roles
+    : AuthService.getRoles();
   const hasCustomerRole = userRoles.includes("CUSTOMER");
   const canRegister = isAuthenticated && hasCustomerRole && !isAuthLoading;
 
@@ -68,14 +91,15 @@ export default function ClinicRegisterForm() {
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     setValue,
-    watch,
     formState: { errors, isSubmitting },
   } = useForm<ClinicRegisterFormValues>({
     resolver: zodResolver(ClinicRegisterSchema),
     mode: "onChange",
+    reValidateMode: "onChange",
     defaultValues: {
       name: "",
       description: "",
@@ -85,13 +109,13 @@ export default function ClinicRegisterForm() {
       city: "",
       latitude: undefined,
       longitude: undefined,
-      logo_url: "",
+      logo_url: undefined,
     },
   });
 
-  const logoUrl = watch("logo_url") ?? undefined;
-  const latitude = watch("latitude") ?? undefined;
-  const longitude = watch("longitude") ?? undefined;
+  const logoUrl = useWatch({ control, name: "logo_url" }) ?? undefined;
+  const latitude = useWatch({ control, name: "latitude" }) ?? undefined;
+  const longitude = useWatch({ control, name: "longitude" }) ?? undefined;
 
   const isBusy = isPending || isSubmitting;
 
@@ -125,18 +149,47 @@ export default function ClinicRegisterForm() {
     setSubmitError(null);
 
     registerClinic(data, {
-      onSuccess: () => {
+      onSuccess: async () => {
         reset();
+
+        // Synchronize the authenticated session so the Header and route guards
+        // immediately reflect the newly assigned CLINIC_ADMIN role without a
+        // full browser reload. Rotating the token is necessary because backend
+        // role guards read the roles embedded in the access token.
+        let session: AuthSession | null = null;
+        try {
+          session = await refreshSession({ forceRefreshToken: true });
+        } catch {
+          session = null;
+        }
+
+        // Refresh any cached profile/role reads so they pick up the latest
+        // user information, including the newly assigned role.
+        void queryClient.invalidateQueries({ queryKey: ["profile", "identity"] });
+        void queryClient.invalidateQueries({ queryKey: ["user-profile"] });
+        void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+        void queryClient.invalidateQueries({ queryKey: ["clinics"] });
+
+        if (!session) {
+          toast.add({
+            type: "error",
+            description: t("form.sessionSyncFailed"),
+            priority: "high",
+          });
+          // Stay on the current page; do not navigate to a CLINIC_ADMIN route
+          // with stale authentication state.
+          return;
+        }
+
         toast.add({
           type: "success",
           description: t("form.success"),
           priority: "high",
         });
-        void queryClient.invalidateQueries({
-          queryKey: ["profile", "identity"],
-        });
-        void queryClient.invalidateQueries({ queryKey: ["user-profile"] });
-        router.push("/profile");
+
+        // Navigate to the role-appropriate destination now that the session
+        // reflects the new CLINIC_ADMIN role.
+        router.replace(resolvePostLoginPath(session.roles));
       },
       onError: () => {
         setSubmitError(t("form.error"));
@@ -156,9 +209,7 @@ export default function ClinicRegisterForm() {
       );
       authAction = (
         <Link href="/login">
-          <Button
-            className="w-full justify-center bg-[#853653] text-white hover:bg-[#6F2D45] dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/80"
-          >
+          <Button className="w-full justify-center bg-[#853653] text-white hover:bg-[#6F2D45] dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/80">
             <LogIn className="h-4 w-4 mr-2" aria-hidden="true" />
             {t("access.signIn")}
           </Button>
@@ -228,12 +279,15 @@ export default function ClinicRegisterForm() {
                   disabled={isBusy}
                   {...register("name", { setValueAs: trimString })}
                 />
-                <ErrorInput inputError={errors.name} />
+                <ErrorInput inputError={translateFieldError(errors.name, t)} />
               </div>
 
               <div className="space-y-1.5">
                 <Label htmlFor="clinic-phone" className={labelClass}>
                   {t("form.fields.phone.label")}
+                  <span className="ml-1 text-destructive" aria-hidden="true">
+                    *
+                  </span>
                 </Label>
                 <Input
                   id="clinic-phone"
@@ -241,14 +295,17 @@ export default function ClinicRegisterForm() {
                   placeholder={t("form.fields.phone.placeholder")}
                   autoComplete="tel"
                   disabled={isBusy}
-                  {...register("phone", { setValueAs: emptyToUndefined })}
+                  {...register("phone", { setValueAs: trimString })}
                 />
-                <ErrorInput inputError={errors.phone} />
+                <ErrorInput inputError={translateFieldError(errors.phone, t)} />
               </div>
 
               <div className="space-y-1.5">
                 <Label htmlFor="clinic-email" className={labelClass}>
                   {t("form.fields.email.label")}
+                  <span className="ml-1 text-destructive" aria-hidden="true">
+                    *
+                  </span>
                 </Label>
                 <Input
                   id="clinic-email"
@@ -256,9 +313,9 @@ export default function ClinicRegisterForm() {
                   placeholder={t("form.fields.email.placeholder")}
                   autoComplete="email"
                   disabled={isBusy}
-                  {...register("email", { setValueAs: emptyToUndefined })}
+                  {...register("email", { setValueAs: trimString })}
                 />
-                <ErrorInput inputError={errors.email} />
+                <ErrorInput inputError={translateFieldError(errors.email, t)} />
               </div>
 
               <div className="space-y-1.5 sm:col-span-2">
@@ -298,6 +355,9 @@ export default function ClinicRegisterForm() {
               <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="clinic-address" className={labelClass}>
                   {t("form.fields.address.label")}
+                  <span className="ml-1 text-destructive" aria-hidden="true">
+                    *
+                  </span>
                 </Label>
                 <Input
                   id="clinic-address"
@@ -305,14 +365,19 @@ export default function ClinicRegisterForm() {
                   placeholder={t("form.fields.address.placeholder")}
                   autoComplete="street-address"
                   disabled={isBusy}
-                  {...register("address", { setValueAs: emptyToUndefined })}
+                  {...register("address", { setValueAs: trimString })}
                 />
-                <ErrorInput inputError={errors.address} />
+                <ErrorInput
+                  inputError={translateFieldError(errors.address, t)}
+                />
               </div>
 
               <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="clinic-city" className={labelClass}>
                   {t("form.fields.city.label")}
+                  <span className="ml-1 text-destructive" aria-hidden="true">
+                    *
+                  </span>
                 </Label>
                 <Input
                   id="clinic-city"
@@ -320,9 +385,9 @@ export default function ClinicRegisterForm() {
                   placeholder={t("form.fields.city.placeholder")}
                   autoComplete="address-level2"
                   disabled={isBusy}
-                  {...register("city", { setValueAs: emptyToUndefined })}
+                  {...register("city", { setValueAs: trimString })}
                 />
-                <ErrorInput inputError={errors.city} />
+                <ErrorInput inputError={translateFieldError(errors.city, t)} />
               </div>
 
               <div className="space-y-1.5 sm:col-span-2">
@@ -334,6 +399,9 @@ export default function ClinicRegisterForm() {
                     setValue("longitude", lng);
                   }}
                   disabled={isBusy}
+                  required
+                  latitudeError={errors.latitude}
+                  longitudeError={errors.longitude}
                 />
               </div>
             </div>

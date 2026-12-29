@@ -6,8 +6,6 @@ export function isUserRole(value: string): value is UserRole {
   return VALID_ROLES.includes(value as UserRole);
 }
 
-// Accepts both role shapes returned by the backend: string names from
-// `GET /api/profile` and `{ name }` role objects from `POST /api/auth/login`.
 export function normalizeRoles(rawRoles: unknown): UserRole[] {
   if (!Array.isArray(rawRoles)) return [];
 
@@ -22,7 +20,9 @@ export function normalizeRoles(rawRoles: unknown): UserRole[] {
 
       return null;
     })
-    .filter((role): role is UserRole => typeof role === "string" && isUserRole(role));
+    .filter(
+      (role): role is UserRole => typeof role === "string" && isUserRole(role)
+    );
 }
 
 const ROLE_ROUTE_RULES: ReadonlyArray<{ prefix: string; role: UserRole }> = [
@@ -43,10 +43,6 @@ export function getRedirectPath(roles: readonly UserRole[]): string {
   return "/clinics";
 }
 
-// Returns a sanitized internal path suitable for the `next` query param.
-// Only same-origin absolute paths (starting with a single "/") are allowed;
-// protocol-relative URLs ("//evil.com") and backslash tricks ("/\evil") are
-// rejected to prevent open redirects.
 export function getSafeNextPath(candidate?: string | null): string | null {
   if (!candidate) return null;
   if (!candidate.startsWith("/")) return null;
@@ -56,14 +52,13 @@ export function getSafeNextPath(candidate?: string | null): string | null {
 
 export function isPathAuthorizedForRoles(
   path: string,
-  roles: readonly UserRole[],
+  roles: readonly UserRole[]
 ): boolean {
   const safePath = getSafeNextPath(path);
   if (!safePath) return false;
 
   const pathname = safePath.split(/[?#]/, 1)[0];
 
-  // Do not send an authenticated user back into the auth flow.
   if (
     pathname === "/login" ||
     pathname === "/register" ||
@@ -79,23 +74,17 @@ export function isPathAuthorizedForRoles(
     }
   }
 
-  // Public and shared authenticated routes are available to every role.
   return true;
 }
 
-// `/profile` is the shared account page and must never be used as the
-// post-login destination. Returning users to their role landing page keeps the
-// login flow deterministic even when a stale `next=/profile` query is present.
 function isProfileRootPath(path: string): boolean {
   const pathname = path.split(/[?#]/, 1)[0].replace(/\/+$/, "") || "/";
   return pathname === "/profile";
 }
 
-// Resolves the post-login destination: keep a sanitized `next` only when the
-// authenticated user is authorized for it; otherwise use role-priority landing.
 export function resolvePostLoginPath(
   roles: readonly UserRole[],
-  next?: string | null,
+  next?: string | null
 ): string {
   const safeNext = getSafeNextPath(next);
   if (
@@ -108,8 +97,6 @@ export function resolvePostLoginPath(
   return getRedirectPath(roles);
 }
 
-// Builds the login URL that preserves the originally requested location.
-// `search` is the query string WITHOUT a leading "?".
 export function buildLoginRedirectUrl(pathname: string, search = ""): string {
   const target = search ? `${pathname}?${search}` : pathname;
   const next = getSafeNextPath(target);
