@@ -12,6 +12,7 @@ import { ApiError } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
 
 import useAppointmentMedRecord from "../hooks/use-appointment-med-record";
+import { MedicalRecordPrescription } from "@/features/prescriptions/components/MedicalRecordPrescription";
 import { useProfileIdentity } from "@/features/profile/hooks/use-profile-identity";
 import { DetailSkeleton, MedicalRecordDetails } from "./MedicalRecordDetails";
 import AppointmentMedicalRecordCreateForm from "./AppointmentMedicalRecordCreateForm";
@@ -145,6 +146,12 @@ export default function AppointmentMedicalRecordDetail({
             area === "customer"
               ? undefined
               : `/${area}/appointments/${appointmentId}/medical-record/${data.id}/diagnoses`
+          }
+          prescription={
+            <MedicalRecordPrescription
+              medicalRecordId={data.id}
+              canEdit={area !== "customer"}
+            />
           }
         />
       )}

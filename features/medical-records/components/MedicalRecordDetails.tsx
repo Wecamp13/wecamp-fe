@@ -127,9 +127,11 @@ export function NotesBlock({
 export function MedicalRecordDetails({
   data,
   diagnosesHref,
+  prescription,
 }: {
   data: MedicalRecordDetailData;
   diagnosesHref?: string;
+  prescription?: ReactNode;
 }) {
   const t = useTranslations("medical_records");
   const tDiagnoses = useTranslations("diagnoses");
@@ -247,6 +249,8 @@ export function MedicalRecordDetails({
           emptyLabel={t("detail.no_treatment_notes")}
         />
       </Section>
+
+      {prescription}
 
       <Section title={t("detail.sections.timestamps")}>
         <InfoGrid>

@@ -10,6 +10,7 @@ import { ApiError } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
 
 import useMedicalRecord from "../hooks/use-medical-records";
+import { MedicalRecordPrescription } from "@/features/prescriptions/components/MedicalRecordPrescription";
 import { useProfileIdentity } from "@/features/profile/hooks/use-profile-identity";
 import type { MedicalRecordArea } from "../types/medical-record.types";
 import { DetailSkeleton, MedicalRecordDetails } from "./MedicalRecordDetails";
@@ -119,6 +120,9 @@ export default function MedicalRecordDetailPage({
         <MedicalRecordDetails
           data={data}
           diagnosesHref={`${listPath}/${data.id}/diagnoses`}
+          prescription={
+            <MedicalRecordPrescription medicalRecordId={data.id} canEdit />
+          }
         />
       )}
 
