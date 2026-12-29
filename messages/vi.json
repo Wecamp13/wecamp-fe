@@ -1589,6 +1589,20 @@
           "longitude": "Kinh độ"
         }
       },
+      "errors": {
+        "requiredName": "Tên phòng khám là bắt buộc.",
+        "requiredPhone": "Số điện thoại là bắt buộc.",
+        "invalidPhone": "Số điện thoại phải có từ 10 đến 12 chữ số.",
+        "requiredEmail": "Email là bắt buộc.",
+        "invalidEmail": "Vui lòng nhập địa chỉ email hợp lệ.",
+        "requiredAddress": "Địa chỉ là bắt buộc.",
+        "requiredCity": "Thành phố là bắt buộc.",
+        "requiredLatitude": "Vĩ độ là bắt buộc.",
+        "invalidLatitudeRange": "Vĩ độ phải nằm trong khoảng -90 đến 90.",
+        "requiredLongitude": "Kinh độ là bắt buộc.",
+        "invalidLongitudeRange": "Kinh độ phải nằm trong khoảng -180 đến 180.",
+        "invalidLogoUrl": "URL logo phòng khám không hợp lệ."
+      },
       "submit": "Đăng ký phòng khám",
       "submitting": "Đang đăng ký phòng khám...",
       "confirmation": "Khi gửi biểu mẫu này, bạn xác nhận rằng thông tin phòng khám bạn cung cấp là chính xác.",
