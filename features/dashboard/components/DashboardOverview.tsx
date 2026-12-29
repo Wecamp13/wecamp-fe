@@ -3,16 +3,19 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
+  Ban,
   CalendarCheck2,
   CalendarDays,
   CheckCircle2,
+  CircleX,
   Clock3,
 } from "lucide-react";
 import {
   appointmentStatuses,
-  dashboardPeriods,
+  dashboardRangeOptions,
   type AppointmentStatus,
-  type DashboardPeriod,
+  type DashboardRange,
+  type DashboardRangeOption,
 } from "../api/dashboard-api";
 import { useDashboard } from "../hooks/use-dashboard";
 
@@ -49,6 +52,43 @@ function localDateTime(value: string, locale: string) {
   }).format(new Date(value));
 }
 
+function projectDateOffset(offsetDays: number) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  const date = new Date(
+    Date.UTC(Number(values.year), Number(values.month) - 1, Number(values.day) + offsetDays),
+  );
+  return [
+    date.getUTCFullYear(),
+    String(date.getUTCMonth() + 1).padStart(2, "0"),
+    String(date.getUTCDate()).padStart(2, "0"),
+  ].join("-");
+}
+
+function customRangeError(fromDate: string, toDate: string) {
+  if (!fromDate || !toDate) return "incomplete";
+  const from = new Date(`${fromDate}T00:00:00.000Z`);
+  const to = new Date(`${toDate}T00:00:00.000Z`);
+  if (
+    Number.isNaN(from.getTime()) ||
+    Number.isNaN(to.getTime()) ||
+    from.toISOString().slice(0, 10) !== fromDate ||
+    to.toISOString().slice(0, 10) !== toDate
+  ) {
+    return "invalid";
+  }
+  if (from > to) return "order";
+  if (Math.floor((to.getTime() - from.getTime()) / 86400000) + 1 > 90) {
+    return "maximum";
+  }
+  return null;
+}
+
 function WidgetLoadingState({ label }: { label: string }) {
   return (
     <p role="status" className="mt-4 rounded-lg bg-muted/60 p-4 text-sm text-muted-foreground">
@@ -82,15 +122,18 @@ function WidgetErrorState({
   );
 }
 
-export function DashboardOverview({
-  includePopularServices = false,
-}: {
-  includePopularServices?: boolean;
-}) {
+export type DashboardScope = "system" | "assignedClinics";
+
+export function DashboardOverview({ scope }: { scope: DashboardScope }) {
   const t = useTranslations("dashboard");
   const locale = useLocale();
-  const [period, setPeriod] = useState<DashboardPeriod>("30d");
-  const query = useDashboard(period, includePopularServices);
+  const [rangeOption, setRangeOption] = useState<DashboardRangeOption>("30d");
+  const [range, setRange] = useState<DashboardRange>({ period: "30d" });
+  const [fromDate, setFromDate] = useState(() => projectDateOffset(-29));
+  const [toDate, setToDate] = useState(() => projectDateOffset(0));
+  const [showRangeError, setShowRangeError] = useState(false);
+  const rangeError = customRangeError(fromDate, toDate);
+  const query = useDashboard(range, true);
   const overview = query.overview.data;
   const statistics = query.appointments.data;
   const recentAppointments = query.recentAppointments.data?.items ?? [];
@@ -123,6 +166,18 @@ export function DashboardOverview({
           icon: CheckCircle2,
           tone: statusTones.COMPLETED,
         },
+        {
+          label: t("rejected"),
+          value: overview.cards.appointments_rejected,
+          icon: CircleX,
+          tone: statusTones.REJECTED,
+        },
+        {
+          label: t("cancelled"),
+          value: overview.cards.appointments_cancelled,
+          icon: Ban,
+          tone: statusTones.CANCELLED,
+        },
       ]
     : [];
 
@@ -139,32 +194,88 @@ export function DashboardOverview({
             {t("title")}
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            {t("description")}
+            {t(`description.${scope}`)}
+          </p>
+          <p className="mt-1 text-xs font-semibold text-muted-foreground">
+            {t(`scope.${scope}`)}
           </p>
         </div>
         <label className="grid gap-1.5 text-sm font-medium">
           <span>{t("period")}</span>
           <select
             className="h-11 min-w-40 rounded-lg border bg-background px-3 text-foreground shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            value={period}
-            onChange={(event) =>
-              setPeriod(event.currentTarget.value as DashboardPeriod)
-            }
+            value={rangeOption}
+            onChange={(event) => {
+              const selected = event.currentTarget.value as DashboardRangeOption;
+              setRangeOption(selected);
+              setShowRangeError(false);
+              if (selected !== "custom") setRange({ period: selected });
+            }}
           >
-            {dashboardPeriods.map((value) => (
+            {dashboardRangeOptions.map((value) => (
               <option key={value} value={value}>
                 {t(`periods.${value}`)}
               </option>
             ))}
           </select>
         </label>
+        {rangeOption === "custom" && (
+          <div className="grid gap-3 sm:grid-cols-2 sm:items-end">
+            <label className="grid gap-1.5 text-sm font-medium">
+              <span>{t("fromDate")}</span>
+              <input
+                type="date"
+                value={fromDate}
+                onChange={(event) => {
+                  setFromDate(event.currentTarget.value);
+                  setShowRangeError(true);
+                }}
+                className="h-11 rounded-lg border bg-background px-3 text-foreground shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+            </label>
+            <label className="grid gap-1.5 text-sm font-medium">
+              <span>{t("toDate")}</span>
+              <input
+                type="date"
+                value={toDate}
+                onChange={(event) => {
+                  setToDate(event.currentTarget.value);
+                  setShowRangeError(true);
+                }}
+                className="h-11 rounded-lg border bg-background px-3 text-foreground shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+            </label>
+            <div className="sm:col-span-2">
+              {showRangeError && rangeError && (
+                <p role="alert" className="mb-2 text-sm text-destructive">
+                  {t(`customRangeErrors.${rangeError}`)}
+                </p>
+              )}
+              <button
+                type="button"
+                className="min-h-11 rounded-lg bg-primary px-4 font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={rangeError !== null}
+                onClick={() => {
+                  if (rangeError) {
+                    setShowRangeError(true);
+                    return;
+                  }
+                  setShowRangeError(false);
+                  setRange({ from_date: fromDate, to_date: toDate });
+                }}
+              >
+                {t("applyRange")}
+              </button>
+            </div>
+          </div>
+        )}
       </header>
 
       <div className="space-y-6">
         <section
           aria-label={t("summary")}
           aria-busy={query.overview.isPending || query.overview.isFetching}
-          className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
+          className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
         >
           {query.overview.isPending ? (
             <WidgetLoadingState label={t("loading")} />
@@ -326,11 +437,18 @@ export function DashboardOverview({
                       <p className="mt-1 text-sm text-muted-foreground">
                         {appointment.clinic.name}
                       </p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {t("appointmentDate", {
+                          date: shortDate(appointment.appointment_date, locale),
+                        })}
+                      </p>
+                      <time dateTime={appointment.created_at} className="mt-1 block text-xs text-muted-foreground">
+                        {t("createdAt", {
+                          date: localDateTime(appointment.created_at, locale),
+                        })}
+                      </time>
                     </div>
                     <div className="flex shrink-0 items-center gap-3">
-                      <time dateTime={appointment.appointment_date} className="text-sm text-muted-foreground">
-                        {shortDate(appointment.appointment_date, locale)}
-                      </time>
                       <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusColors[appointment.status]} ${statusTones[appointment.status]}`}>
                         {t(`statuses.${appointment.status}`)}
                       </span>
@@ -379,8 +497,7 @@ export function DashboardOverview({
           </section>
         </div>
 
-        {includePopularServices && (
-          <section
+        <section
             aria-labelledby="dashboard-popular-services"
             aria-busy={query.popularServices.isPending || query.popularServices.isFetching}
             className="rounded-xl border bg-card p-4 shadow-sm sm:p-6"
@@ -425,8 +542,7 @@ export function DashboardOverview({
                 ))}
               </ol>
             )}
-          </section>
-        )}
+        </section>
       </div>
     </section>
   );

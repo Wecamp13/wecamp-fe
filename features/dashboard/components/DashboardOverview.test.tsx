@@ -3,7 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import en from "@/messages/en.json";
 import viMessages from "@/messages/vi.json";
-import type { DashboardPeriod } from "../api/dashboard-api";
+import type { DashboardRange } from "../api/dashboard-api";
 import { useDashboard } from "../hooks/use-dashboard";
 import { DashboardOverview } from "./DashboardOverview";
 
@@ -20,6 +20,8 @@ const overview = {
     appointments_pending: 2,
     appointments_confirmed: 3,
     appointments_completed: 6,
+    appointments_rejected: 4,
+    appointments_cancelled: 5,
   },
 };
 
@@ -80,6 +82,8 @@ function queryResult(options?: {
         appointments_pending: 0,
         appointments_confirmed: 0,
         appointments_completed: 0,
+        appointments_rejected: 0,
+        appointments_cancelled: 0,
       } } : overview,
       isPending: options?.loading ?? false,
       isError: options?.error ?? false,
@@ -140,14 +144,14 @@ function queryResult(options?: {
   } as unknown as ReturnType<typeof useDashboard>;
 }
 
-function show(locale: "en" | "vi" = "en", includePopularServices = false) {
+function show(locale: "en" | "vi" = "en", scope: "system" | "assignedClinics" = "system") {
   render(
     <NextIntlClientProvider
       locale={locale}
       messages={locale === "en" ? en : viMessages}
       timeZone="Asia/Ho_Chi_Minh"
     >
-      <DashboardOverview includePopularServices={includePopularServices} />
+      <DashboardOverview scope={scope} />
     </NextIntlClientProvider>,
   );
 }
@@ -167,11 +171,13 @@ describe("DashboardOverview", () => {
     expect(screen.getByText("Awaiting review")).toBeInTheDocument();
     expect(screen.getByText("Confirmed", { selector: "h2" })).toBeInTheDocument();
     expect(screen.getByText("Completed", { selector: "h2" })).toBeInTheDocument();
+    expect(screen.getByText("Rejected", { selector: "h2" })).toBeInTheDocument();
+    expect(screen.getByText("Cancelled", { selector: "h2" })).toBeInTheDocument();
     expect(screen.getByText("Appointment trend")).toBeInTheDocument();
-    expect(screen.getByText("Recent appointments")).toBeInTheDocument();
+    expect(screen.getByText("Recently created appointments")).toBeInTheDocument();
     expect(screen.getByText("Recent medical records")).toBeInTheDocument();
     expect(screen.getByText("Mochi · Wellness check")).toBeInTheDocument();
-    expect(screen.queryByText("Popular services")).not.toBeInTheDocument();
+    expect(screen.getByText("Popular services")).toBeInTheDocument();
     expect(screen.getByText("Grouped by week")).toBeInTheDocument();
     const legend = screen.getByRole("list", { name: "Appointment status legend" });
     expect(within(legend).getByText("Pending")).toBeInTheDocument();
@@ -185,33 +191,72 @@ describe("DashboardOverview", () => {
     show();
 
     fireEvent.change(screen.getByRole("combobox", { name: "Reporting period" }), {
-      target: { value: "7d" satisfies DashboardPeriod },
+      target: { value: "7d" },
     });
 
-    expect(useDashboardMock).toHaveBeenLastCalledWith("7d", false);
+    expect(useDashboardMock).toHaveBeenLastCalledWith({ period: "7d" }, true);
   });
 
-  it("renders popular services only when the route enables it", () => {
+  it("renders popular services for the internal dashboard", () => {
     useDashboardMock.mockReturnValue(queryResult());
-    show("en", true);
+    show();
 
-    expect(useDashboardMock).toHaveBeenCalledWith("30d", true);
+    expect(useDashboardMock).toHaveBeenCalledWith({ period: "30d" }, true);
     expect(screen.getByText("Popular services")).toBeInTheDocument();
     expect(screen.getByText("7 bookings")).toBeInTheDocument();
+  });
+
+  it("applies custom dates as an alternative to a preset", () => {
+    useDashboardMock.mockReturnValue(queryResult());
+    show();
+
+    fireEvent.change(screen.getByRole("combobox", { name: "Reporting period" }), {
+      target: { value: "custom" },
+    });
+    fireEvent.change(screen.getByLabelText("From date"), {
+      target: { value: "2026-12-01" },
+    });
+    fireEvent.change(screen.getByLabelText("To date"), {
+      target: { value: "2026-12-14" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Apply date range" }));
+
+    expect(useDashboardMock).toHaveBeenLastCalledWith(
+      { from_date: "2026-12-01", to_date: "2026-12-14" } satisfies DashboardRange,
+      true,
+    );
+  });
+
+  it("rejects custom ranges longer than 90 days in the UI", () => {
+    useDashboardMock.mockReturnValue(queryResult());
+    show();
+
+    fireEvent.change(screen.getByRole("combobox", { name: "Reporting period" }), {
+      target: { value: "custom" },
+    });
+    fireEvent.change(screen.getByLabelText("From date"), {
+      target: { value: "2026-01-01" },
+    });
+    fireEvent.change(screen.getByLabelText("To date"), {
+      target: { value: "2026-04-01" },
+    });
+
+    expect(screen.getByRole("alert")).toHaveTextContent("90 days");
+    expect(screen.getByRole("button", { name: "Apply date range" })).toBeDisabled();
   });
 
   it("shows independent loading states for the Dashboard widgets", () => {
     useDashboardMock.mockReturnValue(queryResult({ loading: true }));
     show();
 
-    expect(screen.getAllByRole("status")).toHaveLength(4);
-    expect(screen.getAllByText("Loading dashboard…")).toHaveLength(4);
+    expect(screen.getAllByRole("status")).toHaveLength(5);
+    expect(screen.getAllByText("Loading dashboard…")).toHaveLength(5);
   });
 
   it("keeps other widgets visible when one API fails and retries only that API", () => {
     const result = queryResult({ error: true });
     useDashboardMock.mockReturnValue(result);
-    show("en", true);
+    show();
 
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
 

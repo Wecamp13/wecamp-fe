@@ -1,18 +1,37 @@
 {
   "dashboard": {
     "title": "Dashboard",
-    "description": "Monitor appointment volume and current outcomes in your access scope.",
+    "description": {
+      "system": "Monitor appointment activity across all PetCare clinics.",
+      "assignedClinics": "Monitor appointment activity across clinics assigned to you."
+    },
+    "scope": {
+      "system": "All clinics",
+      "assignedClinics": "Assigned clinics"
+    },
     "period": "Reporting period",
     "periods": {
       "7d": "Last 7 days",
       "30d": "Last 30 days",
-      "90d": "Last 90 days"
+      "90d": "Last 90 days",
+      "custom": "Custom range"
+    },
+    "fromDate": "From date",
+    "toDate": "To date",
+    "applyRange": "Apply date range",
+    "customRangeErrors": {
+      "incomplete": "Choose both a start and end date.",
+      "invalid": "Enter valid calendar dates.",
+      "order": "The start date must be on or before the end date.",
+      "maximum": "Custom ranges can include up to 90 days."
     },
     "summary": "Appointment summary",
     "total": "Total appointments",
     "pending": "Awaiting review",
     "confirmed": "Confirmed",
     "completed": "Completed",
+    "rejected": "Rejected",
+    "cancelled": "Cancelled",
     "trendTitle": "Appointment trend",
     "trendAccessibleLabel": "Appointment counts by reporting period",
     "legend": "Appointment status legend",
@@ -33,8 +52,10 @@
     "error": "We couldn’t load the dashboard data.",
     "retry": "Try again",
     "empty": "No appointments in this period.",
-    "recentAppointments": "Recent appointments",
+    "recentAppointments": "Recently created appointments",
     "recentAppointmentsEmpty": "No recent appointments.",
+    "appointmentDate": "Appointment date: {date}",
+    "createdAt": "Created: {date}",
     "recentRecords": "Recent medical records",
     "recentRecordsEmpty": "No recent medical records.",
     "popularServices": "Popular services",

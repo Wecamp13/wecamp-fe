@@ -2,6 +2,18 @@ import axiosClient from "@/api/axios-client";
 
 export const dashboardPeriods = ["7d", "30d", "90d"] as const;
 export type DashboardPeriod = (typeof dashboardPeriods)[number];
+export const dashboardRangeOptions = [...dashboardPeriods, "custom"] as const;
+export type DashboardRangeOption = (typeof dashboardRangeOptions)[number];
+export type DashboardResponsePeriod = DashboardPeriod | "custom";
+export type DashboardRange =
+  | { period: DashboardPeriod; from_date?: never; to_date?: never }
+  | { from_date: string; to_date: string; period?: never };
+
+function rangeParams(range: DashboardRange) {
+  return "period" in range && range.period
+    ? { period: range.period }
+    : { from_date: range.from_date, to_date: range.to_date };
+}
 
 export const appointmentStatuses = [
   "PENDING",
@@ -13,7 +25,7 @@ export const appointmentStatuses = [
 export type AppointmentStatus = (typeof appointmentStatuses)[number];
 
 export type DashboardOverview = {
-  period: DashboardPeriod;
+  period: DashboardResponsePeriod;
   start_date: string;
   end_date: string;
   cards: {
@@ -21,11 +33,13 @@ export type DashboardOverview = {
     appointments_pending: number;
     appointments_confirmed: number;
     appointments_completed: number;
+    appointments_rejected: number;
+    appointments_cancelled: number;
   };
 };
 
 export type AppointmentStatistics = {
-  period: DashboardPeriod;
+  period: DashboardResponsePeriod;
   group_by: "day" | "week";
   start_date: string;
   end_date: string;
@@ -60,7 +74,7 @@ export type RecentMedicalRecord = {
 };
 
 export type DashboardPopularServices = {
-  period: DashboardPeriod;
+  period: DashboardResponsePeriod;
   start_date: string;
   end_date: string;
   items: {
@@ -79,23 +93,23 @@ type ApiResponse<T> = {
 };
 
 export async function getDashboardOverview(
-  period: DashboardPeriod,
+  range: DashboardRange,
   signal?: AbortSignal,
 ): Promise<DashboardOverview> {
   const { data } = await axiosClient.get<ApiResponse<DashboardOverview>>(
     "/api/dashboard/overview",
-    { params: { period }, signal, skipErrorToast: true },
+    { params: rangeParams(range), signal, skipErrorToast: true },
   );
   return data.data;
 }
 
 export async function getAppointmentStatistics(
-  period: DashboardPeriod,
+  range: DashboardRange,
   signal?: AbortSignal,
 ): Promise<AppointmentStatistics> {
   const { data } = await axiosClient.get<ApiResponse<AppointmentStatistics>>(
     "/api/dashboard/appointments",
-    { params: { period }, signal, skipErrorToast: true },
+    { params: rangeParams(range), signal, skipErrorToast: true },
   );
   return data.data;
 }
@@ -121,12 +135,12 @@ export async function getRecentMedicalRecords(
 }
 
 export async function getDashboardPopularServices(
-  period: DashboardPeriod,
+  range: DashboardRange,
   signal?: AbortSignal,
 ): Promise<DashboardPopularServices> {
   const { data } = await axiosClient.get<ApiResponse<DashboardPopularServices>>(
     "/api/dashboard/popular-services",
-    { params: { period }, signal, skipErrorToast: true },
+    { params: rangeParams(range), signal, skipErrorToast: true },
   );
   return data.data;
 }
