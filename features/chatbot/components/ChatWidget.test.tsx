@@ -156,6 +156,28 @@ describe("ChatWidget", () => {
     ).toBeDisabled();
   });
 
+  it("sends the active Vietnamese locale with the chat request", async () => {
+    post.mockResolvedValue(envelope(baseReply));
+    show("vi");
+
+    fireEvent.click(
+      screen.getByRole("button", { name: viMessages.chatbot.open }),
+    );
+    const input = screen.getByRole("textbox", {
+      name: viMessages.chatbot.inputLabel,
+    });
+    fireEvent.change(input, { target: { value: "My dog is vomiting" } });
+    fireEvent.click(
+      screen.getByRole("button", { name: viMessages.chatbot.send }),
+    );
+
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+    expect(post.mock.calls[0][1]).toMatchObject({
+      message: "My dog is vomiting",
+      locale: "vi",
+    });
+  });
+
   it("sends a message, saves the session id, and renders a clinic recommendation card with a detail link", async () => {
     post.mockResolvedValue(
       envelope({
@@ -175,7 +197,7 @@ describe("ChatWidget", () => {
     expect(post).toHaveBeenCalledTimes(1);
     expect(post).toHaveBeenCalledWith(
       "/api/chatbot/chat",
-      { message: "My dog is vomiting" },
+      { message: "My dog is vomiting", locale: "en" },
       {
         signal: expect.any(AbortSignal),
         skipAuth: true,
@@ -250,6 +272,7 @@ describe("ChatWidget", () => {
       {
         message: en.chatbot.suggestions[0],
         session_id: "stored-session",
+        locale: "en",
       },
       expect.objectContaining({ skipAuth: true, skipErrorToast: true }),
     );
@@ -304,7 +327,10 @@ describe("ChatWidget", () => {
     fireEvent.keyDown(input, { key: "Enter" });
 
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
-    expect(post.mock.calls[0][1]).toEqual({ message: "Line one" });
+    expect(post.mock.calls[0][1]).toEqual({
+      message: "Line one",
+      locale: "en",
+    });
   });
 
   it.each([
@@ -374,7 +400,7 @@ describe("ChatWidget", () => {
     expect(await screen.findByText("Second reply")).toBeInTheDocument();
     expect(post).toHaveBeenLastCalledWith(
       "/api/chatbot/chat",
-      { message: en.chatbot.suggestions[0] },
+      { message: en.chatbot.suggestions[0], locale: "en" },
       expect.objectContaining({ skipAuth: true, skipErrorToast: true }),
     );
     expect(

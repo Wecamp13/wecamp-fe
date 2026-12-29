@@ -1,11 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLocale } from "next-intl";
 
 import { ApiError } from "@/lib/errors";
 
 import { sendChatMessage } from "../api/chatbot-api";
-import type { ChatbotMessage } from "../types/chatbot.types";
+import type {
+  ChatbotLocale,
+  ChatbotMessage,
+} from "../types/chatbot.types";
 
 export const CHATBOT_SESSION_STORAGE_KEY = "wecamp:chatbot:session-id";
 
@@ -41,6 +45,8 @@ export interface UseChatbotResult {
 }
 
 export function useChatbot(): UseChatbotResult {
+  const activeLocale = useLocale();
+  const chatLocale: ChatbotLocale = activeLocale === "en" ? "en" : "vi";
   const [messages, setMessages] = useState<ChatbotMessage[]>([]);
   const [isSending, setIsSending] = useState(false);
   const [errorStatus, setErrorStatus] = useState<number | null>(null);
@@ -86,8 +92,8 @@ export function useChatbot(): UseChatbotResult {
       try {
         const storedSessionId = sessionIdRef.current;
         const payload = storedSessionId
-          ? { message, session_id: storedSessionId }
-          : { message };
+          ? { message, session_id: storedSessionId, locale: chatLocale }
+          : { message, locale: chatLocale };
         const reply = await sendChatMessage(payload, {
           signal: controller.signal,
         });
@@ -122,7 +128,7 @@ export function useChatbot(): UseChatbotResult {
         }
       }
     },
-    [nextMessageId],
+    [chatLocale, nextMessageId],
   );
 
   const resetConversation = useCallback(() => {

@@ -41,9 +41,12 @@ export interface ChatbotReply {
   meta: ChatbotMeta;
 }
 
+export type ChatbotLocale = "vi" | "en";
+
 export interface SendChatPayload {
   message: string;
   session_id?: string;
+  locale?: ChatbotLocale;
 }
 
 export interface ChatbotMessage {
