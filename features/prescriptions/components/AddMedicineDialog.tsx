@@ -15,10 +15,8 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/errors";
-import {
-  isPrescriptionGone,
-  useAddPrescriptionItem,
-} from "../hooks/use-add-prescription-item";
+import { isPrescriptionGone } from "../hooks/prescription-gone";
+import { useAddPrescriptionItem } from "../hooks/use-add-prescription-item";
 import {
   emptyPrescriptionItem,
   prescriptionItemSchema,

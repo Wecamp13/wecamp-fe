@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Plus } from "lucide-react";
+import { Pencil, Plus } from "lucide-react";
 
 import { DataTable } from "@/components/table/DataTable";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,7 @@ import type { Prescription } from "../types/prescription.types";
 import { isNotFound } from "../utils/is-not-found";
 import { AddMedicineDialog } from "./AddMedicineDialog";
 import { CreatePrescriptionDialog } from "./CreatePrescriptionDialog";
+import { EditPrescriptionDialog } from "./EditPrescriptionDialog";
 import { usePrescriptionItemColumns } from "./prescription-columns";
 import { EmptyCard, ErrorCard } from "./StateCard";
 
@@ -142,10 +143,26 @@ function PrescriptionContent({
 }) {
   const t = useTranslations("prescriptions");
   const locale = useLocale();
+  const [isEditing, setIsEditing] = useState(false);
 
   return (
     <>
-      <Section title={t("detail.prescription")}>
+      <Section
+        title={t("detail.prescription")}
+        action={
+          canEdit && (
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11"
+              onClick={() => setIsEditing(true)}
+            >
+              <Pencil aria-hidden />
+              {t("edit.title")}
+            </Button>
+          )
+        }
+      >
         <InfoGrid>
           <InfoItem label={t("columns.issued_at")}>
             {formatAppointmentDate(prescription.issued_at, locale)}
@@ -162,11 +179,18 @@ function PrescriptionContent({
         </div>
       </Section>
       <PrescriptionItems
-        key={prescription.id}
         viewerId={viewerId}
         prescription={prescription}
         canEdit={canEdit}
       />
+      {canEdit && (
+        <EditPrescriptionDialog
+          viewerId={viewerId}
+          prescription={prescription}
+          open={isEditing}
+          onOpenChange={setIsEditing}
+        />
+      )}
     </>
   );
 }
@@ -229,6 +253,7 @@ export function PrescriptionView({
   if (data) {
     return (
       <PrescriptionContent
+        key={data.id}
         viewerId={viewerId}
         prescription={data}
         canEdit={canEdit}

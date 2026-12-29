@@ -1874,6 +1874,14 @@
       "not_found": "This prescription no longer exists, so the medicine was not saved.",
       "error": "Could not add the medicine. Please try again."
     },
+    "edit": {
+      "title": "Edit prescription",
+      "description": "Change the issue date and the general instructions. Medicines are not changed here.",
+      "submit": "Save changes",
+      "success": "Prescription updated.",
+      "not_found": "This prescription no longer exists, so your changes were not saved.",
+      "error": "Could not update the prescription. Please try again."
+    },
     "create_for": "Create prescription for {pet}, visit on {date}",
     "create_unnamed": "Create prescription, visit on {date}",
     "form": {
