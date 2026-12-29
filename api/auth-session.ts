@@ -110,6 +110,106 @@ export function clearAuthSession(): void {
 }
 
 // ========================
+// SESSION REVALIDATION
+// ========================
+
+export interface RefreshSessionOptions {
+  /**
+   * Rotate the access/refresh tokens before fetching the profile. Backend
+   * role guards read roles from the JWT claims, so this is required after a
+   * mutation that changes the user's roles (e.g. clinic registration) even
+   * when the current access token has not expired yet.
+   */
+  forceRefreshToken?: boolean;
+}
+
+/**
+ * Re-fetches the authenticated user's latest profile (including roles) from
+ * `GET /api/profile` and synchronizes it with the auth store without clearing
+ * the session on failure. Used after state-changing operations (e.g. clinic
+ * registration) that may alter the user's roles on the backend.
+ *
+ * Returns the refreshed session, or `null` when revalidation cannot complete.
+ * Unlike `restoreSession`, a failed revalidation never logs the user out or
+ * marks the store unauthenticated; the caller decides how to surface the error.
+ */
+export async function refreshSession(
+  options: RefreshSessionOptions = {}
+): Promise<AuthSession | null> {
+  const version = getSessionVersion();
+  let accessToken = AuthService.getAccessToken();
+  const refreshToken = AuthService.getRefreshToken();
+
+  if (!accessToken || !refreshToken) {
+    return null;
+  }
+
+  const setResult = (user: UserProfile, token: string): AuthSession | null => {
+    if (!isCurrentSessionVersion(version)) {
+      return null;
+    }
+
+    const roles = normalizeRoles(user.roles);
+    bindVaccinationSearch(user.id);
+    useAuthStore.getState().setSession(user, roles);
+    // Keep the identity query in sync immediately; the caller invalidates
+    // related queries so any mounted consumers also refetch from the backend.
+    queryClient.setQueryData(["profile", "identity"], {
+      id: user.id,
+      roles,
+    });
+    return {
+      user,
+      roles,
+      accessToken: token,
+      refreshToken: AuthService.getRefreshToken() ?? refreshToken,
+    };
+  };
+
+  if (options.forceRefreshToken) {
+    try {
+      accessToken = await refreshAccessToken();
+      if (!isCurrentSessionVersion(version)) {
+        return null;
+      }
+    } catch {
+      // Keep the existing session and tokens intact when token rotation
+      // fails; the caller surfaces the synchronization failure.
+      return null;
+    }
+  }
+
+  try {
+    const user = await fetchCurrentUser(accessToken);
+    return setResult(user, accessToken);
+  } catch (error) {
+    if (!isCurrentSessionVersion(version)) {
+      return null;
+    }
+
+    // Only an expired access token (401) warrants a refresh. Network failures
+    // and 5xx responses preserve the existing session.
+    if (getErrorStatus(error) !== 401) {
+      return null;
+    }
+  }
+
+  try {
+    const newAccessToken = await refreshAccessToken();
+    if (!isCurrentSessionVersion(version)) {
+      return null;
+    }
+
+    const user = await fetchCurrentUser(newAccessToken);
+    return setResult(user, newAccessToken);
+  } catch {
+    // Preserve the existing session if revalidation fails; the caller handles
+    // the UX. Never clear or mark the session unauthenticated here.
+    return null;
+  }
+}
+
+// ========================
 // REFRESH ACCESS TOKEN
 // ========================
 

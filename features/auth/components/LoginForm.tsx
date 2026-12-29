@@ -73,7 +73,11 @@ export default function LoginForm({
       return;
     }
 
-    window.location.assign(`${backendUrl}/api/auth/google`);
+    // The OAuth flow leaves the app for the backend, so a full page navigation
+    // is required. Build an absolute URL so the destination is explicit.
+    const googleAuthUrl = new URL("/api/auth/google", backendUrl).toString();
+
+    window.location.assign(googleAuthUrl);
   };
 
   const {

@@ -9,7 +9,7 @@ type DashboardLayoutProps = {
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
   return (
-    <>
+    <div className="flex min-h-svh flex-col">
       <PublicHeader />
 
       {/* Main Content */}
@@ -19,6 +19,6 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
       {/* Footer */}
       <PublicFooter />
-    </>
+    </div>
   );
 }

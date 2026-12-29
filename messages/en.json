@@ -1589,11 +1589,26 @@
           "longitude": "Longitude"
         }
       },
+      "errors": {
+        "requiredName": "Clinic name is required.",
+        "requiredPhone": "Phone number is required.",
+        "invalidPhone": "Phone number must contain 10 to 12 digits.",
+        "requiredEmail": "Email is required.",
+        "invalidEmail": "Enter a valid email address.",
+        "requiredAddress": "Address is required.",
+        "requiredCity": "City is required.",
+        "requiredLatitude": "Latitude is required.",
+        "invalidLatitudeRange": "Latitude must be between -90 and 90.",
+        "requiredLongitude": "Longitude is required.",
+        "invalidLongitudeRange": "Longitude must be between -180 and 180.",
+        "invalidLogoUrl": "Clinic logo URL is invalid."
+      },
       "submit": "Register Clinic",
       "submitting": "Registering clinic...",
       "confirmation": "By submitting this form, you confirm that the clinic information you provided is accurate.",
       "success": "Clinic registered successfully. Your clinic is now linked to your account.",
-      "error": "Could not register the clinic. Check the information and try again."
+      "error": "Could not register the clinic. Check the information and try again.",
+      "sessionSyncFailed": "Clinic registered, but we could not refresh your account roles. Please try again or reload the page."
     },
     "access": {
       "loading": "Checking your account...",
@@ -2212,5 +2227,8 @@
       "error_title": "Failed to delete diagnosis",
       "error_description": "Please try again."
     }
+  },
+  "clinic_register": {
+    "title": "Clinic register"
   }
 }

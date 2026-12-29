@@ -54,7 +54,8 @@ export function PublicHeader({
   const navItems = getHeaderNavItems({ variant, isCustomer });
   const showGuestAuth =
     variant === "public" && status === "unauthenticated" && showGuestActions;
-  const brandHref = variant === "customer" ? "/customer/pets" : "/";
+  // const brandHref = variant === "customer" ? "/customer/pets" : "/";
+  const brandHref = "/";
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background shadow-sm">
