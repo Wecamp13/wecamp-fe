@@ -1607,7 +1607,8 @@
       "submitting": "Đang đăng ký phòng khám...",
       "confirmation": "Khi gửi biểu mẫu này, bạn xác nhận rằng thông tin phòng khám bạn cung cấp là chính xác.",
       "success": "Đăng ký phòng khám thành công. Phòng khám của bạn đã được liên kết với tài khoản.",
-      "error": "Không thể đăng ký phòng khám. Vui lòng kiểm tra thông tin và thử lại."
+      "error": "Không thể đăng ký phòng khám. Vui lòng kiểm tra thông tin và thử lại.",
+      "sessionSyncFailed": "Đã đăng ký phòng khám, nhưng không thể làm mới vai trò tài khoản. Vui lòng thử lại hoặc tải lại trang."
     },
     "access": {
       "loading": "Đang kiểm tra tài khoản của bạn...",

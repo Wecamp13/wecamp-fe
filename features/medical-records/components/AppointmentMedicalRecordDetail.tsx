@@ -127,10 +127,7 @@ export default function AppointmentMedicalRecordDetail({
           </>,
         )
       ) : canCreate ? (
-        <AppointmentMedicalRecordCreateForm
-          appointmentId={appointmentId}
-          area={area}
-        />
+        <AppointmentMedicalRecordCreateForm appointmentId={appointmentId} />
       ) : error || !data ? (
         stateCard(
           <>

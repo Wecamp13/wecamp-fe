@@ -1,6 +1,6 @@
 "use client";
 
-import type { ColumnDef, Row } from "@tanstack/react-table";
+import type { ColumnDef } from "@tanstack/react-table";
 import type { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import { Pencil, ShieldUser } from "lucide-react";
@@ -22,11 +22,9 @@ const formatDate = (value: string) =>
 // Actions
 function RoleActionsCell({
   role,
-  t,
   onUpdate,
 }: {
   role: Role;
-  t: TFunction;
   onUpdate: (role: Role) => void;
 }) {
   const handleUpdate = () => {
@@ -106,7 +104,7 @@ export const getRoleColumns = ({
     id: "actions",
     header: () => t("columns.action"),
     cell: ({ row }) => (
-      <RoleActionsCell role={row.original} t={t} onUpdate={onUpdate} />
+      <RoleActionsCell role={row.original} onUpdate={onUpdate} />
     ),
   },
 ];

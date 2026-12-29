@@ -1607,7 +1607,8 @@
       "submitting": "Registering clinic...",
       "confirmation": "By submitting this form, you confirm that the clinic information you provided is accurate.",
       "success": "Clinic registered successfully. Your clinic is now linked to your account.",
-      "error": "Could not register the clinic. Check the information and try again."
+      "error": "Could not register the clinic. Check the information and try again.",
+      "sessionSyncFailed": "Clinic registered, but we could not refresh your account roles. Please try again or reload the page."
     },
     "access": {
       "loading": "Checking your account...",

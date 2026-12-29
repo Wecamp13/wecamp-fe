@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -26,8 +26,13 @@ import { toast } from "@/components/ui/toast";
 import type { FieldError } from "react-hook-form";
 
 import { AuthService } from "@/api/auth-service";
-import { clearAuthSession } from "@/api/auth-session";
+import {
+  clearAuthSession,
+  refreshSession,
+  type AuthSession,
+} from "@/api/auth-session";
 import useAuth from "@/features/auth/hooks/use-auth";
+import { resolvePostLoginPath } from "@/features/auth/utils/get-redirect-path";
 import { useProfileIdentity } from "@/features/profile/hooks/use-profile-identity";
 import useClinicRegister from "@/features/clinics/hooks/use-clinic-register";
 import ClinicLogoUpload from "./ClinicLogoUpload";
@@ -86,10 +91,10 @@ export default function ClinicRegisterForm() {
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     setValue,
-    watch,
     formState: { errors, isSubmitting },
   } = useForm<ClinicRegisterFormValues>({
     resolver: zodResolver(ClinicRegisterSchema),
@@ -108,9 +113,9 @@ export default function ClinicRegisterForm() {
     },
   });
 
-  const logoUrl = watch("logo_url") ?? undefined;
-  const latitude = watch("latitude") ?? undefined;
-  const longitude = watch("longitude") ?? undefined;
+  const logoUrl = useWatch({ control, name: "logo_url" }) ?? undefined;
+  const latitude = useWatch({ control, name: "latitude" }) ?? undefined;
+  const longitude = useWatch({ control, name: "longitude" }) ?? undefined;
 
   const isBusy = isPending || isSubmitting;
 
@@ -144,18 +149,47 @@ export default function ClinicRegisterForm() {
     setSubmitError(null);
 
     registerClinic(data, {
-      onSuccess: () => {
+      onSuccess: async () => {
         reset();
+
+        // Synchronize the authenticated session so the Header and route guards
+        // immediately reflect the newly assigned CLINIC_ADMIN role without a
+        // full browser reload. Rotating the token is necessary because backend
+        // role guards read the roles embedded in the access token.
+        let session: AuthSession | null = null;
+        try {
+          session = await refreshSession({ forceRefreshToken: true });
+        } catch {
+          session = null;
+        }
+
+        // Refresh any cached profile/role reads so they pick up the latest
+        // user information, including the newly assigned role.
+        void queryClient.invalidateQueries({ queryKey: ["profile", "identity"] });
+        void queryClient.invalidateQueries({ queryKey: ["user-profile"] });
+        void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+        void queryClient.invalidateQueries({ queryKey: ["clinics"] });
+
+        if (!session) {
+          toast.add({
+            type: "error",
+            description: t("form.sessionSyncFailed"),
+            priority: "high",
+          });
+          // Stay on the current page; do not navigate to a CLINIC_ADMIN route
+          // with stale authentication state.
+          return;
+        }
+
         toast.add({
           type: "success",
           description: t("form.success"),
           priority: "high",
         });
-        void queryClient.invalidateQueries({
-          queryKey: ["profile", "identity"],
-        });
-        void queryClient.invalidateQueries({ queryKey: ["user-profile"] });
-        router.push("/profile");
+
+        // Navigate to the role-appropriate destination now that the session
+        // reflects the new CLINIC_ADMIN role.
+        router.replace(resolvePostLoginPath(session.roles));
       },
       onError: () => {
         setSubmitError(t("form.error"));
