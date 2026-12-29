@@ -34,7 +34,7 @@ const meta = { page: 1, limit: 5, total: 6, total_pages: 2 };
 const labels = en.pets.vaccinationHistory;
 const response = (data: unknown) => ({ data: { code: 200, message: "OK", data } });
 
-async function show(locale = "en") {
+async function show(locale = "en", autoOpen = false) {
   const messages = locale === "vi" ? vietnamese : en;
   const client = new QueryClient({ defaultOptions: queryClient.getDefaultOptions() });
   const profile = (id: string) => (
@@ -47,7 +47,7 @@ async function show(locale = "en") {
   get.mockResolvedValueOnce(response(pet));
   const { rerender } = render(profile(pet.id));
   const toggle = await screen.findByRole("button", { name: messages.pets.vaccinationHistory.title });
-  expect(get).toHaveBeenCalledTimes(1);
+  if (!autoOpen) expect(get).toHaveBeenCalledTimes(1);
   return { toggle, client, changePet: (id: string) => rerender(profile(id)) };
 }
 
@@ -58,6 +58,29 @@ afterEach(() => {
   vi.clearAllMocks();
   viewer.id = "viewer";
   viewer.roles = ["CUSTOMER"];
+});
+
+it("opens page one and scrolls to vaccination history after deletion", async () => {
+  const previousUrl = window.location.href;
+  const scroll = vi.fn();
+  const previousScroll = HTMLElement.prototype.scrollIntoView;
+  HTMLElement.prototype.scrollIntoView = scroll;
+  try {
+    window.history.replaceState(null, "", "/customer/pets/" + pet.id + "#vaccination-history");
+    get.mockResolvedValue(response({ pet, items: [], meta: { ...meta, total: 0, total_pages: 0 } }));
+    const { toggle } = await show("en", true);
+    expect(await screen.findByText(labels.empty)).toBeVisible();
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(scroll.mock.contexts[0]).toBe(document.getElementById("vaccination-history"));
+    expect(get).toHaveBeenLastCalledWith("/api/pets/" + pet.id + "/vaccinations", expect.objectContaining({
+      params: { scope: "mine", page: 1, limit: 5 },
+    }));
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+  } finally {
+    window.history.replaceState(null, "", previousUrl);
+    HTMLElement.prototype.scrollIntoView = previousScroll;
+  }
 });
 
 const create = en.vaccinations.create;
@@ -151,6 +174,19 @@ it("clears the draft on account change and respects the existing mixed-role guar
   expect(screen.getByRole("alert")).toHaveTextContent(en.pets.forbidden);
   expect(screen.queryByText(create.customerTitle)).toBeNull();
   expect(post).not.toHaveBeenCalled();
+});
+
+it("links each vaccination to its customer details with the current pet filter", async () => {
+  const { toggle } = await show();
+  const self = {
+    ...shot, id: crypto.randomUUID(), vaccine_name: "Rabies", source: "SELF_REPORTED", recorded_by_clinic: null,
+  };
+  get.mockResolvedValueOnce(response({ pet, items: [shot, self], meta: { ...meta, total: 2, total_pages: 1 } }));
+  fireEvent.click(toggle);
+  for (const record of [shot, self]) {
+    const link = await screen.findByRole("link", { name: new RegExp(record.vaccine_name) });
+    expect(link).toHaveAttribute("href", "/customer/vaccinations/" + record.id + "?pet_id=" + pet.id);
+  }
 });
 
 it("loads only the selected pet on expansion and retains the page across toggles", async () => {

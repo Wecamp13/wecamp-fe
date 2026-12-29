@@ -1,4 +1,5 @@
 import { Syringe } from "lucide-react";
+import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { ZodError } from "zod";
@@ -6,6 +7,8 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CreateVaccinationDialog } from "@/features/vaccinations/components/CreateVaccinationDialog";
+import { vaccinationHref } from "@/features/vaccinations/hooks/use-vaccination-list-state";
+import { defaults } from "@/features/vaccinations/schemas/vaccination-filter.schema";
 import { ApiError } from "@/lib/errors";
 import { usePetSummary } from "../hooks/use-pet-summary";
 import { usePetVaccinationHistory } from "../hooks/use-pet-vaccination-history";
@@ -24,7 +27,8 @@ interface Props {
   onPageChange: (page: number) => void;
 }
 
-function VaccinationRow({ item }: { item: VaccinationHistory["items"][number] }) {
+function VaccinationRow({ item, pet }: { item: VaccinationHistory["items"][number]; pet: PetDetails }) {
+  const vaccination = useTranslations("vaccinations.details");
   const t = useTranslations("pets.vaccinationHistory");
   const details = useTranslations("pets.details");
   const format = useFormatter();
@@ -56,6 +60,18 @@ function VaccinationRow({ item }: { item: VaccinationHistory["items"][number] })
           <dd>{item.next_due_at ? <time dateTime={item.next_due_at}>{date(item.next_due_at)}</time> : missing}</dd>
         </div>
       </dl>
+      <Link
+        href={vaccinationHref("customer", { ...defaults, pet_id: pet.id }, item.id)}
+        prefetch={false}
+        className="inline-flex min-h-11 items-center rounded-md font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring dark:text-secondary-foreground"
+        aria-label={vaccination("open", {
+          vaccine: item.vaccine_name,
+          pet: pet.name,
+          date: date(item.administered_at),
+        })}
+      >
+        {vaccination("view")}
+      </Link>
     </li>
   );
 }
@@ -107,7 +123,7 @@ export function PetVaccinationHistory({
     return (
       <div aria-busy={isFetching} className="space-y-4">
         <ul className="divide-y rounded-2xl border bg-card">
-          {data.items.map((item) => <VaccinationRow key={item.id} item={item} />)}
+          {data.items.map((item) => <VaccinationRow key={item.id} item={item} pet={pet} />)}
         </ul>
         <PetListPagination meta={data.meta} busy={isFetching} onChange={onPageChange}
           labels="pets.vaccinationHistory.pagination" />
@@ -117,7 +133,7 @@ export function PetVaccinationHistory({
 
   return (
     <Accordion value={open ? ["history"] : []} onValueChange={(values) => onOpenChange(values.length > 0)}>
-      <AccordionItem value="history">
+      <AccordionItem id="vaccination-history" value="history" className="scroll-mt-24">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <AccordionTrigger className="min-h-11 items-center gap-3 text-2xl leading-8 font-semibold">
             <Syringe aria-hidden className="size-5 shrink-0 text-primary" />

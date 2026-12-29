@@ -42,6 +42,12 @@ const record = {
   can_delete: false,
 };
 
+const selfReported = {
+  ...record, source: "SELF_REPORTED", can_delete: true,
+  batch_number: null, medical_record_id: null, next_due_at: null, notes: null,
+  recorded_by_clinic: null, administering_clinic_name: null,
+};
+
 function show(area: Area, id = record.id, query = "", locale = "en") {
   history.replaceState(null, "", "/" + area + "/vaccinations/" + id + query);
   const roles = ["ADMIN", "CLINIC_ADMIN", "CUSTOMER"] as const;
@@ -69,7 +75,7 @@ afterEach(() => {
 });
 
 it.each([
-  ["admin", false], ["clinic-admin", true], ["customer", true],
+  ["admin", false], ["clinic-admin", true], ["customer", false],
 ] as const)("hides delete for %s with can_delete=%s", async (area, can_delete) => {
   get.mockResolvedValueOnce({ data: { data: { ...record, can_edit: true, can_delete } } });
   show(area);
@@ -77,27 +83,96 @@ it.each([
   expect(screen.queryByRole("button", { name: en.vaccinations.delete.action })).toBeNull();
 });
 
-it("returns to the filtered admin list after deletion and invalidates only affected caches", async () => {
-  const suffix = "?page=2&source=CLINIC_RECORDED&sort_by=vaccine_name&searchKey=" + crypto.randomUUID();
-  get.mockResolvedValueOnce({ data: { data: { ...record, can_delete: true } } });
-  remove.mockResolvedValueOnce({ status: 204 });
-  const client = show("admin", record.id, suffix, "vi");
-  const list = ["vaccinations", "list", "viewer", { scope: "all", page: 2 }];
+it.each([
+  ["admin", "all", record], ["customer", "mine", selfReported],
+] as const)("redirects %s after confirmed deletion and invalidates only affected caches", async (area, scope, target) => {
+  const suffix = "?page=2&source=" + target.source + "&sort_by=vaccine_name&searchKey=" + crypto.randomUUID();
+  get.mockResolvedValueOnce({ data: { data: { ...target, can_delete: true } } });
+  let finish!: () => void;
+  remove.mockImplementationOnce(() => new Promise(resolve => {
+    finish = () => resolve({ status: 204 });
+  }));
+  const client = show(area, record.id, suffix, "vi");
+  const list = ["vaccinations", "list", "viewer", { scope, page: 2 }];
   const history = ["pets", "vaccination-history", "viewer", record.pet.id, "mine", 1, 5];
   const unrelated = ["vaccinations", "list", "other"];
-  for (const key of [list, history, unrelated]) client.setQueryData(key, {});
+  const otherPet = ["pets", "vaccination-history", "viewer", crypto.randomUUID()];
+  for (const key of [list, history, unrelated, otherPet]) client.setQueryData(key, {});
   const action = vietnamese.vaccinations.delete.action;
   fireEvent.click(await screen.findByRole("button", { name: action }));
   const dialog = within(await screen.findByRole("alertdialog"));
   expect(remove).not.toHaveBeenCalled();
-  fireEvent.click(dialog.getByRole("button", { name: action }));
-  await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/admin/vaccinations" + suffix));
-  expect(remove).toHaveBeenCalledWith("/api/vaccinations/" + record.id, { params: { scope: "all" } });
+  const confirm = dialog.getByRole("button", { name: action });
+  fireEvent.click(confirm);
+  fireEvent.click(confirm);
+  await dialog.findByText(vietnamese.vaccinations.delete.pending);
+  expect(confirm).toBeDisabled();
+  expect(dialog.getByText(vietnamese.vaccinations.delete.cancel)).toBeDisabled();
+  expect(remove).toHaveBeenCalledOnce();
+  expect(remove).toHaveBeenCalledWith("/api/vaccinations/" + record.id, { params: { scope } });
+  expect(toast.add).not.toHaveBeenCalled();
+  expect(router.replace).not.toHaveBeenCalled();
+  finish();
+  const destination = area === "customer"
+    ? "/customer/pets/" + target.pet.id + "#vaccination-history"
+    : "/admin/vaccinations" + suffix;
+  await waitFor(() => expect(router.replace).toHaveBeenCalledWith(destination));
   expect(toast.add).toHaveBeenCalledOnce();
   expect(client.getQueryState(list)?.isInvalidated).toBe(true);
   expect(client.getQueryState(history)?.isInvalidated).toBe(true);
   expect(client.getQueryState(unrelated)?.isInvalidated).toBe(false);
+  expect(client.getQueryState(otherPet)?.isInvalidated).toBe(false);
   expect(get).toHaveBeenCalledOnce();
+  cleanup();
+  await waitFor(() => expect(client.getQueryState(["vaccinations", "detail", "viewer", scope, record.id])).toBeUndefined());
+});
+
+it("hides delete for a self-reported vaccination without delete permission", async () => {
+  get.mockResolvedValueOnce({ data: { data: { ...selfReported, can_edit: true, can_delete: false } } });
+  show("customer");
+  await screen.findByText(record.vaccine_name);
+  expect(screen.queryByRole("button", { name: en.vaccinations.delete.action })).toBeNull();
+});
+
+it.each(["cancel", "Escape"])("restores customer focus after %s without deleting", async method => {
+  get.mockResolvedValueOnce({ data: { data: selfReported } });
+  show("customer");
+  const trigger = await screen.findByRole("button", { name: en.vaccinations.delete.action });
+  fireEvent.click(trigger);
+  const dialog = within(await screen.findByRole("alertdialog"));
+  for (const value of [record.pet.name, record.vaccine_name, "Mar 1, 2026"]) {
+    expect(dialog.getByText(value)).toBeVisible();
+  }
+  const cancel = dialog.getByRole("button", { name: en.vaccinations.delete.cancel });
+  await waitFor(() => expect(cancel).toHaveFocus());
+  if (method === "Escape") fireEvent.keyDown(cancel, { key: "Escape" });
+  else fireEvent.click(cancel);
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+  await waitFor(() => expect(trigger).toHaveFocus());
+  expect(remove).not.toHaveBeenCalled();
+});
+
+it.each([
+  [400, en.vaccinations.delete.invalid], [401, en.vaccinations.expired],
+  [403, en.vaccinations.delete.forbidden], [404, labels.notFound],
+  [500, en.vaccinations.delete.unconfirmed], [0, en.vaccinations.delete.unconfirmed],
+  [200, en.vaccinations.delete.unconfirmed],
+] as const)("keeps customer details visible if deletion is not confirmed (%i)", async (status, message) => {
+  get.mockResolvedValueOnce({ data: { data: selfReported } });
+  if (status === 200) remove.mockResolvedValueOnce({ status });
+  else remove.mockRejectedValueOnce(status ? new ApiError("failure", status) : new Error("offline"));
+  show("customer");
+  const action = en.vaccinations.delete.action;
+  fireEvent.click(await screen.findByRole("button", { name: action }));
+  const dialog = within(await screen.findByRole("alertdialog"));
+  fireEvent.click(dialog.getByRole("button", { name: action }));
+  expect(await dialog.findByRole("alert")).toHaveTextContent(message);
+  fireEvent.click(dialog.getByText(en.vaccinations.delete.cancel));
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+  expect(screen.getByText(record.vaccine_name)).toBeVisible();
+  expect(remove).toHaveBeenCalledOnce();
+  expect(router.replace).not.toHaveBeenCalled();
+  expect(toast.add).not.toHaveBeenCalled();
 });
 
 it("keeps a failed deletion on the detail page without a success message", async () => {
@@ -120,33 +195,35 @@ it("rejects an invalid ID before deleting", async () => {
 
 it.each([
   ["admin", "all"], ["clinic-admin", "clinic"], ["customer", "mine"],
-] as const)("uses the %s route scope and preserves only list state on return", async (area, scope) => {
+] as const)("uses the %s route scope and returns to the pet or filtered list", async (area, scope) => {
   get.mockResolvedValueOnce({ data: { data: record } });
   const suffix = "?page=2&source=CLINIC_RECORDED&sort_by=vaccine_name&searchKey=" + crypto.randomUUID();
-  const client = show(area, record.id, suffix + "&scope=bad&search=private");
+  const client = show(area, record.id, suffix + "&scope=bad&search=private" + (area === "customer" ? "&pet_id=" + crypto.randomUUID() : ""));
   expect(screen.getByRole("status")).toHaveTextContent(labels.loading);
   await screen.findByText("Rabies");
   expect(get).toHaveBeenCalledWith("/api/vaccinations/" + record.id, {
     params: { scope }, signal: expect.any(AbortSignal),
   });
   expect(client.getQueryData(["vaccinations", "detail", "viewer", scope, record.id])).toEqual(record);
-  expect(screen.getByRole("link", { name: labels.back })).toHaveAttribute("href", "/" + area + "/vaccinations" + suffix);
+  if (area === "customer") {
+    expect(screen.getByRole("link", { name: "Back to Mít’s profile" }))
+      .toHaveAttribute("href", "/customer/pets/" + record.pet.id + "#vaccination-history");
+  } else {
+    expect(screen.getByRole("link", { name: labels.back })).toHaveAttribute("href", "/" + area + "/vaccinations" + suffix);
+  }
   for (const value of ["Mít", "Happy Pet", "Main Street", "AB-24", "Mar 1, 2026", record.medical_record_id, "Follow up"]) {
     expect(screen.getByText(value)).toBeVisible();
   }
 });
 
 it("supports direct navigation to a self-reported record with optional fields missing", async () => {
-  get.mockResolvedValueOnce({ data: { data: {
-    ...record, source: "SELF_REPORTED", can_edit: true, can_delete: true,
-    batch_number: null, medical_record_id: null, next_due_at: null, notes: null,
-    recorded_by_clinic: null, administering_clinic_name: null,
-  } } });
+  get.mockResolvedValueOnce({ data: { data: { ...selfReported, can_edit: true } } });
   show("customer", record.id, "", "vi");
   await screen.findByText(vietnamese.vaccinations.SELF_REPORTED);
   expect(screen.getAllByText(vietnamese.vaccinations.details.missing)).toHaveLength(6);
-  expect(screen.getByRole("link")).toHaveAttribute("href", "/customer/vaccinations");
-  expect(screen.queryByRole("button")).toBeNull();
+  expect(screen.getByRole("link", { name: "Quay lại hồ sơ Mít" }))
+    .toHaveAttribute("href", "/customer/pets/" + selfReported.pet.id + "#vaccination-history");
+  expect(screen.getByRole("button", { name: vietnamese.vaccinations.delete.action })).toBeVisible();
 });
 
 it.each([
@@ -184,6 +261,7 @@ it.each([
   get.mockRejectedValueOnce(new ApiError("failure", status));
   show("customer");
   expect(await screen.findByRole("alert")).toHaveTextContent(message);
+  expect(screen.getByRole("link", { name: en.pets.details.back })).toHaveAttribute("href", "/customer/pets");
   expect(screen.queryByRole("button")).toBeNull();
   expect(get).toHaveBeenCalledTimes(1);
 });

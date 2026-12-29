@@ -5,6 +5,7 @@ import type { VaccinationScope } from "../types/vaccination.types";
 
 export function useVaccinationDetails(userId: string, scope: VaccinationScope, id: string) {
   return useQuery({
+    enabled: Boolean(userId && id),
     queryKey: ["vaccinations", "detail", userId, scope, id],
     queryFn: ({ signal }) => getVaccinationById(id, scope, signal),
     gcTime: 0,
