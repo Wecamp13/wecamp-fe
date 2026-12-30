@@ -16,6 +16,31 @@ import useAppointmentMedRecord from "@/features/medical-records/hooks/use-appoin
 import type { Viewer } from "./Appointments";
 import { Booking } from "./AppointmentForm";
 
+function actionButtonVariant(
+  op: Action
+): "default" | "outline" | "destructive" {
+  switch (op) {
+    case "approve":
+    case "complete":
+      return "default";
+    case "reject":
+      return "outline";
+    case "cancel":
+      return "destructive";
+  }
+}
+
+function actionButtonClassName(op: Action): string | undefined {
+  switch (op) {
+    case "approve":
+      return "bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-700 dark:hover:bg-emerald-800";
+    case "reject":
+      return "border-destructive text-destructive hover:bg-destructive/10 dark:border-destructive dark:text-destructive dark:hover:bg-destructive/20";
+    default:
+      return undefined;
+  }
+}
+
 export function VisitDetails({
   viewer: v,
   id,
@@ -231,7 +256,7 @@ export function VisitDetails({
                       router.push(`${v.path}/${id}/medical-record`)
                     }
                     variant="outline"
-                    className="h-11"
+                    className="h-11 border-primary text-primary hover:bg-secondary hover:text-primary dark:border-primary dark:text-primary dark:hover:bg-primary/20"
                   >
                     <FileText className="size-4 mr-2" aria-hidden="true" />
                     {t("medicalRecord")}
@@ -245,9 +270,8 @@ export function VisitDetails({
             {actions.map((op) => (
               <Button
                 key={op}
-                variant={
-                  op === "cancel" || op === "reject" ? "outline" : "default"
-                }
+                variant={actionButtonVariant(op)}
+                className={actionButtonClassName(op)}
                 disabled={mutation.isPending || detail.isFetching}
                 onClick={() => {
                   mutation.reset();

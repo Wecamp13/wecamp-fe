@@ -4,10 +4,9 @@ import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
-import { Inbox, Plus, Search, X } from "lucide-react";
-import { cn } from "cn";
+import { Inbox, Search, X } from "lucide-react";
 import { DataTable } from "@/components/table/DataTable";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Select,

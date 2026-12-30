@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useLocale, useTranslations } from "next-intl";
-import { Eye, FilePlus2, Pencil, Plus, Trash2 } from "lucide-react";
+import { Eye, FilePlus2, Pencil, Trash2 } from "lucide-react";
 
 import type { tableFeaturesConfig } from "@/components/table/config/table-features";
 import { Button } from "@/components/ui/button";

@@ -44,7 +44,7 @@ export function NotificationCenter({ portal }: { portal: PortalKey }) {
             {t(
               portal === "admin"
                 ? "center.admin_description"
-                : "center.description",
+                : "center.description"
             )}
           </p>
         </div>
@@ -125,7 +125,7 @@ function NotificationList({
 
   // Every row was deleted here, and the next ones have to move up.
   const awaitsRows = Boolean(
-    data && !isPlaceholderData && !data.items.length && data.meta.total,
+    data && !isPlaceholderData && !data.items.length && data.meta.total
   );
 
   // The rows kept from an emptied page say nothing about the next one.
@@ -166,8 +166,8 @@ function NotificationList({
                 ? "center.admin_empty_unread"
                 : "center.admin_empty"
               : unreadOnly
-                ? "center.empty_unread"
-                : "empty",
+              ? "center.empty_unread"
+              : "empty"
           )}
         </p>
       );
@@ -196,7 +196,11 @@ function NotificationList({
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label={t("center.filter_label")} className="flex gap-2">
+        <div
+          role="group"
+          aria-label={t("center.filter_label")}
+          className="flex gap-2"
+        >
           {[false, true].map((unread) => (
             <Button
               key={String(unread)}
@@ -213,7 +217,7 @@ function NotificationList({
         <Button
           type="button"
           variant="outline"
-          className="h-11 aria-disabled:pointer-events-none aria-disabled:opacity-50"
+          className="h-11 border-primary text-primary hover:bg-secondary hover:text-primary aria-disabled:pointer-events-none aria-disabled:opacity-50 dark:border-primary dark:text-primary dark:hover:bg-primary/20"
           disabled={ownUnread === 0 || markAllRead.isPending}
           // Keeps keyboard focus here once everything is read.
           focusableWhenDisabled
