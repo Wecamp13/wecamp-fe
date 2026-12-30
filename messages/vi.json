@@ -3,11 +3,11 @@
     "title": "Bảng điều khiển",
     "description": {
       "system": "Theo dõi hoạt động lịch hẹn trên toàn bộ phòng khám PetCare.",
-      "assignedClinics": "Theo dõi lịch hẹn tại các phòng khám được giao cho bạn."
+      "assignedClinics": "Theo dõi lịch hẹn tại các phòng khám của bạn."
     },
     "scope": {
       "system": "Toàn hệ thống",
-      "assignedClinics": "Các phòng khám được giao"
+      "assignedClinics": "Các phòng khám của bạn"
     },
     "period": "Khoảng thời gian",
     "periods": {

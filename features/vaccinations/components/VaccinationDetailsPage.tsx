@@ -198,7 +198,7 @@ export function VaccinationDetailsPage({ area }: { area: Area }) {
         className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-primary hover:underline">
         <ArrowLeft className="size-4" aria-hidden />{backLabel}
       </Link>
-      <h1 className="text-2xl font-bold text-primary sm:text-3xl">{t("title")}</h1>
+      <h1 className="text-xl font-bold text-primary sm:text-2xl">{t("title")}</h1>
       {status === "loading" ? <DetailsSkeleton /> : !user || !roles.includes(role) ? (
         <p role="alert">{t("forbidden")}</p>
       ) : !recordId.success ? (

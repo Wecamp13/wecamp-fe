@@ -169,10 +169,10 @@ export default function UpdateProfilePage() {
 
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-bold text-foreground">
+              <h1 className="text-xl font-bold text-primary sm:text-2xl">
                 {t("edit_profile_title")}
               </h1>
-              <p className="mt-2 text-muted-foreground">
+              <p className="mt-1 text-sm text-muted-foreground">
                 {t("edit_profile_description")}
               </p>
             </div>

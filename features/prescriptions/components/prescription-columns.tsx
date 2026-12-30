@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useLocale, useTranslations } from "next-intl";
-import { Eye, FilePlus2, Pencil, Trash2 } from "lucide-react";
+import { Eye, FilePlus2, Pencil, Pill, Trash2 } from "lucide-react";
 
 import type { tableFeaturesConfig } from "@/components/table/config/table-features";
 import { Button } from "@/components/ui/button";
@@ -123,10 +123,16 @@ export function usePrescriptionColumns(
       id: "pet",
       header: t("pet"),
       cell: ({ row: { original } }) => (
-        <NameCell
-          details={original.details}
-          name={original.details.data?.pet?.name}
-        />
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-secondary text-primary dark:bg-primary/20 dark:text-secondary-foreground">
+            <Pill className="h-5 w-5" aria-hidden="true" />
+          </div>
+
+          <NameCell
+            details={original.details}
+            name={original.details.data?.pet?.name}
+          />
+        </div>
       ),
     },
     {

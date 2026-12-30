@@ -68,7 +68,7 @@ function PetProfile({ userId, pet }: { userId: string; pet: AdminPetProfile }) {
         <PetAvatar pet={pet} large />
         <div className="min-w-0 flex-1">
           <h1 className="text-xl font-bold text-primary sm:text-2xl">{pet.name}</h1>
-          <p className="text-sm text-muted-foreground">{summary.identity}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{summary.identity}</p>
         </div>
         <div className="flex w-full flex-wrap gap-2 sm:w-auto">
           <CreateVaccinationDialog userId={userId} pet={pet} identity={summary.identity} />

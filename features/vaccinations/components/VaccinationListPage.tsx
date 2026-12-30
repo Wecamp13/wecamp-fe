@@ -49,7 +49,7 @@ function List({ area, userId }: { area: Area; userId: string }) {
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-5 p-3 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-primary">{t("title")}</h1>
+        <h1 className="text-xl font-bold text-primary sm:text-2xl">{t("title")}</h1>
         {area === "admin" && <CreateVaccinationDialog userId={userId} />}
         {area === "clinic-admin" && (
           <CreateVaccinationDialog area="clinic-admin" userId={userId} preferredClinicId={clinic_id} />

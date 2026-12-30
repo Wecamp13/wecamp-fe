@@ -161,7 +161,7 @@ export function DashboardOverview({ scope }: { scope: DashboardScope }) {
           <h1 className="text-xl font-bold text-primary sm:text-2xl">
             {t("title")}
           </h1>
-          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+          <p className="mt-1 text-sm text-muted-foreground">
             {t(`description.${scope}`)}
           </p>
           <p className="mt-1 text-xs font-semibold text-muted-foreground">
