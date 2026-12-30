@@ -595,9 +595,13 @@
       "heading": "Featured Veterinary Clinics",
       "description": "Discover trusted veterinary clinics and find the right care for your beloved pets.",
       "viewAll": "View all clinics",
-      "verified": "Verified Clinic",
-      "viewDetails": "View clinic details"
-    },
+"verified": "Verified Clinic",
+        "viewDetails": "View clinic details",
+        "loadError": "We couldn’t load the featured clinics. Please try again.",
+        "retry": "Try again",
+        "empty": "No clinics are available yet."
+      },
+
     "howItWorks": {
       "badge": "Simple Process",
       "heading": "How PetCare Works",
