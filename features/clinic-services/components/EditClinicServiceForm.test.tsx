@@ -200,6 +200,25 @@ describe("EditClinicServiceForm", () => {
     expect(updateClinicServiceMock).not.toHaveBeenCalled();
   });
 
+  it("blocks symptoms longer than 1000 characters", async () => {
+    renderEditForm();
+    await openForm();
+    fireEvent.change(
+      screen.getByLabelText(messages.clinicServices.editForm.symptomsLabel),
+      { target: { value: "a".repeat(1001) } },
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: messages.clinicServices.editForm.submit,
+      }),
+    );
+
+    expect(
+      screen.getByText(messages.clinicServices.editForm.symptomsTooLong),
+    ).toBeInTheDocument();
+    expect(updateClinicServiceMock).not.toHaveBeenCalled();
+  });
+
   it("sends trimmed symptoms when updating the relevant symptoms", async () => {
     updateClinicServiceMock.mockResolvedValue({
       ...serviceDetails,

@@ -22,10 +22,13 @@ import type {
   UpdateClinicServiceRequest,
 } from "../api/clinic-services-api";
 import { useUpdateClinicService } from "../hooks/use-clinic-services";
+import {
+  editClinicServiceFormSchema,
+  toClinicServiceFieldErrors,
+  type ClinicServiceFormField,
+} from "../schemas/clinic-service.schema";
 
-type FieldErrors = Partial<
-  Record<"name" | "symptoms" | "price" | "durationMinutes", string>
->;
+type FieldErrors = Partial<Record<ClinicServiceFormField, string>>;
 
 const SERVICE_MANAGER_ROLES = ["ADMIN", "CLINIC_ADMIN"] as const;
 
@@ -88,45 +91,37 @@ export function EditClinicServiceForm({
       return;
     }
 
-    const errors: FieldErrors = {};
-    const parsedPrice = Number(price);
-    const parsedDuration = Number(durationMinutes);
+    const result = editClinicServiceFormSchema.safeParse({
+      name,
+      description,
+      symptoms,
+      price,
+      durationMinutes,
+    });
 
-    if (!name.trim()) {
-      errors.name = t("nameRequired");
-    }
-    if (symptoms.trim().length > 1000) {
-      errors.symptoms = t("symptomsTooLong");
-    }
-    if (!price.trim() || !Number.isFinite(parsedPrice) || parsedPrice < 0) {
-      errors.price = t("priceInvalid");
-    }
-    if (
-      !durationMinutes.trim() ||
-      !Number.isInteger(parsedDuration) ||
-      parsedDuration <= 0
-    ) {
-      errors.durationMinutes = t("durationInvalid");
-    }
-
-    setFieldErrors(errors);
     setSubmitError(null);
 
-    if (Object.keys(errors).length > 0) {
+    if (!result.success) {
+      setFieldErrors(
+        toClinicServiceFieldErrors(result.error.issues, (key) => t(key))
+      );
       return;
     }
 
+    setFieldErrors({});
+    const parsedPrice = Number(result.data.price);
+    const parsedDuration = Number(result.data.durationMinutes);
     const request: UpdateClinicServiceRequest = {};
-    if (name.trim() !== service.name) {
-      request.name = name.trim();
+    if (result.data.name !== service.name) {
+      request.name = result.data.name;
     }
 
-    const nextDescription = description.trim() || null;
+    const nextDescription = result.data.description || null;
     if (nextDescription !== service.description) {
       request.description = nextDescription;
     }
 
-    const nextSymptoms = symptoms.trim() || null;
+    const nextSymptoms = result.data.symptoms;
     if (nextSymptoms !== service.symptoms) {
       request.symptoms = nextSymptoms;
     }
@@ -263,7 +258,7 @@ export function EditClinicServiceForm({
                 id={`clinic-service-${service.id}-symptoms`}
                 value={symptoms}
                 onChange={(event) => setSymptoms(event.target.value)}
-                placeholder={t("symptomsPlaceholder")}
+                // placeholder={t("symptomsPlaceholder")}
                 maxLength={1000}
                 rows={3}
                 className="min-h-20"

@@ -102,6 +102,8 @@ export function ClinicServiceDetail({
     return null;
   }
 
+  const symptoms = data.symptoms?.trim() ?? "";
+
   return (
     <article     className="space-y-8 rounded-2xl border border-border bg-card p-6 text-card-foreground md:p-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -150,7 +152,7 @@ export function ClinicServiceDetail({
           {t("symptoms")}
         </h3>
         <p className="whitespace-pre-wrap break-words text-base leading-7 text-foreground">
-          {data.symptoms ?? t("symptomsUnavailable")}
+          {symptoms || t("symptomsUnavailable")}
         </p>
       </section>
 

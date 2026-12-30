@@ -111,6 +111,7 @@ function ServicesSkeleton({ label }: { label: string }) {
 function ServiceItem({ service }: { service: ClinicService }) {
   const t = useTranslations("clinics.details.services");
   const locale = useLocale();
+  const symptoms = service.symptoms?.trim() ?? "";
 
   return (
     <li className="space-y-3 px-4 py-5 [overflow-wrap:anywhere] sm:px-6">
@@ -120,13 +121,13 @@ function ServiceItem({ service }: { service: ClinicService }) {
           {service.description}
         </p>
       ) : null}
-      {service.symptoms ? (
+      {symptoms ? (
         <div className="space-y-1">
           <p className="text-sm leading-[21px] text-muted-foreground">
             {t("symptomsLabel")}
           </p>
           <p className="text-sm leading-[21px] font-medium whitespace-pre-wrap">
-            {service.symptoms}
+            {symptoms}
           </p>
         </div>
       ) : null}

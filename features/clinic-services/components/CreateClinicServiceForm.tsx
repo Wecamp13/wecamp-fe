@@ -17,10 +17,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useCreateClinicService } from "../hooks/use-clinic-services";
+import {
+  createClinicServiceFormSchema,
+  toClinicServiceFieldErrors,
+  type ClinicServiceFormField,
+} from "../schemas/clinic-service.schema";
 
-type FieldErrors = Partial<
-  Record<"name" | "symptoms" | "price" | "durationMinutes", string>
->;
+type FieldErrors = Partial<Record<ClinicServiceFormField, string>>;
 
 const SERVICE_MANAGER_ROLES = ["ADMIN", "CLINIC_ADMIN"] as const;
 
@@ -97,45 +100,35 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
       return;
     }
 
-    const errors: FieldErrors = {};
-    const parsedPrice = Number(price);
-    const parsedDuration = Number(durationMinutes);
+    const result = createClinicServiceFormSchema.safeParse({
+      name,
+      description,
+      symptoms,
+      price,
+      durationMinutes,
+    });
 
-    if (!name.trim()) {
-      errors.name = t("nameRequired");
-    }
-    if (symptoms.trim().length > 1000) {
-      errors.symptoms = t("symptomsTooLong");
-    }
-    if (!price.trim()) {
-      errors.price = t("priceRequired");
-    } else if (!Number.isFinite(parsedPrice) || parsedPrice < 0) {
-      errors.price = t("priceInvalid");
-    }
-    if (
-      !durationMinutes.trim() ||
-      !Number.isInteger(parsedDuration) ||
-      parsedDuration <= 0
-    ) {
-      errors.durationMinutes = t("durationInvalid");
-    }
-
-    setFieldErrors(errors);
     setSubmitError(null);
 
-    if (Object.keys(errors).length > 0) {
+    if (!result.success) {
+      setFieldErrors(
+        toClinicServiceFieldErrors(result.error.issues, (key) => t(key))
+      );
       return;
     }
 
+    setFieldErrors({});
     submitLock.current = true;
 
     try {
       await createMutation.mutateAsync({
-        name: name.trim(),
-        ...(description.trim() ? { description: description.trim() } : {}),
-        ...(symptoms.trim() ? { symptoms: symptoms.trim() } : {}),
-        price: parsedPrice,
-        duration_minutes: parsedDuration,
+        name: result.data.name,
+        ...(result.data.description
+          ? { description: result.data.description }
+          : {}),
+        ...(result.data.symptoms ? { symptoms: result.data.symptoms } : {}),
+        price: Number(result.data.price),
+        duration_minutes: Number(result.data.durationMinutes),
         is_active: isActive,
       });
 
@@ -227,7 +220,7 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
                 id="clinic-service-symptoms"
                 value={symptoms}
                 onChange={(event) => setSymptoms(event.target.value)}
-                placeholder={t("symptomsPlaceholder")}
+                // placeholder={t("symptomsPlaceholder")}
                 maxLength={1000}
                 rows={3}
                 className="min-h-20"
