@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type FieldError } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -22,6 +22,20 @@ import {
 
 const PETCARE_PRIMARY = "#853653";
 const PETCARE_PRIMARY_HOVER = "#6F2D45";
+
+function translateFieldError(
+  error: FieldError | undefined,
+  t: (key: string) => string
+): FieldError | undefined {
+  if (!error?.message) {
+    return error;
+  }
+
+  return {
+    ...error,
+    message: t(`validation.${error.message}`),
+  };
+}
 
 export default function ChangePasswordForm() {
   const t = useTranslations("profile");
@@ -98,7 +112,9 @@ export default function ChangePasswordForm() {
             )}
           </button>
         </div>
-        <ErrorInput inputError={errors.old_password} />
+        <ErrorInput
+          inputError={translateFieldError(errors.old_password, t)}
+        />
       </div>
 
       <div className="space-y-1.5">
@@ -133,7 +149,9 @@ export default function ChangePasswordForm() {
             )}
           </button>
         </div>
-        <ErrorInput inputError={errors.new_password} />
+        <ErrorInput
+          inputError={translateFieldError(errors.new_password, t)}
+        />
       </div>
 
       <div className="rounded-lg border border-muted bg-muted/50 p-4">
@@ -188,7 +206,9 @@ export default function ChangePasswordForm() {
             )}
           </button>
         </div>
-        <ErrorInput inputError={errors.confirm_password} />
+        <ErrorInput
+          inputError={translateFieldError(errors.confirm_password, t)}
+        />
       </div>
 
       <CardFooter className="flex justify-end gap-3 border-t pt-4 mt-6 bg-inherit dark:bg-inherit">

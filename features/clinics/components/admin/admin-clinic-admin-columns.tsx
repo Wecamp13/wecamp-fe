@@ -82,12 +82,13 @@ export function useAdminClinicAdminColumns(
         <Button
           type="button"
           variant="ghost"
-          className="size-11 text-destructive hover:bg-destructive/10 hover:text-destructive"
+          size="icon"
+          className="h-8 w-8 text-destructive hover:bg-destructive/10 hover:text-destructive"
           aria-label={t("removeNamed", { name: admin.full_name })}
           title={t("removeNamed", { name: admin.full_name })}
           onClick={() => onRemove(admin)}
         >
-          <UserMinus aria-hidden className="size-5" />
+          <UserMinus aria-hidden className="h-4 w-4" />
         </Button>
       ),
     },

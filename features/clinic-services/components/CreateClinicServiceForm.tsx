@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type FormEvent,
-} from "react";
+import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { AuthService } from "@/api/auth-service";
 import { Button } from "@/components/ui/button";
@@ -42,7 +37,7 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
   const canManageServices = useSyncExternalStore(
     subscribeToAuthChanges,
     getCanManageServices,
-    () => false,
+    () => false
   );
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
@@ -168,7 +163,7 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
         {t("openButton")}
       </Button>
       <Dialog open={open} onOpenChange={handleOpenChange}>
-        <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto rounded-2xl border border-[#E8DEE4] bg-white p-6 text-[#291F2B] dark:border-border dark:bg-card dark:text-card-foreground">
+        <DialogContent className="max-h-[90vh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl border border-[#E8DEE4] bg-white p-6 sm:p-7 lg:max-w-3xl lg:p-8 text-[#291F2B] dark:border-border dark:bg-card dark:text-card-foreground">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold text-[#291F2B] dark:text-foreground">
               {t("title")}
@@ -296,9 +291,7 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
                   inputMode="numeric"
                   step="1"
                   value={durationMinutes}
-                  onChange={(event) =>
-                    setDurationMinutes(event.target.value)
-                  }
+                  onChange={(event) => setDurationMinutes(event.target.value)}
                   aria-required="true"
                   aria-invalid={Boolean(fieldErrors.durationMinutes)}
                   aria-describedby={

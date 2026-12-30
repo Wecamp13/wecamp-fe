@@ -109,6 +109,7 @@ export type UpdateClinicResponse = ClinicDetailResponse;
 export type UpdateClinicStatusResponse = ClinicDetailResponse;
 export type DeleteClinicResponse = DataResponse<null>;
 export type ClinicServiceListResponse = TableResponse<ClinicService>;
+export type ClinicServiceDetailResponse = DataResponse<ClinicService>;
 export type ClinicAdminListResponse = TableResponse<ClinicAdminListItem>;
 export type AssignClinicAdminResponse = DataResponse<ClinicAdminListItem>;
 export type RemoveClinicAdminResponse = DataResponse<null>;

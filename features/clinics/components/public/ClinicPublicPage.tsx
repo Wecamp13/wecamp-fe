@@ -19,35 +19,60 @@ const DEFAULT_LIMIT = CLINIC_LIST_PAGE_SIZE;
 const DEFAULT_SORT_BY = "created_at";
 const DEFAULT_SORT_ORDER = "DESC";
 
-interface PublicDraft {
+interface PublicSearchValues {
   clinicName: string;
   city: string;
-  minPrice: string;
-  maxPrice: string;
-  sortBy: string;
-  sortOrder: string;
 }
 
-interface AppliedFilters extends PublicDraft {
+interface PublicFilterValues {
+  serviceName: string;
+  minPrice: string;
+  maxPrice: string;
+}
+
+interface PublicDraft {
+  search: PublicSearchValues;
+  filters: PublicFilterValues;
+}
+
+interface AppliedFilters {
+  search: PublicSearchValues;
+  filters: PublicFilterValues;
+  sortBy: string;
+  sortOrder: string;
   page: number;
 }
 
-const defaultDraft: PublicDraft = {
+const defaultSearch: PublicSearchValues = {
   clinicName: "",
   city: "",
-  minPrice: "",
-  maxPrice: "",
-  sortBy: DEFAULT_SORT_BY,
-  sortOrder: DEFAULT_SORT_ORDER,
 };
 
-const defaultApplied: AppliedFilters = { ...defaultDraft, page: 1 };
+const defaultFilters: PublicFilterValues = {
+  serviceName: "",
+  minPrice: "",
+  maxPrice: "",
+};
+
+const defaultDraft: PublicDraft = {
+  search: defaultSearch,
+  filters: defaultFilters,
+};
+
+const defaultApplied: AppliedFilters = {
+  search: defaultSearch,
+  filters: defaultFilters,
+  sortBy: DEFAULT_SORT_BY,
+  sortOrder: DEFAULT_SORT_ORDER,
+  page: 1,
+};
 
 function buildParams(applied: AppliedFilters): ClinicPublicQuery {
-  const clinicName = applied.clinicName.trim();
-  const city = applied.city.trim();
-  const minPrice = applied.minPrice.trim();
-  const maxPrice = applied.maxPrice.trim();
+  const clinicName = applied.search.clinicName.trim();
+  const city = applied.search.city.trim();
+  const serviceName = applied.filters.serviceName.trim();
+  const minPrice = applied.filters.minPrice.trim();
+  const maxPrice = applied.filters.maxPrice.trim();
 
   const params: ClinicPublicQuery = {
     page: applied.page,
@@ -57,6 +82,7 @@ function buildParams(applied: AppliedFilters): ClinicPublicQuery {
   };
   if (clinicName) params.clinic_name = clinicName;
   if (city) params.city = city;
+  if (serviceName) params.service_name = serviceName;
   if (minPrice !== "") params.min_price = Number(minPrice);
   if (maxPrice !== "") params.max_price = Number(maxPrice);
   return params;
@@ -82,8 +108,8 @@ export default function ClinicPublicPage() {
   };
 
   function validatePrice(): string | null {
-    const min = draft.minPrice.trim();
-    const max = draft.maxPrice.trim();
+    const min = draft.filters.minPrice.trim();
+    const max = draft.filters.maxPrice.trim();
     const minNumber = min === "" ? null : Number(min);
     const maxNumber = max === "" ? null : Number(max);
 
@@ -102,15 +128,11 @@ export default function ClinicPublicPage() {
   function handleSearchSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPriceError(null);
-    setApplied({
-      clinicName: draft.clinicName,
-      city: draft.city,
-      minPrice: applied.minPrice,
-      maxPrice: applied.maxPrice,
-      sortBy: applied.sortBy,
-      sortOrder: applied.sortOrder,
+    setApplied((current) => ({
+      ...current,
+      search: { ...draft.search },
       page: 1,
-    });
+    }));
   }
 
   function handleApplyFilters(event?: FormEvent<HTMLFormElement>) {
@@ -121,23 +143,14 @@ export default function ClinicPublicPage() {
       return;
     }
     setPriceError(null);
-    setApplied({
-      clinicName: applied.clinicName,
-      city: draft.city,
-      minPrice: draft.minPrice,
-      maxPrice: draft.maxPrice,
-      sortBy: applied.sortBy,
-      sortOrder: applied.sortOrder,
+    setApplied((current) => ({
+      ...current,
+      filters: { ...draft.filters },
       page: 1,
-    });
+    }));
   }
 
   function handleSortChange(next: { sortBy: string; sortOrder: string }) {
-    setDraft((current) => ({
-      ...current,
-      sortBy: next.sortBy,
-      sortOrder: next.sortOrder,
-    }));
     setApplied((current) => ({
       ...current,
       sortBy: next.sortBy,
@@ -149,19 +162,14 @@ export default function ClinicPublicPage() {
     setApplied((current) => ({ ...current, page: next }));
   }
 
-  function handleClearAll() {
+  function handleClearFilters() {
     setPriceError(null);
-    setDraft({
-      ...defaultDraft,
-      sortBy: applied.sortBy,
-      sortOrder: applied.sortOrder,
-    });
-    setApplied({
-      ...defaultApplied,
-      clinicName: applied.clinicName,
-      sortBy: applied.sortBy,
-      sortOrder: applied.sortOrder,
-    });
+    setDraft((current) => ({ ...current, filters: defaultFilters }));
+    setApplied((current) => ({
+      ...current,
+      filters: defaultFilters,
+      page: 1,
+    }));
   }
 
   return (
@@ -187,11 +195,14 @@ export default function ClinicPublicPage() {
 
           <ClinicPublicSearch
             values={{
-              clinicName: draft.clinicName,
-              city: draft.city,
+              clinicName: draft.search.clinicName,
+              city: draft.search.city,
             }}
             onChange={(next) =>
-              setDraft((current) => ({ ...current, ...next }))
+              setDraft((current) => ({
+                ...current,
+                search: next,
+              }))
             }
             onSubmit={handleSearchSubmit}
           />
@@ -204,20 +215,18 @@ export default function ClinicPublicPage() {
           <aside className="lg:sticky lg:top-20 lg:self-start">
             <ClinicPublicFilters
               values={{
-                city: draft.city,
-                minPrice: draft.minPrice,
-                maxPrice: draft.maxPrice,
+                serviceName: draft.filters.serviceName,
+                minPrice: draft.filters.minPrice,
+                maxPrice: draft.filters.maxPrice,
               }}
               onChange={(next) =>
-                setDraft({
-                  ...draft,
-                  city: next.city,
-                  minPrice: next.minPrice,
-                  maxPrice: next.maxPrice,
-                })
+                setDraft((current) => ({
+                  ...current,
+                  filters: next,
+                }))
               }
               onApply={handleApplyFilters}
-              onClear={handleClearAll}
+              onClear={handleClearFilters}
               error={priceError}
             />
           </aside>
@@ -230,7 +239,7 @@ export default function ClinicPublicPage() {
               isFetching={isFetching}
               isError={isError}
               onRetry={() => void refetch()}
-              onClear={handleClearAll}
+              onClear={handleClearFilters}
               sortBy={applied.sortBy}
               sortOrder={applied.sortOrder}
               onSortChange={handleSortChange}

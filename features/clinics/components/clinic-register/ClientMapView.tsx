@@ -13,26 +13,17 @@ import {
 import { useTranslations } from "next-intl";
 import "leaflet/dist/leaflet.css";
 
-const clinicMarkerIcon = icon({
-  iconUrl: "/images/marker-icon.png",
-  iconRetinaUrl: "/images/marker-icon-2x.png",
-  shadowUrl: "/images/marker-shadow.png",
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41],
-});
+import {
+  CARTO_TILE_ATTRIBUTION,
+  CARTO_TILE_URL,
+  CLINIC_MARKER_ICON_OPTIONS,
+} from "../../constants/clinic-map";
+
+const clinicMarkerIcon = icon(CLINIC_MARKER_ICON_OPTIONS);
 
 const DEFAULT_CENTER: [number, number] = [10.7769, 106.7009];
 const DEFAULT_ZOOM = 13;
 const MAP_HEIGHT = 340;
-const TILE_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attribution/">CARTO</a>';
-
-const CARTO_API_KEY = process.env.NEXT_PUBLIC_CARTO_API_KEY?.trim();
-const CARTO_TILE_URL = CARTO_API_KEY
-  ? `https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(CARTO_API_KEY)}`
-  : null;
 
 type LatLng = [number, number];
 
@@ -124,7 +115,7 @@ export default function ClientMapView({
     mapRef.current = map;
 
     const tile = tileLayer(CARTO_TILE_URL, {
-      attribution: TILE_ATTRIBUTION,
+      attribution: CARTO_TILE_ATTRIBUTION,
     });
     tile.addTo(map);
 

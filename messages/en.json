@@ -154,7 +154,14 @@
     "inactive": "This service or clinic is unavailable. Choose another option.",
     "failed": "We couldn’t verify the request. Check with the clinic before resubmitting.",
     "sending": "Sending…",
-    "submit": "Send request"
+    "submit": "Send request",
+    "requestTitle": "Request a visit",
+    "clinicAndService": "Clinic and service",
+    "accountNeeded": "You need a PetCare account to send a request. Create one, or sign in if you already have one.",
+    "petNeeded": "Add your pet before you choose a date. The clinic needs to know who is coming.",
+    "ownersOnly": "Only pet owner accounts can request a visit.",
+    "reviewIntro": "Check the details before sending. The clinic will confirm your visit.",
+    "invalidRequest": "Choose a pet and a date from today onward."
   },
   "pets": {
     "admin": {
@@ -672,6 +679,14 @@
     "register": {
       "description": "Don't have an account?",
       "link": "Create one"
+    },
+    "validation": {
+      "email": {
+        "invalid": "Enter a valid email address."
+      },
+      "password": {
+        "minLength": "Password must contain at least 3 characters."
+      }
     }
   },
   "clinics": {
@@ -719,8 +734,18 @@
       "notFoundHint": "It may not exist, may no longer be active, or the link may be invalid.",
       "loadError": "We couldn’t load this clinic. Please try again.",
       "retry": "Try again",
+      "clinics": "Clinics",
+      "breadcrumb": "Breadcrumb",
+      "chooseService": "Choose a service to visit",
+      "imageAlt": "Photo of {name}",
+      "location": "Location",
+      "mapLabel": "Map showing the location of {name}",
+      "mapUnavailable": "The map is not available for this clinic.",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
       "services": {
         "heading": "Services",
+        "hint": "Open a service to see its details and request a visit.",
         "loading": "Loading clinic services…",
         "listLabel": "Clinic services",
         "price": "Price",
@@ -738,6 +763,17 @@
           "position": "Page {page}/{pages}"
         }
       }
+    },
+    "servicePage": {
+      "loading": "Loading service details…",
+      "about": "About this service",
+      "offeredBy": "Offered by",
+      "viewClinic": "View clinic",
+      "backToClinic": "Back to clinic",
+      "unavailable": "This service is not available.",
+      "unavailableHint": "It may have been removed or is no longer offered by this clinic.",
+      "otherServices": "View other services at this clinic",
+      "loadError": "We couldn’t load this service. Please try again."
     },
     "admin": {
       "title": "Clinic Management",
@@ -768,6 +804,7 @@
       "activateNamed": "Activate {name}",
       "deactivateNamed": "Deactivate {name}",
       "deleteNamed": "Delete {name}",
+      "viewServicesNamed": "Manage services of {name}",
       "statusDialog": {
         "cancel": "Cancel",
         "pending": "Updating...",
@@ -1044,11 +1081,11 @@
       },
       "filters": {
         "title": "Filters",
-        "city": "City",
-        "cityPlaceholder": "Enter city name...",
+        "serviceName": "Clinic service",
+        "serviceNamePlaceholder": "Search by service name",
         "price": "Service price range",
-        "minPrice": "Min (VND)",
-        "maxPrice": "Max (VND)",
+        "minPrice": "Minimum price",
+        "maxPrice": "Maximum price",
         "apply": "Apply filters",
         "clear": "Clear all",
         "hint": "Filter clinics by their service prices."
@@ -1131,6 +1168,13 @@
     "serviceUnavailable": "This service is unavailable. It may not exist, belong to this clinic, or may no longer be active.",
     "detailLoadError": "We couldn't load this service. Please try again.",
     "backToServices": "Back to clinic services",
+    "assignmentGate": {
+      "loading": "Checking clinic access…",
+      "error": "We couldn't verify your clinic assignment. Please try again.",
+      "retry": "Try again",
+      "notAssigned": "You are not assigned to this clinic, so you cannot manage its services.",
+      "invalidClinic": "This clinic link is invalid."
+    },
     "loading": "Loading clinic services",
     "price": "Price",
     "duration": "Duration",
@@ -1230,7 +1274,12 @@
       "label": "Password",
       "placeholder": "Enter your password",
       "show": "Show password",
-      "hide": "Hide password"
+      "hide": "Hide password",
+      "securityTitle": "Password Security Tips",
+      "securityTips": {
+        "minLength": "Use at least 8 characters.",
+        "complexity": "Combine uppercase letters, lowercase letters, and numbers."
+      }
     },
     "confirm_password": {
       "label": "Confirm password",
@@ -1244,7 +1293,30 @@
       "description": "Already have an account?",
       "link": "Sign in"
     },
-    "success": "Your account has been created successfully."
+    "success": "Your account has been created successfully.",
+    "validation": {
+      "full_name": {
+        "required": "Enter your full name."
+      },
+      "email": {
+        "required": "Enter your email address.",
+        "invalid": "Enter a valid email address."
+      },
+      "phone": {
+        "minLength": "Phone number must contain at least 10 characters.",
+        "maxLength": "Phone number must contain at most 20 characters."
+      },
+      "confirm_password": {
+        "minLength": "Confirm password must contain at least 8 characters."
+      },
+      "password": {
+        "minLength": "Password must contain at least 8 characters.",
+        "uppercase": "Password must contain an uppercase letter.",
+        "lowercase": "Password must contain a lowercase letter.",
+        "number": "Password must contain a number.",
+        "confirmMismatch": "Passwords do not match."
+      }
+    }
   },
   "profile": {
     "title": "My Profile",
@@ -1315,7 +1387,25 @@
     "password_tip_different": "Choose a password different from your current password.",
     "changing_password": "Changing Password...",
     "change_password_success": "Password changed successfully.",
-    "change_password_error": "Failed to change password. Please try again."
+    "change_password_error": "Failed to change password. Please try again.",
+    "validation": {
+      "full_name": {
+        "required": "Enter your full name."
+      },
+      "phone": {
+        "minLength": "Phone number must contain at least 10 characters.",
+        "maxLength": "Phone number must contain at most 12 characters."
+      },
+      "old_password": {
+        "required": "Enter your current password."
+      },
+      "new_password": {
+        "required": "Enter a new password."
+      },
+      "confirm_password": {
+        "required": "Enter your new password again."
+      }
+    }
   },
   "roles": {
     "title": "Roles",
@@ -1365,7 +1455,12 @@
       "cancel": "Cancel",
       "saving": "Saving..."
     },
-    "name": "Role name"
+    "name": "Role name",
+    "validation": {
+      "description": {
+        "required": "Enter a description."
+      }
+    }
   },
   "users": {
     "title": "Users",
@@ -1588,7 +1683,32 @@
         "success_description": "The user can no longer use the system."
       }
     },
-    "create_action": "Create user"
+    "create_action": "Create user",
+    "validation": {
+      "email": {
+        "required": "Enter your email address.",
+        "invalid": "Enter a valid email address."
+      },
+      "password": {
+        "minLength": "Password must contain at least 8 characters.",
+        "maxLength": "Password must contain at most 72 characters."
+      },
+      "full_name": {
+        "required": "Enter your full name.",
+        "maxLength": "Full name must contain at most 100 characters."
+      },
+      "phone": {
+        "required": "Enter your phone number.",
+        "maxLength": "Phone number must contain at most 20 characters."
+      },
+      "avatar_url": {
+        "invalid": "Avatar URL must be a valid URL."
+      },
+      "role_ids": {
+        "required": "Select at least one role.",
+        "invalid": "Select a valid role."
+      }
+    }
   },
   "clinicRegister": {
     "badge": "Clinic Registration",
@@ -2204,7 +2324,12 @@
         "prescription": "Prescription",
         "vaccination_unavailable": "Vaccination records are not available yet.",
         "prescription_unavailable": "Prescriptions are not available yet.",
-        "save_first_hint": "Save the medical record first to enable vaccination and prescription actions."
+        "save_first_hint": "Save the medical record first to enable vaccination and prescription actions.",
+        "validation": {
+          "diagnosis_name": {
+            "required": "Enter a diagnosis name."
+          }
+        }
       },
       "edit": "Edit"
     },
@@ -2305,6 +2430,11 @@
       "success_description": "The diagnosis was deleted successfully.",
       "error_title": "Failed to delete diagnosis",
       "error_description": "Please try again."
+    },
+    "validation": {
+      "name": {
+        "required": "Enter a diagnosis name."
+      }
     }
   },
   "clinic_register": {

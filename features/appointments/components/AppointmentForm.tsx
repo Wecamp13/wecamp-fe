@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { visits, type Visit } from "../api/visits";
 import { toast } from "@/components/ui/toast";
 import { useLocale, useTranslations } from "next-intl";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { formatClinicServicePrice } from "@/features/clinic-services/utils/format-clinic-service-price";
 import { useProfileIdentity } from "@/features/profile/hooks/use-profile-identity";
 import { ApiError } from "@/lib/errors";
 import { useBooking } from "../hooks/use-booking";
@@ -22,6 +23,12 @@ import {
 
 const field =
   "mt-2 block min-h-11 w-full rounded-lg border bg-background px-3 py-2 font-normal focus:ring-2 focus:ring-primary disabled:opacity-60";
+
+/** A clinic and service chosen before the form opens. */
+export type FixedBooking = {
+  clinic: { id: string; name: string };
+  service: { id: string; name: string; price: number };
+};
 
 export function AppointmentForm({ initialClinic }: { initialClinic: string }) {
   const t = useTranslations("booking");
@@ -45,12 +52,14 @@ export function AppointmentForm({ initialClinic }: { initialClinic: string }) {
 
 export function Booking({
   userId,
-  initialClinic,
+  initialClinic = "",
+  fixed,
   visit,
   onSaved,
 }: {
   userId: string;
-  initialClinic: string;
+  initialClinic?: string;
+  fixed?: FixedBooking;
   visit?: Visit;
   onSaved?: () => void;
 }) {
@@ -77,12 +86,13 @@ export function Booking({
     control,
     handleSubmit,
     setValue,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<AppointmentRequest>({
     resolver: zodResolver(createAppointmentSchema),
     defaultValues: {
-      clinic_id: initialClinic,
-      clinic_service_id: visit?.clinic_service?.id ?? "",
+      clinic_id: fixed?.clinic.id ?? initialClinic,
+      clinic_service_id: fixed?.service.id ?? visit?.clinic_service?.id ?? "",
       pet_id: visit?.pet.id ?? "",
       appointment_date: visit?.appointment_date ?? "",
       symptoms: visit?.symptoms ?? "",
@@ -90,13 +100,30 @@ export function Booking({
     },
   });
   const clinicId = useWatch({ control, name: "clinic_id" });
-  const { pets, clinics, services, create } = useBooking(userId, clinicId);
+  const { pets, clinics, services, create } = useBooking(
+    userId,
+    clinicId,
+    !fixed,
+  );
+  const { isSuccess: sent, reset: resetCreate } = create;
+  // Next.js can keep this page hidden after the redirect. Clear the sent
+  // request then, so the next visit starts with an empty form.
+  useEffect(() => {
+    if (!sent) return;
+    return () => {
+      resetCreate();
+      setReview(null);
+      reset();
+    };
+  }, [sent, resetCreate, reset]);
+  const clinicOptions = fixed ? [fixed.clinic] : clinics.data;
+  const serviceOptions = fixed ? [fixed.service] : services.data;
   const busy = isSubmitting || create.isPending;
   const currency = new Intl.NumberFormat(locale === "vi" ? "vi-VN" : "en-US", {
     style: "currency",
     currency: "VND",
   });
-  const available = clinics.data?.some((c) => c.id === clinicId);
+  const available = clinicOptions?.some((c) => c.id === clinicId);
   const error = update.error || create.error;
   const status = error instanceof ApiError ? error.statusCode : undefined;
   const failure =
@@ -116,6 +143,7 @@ export function Booking({
     </div>
   );
 
+  if (create.isSuccess && fixed) return <p role="status">{t("received")}</p>;
   if (create.isSuccess) {
     return (
       <section
@@ -138,23 +166,48 @@ export function Booking({
   }
 
   return (
-    <section className="mx-auto max-w-2xl space-y-5">
-      <h1 className="text-3xl font-semibold">
-        {visit ? labels("edit") : review ? labels("review") : t("title")}
-      </h1>
-      <p className="text-muted-foreground">{t("intro")}</p>
-      {pets.isPending || clinics.isPending ? (
+    <section className={fixed ? "space-y-5" : "mx-auto max-w-2xl space-y-5"}>
+      {fixed ? (
+        <BookingIntro
+          title={review ? labels("review") : t("requestTitle")}
+          text={t(
+            review
+              ? "reviewIntro"
+              : pets.data?.length === 0
+                ? "petNeeded"
+                : "intro",
+          )}
+        />
+      ) : (
+        <>
+          <h1 className="text-3xl font-semibold">
+            {visit ? labels("edit") : review ? labels("review") : t("title")}
+          </h1>
+          <p className="text-muted-foreground">{t("intro")}</p>
+        </>
+      )}
+      {fixed && !review && <FixedBookingSummary {...fixed} />}
+      {pets.isPending || (!fixed && clinics.isPending) ? (
         <p role="status">{t("loading")}</p>
-      ) : pets.isError || clinics.isError ? (
+      ) : pets.isError || (!fixed && clinics.isError) ? (
         retry(() => {
           if (pets.isError) void pets.refetch();
           if (clinics.isError) void clinics.refetch();
         })
       ) : !pets.data.length ? (
-        <Link className="underline" href="/customer/pets/new">
+        <Link
+          className={
+            fixed
+              ? buttonVariants({
+                  className: "min-h-11 w-full rounded-lg sm:w-fit sm:px-8",
+                })
+              : "underline"
+          }
+          href="/customer/pets/new"
+        >
           {t("addPet")}
         </Link>
-      ) : !clinics.data.length ? (
+      ) : !clinicOptions?.length ? (
         <p>{t("noClinics")}</p>
       ) : (
         <form
@@ -166,7 +219,7 @@ export function Booking({
             if (
               busy ||
               !available ||
-              !services.data?.some((s) => s.id === values.clinic_service_id)
+              !serviceOptions?.some((s) => s.id === values.clinic_service_id)
             )
               return;
             if (visit) {
@@ -196,10 +249,20 @@ export function Booking({
         >
           <fieldset
             disabled={busy}
-            className="grid gap-5 rounded-2xl border bg-card p-5 font-medium sm:p-8"
+            className={
+              fixed
+                ? "grid gap-5 font-medium"
+                : "grid gap-5 rounded-2xl border bg-card p-5 font-medium sm:p-8"
+            }
           >
             {review && (
-              <dl className="grid gap-4 break-words">
+              <dl
+                className={
+                  fixed
+                    ? "grid gap-4 break-words sm:grid-cols-2"
+                    : "grid gap-4 break-words"
+                }
+              >
                 {[
                   [
                     t("pet"),
@@ -207,11 +270,11 @@ export function Booking({
                   ],
                   [
                     t("clinic"),
-                    clinics.data.find((c) => c.id === clinicId)?.name,
+                    clinicOptions.find((c) => c.id === clinicId)?.name,
                   ],
                   [
                     t("service"),
-                    services.data
+                    serviceOptions
                       ?.filter((s) => s.id === review.clinic_service_id)
                       .map((s) => s.name + " · " + currency.format(s.price))
                       .join("") || t("inactive"),
@@ -234,13 +297,18 @@ export function Booking({
                 <Button
                   type="button"
                   variant="outline"
+                  className={fixed ? "sm:col-span-2 sm:w-fit sm:px-8" : undefined}
                   onClick={() => setReview(null)}
                 >
                   {labels("back")}
                 </Button>
               </dl>
             )}
-            <div className={review ? "hidden" : "grid gap-5"}>
+            <div
+              className={
+                review ? "hidden" : fixed ? "grid gap-5 sm:grid-cols-2" : "grid gap-5"
+              }
+            >
               <label>
                 {t("pet")}
                 <select
@@ -257,52 +325,56 @@ export function Booking({
                   ))}
                 </select>
               </label>
-              <label>
-                {t("clinic")}
-                <select
-                  className={field}
-                  required
-                  disabled={!!visit}
-                  aria-invalid={!!errors.clinic_id}
-                  {...register("clinic_id", {
-                    onChange: () => setValue("clinic_service_id", ""),
-                  })}
-                >
-                  <option value="">{t("choose")}</option>
-                  {clinics.data.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {clinicId && !available && <p role="alert">{t("missing")}</p>}
-              {available &&
-                (services.isPending ? (
-                  <p role="status">{t("loading")}</p>
-                ) : services.isError ? (
-                  retry(() => void services.refetch())
-                ) : !services.data.length ? (
-                  <p role="status">{t("noServices")}</p>
-                ) : (
+              {!fixed && (
+                <>
                   <label>
-                    {t("service")}
+                    {t("clinic")}
                     <select
-                      key={clinicId}
                       className={field}
                       required
-                      aria-invalid={!!errors.clinic_service_id}
-                      {...register("clinic_service_id")}
+                      disabled={!!visit}
+                      aria-invalid={!!errors.clinic_id}
+                      {...register("clinic_id", {
+                        onChange: () => setValue("clinic_service_id", ""),
+                      })}
                     >
                       <option value="">{t("choose")}</option>
-                      {services.data.map((s) => (
-                        <option key={s.id} value={s.id}>
-                          {s.name} · {currency.format(s.price)}
+                      {clinicOptions.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
                         </option>
                       ))}
                     </select>
                   </label>
-                ))}
+                  {clinicId && !available && <p role="alert">{t("missing")}</p>}
+                  {available &&
+                    (services.isPending ? (
+                      <p role="status">{t("loading")}</p>
+                    ) : services.isError ? (
+                      retry(() => void services.refetch())
+                    ) : !services.data.length ? (
+                      <p role="status">{t("noServices")}</p>
+                    ) : (
+                      <label>
+                        {t("service")}
+                        <select
+                          key={clinicId}
+                          className={field}
+                          required
+                          aria-invalid={!!errors.clinic_service_id}
+                          {...register("clinic_service_id")}
+                        >
+                          <option value="">{t("choose")}</option>
+                          {services.data.map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {s.name} · {currency.format(s.price)}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    ))}
+                </>
+              )}
               <label>
                 {t("date")}
                 <input
@@ -328,7 +400,7 @@ export function Booking({
             </div>
             {!!Object.keys(errors).length && (
               <p role="alert" className="text-destructive">
-                {t("invalid")}
+                {t(fixed ? "invalidRequest" : "invalid")}
               </p>
             )}
             {!!error && (
@@ -338,14 +410,14 @@ export function Booking({
             )}
             <Button
               type="submit"
-              className="min-h-11"
+              className={fixed ? "min-h-11 sm:w-fit sm:px-8" : "min-h-11"}
               disabled={
                 busy ||
                 !available ||
-                services.isError ||
-                !services.data?.length ||
+                (!fixed && services.isError) ||
+                !serviceOptions?.length ||
                 (!!review &&
-                  !services.data.some((s) => s.id === review.clinic_service_id))
+                  !serviceOptions.some((s) => s.id === review.clinic_service_id))
               }
             >
               {busy
@@ -360,5 +432,33 @@ export function Booking({
         </form>
       )}
     </section>
+  );
+}
+
+export function BookingIntro({ title, text }: { title: string; text: string }) {
+  return (
+    <div>
+      <h2 className="text-xl leading-8 font-bold">{title}</h2>
+      <p className="mt-1 text-sm leading-[21px] text-muted-foreground">
+        {text}
+      </p>
+    </div>
+  );
+}
+
+export function FixedBookingSummary({ clinic, service }: FixedBooking) {
+  const t = useTranslations("booking");
+  const locale = useLocale();
+
+  return (
+    <div className="rounded-lg bg-secondary px-4 py-3 text-secondary-foreground [overflow-wrap:anywhere]">
+      <p className="text-[13px] leading-[18px] text-muted-foreground">
+        {t("clinicAndService")}
+      </p>
+      <p className="mt-0.5 font-semibold">
+        {service.name} · {formatClinicServicePrice(service.price, locale)}
+      </p>
+      <p className="text-sm leading-[21px]">{clinic.name}</p>
+    </div>
   );
 }

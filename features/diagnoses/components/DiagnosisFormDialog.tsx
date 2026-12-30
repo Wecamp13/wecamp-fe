@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, type FieldError as HookFormFieldError } from "react-hook-form";
 import { Controller } from "react-hook-form";
 import {
   Dialog,
@@ -38,6 +38,20 @@ import {
 import type { CreateDiagnosisFormValues } from "../schemas/diagnosis.schemas";
 import type { DiagnosisResponse } from "../types/diagnosis.types";
 
+function translateFieldError(
+  error: HookFormFieldError | undefined,
+  t: (key: string) => string
+): HookFormFieldError | undefined {
+  if (!error?.message) {
+    return error;
+  }
+
+  return {
+    ...error,
+    message: t(`validation.${error.message}`),
+  };
+}
+
 interface Props {
   medicalRecordId: string;
   open: boolean;
@@ -68,6 +82,7 @@ export default function DiagnosisFormDialog(props: Props) {
   } = form;
 
   const isPending = isUpdate ? updateMutation.isPending : createMutation.isPending;
+  const nameError = translateFieldError(errors.name, t);
 
   useEffect(() => {
     if (props.open) {
@@ -150,7 +165,7 @@ export default function DiagnosisFormDialog(props: Props) {
                 disabled={isPending}
               />
             </FieldContent>
-            <FieldError errors={errors.name ? [errors.name] : []} />
+            <FieldError errors={nameError ? [nameError] : []} />
           </Field>
 
           <Field>

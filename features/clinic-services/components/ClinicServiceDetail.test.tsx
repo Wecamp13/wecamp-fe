@@ -33,6 +33,7 @@ const service: ClinicServiceDetails = {
 function renderServiceDetail(
   requestedClinicId = clinicId,
   requestedServiceId = serviceId,
+  routeBase?: string,
 ) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -48,6 +49,7 @@ function renderServiceDetail(
         <ClinicServiceDetail
           clinicId={requestedClinicId}
           serviceId={requestedServiceId}
+          routeBase={routeBase}
         />
       </QueryClientProvider>
     </NextIntlClientProvider>,
@@ -187,5 +189,19 @@ describe("ClinicServiceDetail", () => {
       messages.clinicServices.invalidServiceRequest,
     );
     expect(fetchClinicServiceDetailsMock).not.toHaveBeenCalled();
+  });
+
+  it("uses the provided route base for back navigation", async () => {
+    fetchClinicServiceDetailsMock.mockRejectedValue(
+      new ApiError("Service is not available", 404),
+    );
+
+    renderServiceDetail(clinicId, serviceId, "/clinic-admin/clinics");
+
+    expect(
+      await screen.findByRole("link", {
+        name: messages.clinicServices.backToServices,
+      }),
+    ).toHaveAttribute("href", `/clinic-admin/clinics/${clinicId}/services`);
   });
 });
