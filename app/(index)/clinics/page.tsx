@@ -1,5 +1,5 @@
-import ClinicDiscoveryPage from "@/features/clinics/components/ClinicDiscoveryPage";
+import ClinicPublicPage from "@/features/clinics/components/public/ClinicPublicPage";
 
 export default function ClinicsPage() {
-  return <ClinicDiscoveryPage />;
+  return <ClinicPublicPage />;
 }
