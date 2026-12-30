@@ -1,28 +1,16 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import Image from "next/image";
-import Link from "next/link";
+import type { ReactNode } from "react";
 import {
-  ArrowLeft,
   Building2,
   Mail,
   MapPin,
   Phone,
-  Stethoscope,
   type LucideIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { z } from "zod";
 
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/errors";
 
@@ -31,27 +19,12 @@ import type { Clinic } from "../types/clinic.types";
 import { formatClinicLocation } from "../utils/format-clinic-location";
 import { ClinicDetailsSkeleton } from "./ClinicDetailsSkeleton";
 import { PublicClinicServices } from "./PublicClinicServices";
+import { ClinicBreadcrumb } from "./public/ClinicBreadcrumb";
+import { ClinicImage } from "./public/ClinicImage";
 import { ClinicLocationCard } from "./public/ClinicLocationCard";
+import { ClinicMessageLayout } from "./public/ClinicMessageLayout";
 
 const card = "rounded-lg border bg-card p-5 shadow-sm sm:p-6";
-const messagePanel = `${card} text-center sm:p-12`;
-
-function MessageLayout({ children }: { children: ReactNode }) {
-  const t = useTranslations("clinics.details");
-
-  return (
-    <section className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-      <Link
-        href="/clinics"
-        className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-primary hover:underline"
-      >
-        <ArrowLeft aria-hidden className="size-4" />
-        {t("back")}
-      </Link>
-      {children}
-    </section>
-  );
-}
 
 export default function ClinicDetailsPage({ clinicId }: { clinicId: string }) {
   const t = useTranslations("clinics.details");
@@ -64,8 +37,8 @@ export default function ClinicDetailsPage({ clinicId }: { clinicId: string }) {
 
   if (unavailable) {
     return (
-      <MessageLayout>
-        <div className={messagePanel} role="status">
+      <ClinicMessageLayout backHref="/clinics" backLabel={t("back")}>
+        <div role="status">
           <h1 className="text-lg font-semibold text-balance">
             {t(validId ? "notFound" : "invalid")}
           </h1>
@@ -73,7 +46,7 @@ export default function ClinicDetailsPage({ clinicId }: { clinicId: string }) {
             {t("notFoundHint")}
           </p>
         </div>
-      </MessageLayout>
+      </ClinicMessageLayout>
     );
   }
 
@@ -83,17 +56,15 @@ export default function ClinicDetailsPage({ clinicId }: { clinicId: string }) {
 
   if (isError) {
     return (
-      <MessageLayout>
-        <div className={messagePanel}>
-          <p role="alert">{t("loadError")}</p>
-          <Button
-            className="mt-4 min-h-11 rounded-lg"
-            onClick={() => void query.refetch()}
-          >
-            {t("retry")}
-          </Button>
-        </div>
-      </MessageLayout>
+      <ClinicMessageLayout backHref="/clinics" backLabel={t("back")}>
+        <p role="alert">{t("loadError")}</p>
+        <Button
+          className="mt-4 min-h-11 rounded-lg"
+          onClick={() => void query.refetch()}
+        >
+          {t("retry")}
+        </Button>
+      </ClinicMessageLayout>
     );
   }
 
@@ -137,24 +108,7 @@ function ClinicHero({ clinic }: { clinic: Clinic }) {
     <header className="bg-primary text-primary-foreground">
       <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 pt-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,480px)] lg:gap-10 lg:px-8">
         <div className="min-w-0 lg:pb-10">
-          <Breadcrumb aria-label={t("breadcrumb")}>
-            <BreadcrumbList className="text-primary-foreground/80">
-              <BreadcrumbItem>
-                <BreadcrumbLink
-                  className="hover:text-primary-foreground hover:underline"
-                  render={<Link href="/clinics" />}
-                >
-                  {t("clinics")}
-                </BreadcrumbLink>
-              </BreadcrumbItem>
-              <BreadcrumbSeparator />
-              <BreadcrumbItem className="min-w-0">
-                <BreadcrumbPage className="text-primary-foreground">
-                  {clinic.name}
-                </BreadcrumbPage>
-              </BreadcrumbItem>
-            </BreadcrumbList>
-          </Breadcrumb>
+          <ClinicBreadcrumb current={clinic.name} />
 
           <h1 className="mt-5 text-2xl font-bold tracking-tight text-balance sm:text-3xl lg:mt-7">
             {clinic.name}
@@ -180,38 +134,13 @@ function ClinicHero({ clinic }: { clinic: Clinic }) {
             {t("chooseService")}
           </a>
         </div>
-        <ClinicImage clinic={clinic} />
+        <ClinicImage
+          clinic={clinic}
+          sizes="(max-width: 1023px) 100vw, 480px"
+          className="-mb-14 aspect-[16/10]"
+        />
       </div>
     </header>
-  );
-}
-
-function ClinicImage({ clinic }: { clinic: Clinic }) {
-  const t = useTranslations("clinics.details");
-  const [failed, setFailed] = useState(false);
-
-  return (
-    <div className="relative -mb-14 aspect-[16/10] overflow-hidden rounded-lg border-4 border-card bg-secondary shadow-sm">
-      {clinic.logo_url && !failed ? (
-        <Image
-          src={clinic.logo_url}
-          alt={t("imageAlt", { name: clinic.name })}
-          fill
-          loading="eager"
-          sizes="(max-width: 1023px) 100vw, 480px"
-          className="object-cover"
-          onError={() => setFailed(true)}
-          unoptimized
-        />
-      ) : (
-        <div className="flex h-full items-center justify-center">
-          <Stethoscope
-            aria-hidden
-            className="size-12 text-secondary-foreground/50"
-          />
-        </div>
-      )}
-    </div>
   );
 }
 

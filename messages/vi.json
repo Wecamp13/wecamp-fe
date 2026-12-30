@@ -133,7 +133,14 @@
     "inactive": "Dịch vụ hoặc phòng khám hiện không khả dụng. Vui lòng chọn lại.",
     "failed": "Chưa xác minh được yêu cầu. Hãy kiểm tra với phòng khám trước khi gửi lại.",
     "sending": "Đang gửi…",
-    "submit": "Gửi yêu cầu"
+    "submit": "Gửi yêu cầu",
+    "requestTitle": "Yêu cầu khám",
+    "clinicAndService": "Phòng khám và dịch vụ",
+    "accountNeeded": "Bạn cần tài khoản PetCare để gửi yêu cầu. Hãy tạo tài khoản, hoặc đăng nhập nếu đã có.",
+    "petNeeded": "Hãy thêm thú cưng trước khi chọn ngày. Phòng khám cần biết bạn sẽ đưa bé nào đến.",
+    "ownersOnly": "Chỉ tài khoản chủ nuôi mới có thể gửi yêu cầu khám.",
+    "reviewIntro": "Kiểm tra thông tin trước khi gửi. Phòng khám sẽ xác nhận lịch khám của bạn.",
+    "invalidRequest": "Chọn thú cưng và ngày khám từ hôm nay trở đi."
   },
   "pets": {
     "admin": {
@@ -727,6 +734,17 @@
           "position": "Trang {page}/{pages}"
         }
       }
+    },
+    "servicePage": {
+      "loading": "Đang tải thông tin dịch vụ…",
+      "about": "Thông tin dịch vụ",
+      "offeredBy": "Cung cấp bởi",
+      "viewClinic": "Xem phòng khám",
+      "backToClinic": "Quay lại phòng khám",
+      "unavailable": "Dịch vụ này hiện không khả dụng.",
+      "unavailableHint": "Dịch vụ có thể đã bị gỡ hoặc phòng khám không còn cung cấp.",
+      "otherServices": "Xem dịch vụ khác của phòng khám",
+      "loadError": "Không thể tải thông tin dịch vụ. Vui lòng thử lại."
     },
     "admin": {
       "title": "Quản lý phòng khám",
