@@ -148,6 +148,7 @@ export function VaccinationFilters({ list }: { list: VaccinationListState }) {
             type="search"
             className="h-10 rounded-lg"
             maxLength={100}
+            placeholder="Milo"
             {...register("search")}
           />
 

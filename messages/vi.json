@@ -3,11 +3,11 @@
     "title": "Bảng điều khiển",
     "description": {
       "system": "Theo dõi hoạt động lịch hẹn trên toàn bộ phòng khám PetCare.",
-      "assignedClinics": "Theo dõi lịch hẹn tại các phòng khám được giao cho bạn."
+      "assignedClinics": "Theo dõi lịch hẹn tại các phòng khám của bạn."
     },
     "scope": {
       "system": "Toàn hệ thống",
-      "assignedClinics": "Các phòng khám được giao"
+      "assignedClinics": "Các phòng khám của bạn"
     },
     "period": "Khoảng thời gian",
     "periods": {
@@ -35,6 +35,9 @@
     "trendTitle": "Xu hướng lịch hẹn",
     "trendAccessibleLabel": "Số lịch hẹn theo từng kỳ báo cáo",
     "legend": "Chú giải trạng thái lịch hẹn",
+    "cancel": "Hủy",
+    "selectedDays": "Đã chọn {count} ngày",
+    "pickEndDate": "Chọn khoảng tối đa {max} ngày",
     "range": "{start} – {end}",
     "groupBy": {
       "day": "Nhóm theo ngày",
@@ -616,12 +619,12 @@
       "heading": "Các phòng khám thú y nổi bật",
       "description": "Khám phá các phòng khám thú y uy tín và tìm thấy sự chăm sóc phù hợp cho bé cưng yêu quý của bạn.",
       "viewAll": "Xem tất cả phòng khám",
-"verified": "Phòng khám đã xác thực",
-        "viewDetails": "Xem chi tiết phòng khám",
-        "loadError": "Không thể tải các phòng khám nổi bật. Vui lòng thử lại.",
-        "retry": "Thử lại",
-        "empty": "Chưa có phòng khám nào."
-      },
+      "verified": "Phòng khám đã xác thực",
+      "viewDetails": "Xem chi tiết phòng khám",
+      "loadError": "Không thể tải các phòng khám nổi bật. Vui lòng thử lại.",
+      "retry": "Thử lại",
+      "empty": "Chưa có phòng khám nào."
+    },
 
     "howItWorks": {
       "badge": "Quy trình đơn giản",

@@ -31,13 +31,7 @@ export function NotificationCenter({ portal }: { portal: PortalKey }) {
     <div className={cn("w-full min-w-0 space-y-5", !isCustomer && "p-3")}>
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 flex-1 basis-64">
-          <h1
-            className={
-              isCustomer
-                ? "text-[2rem] leading-10 font-bold"
-                : "text-xl font-bold text-primary sm:text-2xl"
-            }
-          >
+          <h1 className="text-xl font-bold text-primary sm:text-2xl">
             {t("title")}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">

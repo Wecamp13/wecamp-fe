@@ -168,8 +168,8 @@ function PetProfile({ pet }: { pet: Profile }) {
       <header className="flex flex-wrap items-center gap-4 sm:gap-6">
         <PetAvatar pet={pet} large />
         <div className="min-w-0 flex-1 space-y-1">
-          <h1 className="text-[2rem] leading-10 font-bold">{pet.name}</h1>
-          <p className="leading-[25px] text-muted-foreground">{identity}</p>
+          <h1 className="text-xl font-bold text-primary sm:text-2xl">{pet.name}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{identity}</p>
         </div>
         <Link href={`/customer/pets/${pet.id}/edit`}
           className={buttonVariants({ className: "min-h-11 w-full rounded-xl px-5 hover:bg-(--pet-hover) sm:w-auto" })}>

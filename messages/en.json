@@ -36,6 +36,9 @@
     "trendAccessibleLabel": "Appointment counts by reporting period",
     "legend": "Appointment status legend",
     "range": "{start} – {end}",
+    "cancel": "Cancel",
+    "selectedDays": "{count, plural, one {# day} other {# days}} selected",
+    "pickEndDate": "Select a range of up to {max} days",
     "groupBy": {
       "day": "Grouped by day",
       "week": "Grouped by week"
@@ -616,12 +619,12 @@
       "heading": "Featured Veterinary Clinics",
       "description": "Discover trusted veterinary clinics and find the right care for your beloved pets.",
       "viewAll": "View all clinics",
-"verified": "Verified Clinic",
-        "viewDetails": "View clinic details",
-        "loadError": "We couldn’t load the featured clinics. Please try again.",
-        "retry": "Try again",
-        "empty": "No clinics are available yet."
-      },
+      "verified": "Verified Clinic",
+      "viewDetails": "View clinic details",
+      "loadError": "We couldn’t load the featured clinics. Please try again.",
+      "retry": "Try again",
+      "empty": "No clinics are available yet."
+    },
 
     "howItWorks": {
       "badge": "Simple Process",

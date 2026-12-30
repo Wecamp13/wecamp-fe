@@ -92,8 +92,8 @@ export function PetEditor({ pet, checking, update, leave, admin = false, sidebar
               ? "min-w-0 space-y-6 rounded-lg border border-border/30 bg-card p-4 shadow-sm lg:col-start-1 lg:row-start-1 sm:p-6 dark:border-border dark:bg-card"
               : "space-y-6 rounded-2xl border bg-card p-5 text-card-foreground sm:p-8"}>
             <div className="space-y-2">
-              <h1 className={admin ? "text-xl font-bold text-primary sm:text-2xl" : "text-[2rem] leading-10 font-bold"}>{t("title", title)}</h1>
-              <p className="text-sm leading-5 text-muted-foreground">{t("description")}</p>
+              <h1 className="text-xl font-bold text-primary sm:text-2xl">{t("title", title)}</h1>
+              <p className="mt-1 text-sm text-muted-foreground">{t("description")}</p>
             </div>
             <fieldset disabled={busy} className="min-w-0 space-y-5">
               <PetAvatarUpload name={current.name.trim()} file={file} error={photoError}

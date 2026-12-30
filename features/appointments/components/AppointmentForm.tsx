@@ -180,10 +180,10 @@ export function Booking({
         />
       ) : (
         <>
-          <h1 className="text-3xl font-semibold">
+          <h1 className="text-xl font-bold text-primary sm:text-2xl">
             {visit ? labels("edit") : review ? labels("review") : t("title")}
           </h1>
-          <p className="text-muted-foreground">{t("intro")}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{t("intro")}</p>
         </>
       )}
       {fixed && !review && <FixedBookingSummary {...fixed} />}

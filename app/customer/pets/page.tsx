@@ -11,11 +11,16 @@ export default async function MyPetsPage() {
       <section aria-labelledby="pets-title" className="space-y-6 sm:space-y-8">
         <MyPetsList
           heading={
-            <div className="space-y-2">
-              <h1 id="pets-title" className="text-[2rem] leading-10 font-bold text-balance">
+            <div>
+              <h1
+                id="pets-title"
+                className="text-xl font-bold text-primary sm:text-2xl"
+              >
                 {t("title")}
               </h1>
-              <p className="text-base leading-[25px] text-muted-foreground">{t("description")}</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {t("description")}
+              </p>
             </div>
           }
         />

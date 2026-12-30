@@ -23,7 +23,7 @@ export function MyPetsList({ heading }: { heading: React.ReactNode }) {
   return (
     <PetAccessGuard view="list" fallback={<PetListSkeleton />}>
       {(id, checking) => (
-        <>
+        <div className="w-full min-w-0 space-y-5 p-3">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             {heading}
             <Link
@@ -36,7 +36,7 @@ export function MyPetsList({ heading }: { heading: React.ReactNode }) {
             </Link>
           </div>
           <CustomerPets key={id + bfcacheId} userId={id} checking={checking} />
-        </>
+        </div>
       )}
     </PetAccessGuard>
   );
