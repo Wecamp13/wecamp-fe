@@ -133,7 +133,14 @@
     "inactive": "This service or clinic is unavailable. Choose another option.",
     "failed": "We couldn’t verify the request. Check with the clinic before resubmitting.",
     "sending": "Sending…",
-    "submit": "Send request"
+    "submit": "Send request",
+    "requestTitle": "Request a visit",
+    "clinicAndService": "Clinic and service",
+    "accountNeeded": "You need a PetCare account to send a request. Create one, or sign in if you already have one.",
+    "petNeeded": "Add your pet before you choose a date. The clinic needs to know who is coming.",
+    "ownersOnly": "Only pet owner accounts can request a visit.",
+    "reviewIntro": "Check the details before sending. The clinic will confirm your visit.",
+    "invalidRequest": "Choose a pet and a date from today onward."
   },
   "pets": {
     "admin": {
@@ -727,6 +734,17 @@
           "position": "Page {page}/{pages}"
         }
       }
+    },
+    "servicePage": {
+      "loading": "Loading service details…",
+      "about": "About this service",
+      "offeredBy": "Offered by",
+      "viewClinic": "View clinic",
+      "backToClinic": "Back to clinic",
+      "unavailable": "This service is not available.",
+      "unavailableHint": "It may have been removed or is no longer offered by this clinic.",
+      "otherServices": "View other services at this clinic",
+      "loadError": "We couldn’t load this service. Please try again."
     },
     "admin": {
       "title": "Clinic Management",
