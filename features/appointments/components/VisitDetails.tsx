@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
@@ -11,6 +12,7 @@ import { toast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/errors";
 import { colors, visits, type Action } from "../api/visits";
 import { useRefreshAppointments } from "../hooks/use-refresh-appointments";
+import useAppointmentMedRecord from "@/features/medical-records/hooks/use-appointment-med-record";
 import type { Viewer } from "./Appointments";
 import { Booking } from "./AppointmentForm";
 
@@ -24,6 +26,7 @@ export function VisitDetails({
   const t = useTranslations("visits");
   const locale = useLocale();
   const refresh = useRefreshAppointments(v.user);
+  const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const [action, setAction] = useState<Action>("approve");
   const [reason, setReason] = useState("");
@@ -42,6 +45,10 @@ export function VisitDetails({
     enabled: !!detail.data,
     retry: false,
   });
+  const { useAppointmentMedRecordDetail } = useAppointmentMedRecord();
+  const medRecord = useAppointmentMedRecordDetail(id, {
+    enabled: detail.data?.status === "COMPLETED",
+  });
   const mutation = useMutation({
     mutationFn: () =>
       visits.act(
@@ -56,6 +63,9 @@ export function VisitDetails({
       dialog.current?.close();
       toast.add({ type: "success", description: t("updated") });
       await refresh();
+      if (action === "complete") {
+        router.push(`${v.path}/${id}/medical-record`);
+      }
     },
     onError: async (error) => {
       if (error instanceof ApiError && error.statusCode === 409) {
@@ -91,6 +101,14 @@ export function VisitDetails({
   const owner = !v.staff && a.requested_by.id === v.user;
   const pending = a.status === "PENDING";
   const confirmed = a.status === "CONFIRMED";
+  const completed = a.status === "COMPLETED";
+  const isStaff = v.staff;
+  const mrError =
+    medRecord.error instanceof ApiError ? medRecord.error : undefined;
+  const mrStatusCode = mrError?.statusCode;
+  const mrNotFound = mrStatusCode === 404;
+  const mrHasRecord = !!medRecord.data;
+  const mrLookupFailed = !!mrError && !mrNotFound;
   const actions: Action[] = [];
   if (pending && v.staff) actions.push("approve", "reject");
   if ((pending && (owner || v.admin)) || (confirmed && (owner || v.staff)))
@@ -174,15 +192,49 @@ export function VisitDetails({
             )}
           </dl>
           <div className="mt-7 flex flex-wrap gap-3">
-            {a.status === "COMPLETED" && (
-              <Link
-                href={`${v.path}/${id}/medical-record`}
-                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-border bg-background px-4 text-sm font-medium text-foreground hover:bg-muted dark:border-input dark:bg-input/30 dark:hover:bg-input/50"
-              >
-                <FileText className="size-4" aria-hidden="true" />
-                {t("medicalRecord")}
-              </Link>
-            )}
+          {completed && (
+            <>
+              {medRecord.isLoading ? (
+                isStaff ? (
+                  <Button disabled variant="outline" className="h-11">
+                    {t("medicalRecord")}
+                  </Button>
+                ) : null
+              ) : mrLookupFailed ? (
+                <Button
+                  variant="outline"
+                  onClick={() => void medRecord.refetch()}
+                  className="h-11"
+                >
+                  {t("retry")}
+                </Button>
+              ) : mrNotFound ? (
+                isStaff ? (
+                  <Button
+                    onClick={() =>
+                      router.push(`${v.path}/${id}/medical-record`)
+                    }
+                    variant="default"
+                    className="h-11"
+                  >
+                    <FileText className="size-4 mr-2" aria-hidden="true" />
+                    {t("medicalRecordCreate")}
+                  </Button>
+                ) : null
+              ) : mrHasRecord ? (
+                <Button
+                  onClick={() =>
+                    router.push(`${v.path}/${id}/medical-record`)
+                  }
+                  variant="outline"
+                  className="h-11"
+                >
+                  <FileText className="size-4 mr-2" aria-hidden="true" />
+                  {t("medicalRecord")}
+                </Button>
+              ) : null}
+            </>
+          )}
             {owner && pending && (
               <Button onClick={() => setEditing(true)}>{t("edit")}</Button>
             )}

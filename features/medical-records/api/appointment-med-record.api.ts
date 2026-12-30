@@ -10,7 +10,8 @@ const appointmentMedRecordApi = {
     appointmentId: string
   ): Promise<AppointmentMedicalRecordResponse> => {
     const response = await axiosClient.get<AppointmentMedicalRecordResponse>(
-      `/api/appointments/${appointmentId}/medical-record`
+      `/api/appointments/${appointmentId}/medical-record`,
+      { skipErrorToast: true }
     );
 
     return response.data;
@@ -23,7 +24,8 @@ const appointmentMedRecordApi = {
   ): Promise<AppointmentMedicalRecordResponse> => {
     const response = await axiosClient.post<AppointmentMedicalRecordResponse>(
       `/api/appointments/${appointmentId}/medical-record`,
-      data
+      data,
+      { skipErrorToast: true }
     );
 
     return response.data;

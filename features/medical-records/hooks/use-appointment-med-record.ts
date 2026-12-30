@@ -7,12 +7,16 @@ const APPOINTMENT_MED_RECORD_QUERY_KEY = ["appointment-medical-records"];
 const useAppointmentMedRecord = () => {
   const queryClient = useQueryClient();
 
-  const useAppointmentMedRecordDetail = (appointmentId: string) =>
+  const useAppointmentMedRecordDetail = (
+    appointmentId: string,
+    options: { enabled?: boolean } = {}
+  ) =>
     useQuery({
       queryKey: [...APPOINTMENT_MED_RECORD_QUERY_KEY, appointmentId],
       queryFn: () => appointmentMedRecordApi.detail(appointmentId),
       select: (response) => response.data,
-      enabled: !!appointmentId,
+      enabled: !!appointmentId && (options.enabled ?? true),
+      retry: false,
     });
 
   // POST /api/appointments/{appointmentId}/medical-record

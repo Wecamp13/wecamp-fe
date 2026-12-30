@@ -103,6 +103,7 @@
     "invalid": "Check the request and try again.",
     "confirm": "Confirm",
     "medicalRecord": "View medical record",
+    "medicalRecordCreate": "Create medical record",
     "search": "Search appointments"
   },
   "booking": {
@@ -2253,7 +2254,7 @@
       "back": "Back to appointment",
       "loading": "Loading medical record...",
       "empty_customer_title": "Medical record not available yet",
-      "empty_customer_text": "The clinic has not provided a medical record for this appointment yet.",
+      "empty_customer_text": "The clinic has not created a medical record for this appointment yet. Please come back later to view it.",
       "empty_staff_title": "No medical record for this appointment",
       "empty_staff_text": "This appointment does not have a medical record yet.",
       "forbidden": "You do not have permission to view this medical record.",

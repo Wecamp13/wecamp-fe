@@ -55,15 +55,17 @@ export default function AppointmentMedicalRecordDetail({
 
   const { data: profile } = useProfileIdentity();
   const userRoles = profile?.roles ?? [];
-  const canUpdate =
+  const isStaff =
     userRoles.includes("ADMIN") || userRoles.includes("CLINIC_ADMIN");
+  const canUpdate = isStaff;
 
   const [isUpdateDialogOpen, setIsUpdateDialogOpen] = useState(false);
 
   const valid = z.uuid().safeParse(appointmentId).success;
   const statusCode = error instanceof ApiError ? error.statusCode : undefined;
   const forbidden = statusCode === 403;
-  const canCreate = valid && statusCode === 404;
+  const canCreate = valid && statusCode === 404 && isStaff;
+  const customerNoRecord = valid && statusCode === 404 && !isStaff;
   const recordExists = !!data;
 
   const backHref = appointmentId
@@ -124,6 +126,23 @@ export default function AppointmentMedicalRecordDetail({
             <span role="alert" className="text-sm">
               {t("forbidden")}
             </span>
+          </>,
+        )
+      ) : customerNoRecord ? (
+        stateCard(
+          <>
+            <Inbox className="h-8 w-8 text-primary" />
+            <span role="alert" className="text-sm font-medium text-foreground">
+              {t("empty_customer_title")}
+            </span>
+            <span className="text-sm">{t("empty_customer_text")}</span>
+            <Link
+              href={backHref}
+              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg font-medium text-primary hover:underline"
+            >
+              <ArrowLeft aria-hidden className="size-4" />
+              {t("back")}
+            </Link>
           </>,
         )
       ) : canCreate ? (

@@ -25,7 +25,7 @@ function tokenWithRoles(roles: string[]) {
   return `header.${payload}.signature`;
 }
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace }),
+  useRouter: () => ({ replace, push: vi.fn() }),
   useParams: () => ({}),
   useSearchParams: () => new URLSearchParams("status=PENDING"),
 }));
