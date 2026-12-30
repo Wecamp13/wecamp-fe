@@ -21,7 +21,9 @@ import type { AuthLoginFormValues } from "../schemas/auth.schemas";
 import { AuthService } from "@/api/auth-service";
 import { clearAuthSession, restoreSession } from "@/api/auth-session";
 import { useAuthStore } from "@/stores/use-auth-store";
-import { resolvePostLoginPath } from "../utils/get-redirect-path";
+import { resolvePostLoginPath, withNextPath } from "../utils/get-redirect-path";
+import { saveOAuthNextPath, takeOAuthNextPath } from "../utils/oauth-next-path";
+import { VisitRequestNotice } from "@/features/appointments/components/VisitRequestNotice";
 
 // const
 const PETCARE_PRIMARY = "#853653";
@@ -51,6 +53,7 @@ export default function LoginForm({
   const t = useTranslations("auth_login");
   const router = useRouter();
   const searchParams = useSearchParams();
+  const next = searchParams.get("next");
   const oauthNotified = useRef(false);
 
   const [showPassword, setShowPassword] = useState(false);
@@ -71,8 +74,12 @@ export default function LoginForm({
       priority: "high",
     });
 
-    window.history.replaceState(null, "", window.location.pathname);
-  }, [searchParams, t]);
+    window.history.replaceState(
+      null,
+      "",
+      withNextPath(window.location.pathname, next ?? takeOAuthNextPath())
+    );
+  }, [searchParams, next, t]);
 
   // google
   const handleGoogleLogin = () => {
@@ -91,6 +98,7 @@ export default function LoginForm({
     // is required. Build an absolute URL so the destination is explicit.
     const googleAuthUrl = new URL("/api/auth/google", backendUrl).toString();
 
+    saveOAuthNextPath(next);
     window.location.assign(googleAuthUrl);
   };
 
@@ -123,9 +131,7 @@ export default function LoginForm({
         if (!session) return;
 
         if (redirectOnSuccess) {
-          router.replace(
-            resolvePostLoginPath(session.roles, searchParams.get("next"))
-          );
+          router.replace(resolvePostLoginPath(session.roles, next));
         }
       },
     });
@@ -136,6 +142,10 @@ export default function LoginForm({
       <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
 
       <p className="mt-1 text-sm text-muted-foreground">{t("description")}</p>
+
+      <div className="mt-4 empty:hidden">
+        <VisitRequestNotice />
+      </div>
 
       <form
         noValidate
@@ -242,7 +252,7 @@ export default function LoginForm({
       <div className="mt-4 border-t border-border pt-4 text-center text-sm text-muted-foreground">
         {t("register.description")}{" "}
         <Link
-          href="/register"
+          href={withNextPath("/register", next)}
           className="font-semibold text-primary hover:underline"
         >
           {t("register.link")}

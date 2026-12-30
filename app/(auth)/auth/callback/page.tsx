@@ -8,9 +8,10 @@ import { AuthService } from "@/api/auth-service";
 import { clearAuthSession, restoreSession } from "@/api/auth-session";
 import { useAuthStore } from "@/stores/use-auth-store";
 import {
-  getRedirectPath,
   isUserRole,
+  resolvePostLoginPath,
 } from "@/features/auth/utils/get-redirect-path";
+import { takeOAuthNextPath } from "@/features/auth/utils/oauth-next-path";
 
 type OAuthHashParams = {
   access_token?: string;
@@ -84,7 +85,9 @@ export default function AuthCallback() {
       if (session) {
         // Clear the hash so tokens are not exposed in the URL.
         window.history.replaceState(null, "", window.location.pathname);
-        router.replace(getRedirectPath(session.roles));
+        router.replace(
+          resolvePostLoginPath(session.roles, takeOAuthNextPath()),
+        );
       } else {
         window.history.replaceState(null, "", "/login?error=oauth_failed");
         router.replace("/login?error=oauth_failed");
