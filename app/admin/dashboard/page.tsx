@@ -5,7 +5,7 @@ import { DashboardOverview } from "@/features/dashboard/components/DashboardOver
 export default function DashboardPage() {
   return (
     <ServerPageGuard requiredRoles={ADMIN_ROLES}>
-      <DashboardOverview includePopularServices />
+      <DashboardOverview scope="system" />
     </ServerPageGuard>
   );
 }

@@ -5,7 +5,7 @@ import { DashboardOverview } from "@/features/dashboard/components/DashboardOver
 export default function ClinicAdminDashboard() {
   return (
     <ServerPageGuard requiredRoles={CLINIC_ADMIN_ROLES}>
-      <DashboardOverview includePopularServices />
+      <DashboardOverview scope="assignedClinics" />
     </ServerPageGuard>
   );
 }

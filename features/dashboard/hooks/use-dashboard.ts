@@ -7,29 +7,35 @@ import {
   getDashboardPopularServices,
   getRecentAppointments,
   getRecentMedicalRecords,
-  type DashboardPeriod,
+  type DashboardRange,
 } from "../api/dashboard-api";
 
+function rangeKey(range: DashboardRange): string {
+  return "period" in range && range.period
+    ? range.period
+    : `custom:${range.from_date}:${range.to_date}`;
+}
+
 export const dashboardQueryKeys = {
-  overview: (period: DashboardPeriod) => ["dashboard", "overview", period],
-  appointments: (period: DashboardPeriod) => ["dashboard", "appointments", period],
+  overview: (range: DashboardRange) => ["dashboard", "overview", rangeKey(range)],
+  appointments: (range: DashboardRange) => ["dashboard", "appointments", rangeKey(range)],
   recentAppointments: () => ["dashboard", "recent-appointments"],
   recentMedicalRecords: () => ["dashboard", "recent-medical-records"],
-  popularServices: (period: DashboardPeriod) => ["dashboard", "popular-services", period],
+  popularServices: (range: DashboardRange) => ["dashboard", "popular-services", rangeKey(range)],
 };
 
 export function useDashboard(
-  period: DashboardPeriod,
+  range: DashboardRange,
   includePopularServices = false,
 ) {
   const overview = useQuery({
-    queryKey: dashboardQueryKeys.overview(period),
-    queryFn: ({ signal }) => getDashboardOverview(period, signal),
+    queryKey: dashboardQueryKeys.overview(range),
+    queryFn: ({ signal }) => getDashboardOverview(range, signal),
     retry: false,
   });
   const appointments = useQuery({
-    queryKey: dashboardQueryKeys.appointments(period),
-    queryFn: ({ signal }) => getAppointmentStatistics(period, signal),
+    queryKey: dashboardQueryKeys.appointments(range),
+    queryFn: ({ signal }) => getAppointmentStatistics(range, signal),
     retry: false,
   });
   const recentAppointments = useQuery({
@@ -43,8 +49,8 @@ export function useDashboard(
     retry: false,
   });
   const popularServices = useQuery({
-    queryKey: dashboardQueryKeys.popularServices(period),
-    queryFn: ({ signal }) => getDashboardPopularServices(period, signal),
+    queryKey: dashboardQueryKeys.popularServices(range),
+    queryFn: ({ signal }) => getDashboardPopularServices(range, signal),
     enabled: includePopularServices,
     retry: false,
   });
