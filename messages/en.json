@@ -1008,6 +1008,64 @@
         },
         "back": "Back to my clinics"
       }
+    },
+    "public": {
+      "eyebrow": "Care starts with the right clinic",
+      "heading": "Find the Right Veterinary Clinic for Your Pet",
+      "description": "Discover veterinary clinics and find the care your pet deserves.",
+      "results": "{count, plural, one {# clinic} other {# clinics}} found",
+      "search": {
+        "name": "Clinic name",
+        "namePlaceholder": "Search clinic name...",
+        "city": "City",
+        "cityPlaceholder": "Enter a city...",
+        "submit": "Search clinics"
+      },
+      "filters": {
+        "title": "Filters",
+        "city": "City",
+        "cityPlaceholder": "Enter city name...",
+        "price": "Service price range",
+        "minPrice": "Min (VND)",
+        "maxPrice": "Max (VND)",
+        "apply": "Apply filters",
+        "clear": "Clear all",
+        "hint": "Filter clinics by their service prices."
+      },
+      "validation": {
+        "minNonNegative": "Minimum price must be a non-negative number.",
+        "maxNonNegative": "Maximum price must be a non-negative number.",
+        "minMax": "Minimum price must not exceed maximum price."
+      },
+      "list": {
+        "heading": "Explore veterinary clinics",
+        "services": "Available services",
+        "more": "+{count} more",
+        "startingFrom": "Starting from",
+        "view": "View details",
+        "viewNamed": "View details for {name}",
+        "noLogo": "Veterinary care"
+      },
+      "sort": {
+        "label": "Sort by",
+        "newest": "Newest first",
+        "oldest": "Oldest first",
+        "nameAsc": "Clinic name (A–Z)",
+        "nameDesc": "Clinic name (Z–A)"
+      },
+      "empty": {
+        "title": "No clinics found",
+        "hint": "Try changing your search or clearing some filters.",
+        "clear": "Clear filters"
+      },
+      "error": {
+        "title": "We couldn’t load the clinics. Please try again.",
+        "retry": "Retry"
+      },
+      "hero": {
+        "title": "Find the right veterinary clinic for your pet",
+        "description": "Discover and explore trusted veterinary clinics for your beloved pets"
+      }
     }
   },
   "clinicDetails": {
