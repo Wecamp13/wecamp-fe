@@ -26,10 +26,16 @@ export function ClinicPublicPagination({
   if (pages <= 1) return null;
 
   const start = Math.max(1, Math.min(page - 1, pages - 2));
-  const visible = Array.from({ length: Math.min(3, pages) }, (_, i) => start + i);
+  const visible = Array.from(
+    { length: Math.min(3, pages) },
+    (_, i) => start + i
+  );
 
   return (
-    <nav aria-label={t("pagination.label")} className="flex items-center justify-center gap-2">
+    <nav
+      aria-label={t("pagination.label")}
+      className="flex items-center justify-center gap-2 mt-4"
+    >
       <p className="hidden text-sm text-muted-foreground sm:block">
         {t("pagination.range", {
           from: (page - 1) * limit + 1,

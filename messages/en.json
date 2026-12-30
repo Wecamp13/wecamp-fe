@@ -1061,6 +1061,10 @@
       "error": {
         "title": "We couldn’t load the clinics. Please try again.",
         "retry": "Retry"
+      },
+      "hero": {
+        "title": "Find the right veterinary clinic for your pet",
+        "description": "Discover and explore trusted veterinary clinics for your beloved pets"
       }
     }
   },

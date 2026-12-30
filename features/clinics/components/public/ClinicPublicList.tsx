@@ -60,10 +60,7 @@ export function ClinicPublicList({
         <p role="alert" className="text-sm">
           {t("error.title")}
         </p>
-        <Button
-          className="mt-4 min-h-10 rounded-lg"
-          onClick={onRetry}
-        >
+        <Button className="mt-4 min-h-10 rounded-lg" onClick={onRetry}>
           {t("error.retry")}
         </Button>
       </div>
@@ -76,28 +73,32 @@ export function ClinicPublicList({
 
   return (
     <>
-      <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-        <h2 className="text-xl leading-8 font-semibold">
-          {t("list.heading")}
-        </h2>
-        <div className="flex flex-col sm:flex-row sm:items-end sm:gap-2">
-          <p
-            role="status"
-            className="text-sm leading-[21px] text-muted-foreground"
-          >
-            {isFetching ? tc("fetching") : t("results", { count: total })}
-          </p>
-          <ClinicPublicSort
-            sortBy={sortBy}
-            sortOrder={sortOrder}
-            onChange={onSortChange}
-          />
-        </div>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <p
+          role="status"
+          className="text-lg font-bold text-primary"
+          aria-live="polite"
+        >
+          {isFetching ? tc("fetching") : t("results", { count: total })}
+        </p>
+
+        <ClinicPublicSort
+          sortBy={sortBy}
+          sortOrder={sortOrder}
+          onChange={onSortChange}
+        />
       </div>
 
-      <ul role="list" className="mt-4 divide-y rounded-lg border bg-card text-card-foreground">
+      <ul
+        role="list"
+        className={`mt-4 space-y-4 ${isFetching ? "opacity-70" : ""}`}
+        aria-busy={isFetching}
+      >
         {items.map((clinic) => (
-          <li key={clinic.id}>
+          <li
+            key={clinic.id}
+            className="overflow-hidden rounded-lg border border-border bg-card text-card-foreground shadow-sm transition-shadow hover:shadow-md"
+          >
             <ClinicPublicCard clinic={clinic} locale={locale} />
           </li>
         ))}

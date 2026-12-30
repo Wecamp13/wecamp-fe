@@ -33,14 +33,19 @@ export function ClinicPublicCard({ clinic, locale }: ClinicPublicCardProps) {
   return (
     <article className="flex flex-col gap-4 p-3 sm:grid sm:grid-cols-[180px_minmax(0,1fr)] sm:items-stretch sm:gap-5 sm:p-4 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-6 lg:p-5">
       {/* Clinic image */}
-      <div className="relative aspect-[16/9] w-full overflow-hidden rounded-lg border border-outline/50 bg-secondary/40 sm:aspect-auto sm:min-h-[200px]">
+      {/* Clinic image */}
+      <Link
+        href={`/clinics/${encodeURIComponent(clinic.id)}`}
+        aria-label={t("list.viewNamed", { name: clinic.name })}
+        className="group relative block aspect-[16/9] w-full overflow-hidden rounded-lg border border-outline/50 bg-secondary/40 sm:aspect-auto sm:min-h-[200px]"
+      >
         {clinic.logo_url ? (
           <Image
             src={clinic.logo_url}
             alt={`${clinic.name} clinic`}
             fill
             sizes="(max-width: 639px) 100vw, (max-width: 1023px) 180px, 240px"
-            className="object-cover"
+            className="object-cover transition-transform duration-300 group-hover:scale-105"
             unoptimized
           />
         ) : (
@@ -54,12 +59,17 @@ export function ClinicPublicCard({ clinic, locale }: ClinicPublicCardProps) {
             />
           </div>
         )}
-      </div>
+      </Link>
 
       {/* Clinic information */}
       <div className="flex min-w-0 flex-col">
         <h3 className="line-clamp-2 text-base font-semibold leading-6 sm:text-lg">
-          {clinic.name}
+          <Link
+            href={`/clinics/${encodeURIComponent(clinic.id)}`}
+            className="transition-colors hover:text-primary"
+          >
+            {clinic.name}
+          </Link>
         </h3>
 
         <p className="mt-1.5 line-clamp-2 text-sm leading-[21px] text-muted-foreground">
@@ -116,7 +126,7 @@ export function ClinicPublicCard({ clinic, locale }: ClinicPublicCardProps) {
           <Link
             href={`/clinics/${encodeURIComponent(clinic.id)}`}
             aria-label={t("list.viewNamed", { name: clinic.name })}
-            className="inline-flex min-h-10 items-center justify-center rounded-lg border border-outline bg-card px-4 py-2 text-xs font-semibold text-primary transition-colors hover:border-primary hover:bg-secondary"
+            className="inline-flex min-h-10 items-center justify-center rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
           >
             {t("list.view")}
           </Link>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import {
   Select,
   SelectContent,
@@ -7,12 +9,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useTranslations } from "next-intl";
 
 type SortOption = {
   value: string;
+  sortBy: string;
+  sortOrder: string;
   label: string;
-  order: string;
 };
 
 interface ClinicPublicSortProps {
@@ -22,10 +24,30 @@ interface ClinicPublicSortProps {
 }
 
 const SORT_OPTIONS: readonly SortOption[] = [
-  { value: "created_at", label: "newest", order: "DESC" },
-  { value: "created_at", label: "oldest", order: "ASC" },
-  { value: "name", label: "nameAsc", order: "ASC" },
-  { value: "name", label: "nameDesc", order: "DESC" },
+  {
+    value: "newest",
+    sortBy: "created_at",
+    sortOrder: "DESC",
+    label: "newest",
+  },
+  {
+    value: "oldest",
+    sortBy: "created_at",
+    sortOrder: "ASC",
+    label: "oldest",
+  },
+  {
+    value: "name-asc",
+    sortBy: "name",
+    sortOrder: "ASC",
+    label: "nameAsc",
+  },
+  {
+    value: "name-desc",
+    sortBy: "name",
+    sortOrder: "DESC",
+    label: "nameDesc",
+  },
 ];
 
 export function ClinicPublicSort({
@@ -35,30 +57,37 @@ export function ClinicPublicSort({
 }: ClinicPublicSortProps) {
   const t = useTranslations("clinics.public");
 
-  const active = SORT_OPTIONS.find(
-    (option) => option.value === sortBy && option.order === sortOrder,
-  ) ?? SORT_OPTIONS[0];
+  const active =
+    SORT_OPTIONS.find(
+      (option) => option.sortBy === sortBy && option.sortOrder === sortOrder
+    ) ?? SORT_OPTIONS[0];
 
   return (
-    <div className="flex items-center gap-2">
-      <span className="text-xs font-semibold text-muted-foreground">
-        {t("sort.label")}
+    <div className="flex shrink-0 items-center gap-3">
+      <span className="whitespace-nowrap text-sm font-medium text-foreground">
+        {t("sort.label")}:
       </span>
+
       <Select
         value={active.value}
         onValueChange={(value) => {
           const next = SORT_OPTIONS.find((option) => option.value === value);
+
           if (next) {
-            onChange({ sortBy: next.value, sortOrder: next.order });
+            onChange({
+              sortBy: next.sortBy,
+              sortOrder: next.sortOrder,
+            });
           }
         }}
       >
-        <SelectTrigger className="w-[160px]">
+        <SelectTrigger className="h-12 w-[220px] sm:w-[260px] px-4">
           <SelectValue>{t(`sort.${active.label}`)}</SelectValue>
         </SelectTrigger>
+
         <SelectContent>
           {SORT_OPTIONS.map((option) => (
-            <SelectItem key={`${option.value}-${option.order}`} value={option.value}>
+            <SelectItem key={option.value} value={option.value}>
               {t(`sort.${option.label}`)}
             </SelectItem>
           ))}

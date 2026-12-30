@@ -1061,6 +1061,10 @@
       "error": {
         "title": "Chúng tôi không thể tải danh sách phòng khám. Vui lòng thử lại.",
         "retry": "Thử lại"
+      },
+      "hero": {
+        "title": "Tìm phòng khám thú y phù hợp cho thú cưng",
+        "description": "Khám phá và tìm kiếm các phòng khám thú y đáng tin cậy gần bạn"
       }
     }
   },

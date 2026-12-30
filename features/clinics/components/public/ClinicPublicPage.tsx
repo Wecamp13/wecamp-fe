@@ -165,52 +165,81 @@ export default function ClinicPublicPage() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-7xl space-y-8 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-      <ClinicPublicSearch
-        values={{ clinicName: draft.clinicName, city: draft.city }}
-        onChange={(next) => setDraft({ ...draft, ...next })}
-        onSubmit={handleSearchSubmit}
-      />
+    <main className="w-full">
+      {/* Full-width Search Hero */}
+      <section
+        className="
+    relative -mt-4 -mx-4
+    bg-primary text-primary-foreground
+    md:-mt-6 md:-mx-6
+  "
+      >
+        <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+          <div className="mb-6">
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              {t("hero.title")}
+            </h1>
 
-      <div className="grid gap-8 lg:grid-cols-[245px_minmax(0,1fr)]">
-        <aside className="lg:sticky lg:top-[92px]">
-          <ClinicPublicFilters
+            <p className="mt-2 text-sm text-primary-foreground/80 sm:text-base">
+              {t("hero.description")}
+            </p>
+          </div>
+
+          <ClinicPublicSearch
             values={{
+              clinicName: draft.clinicName,
               city: draft.city,
-              minPrice: draft.minPrice,
-              maxPrice: draft.maxPrice,
             }}
             onChange={(next) =>
-              setDraft({
-                ...draft,
-                city: next.city,
-                minPrice: next.minPrice,
-                maxPrice: next.maxPrice,
-              })
+              setDraft((current) => ({ ...current, ...next }))
             }
-            onApply={handleApplyFilters}
-            onClear={handleClearAll}
-            error={priceError}
+            onSubmit={handleSearchSubmit}
           />
-        </aside>
+        </div>
+      </section>
 
-        <section className="min-w-0">
-          <ClinicPublicList
-            items={items}
-            meta={meta}
-            isPending={isPending}
-            isFetching={isFetching}
-            isError={isError}
-            onRetry={() => void refetch()}
-            onClear={handleClearAll}
-            sortBy={applied.sortBy}
-            sortOrder={applied.sortOrder}
-            onSortChange={handleSortChange}
-            onPageChange={handlePageChange}
-            locale={locale}
-          />
-        </section>
-      </div>
-    </section>
+      {/* Clinic Results */}
+      <section className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+          <aside className="lg:sticky lg:top-20 lg:self-start">
+            <ClinicPublicFilters
+              values={{
+                city: draft.city,
+                minPrice: draft.minPrice,
+                maxPrice: draft.maxPrice,
+              }}
+              onChange={(next) =>
+                setDraft({
+                  ...draft,
+                  city: next.city,
+                  minPrice: next.minPrice,
+                  maxPrice: next.maxPrice,
+                })
+              }
+              onApply={handleApplyFilters}
+              onClear={handleClearAll}
+              error={priceError}
+            />
+          </aside>
+
+          <section className="min-w-0">
+            <ClinicPublicList
+              items={items}
+              meta={meta}
+              isPending={isPending}
+              isFetching={isFetching}
+              isError={isError}
+              onRetry={() => void refetch()}
+              onClear={handleClearAll}
+              sortBy={applied.sortBy}
+              sortOrder={applied.sortOrder}
+              onSortChange={handleSortChange}
+              onPageChange={handlePageChange}
+              locale={locale}
+            />
+          </section>
+        </div>
+      </section>
+    </main>
   );
 }
