@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, type FieldError as HookFormFieldError } from "react-hook-form";
 
 import {
   Dialog,
@@ -30,6 +30,20 @@ import {
 } from "../schemas/role.schemas";
 import type { Role } from "../types/role.types";
 
+function translateFieldError(
+  error: HookFormFieldError | undefined,
+  t: (key: string) => string
+): HookFormFieldError | undefined {
+  if (!error?.message) {
+    return error;
+  }
+
+  return {
+    ...error,
+    message: t(`validation.${error.message}`),
+  };
+}
+
 interface UpdateRoleDialogProps {
   role: Role | null;
   open: boolean;
@@ -53,6 +67,7 @@ export function UpdateRoleDialog({
   const { register, handleSubmit, formState } = form;
   const { errors, isSubmitting } = formState;
   const isPending = updateMutation.isPending;
+  const descriptionError = translateFieldError(errors.description, t);
 
   useEffect(() => {
     if (open && role) {
@@ -108,7 +123,7 @@ export function UpdateRoleDialog({
               />
             </FieldContent>
             <FieldError
-              errors={errors.description ? [errors.description] : []}
+              errors={descriptionError ? [descriptionError] : []}
             />
           </Field>
 

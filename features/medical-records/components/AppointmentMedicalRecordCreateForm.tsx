@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { UseFormProps } from "react-hook-form";
+import type { FieldError, UseFormProps } from "react-hook-form";
 import { useTranslations, useLocale } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -52,6 +52,20 @@ type MedRecordFormValues = {
     severity: "MILD" | "MODERATE" | "SEVERE" | null | undefined;
   }>;
 };
+
+function translateFieldError(
+  error: FieldError | undefined,
+  t: (key: string) => string
+): FieldError | undefined {
+  if (!error?.message) {
+    return error;
+  }
+
+  return {
+    ...error,
+    message: t(`validation.${error.message}`),
+  };
+}
 
 function formatAppointmentDate(value: string | undefined, locale: string) {
   if (!value) return "—";
@@ -392,7 +406,10 @@ export default function AppointmentMedicalRecordCreateForm({
                               />
 
                               <ErrorInput
-                                inputError={errors.diagnoses?.[index]?.name}
+                                inputError={translateFieldError(
+                                  errors.diagnoses?.[index]?.name,
+                                  t
+                                )}
                               />
                             </div>
 

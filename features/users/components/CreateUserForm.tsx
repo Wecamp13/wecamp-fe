@@ -48,6 +48,20 @@ const PETCARE_PRIMARY = "#853653";
 const PETCARE_PRIMARY_HOVER = "#6F2D45";
 const CLINIC_ADMIN_ROLE_NAME = "CLINIC_ADMIN";
 
+function translateFieldError(
+  error: FieldError | undefined,
+  t: (key: string) => string
+): FieldError | undefined {
+  if (!error?.message) {
+    return error;
+  }
+
+  return {
+    ...error,
+    message: t(`validation.${error.message}`),
+  };
+}
+
 interface CreateUserFormProps {
   onRolesChange: (roleIds: string[]) => void;
   onClinicAdminCreated: (user: User) => void;
@@ -216,7 +230,9 @@ export default function CreateUserForm({
                 disabled={isBusy}
                 {...register("full_name")}
               />
-              <ErrorInput inputError={errors.full_name} />
+              <ErrorInput
+                inputError={translateFieldError(errors.full_name, t)}
+              />
             </div>
 
             {/* email */}
@@ -235,7 +251,9 @@ export default function CreateUserForm({
                 disabled={isBusy}
                 {...register("email")}
               />
-              <ErrorInput inputError={errors.email} />
+              <ErrorInput
+                inputError={translateFieldError(errors.email, t)}
+              />
             </div>
 
             {/* password */}
@@ -274,7 +292,9 @@ export default function CreateUserForm({
                   )}
                 </button>
               </div>
-              <ErrorInput inputError={errors.password} />
+              <ErrorInput
+                inputError={translateFieldError(errors.password, t)}
+              />
             </div>
 
             {/* phone */}
@@ -293,7 +313,9 @@ export default function CreateUserForm({
                 disabled={isBusy}
                 {...register("phone")}
               />
-              <ErrorInput inputError={errors.phone} />
+              <ErrorInput
+                inputError={translateFieldError(errors.phone, t)}
+              />
             </div>
 
             {/* avatar upload */}
@@ -445,7 +467,10 @@ export default function CreateUserForm({
                       </p>
                       {!isRolesLoading && errors.role_ids && (
                         <ErrorInput
-                          inputError={errors.role_ids as FieldError}
+                          inputError={translateFieldError(
+                            errors.role_ids as FieldError,
+                            t
+                          )}
                         />
                       )}
                     </>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Ban, Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ApiError } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
@@ -54,6 +55,10 @@ export function ClinicServiceStatusControl({
     }
   }
 
+  const actionLabel = isActive
+    ? t("deactivateService", { name: serviceName })
+    : t("activateService", { name: serviceName });
+
   return (
     <div
       className={showStatusBadge ? "flex flex-col items-start gap-2" : "contents"}
@@ -63,7 +68,7 @@ export function ClinicServiceStatusControl({
         <span
           className={
             isActive
-              ? "inline-flex rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-800"
+              ? "inline-flex rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-400"
               : "inline-flex rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground"
           }
           aria-live="polite"
@@ -75,21 +80,27 @@ export function ClinicServiceStatusControl({
       {canManage && (
         <Button
           type="button"
-          variant="outline"
-          size="sm"
+          variant="ghost"
+          size="icon"
           disabled={isSaving}
+          className={
+            isActive
+              ? "h-8 w-8 text-amber-600 hover:bg-amber-50 hover:text-amber-700 dark:text-amber-400 dark:hover:bg-amber-950/40"
+              : "h-8 w-8 text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700 dark:text-emerald-400 dark:hover:bg-emerald-950/40"
+          }
           onClick={() => {
             mutation.reset();
             if (isActive) setIsConfirmOpen(true);
             else void saveStatus(true);
           }}
-          aria-label={
-            isActive
-              ? t("deactivateService", { name: serviceName })
-              : t("activateService", { name: serviceName })
-          }
+          aria-label={actionLabel}
+          title={actionLabel}
         >
-          {isSaving ? t("saving") : isActive ? t("deactivate") : t("activate")}
+          {isActive ? (
+            <Ban aria-hidden className="h-4 w-4" />
+          ) : (
+            <Check aria-hidden className="h-4 w-4" />
+          )}
         </Button>
       )}
 

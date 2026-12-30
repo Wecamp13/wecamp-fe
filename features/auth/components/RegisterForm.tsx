@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type FieldError } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Info } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { Input } from "@/components/ui/input";
@@ -21,6 +21,20 @@ import { toast } from "@/components/ui/toast";
 // const
 const PETCARE_PRIMARY = "#853653";
 const PETCARE_PRIMARY_HOVER = "#6F2D45";
+
+function translateFieldError(
+  error: FieldError | undefined,
+  t: (key: string) => string
+): FieldError | undefined {
+  if (!error?.message) {
+    return error;
+  }
+
+  return {
+    ...error,
+    message: t(`validation.${error.message}`),
+  };
+}
 
 export default function RegisterForm() {
   const t = useTranslations("auth_register");
@@ -86,7 +100,9 @@ export default function RegisterForm() {
             {...register("full_name")}
           />
 
-          <ErrorInput inputError={errors.full_name} />
+          <ErrorInput
+            inputError={translateFieldError(errors.full_name, t)}
+          />
         </div>
 
         {/* email */}
@@ -103,7 +119,7 @@ export default function RegisterForm() {
             {...register("email")}
           />
 
-          <ErrorInput inputError={errors.email} />
+          <ErrorInput inputError={translateFieldError(errors.email, t)} />
         </div>
 
         {/* phone */}
@@ -120,7 +136,7 @@ export default function RegisterForm() {
             {...register("phone")}
           />
 
-          <ErrorInput inputError={errors.phone} />
+          <ErrorInput inputError={translateFieldError(errors.phone, t)} />
         </div>
 
         {/* password */}
@@ -155,7 +171,9 @@ export default function RegisterForm() {
             </button>
           </div>
 
-          <ErrorInput inputError={errors.password} />
+          <ErrorInput
+            inputError={translateFieldError(errors.password, t)}
+          />
         </div>
 
         {/* confirm password */}
@@ -192,7 +210,23 @@ export default function RegisterForm() {
             </button>
           </div>
 
-          <ErrorInput inputError={errors.confirm_password} />
+          <ErrorInput
+            inputError={translateFieldError(errors.confirm_password, t)}
+          />
+        </div>
+
+        <div className="mt-3 rounded-lg border border-border bg-muted/50 p-3">
+          <div className="mb-2 flex items-center gap-2">
+            <Info className="size-4 text-primary" />
+            <p className="text-xs font-semibold text-foreground">
+              {t("password.securityTitle")}
+            </p>
+          </div>
+
+          <ul className="space-y-1.5 text-xs text-muted-foreground">
+            <li>• {t("password.securityTips.minLength")}</li>
+            <li>• {t("password.securityTips.complexity")}</li>
+          </ul>
         </div>
 
         {/* register btn */}

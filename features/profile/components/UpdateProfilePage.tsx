@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type FieldError } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -35,6 +35,20 @@ import { MediaPurpose } from "@/features/media/types/media.types";
 
 const PETCARE_PRIMARY = "#853653";
 const PETCARE_PRIMARY_HOVER = "#6F2D45";
+
+function translateFieldError(
+  error: FieldError | undefined,
+  t: (key: string) => string
+): FieldError | undefined {
+  if (!error?.message) {
+    return error;
+  }
+
+  return {
+    ...error,
+    message: t(`validation.${error.message}`),
+  };
+}
 
 export default function UpdateProfilePage() {
   const t = useTranslations("profile");
@@ -315,7 +329,9 @@ export default function UpdateProfilePage() {
                       updateProfileMutation.isPending || isUploadingAvatar
                     }
                   />
-                  <ErrorInput inputError={errors.full_name} />
+                  <ErrorInput
+                    inputError={translateFieldError(errors.full_name, t)}
+                  />
                 </div>
 
                 <div className="space-y-1.5">
@@ -357,7 +373,9 @@ export default function UpdateProfilePage() {
                       updateProfileMutation.isPending || isUploadingAvatar
                     }
                   />
-                  <ErrorInput inputError={errors.phone} />
+                  <ErrorInput
+                    inputError={translateFieldError(errors.phone, t)}
+                  />
                 </div>
 
                 <div className="space-y-1.5">

@@ -2,7 +2,15 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
-import { Ban, Check, Pencil, Stethoscope, Trash2, Users } from "lucide-react";
+import {
+  Ban,
+  Check,
+  ClipboardList,
+  Pencil,
+  Stethoscope,
+  Trash2,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -116,7 +124,8 @@ export function useClinicColumns(): ColumnDef<
 
 export function useAdminClinicColumns(
   onChangeStatus: (clinic: Clinic) => void,
-  onDelete: (clinic: Clinic) => void
+  onDelete: (clinic: Clinic) => void,
+  clinicRouteBase = "/admin/clinics"
 ): ColumnDef<typeof tableFeaturesConfig, Clinic>[] {
   const t = useTranslations("clinics.admin");
   const clinicColumns = useClinicColumns();
@@ -139,6 +148,17 @@ export function useAdminClinicColumns(
             className="inline-flex h-8 w-8 items-center justify-center rounded-md text-primary hover:bg-secondary hover:text-primary dark:text-primary dark:hover:bg-primary/20"
           >
             <Users aria-hidden className="h-4 w-4" />
+          </Link>
+
+          {/* Manage clinic services */}
+          <Link
+            href={`${clinicRouteBase}/${clinic.id}/services`}
+            prefetch={false}
+            aria-label={t("viewServicesNamed", { name: clinic.name })}
+            title={t("viewServicesNamed", { name: clinic.name })}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-primary hover:bg-secondary hover:text-primary dark:text-primary dark:hover:bg-primary/20"
+          >
+            <ClipboardList aria-hidden className="h-4 w-4" />
           </Link>
 
           {/* Edit */}

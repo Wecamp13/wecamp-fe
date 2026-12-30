@@ -3,7 +3,7 @@ import { z } from "zod";
 // POST /api/appointments/{appointmentId}/medical-record
 // ADMIN, CLINIC_ADMIN
 export const diagnosisSchema = z.object({
-  name: z.string().min(1),
+  name: z.string().min(1, "diagnosis_name.required"),
   description: z.string().nullable().optional(),
   severity: z.enum(["MILD", "MODERATE", "SEVERE"]).nullable().optional(),
 });

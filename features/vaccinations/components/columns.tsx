@@ -136,22 +136,22 @@ export function useVaccinationColumns(
             href={detailsHref(record.id)}
             prefetch={false}
             title={t("details.view")}
-            className="inline-flex size-11 items-center justify-center rounded-lg text-primary hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring dark:text-secondary-foreground dark:hover:bg-secondary/10"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-primary hover:bg-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-primary dark:hover:bg-primary/20"
             aria-label={t("details.open", {
               vaccine: record.vaccine_name,
               pet: record.pet.name,
               date: date(record.administered_at),
             })}
           >
-            <Eye aria-hidden className="size-4" />
+            <Eye aria-hidden className="h-4 w-4" />
           </Link>
           {deletion && (deletion.scope === "all" || record.source === "CLINIC_RECORDED") && (
             <Button id={"delete-vaccination-" + record.id} type="button" variant="ghost" size="icon" disabled={deletion.disabled}
-              className="size-11 text-destructive hover:bg-destructive/10 hover:text-destructive"
+              className="h-8 w-8 text-destructive hover:bg-destructive/10 hover:text-destructive"
               title={t("delete.action")} aria-label={t("delete.trigger", {
                 vaccine: record.vaccine_name, pet: record.pet.name, date: date(record.administered_at),
               })} onClick={event => deletion.open(record, event.currentTarget)}>
-              <Trash2 aria-hidden className="size-5" />
+              <Trash2 aria-hidden className="h-4 w-4" />
             </Button>
           )}
         </div>

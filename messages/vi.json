@@ -658,6 +658,14 @@
     "register": {
       "description": "Bạn chưa có tài khoản?",
       "link": "Tạo tài khoản"
+    },
+    "validation": {
+      "email": {
+        "invalid": "Địa chỉ email không hợp lệ."
+      },
+      "password": {
+        "minLength": "Mật khẩu phải có ít nhất 3 ký tự."
+      }
     }
   },
   "clinics": {
@@ -775,6 +783,7 @@
       "activateNamed": "Kích hoạt {name}",
       "deactivateNamed": "Ngừng hoạt động {name}",
       "deleteNamed": "Xóa {name}",
+      "viewServicesNamed": "Quản lý dịch vụ của {name}",
       "statusDialog": {
         "cancel": "Hủy",
         "pending": "Đang cập nhật...",
@@ -1051,11 +1060,11 @@
       },
       "filters": {
         "title": "Bộ lọc",
-        "city": "Thành phố",
-        "cityPlaceholder": "Nhập tên thành phố...",
+        "serviceName": "Dịch vụ phòng khám",
+        "serviceNamePlaceholder": "Tìm kiếm theo tên dịch vụ",
         "price": "Khoảng giá dịch vụ",
-        "minPrice": "Tối thiểu (VNĐ)",
-        "maxPrice": "Tối đa (VNĐ)",
+        "minPrice": "Giá tối thiểu",
+        "maxPrice": "Giá tối đa",
         "apply": "Áp dụng bộ lọc",
         "clear": "Xóa tất cả",
         "hint": "Lọc phòng khám theo giá dịch vụ."
@@ -1138,6 +1147,13 @@
     "serviceUnavailable": "Không tìm thấy hoặc không thể xem dịch vụ này. Dịch vụ có thể không thuộc phòng khám hoặc đã ngưng hoạt động.",
     "detailLoadError": "Không thể tải chi tiết dịch vụ. Vui lòng thử lại.",
     "backToServices": "Quay lại danh sách dịch vụ",
+    "assignmentGate": {
+      "loading": "Đang kiểm tra quyền truy cập phòng khám…",
+      "error": "Không thể xác minh phân công phòng khám của bạn. Vui lòng thử lại.",
+      "retry": "Thử lại",
+      "notAssigned": "Bạn không được phân công cho phòng khám này nên không thể quản lý dịch vụ của phòng khám.",
+      "invalidClinic": "Đường dẫn phòng khám không hợp lệ."
+    },
     "loading": "Đang tải dịch vụ phòng khám",
     "price": "Giá",
     "duration": "Thời lượng",
@@ -1237,7 +1253,12 @@
       "label": "Mật khẩu",
       "placeholder": "Nhập mật khẩu của bạn",
       "show": "Hiện mật khẩu",
-      "hide": "Ẩn mật khẩu"
+      "hide": "Ẩn mật khẩu",
+      "securityTitle": "Lưu ý bảo mật mật khẩu",
+      "securityTips": {
+        "minLength": "Sử dụng ít nhất 8 ký tự.",
+        "complexity": "Kết hợp chữ hoa, chữ thường và chữ số."
+      }
     },
     "confirm_password": {
       "label": "Xác nhận mật khẩu",
@@ -1251,7 +1272,30 @@
       "description": "Đã có tài khoản?",
       "link": "Đăng nhập"
     },
-    "success": "Tạo tài khoản thành công."
+    "success": "Tạo tài khoản thành công.",
+    "validation": {
+      "full_name": {
+        "required": "Vui lòng nhập họ và tên."
+      },
+      "email": {
+        "required": "Vui lòng nhập địa chỉ email.",
+        "invalid": "Địa chỉ email không hợp lệ."
+      },
+      "phone": {
+        "minLength": "Số điện thoại phải có ít nhất 10 ký tự.",
+        "maxLength": "Số điện thoại tối đa 20 ký tự."
+      },
+      "confirm_password": {
+        "minLength": "Mật khẩu xác nhận phải có ít nhất 8 ký tự."
+      },
+      "password": {
+        "minLength": "Mật khẩu phải có ít nhất 8 ký tự.",
+        "uppercase": "Mật khẩu phải có ít nhất một chữ hoa.",
+        "lowercase": "Mật khẩu phải có ít nhất một chữ thường.",
+        "number": "Mật khẩu phải có ít nhất một chữ số.",
+        "confirmMismatch": "Mật khẩu xác nhận không khớp."
+      }
+    }
   },
   "profile": {
     "title": "Hồ sơ của tôi",
@@ -1322,7 +1366,25 @@
     "password_tip_different": "Chọn mật khẩu khác với mật khẩu hiện tại.",
     "changing_password": "Đang đổi mật khẩu...",
     "change_password_success": "Đổi mật khẩu thành công.",
-    "change_password_error": "Không thể đổi mật khẩu. Vui lòng thử lại."
+    "change_password_error": "Không thể đổi mật khẩu. Vui lòng thử lại.",
+    "validation": {
+      "full_name": {
+        "required": "Vui lòng nhập họ và tên."
+      },
+      "phone": {
+        "minLength": "Số điện thoại phải có ít nhất 10 ký tự.",
+        "maxLength": "Số điện thoại tối đa 12 ký tự."
+      },
+      "old_password": {
+        "required": "Vui lòng nhập mật khẩu hiện tại."
+      },
+      "new_password": {
+        "required": "Vui lòng nhập mật khẩu mới."
+      },
+      "confirm_password": {
+        "required": "Vui lòng nhập lại mật khẩu mới."
+      }
+    }
   },
   "roles": {
     "title": "Vai trò",
@@ -1372,7 +1434,12 @@
       "cancel": "Hủy",
       "saving": "Đang lưu..."
     },
-    "name": "Tên vai trò"
+    "name": "Tên vai trò",
+    "validation": {
+      "description": {
+        "required": "Vui lòng nhập mô tả."
+      }
+    }
   },
   "users": {
     "title": "Người dùng",
@@ -1595,7 +1662,32 @@
         "success_description": "Người dùng không thể sử dụng hệ thống nữa."
       }
     },
-    "create_action": "Tạo người dùng"
+    "create_action": "Tạo người dùng",
+    "validation": {
+      "email": {
+        "required": "Vui lòng nhập địa chỉ email.",
+        "invalid": "Địa chỉ email không hợp lệ."
+      },
+      "password": {
+        "minLength": "Mật khẩu phải có ít nhất 8 ký tự.",
+        "maxLength": "Mật khẩu tối đa 72 ký tự."
+      },
+      "full_name": {
+        "required": "Vui lòng nhập họ và tên.",
+        "maxLength": "Họ và tên tối đa 100 ký tự."
+      },
+      "phone": {
+        "required": "Vui lòng nhập số điện thoại.",
+        "maxLength": "Số điện thoại tối đa 20 ký tự."
+      },
+      "avatar_url": {
+        "invalid": "Địa chỉ ảnh đại diện phải là URL hợp lệ."
+      },
+      "role_ids": {
+        "required": "Vui lòng chọn ít nhất một vai trò.",
+        "invalid": "Vai trò không hợp lệ."
+      }
+    }
   },
   "clinicRegister": {
     "badge": "Đăng ký phòng khám",
@@ -2211,7 +2303,12 @@
         "prescription": "Đơn thuốc",
         "vaccination_unavailable": "Hồ sơ tiêm chủng chưa có sẵn.",
         "prescription_unavailable": "Đơn thuốc chưa có sẵn.",
-        "save_first_hint": "Lưu hồ sơ bệnh án trước khi kích hoạt các chức năng tiêm chủng và đơn thuốc."
+        "save_first_hint": "Lưu hồ sơ bệnh án trước khi kích hoạt các chức năng tiêm chủng và đơn thuốc.",
+        "validation": {
+          "diagnosis_name": {
+            "required": "Vui lòng nhập tên chẩn đoán."
+          }
+        }
       },
       "edit": "Chỉnh sửa"
     },
@@ -2312,6 +2409,11 @@
       "success_description": "Chẩn đoán đã được xóa thành công.",
       "error_title": "Không thể xóa chẩn đoán",
       "error_description": "Vui lòng thử lại."
+    },
+    "validation": {
+      "name": {
+        "required": "Vui lòng nhập tên chẩn đoán."
+      }
     }
   },
   "clinic_register": {

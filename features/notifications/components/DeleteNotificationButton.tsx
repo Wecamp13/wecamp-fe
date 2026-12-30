@@ -28,7 +28,7 @@ export function DeleteNotificationButton({
       variant="ghost"
       size="icon"
       className={cn(
-        "size-11 text-muted-foreground hover:text-destructive",
+        "h-8 w-8 text-destructive hover:bg-destructive/10 hover:text-destructive",
         className,
       )}
       // A notification sent to many people has one row per person.
@@ -40,7 +40,7 @@ export function DeleteNotificationButton({
       title={t("submit")}
       onClick={() => onDelete(notification)}
     >
-      <Trash2 aria-hidden="true" />
+      <Trash2 aria-hidden="true" className="h-4 w-4" />
     </Button>
   );
 }
