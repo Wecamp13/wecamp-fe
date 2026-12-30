@@ -255,6 +255,26 @@ describe("CreateClinicServiceForm", () => {
     });
   });
 
+  it("blocks symptoms longer than 1000 characters", async () => {
+    renderForm();
+    await openForm();
+    fillValidForm();
+    fireEvent.change(
+      screen.getByLabelText(messages.clinicServices.createForm.symptomsLabel),
+      { target: { value: "a".repeat(1001) } },
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: messages.clinicServices.createForm.submit,
+      }),
+    );
+
+    expect(
+      screen.getByText(messages.clinicServices.createForm.symptomsTooLong),
+    ).toBeInTheDocument();
+    expect(createClinicServiceMock).not.toHaveBeenCalled();
+  });
+
   it("omits blank optional symptoms when creating a service", async () => {
     createClinicServiceMock.mockResolvedValue({
       ...createdService,

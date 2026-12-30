@@ -15,7 +15,7 @@ export function PetListItem({ pet, today }: { pet: Pet; today: Date }) {
     <li className="group rounded-xl border bg-card text-card-foreground shadow-sm transition-all duration-200 hover:border-primary/30 hover:shadow-md">
       <div className="grid grid-cols-[auto_1fr] items-center gap-4 p-4 sm:grid-cols-[auto_1fr_auto] sm:gap-5 sm:p-5">
         <div className="shrink-0 overflow-hidden rounded-lg">
-          <PetAvatar pet={pet} />
+          <PetAvatar pet={pet} large />
         </div>
 
         <div className="min-w-0 space-y-1.5 [overflow-wrap:anywhere]">

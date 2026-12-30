@@ -33,9 +33,9 @@ async function ClinicServicesContent({ params }: ClinicServicesPageProps) {
     <div className="w-full min-w-0 space-y-5 p-3">
       <Link
         href="/clinic-admin/clinics"
-        className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+        className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-primary hover:underline"
       >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        <ArrowLeft aria-hidden className="size-4" />
         {backT("back")}
       </Link>
 

@@ -81,8 +81,8 @@ export function PetEditor({ pet, checking, update, leave, admin = false, sidebar
   return (
     <div className={admin ? "space-y-5 p-3 wrap-anywhere" : "mx-auto max-w-[640px] space-y-5 wrap-anywhere"}>
       <button type="button" disabled={busy} onClick={cancel}
-        className={`inline-flex min-h-11 items-center gap-2 rounded-xl text-left text-sm font-medium hover:underline text-primary`}>
-        <ArrowLeft aria-hidden className="size-4 shrink-0" />{t("back", title)}
+        className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-primary hover:underline">
+        <ArrowLeft aria-hidden className="size-4" />{t("back", title)}
       </button>
       <div className={sidebar ? "grid items-start gap-5 lg:grid-cols-[2fr_1fr]" : undefined}>
         {sidebar && <aside className="min-w-0 lg:col-start-2 lg:row-start-1">{sidebar}</aside>}

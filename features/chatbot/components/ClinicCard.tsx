@@ -97,6 +97,7 @@ export function ClinicCard({
                 const formattedPrice = Number.isFinite(price)
                   ? formatClinicServicePrice(price, locale)
                   : service.price;
+                const symptoms = service.symptoms?.trim() ?? "";
 
                 return (
                   <li
@@ -112,9 +113,9 @@ export function ClinicCard({
                           minutes: service.duration_minutes,
                         })}
                       </p>
-                      {service.symptoms ? (
+                      {symptoms ? (
                         <p className="mt-1 text-[10px] leading-snug text-muted-foreground [overflow-wrap:anywhere]">
-                          {t("symptoms", { symptoms: service.symptoms })}
+                          {t("symptoms", { symptoms })}
                         </p>
                       ) : null}
                     </div>

@@ -124,6 +124,7 @@
     "invalid": "Kiểm tra yêu cầu và thử lại.",
     "confirm": "Xác nhận",
     "medicalRecord": "Xem hồ sơ bệnh án",
+    "medicalRecordCreate": "Tạo hồ sơ bệnh án",
     "search": "Tìm lịch hẹn"
   },
   "booking": {
@@ -615,9 +616,13 @@
       "heading": "Các phòng khám thú y nổi bật",
       "description": "Khám phá các phòng khám thú y uy tín và tìm thấy sự chăm sóc phù hợp cho bé cưng yêu quý của bạn.",
       "viewAll": "Xem tất cả phòng khám",
-      "verified": "Phòng khám đã xác thực",
-      "viewDetails": "Xem chi tiết phòng khám"
-    },
+"verified": "Phòng khám đã xác thực",
+        "viewDetails": "Xem chi tiết phòng khám",
+        "loadError": "Không thể tải các phòng khám nổi bật. Vui lòng thử lại.",
+        "retry": "Thử lại",
+        "empty": "Chưa có phòng khám nào."
+      },
+
     "howItWorks": {
       "badge": "Quy trình đơn giản",
       "heading": "PetCare hoạt động như thế nào",
@@ -2273,8 +2278,8 @@
       "description": "Xem hồ sơ bệnh án liên quan đến lịch hẹn này.",
       "back": "Quay lại lịch hẹn",
       "loading": "Đang tải hồ sơ bệnh án...",
-      "empty_customer_title": "Chưa có hồ sơ bệnh án",
-      "empty_customer_text": "Phòng khám chưa cung cấp hồ sơ bệnh án cho lịch hẹn này.",
+      "empty_customer_title": "Chưa có hồ sơ khám bệnh",
+      "empty_customer_text": "Phòng khám chưa tạo hồ sơ khám bệnh cho lịch hẹn này. Vui lòng quay lại sau để xem hồ sơ.",
       "empty_staff_title": "Chưa có hồ sơ bệnh án cho lịch hẹn này",
       "empty_staff_text": "Lịch hẹn này chưa có hồ sơ bệnh án.",
       "forbidden": "Bạn không có quyền xem hồ sơ bệnh án này.",

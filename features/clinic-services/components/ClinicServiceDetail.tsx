@@ -102,6 +102,8 @@ export function ClinicServiceDetail({
     return null;
   }
 
+  const symptoms = data.symptoms?.trim() ?? "";
+
   return (
     <article     className="space-y-8 rounded-2xl border border-border bg-card p-6 text-card-foreground md:p-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -150,7 +152,7 @@ export function ClinicServiceDetail({
           {t("symptoms")}
         </h3>
         <p className="whitespace-pre-wrap break-words text-base leading-7 text-foreground">
-          {data.symptoms ?? t("symptomsUnavailable")}
+          {symptoms || t("symptomsUnavailable")}
         </p>
       </section>
 
@@ -195,9 +197,9 @@ function BackLink({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
-      className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-input bg-card px-4 text-sm font-medium text-card-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-primary hover:underline"
     >
-      <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+      <ArrowLeft aria-hidden className="size-4" />
       {label}
     </Link>
   );

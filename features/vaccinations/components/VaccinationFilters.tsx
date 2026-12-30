@@ -214,28 +214,6 @@ export function VaccinationFilters({ list }: { list: VaccinationListState }) {
       )}
 
       <div className="flex flex-wrap items-center justify-end gap-3">
-        <Button
-          type="submit"
-          className="h-10 rounded-md bg-primary px-5 text-primary-foreground"
-        >
-          <Search aria-hidden className="mr-2 size-4" />
-          {t("apply")}
-        </Button>
-
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => {
-            reset({ ...defaults, search: "" });
-            list.clear();
-          }}
-          disabled={!canClear}
-          className="h-10 rounded-md border-border/60 px-4 text-primary hover:bg-secondary hover:text-primary disabled:opacity-40 dark:border-border dark:text-secondary-foreground dark:hover:bg-primary/20"
-        >
-          <X aria-hidden className="mr-2 size-4" />
-          {t("reset")}
-        </Button>
-
         {(["pet_id", "clinic_id"] as const).map((field) => {
           if (!list.state[field]) return null;
 
@@ -260,6 +238,28 @@ export function VaccinationFilters({ list }: { list: VaccinationListState }) {
             </Button>
           );
         })}
+
+        <Button
+          type="submit"
+          className="h-10 rounded-md bg-primary px-5 text-primary-foreground"
+        >
+          <Search aria-hidden className="mr-2 size-4" />
+          {t("apply")}
+        </Button>
+
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            reset({ ...defaults, search: "" });
+            list.clear();
+          }}
+          disabled={!canClear}
+          className="h-10 rounded-md border-border/60 px-4 text-primary hover:bg-secondary hover:text-primary disabled:opacity-40 dark:border-border dark:text-secondary-foreground dark:hover:bg-primary/20"
+        >
+          <X aria-hidden className="mr-2 size-4" />
+          {t("reset")}
+        </Button>
       </div>
     </form>
   );

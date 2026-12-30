@@ -188,7 +188,7 @@ it("checks only the selected visit and posts its fixed medical record from the l
   get.mockResolvedValue({ data: { data: record } });
   await pickVisit();
   const input = await screen.findByLabelText(/Vaccine/);
-  expect(get).toHaveBeenLastCalledWith("/api/appointments/" + visit.id + "/medical-record");
+  expect(get).toHaveBeenLastCalledWith("/api/appointments/" + visit.id + "/medical-record", { skipErrorToast: true });
   expect(screen.queryByLabelText(en.vaccinations.location)).toBeNull();
   fireEvent.change(input, { target: { value: "DHPP" } });
   fireEvent.click(screen.getByLabelText(/Vaccination date/));

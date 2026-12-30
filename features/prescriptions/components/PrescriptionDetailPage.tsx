@@ -92,7 +92,7 @@ export default function PrescriptionDetailPage({
     <div className="w-full min-w-0 space-y-5 p-3">
       <Link
         href={listHref}
-        className="inline-flex min-h-11 items-center gap-2 rounded-lg font-medium text-primary hover:underline"
+        className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-primary hover:underline"
       >
         <ArrowLeft aria-hidden className="size-4" />
         {t("back")}

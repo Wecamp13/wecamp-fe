@@ -195,7 +195,7 @@ export function VaccinationDetailsPage({ area }: { area: Area }) {
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 p-3 wrap-anywhere sm:p-5">
       <Link href={backHref}
-        className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-primary hover:underline focus-visible:ring-2">
+        className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-primary hover:underline">
         <ArrowLeft className="size-4" aria-hidden />{backLabel}
       </Link>
       <h1 className="text-2xl font-bold text-primary sm:text-3xl">{t("title")}</h1>

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { useAuthStore } from "@/stores/use-auth-store";
 import profileUserApi from "../api/profile-user.api";
 import {
   ChangePasswordFormValues,
@@ -25,10 +26,14 @@ const useUserProfile = () => {
     return useMutation({
       mutationFn: (payload: UpdateProfileFormValues) =>
         profileUserApi.updateProfile(payload),
-      onSuccess: () => {
-        queryClient.invalidateQueries({
-          queryKey: PROFILE_QUERY_KEY,
-        });
+      onSuccess: (response) => {
+        queryClient.setQueryData(PROFILE_QUERY_KEY, response);
+
+        const updatedUser = response.data;
+
+        useAuthStore
+          .getState()
+          .setAuthenticated(updatedUser, updatedUser.roles);
       },
     });
   };

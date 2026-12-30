@@ -208,6 +208,8 @@ describe("refreshing notifications after an appointment changes", () => {
       status = current;
       mount(<Appointments area={area} />, role);
       await findBell(1);
+      // Wait for the appointment detail page to finish loading before acting.
+      await screen.findByRole("heading", { level: 1, name: /Mochi/ });
       receiveNotification();
 
       await confirmAction(label);
@@ -246,6 +248,7 @@ describe("refreshing notifications after an appointment changes", () => {
     });
     mount(<Appointments area="customer" />, "CUSTOMER");
     await findBell(1);
+    await screen.findByRole("heading", { level: 1, name: /Mochi/ });
 
     await confirmAction("Cancel appointment");
 
@@ -260,6 +263,7 @@ describe("refreshing notifications after an appointment changes", () => {
     });
     mount(<Appointments area="customer" />, "CUSTOMER");
     await findBell(1);
+    await screen.findByRole("heading", { level: 1, name: /Mochi/ });
     receiveNotification();
 
     await saveNotes("Bring records");
@@ -280,6 +284,7 @@ describe("refreshing notifications after an appointment changes", () => {
     });
     mount(<Appointments area="customer" />, "CUSTOMER");
     await findBell(1);
+    await screen.findByRole("heading", { level: 1, name: /Mochi/ });
 
     await saveNotes("Bring records");
 
@@ -291,6 +296,7 @@ describe("refreshing notifications after an appointment changes", () => {
     post.mockRejectedValue(new ApiError("Unprocessable", 422));
     mount(<Appointments area="clinic-admin" />, "CLINIC_ADMIN");
     await findBell(1);
+    await screen.findByRole("heading", { level: 1, name: /Mochi/ });
     const requests = () =>
       get.mock.calls.filter(([url]) => url === "/api/notifications").length;
     const before = requests();
@@ -304,6 +310,7 @@ describe("refreshing notifications after an appointment changes", () => {
   it("does not wait for the notifications before the next action", async () => {
     mount(<Appointments area="clinic-admin" />, "CLINIC_ADMIN");
     await findBell(1);
+    await screen.findByRole("heading", { level: 1, name: /Mochi/ });
     countUnread = () => new Promise(() => {});
     post.mockImplementation(async () => {
       status = "CONFIRMED";

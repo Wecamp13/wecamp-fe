@@ -170,9 +170,11 @@ export function ClinicServiceList({
                     {service.name}
                   </h2>
 
-                  {service.symptoms && (
+                  {service.symptoms?.trim() && (
                     <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                      {t("symptomsLine", { symptoms: service.symptoms })}
+                      {t("symptomsLine", {
+                        symptoms: service.symptoms?.trim() ?? "",
+                      })}
                     </p>
                   )}
                 </div>
