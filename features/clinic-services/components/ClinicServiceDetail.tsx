@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { ApiError } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
@@ -9,10 +10,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EditClinicServiceForm } from "./EditClinicServiceForm";
 import { useClinicServiceDetails } from "../hooks/use-clinic-services";
 import { formatClinicServicePrice } from "../utils/format-clinic-service-price";
+import { clinicServicesPath } from "../utils/clinic-service-routes";
 
 type ClinicServiceDetailProps = {
   clinicId: string;
   serviceId: string;
+  routeBase?: string;
 };
 
 function formatDate(value: string, locale: string) {
@@ -25,10 +28,11 @@ function formatDate(value: string, locale: string) {
 export function ClinicServiceDetail({
   clinicId,
   serviceId,
+  routeBase,
 }: ClinicServiceDetailProps) {
   const t = useTranslations("clinicServices");
   const locale = useLocale();
-  const backHref = `/admin/clinics/${encodeURIComponent(clinicId)}/services`;
+  const backHref = clinicServicesPath(routeBase, clinicId);
   const { data, error, isError, isPending, refetch } =
     useClinicServiceDetails(clinicId, serviceId);
 
@@ -191,8 +195,9 @@ function BackLink({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
-      className="inline-flex h-10 items-center justify-center rounded-xl border border-input bg-card px-4 text-sm font-medium text-card-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-input bg-card px-4 text-sm font-medium text-card-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
+      <ArrowLeft aria-hidden="true" className="h-4 w-4" />
       {label}
     </Link>
   );

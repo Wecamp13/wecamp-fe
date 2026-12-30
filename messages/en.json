@@ -755,6 +755,7 @@
       "activateNamed": "Activate {name}",
       "deactivateNamed": "Deactivate {name}",
       "deleteNamed": "Delete {name}",
+      "viewServicesNamed": "Manage services of {name}",
       "statusDialog": {
         "cancel": "Cancel",
         "pending": "Updating...",
@@ -1118,6 +1119,13 @@
     "serviceUnavailable": "This service is unavailable. It may not exist, belong to this clinic, or may no longer be active.",
     "detailLoadError": "We couldn't load this service. Please try again.",
     "backToServices": "Back to clinic services",
+    "assignmentGate": {
+      "loading": "Checking clinic access…",
+      "error": "We couldn't verify your clinic assignment. Please try again.",
+      "retry": "Try again",
+      "notAssigned": "You are not assigned to this clinic, so you cannot manage its services.",
+      "invalidClinic": "This clinic link is invalid."
+    },
     "loading": "Loading clinic services",
     "price": "Price",
     "duration": "Duration",

@@ -76,13 +76,31 @@ afterEach(() => {
 });
 
 describe("ClinicAdminClinicListPage", () => {
-  it("lists assigned clinics and links only active ones to the edit page", async () => {
+  it("lists assigned clinics with services links and edit only for active ones", async () => {
     get.mockResolvedValue(respond([sunrise, closed]));
     show();
 
     expect(
       await screen.findByRole("link", { name: "Edit Sunrise Pet Clinic" }),
     ).toHaveAttribute("href", `/clinic-admin/clinics/${sunrise.id}/edit`);
+    const sunriseServices = screen.getByRole("link", {
+      name: "Manage services of Sunrise Pet Clinic",
+    });
+    expect(sunriseServices).toHaveAttribute(
+      "href",
+      `/clinic-admin/clinics/${sunrise.id}/services`,
+    );
+    expect(sunriseServices.querySelector("svg")).toHaveClass(
+      "lucide-clipboard-list",
+    );
+    expect(
+      screen.getByRole("link", {
+        name: "Manage services of Closed Night Clinic",
+      }),
+    ).toHaveAttribute(
+      "href",
+      `/clinic-admin/clinics/${closed.id}/services`,
+    );
     expect(get).toHaveBeenCalledWith("/api/clinics/assigned", {
       params: { page: 1, limit: 10, sort_by: "name", sort_order: "ASC" },
       signal: expect.any(AbortSignal),
@@ -91,7 +109,10 @@ describe("ClinicAdminClinicListPage", () => {
     expect(
       screen.getByText("Cannot be edited while inactive"),
     ).toBeInTheDocument();
-    expect(screen.getAllByRole("link")).toHaveLength(1);
+    expect(screen.getAllByRole("link")).toHaveLength(3);
+    expect(
+      screen.queryByRole("link", { name: /administrators/i }),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /delete|activate/i }),
     ).not.toBeInTheDocument();

@@ -755,6 +755,7 @@
       "activateNamed": "Kích hoạt {name}",
       "deactivateNamed": "Ngừng hoạt động {name}",
       "deleteNamed": "Xóa {name}",
+      "viewServicesNamed": "Quản lý dịch vụ của {name}",
       "statusDialog": {
         "cancel": "Hủy",
         "pending": "Đang cập nhật...",
@@ -1118,6 +1119,13 @@
     "serviceUnavailable": "Không tìm thấy hoặc không thể xem dịch vụ này. Dịch vụ có thể không thuộc phòng khám hoặc đã ngưng hoạt động.",
     "detailLoadError": "Không thể tải chi tiết dịch vụ. Vui lòng thử lại.",
     "backToServices": "Quay lại danh sách dịch vụ",
+    "assignmentGate": {
+      "loading": "Đang kiểm tra quyền truy cập phòng khám…",
+      "error": "Không thể xác minh phân công phòng khám của bạn. Vui lòng thử lại.",
+      "retry": "Thử lại",
+      "notAssigned": "Bạn không được phân công cho phòng khám này nên không thể quản lý dịch vụ của phòng khám.",
+      "invalidClinic": "Đường dẫn phòng khám không hợp lệ."
+    },
     "loading": "Đang tải dịch vụ phòng khám",
     "price": "Giá",
     "duration": "Thời lượng",

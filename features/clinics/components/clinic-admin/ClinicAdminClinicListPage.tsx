@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
-import { Pencil } from "lucide-react";
+import { ClipboardList, Pencil } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
@@ -37,13 +37,25 @@ export function ClinicAdminClinicListPage() {
       ),
       cell: ({ row: { original: clinic } }) => (
         <div className="flex items-center justify-end gap-1">
+          {/* Manage clinic services */}
+          <Link
+            href={`/clinic-admin/clinics/${clinic.id}/services`}
+            prefetch={false}
+            aria-label={adminT("viewServicesNamed", { name: clinic.name })}
+            title={adminT("viewServicesNamed", { name: clinic.name })}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-primary hover:bg-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-primary dark:hover:bg-primary/20"
+          >
+            <ClipboardList aria-hidden className="h-4 w-4" />
+          </Link>
+
+          {/* Edit */}
           {clinic.is_active ? (
             <Link
               href={`/clinic-admin/clinics/${clinic.id}/edit`}
               prefetch={false}
               aria-label={adminT("editNamed", { name: clinic.name })}
               title={adminT("editNamed", { name: clinic.name })}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-primary hover:bg-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-primary dark:hover:bg-primary/20"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Pencil aria-hidden className="h-4 w-4" />
             </Link>
