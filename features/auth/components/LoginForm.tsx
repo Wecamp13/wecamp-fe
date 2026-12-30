@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type FieldError } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { Eye, EyeOff } from "lucide-react";
@@ -26,6 +26,20 @@ import { resolvePostLoginPath } from "../utils/get-redirect-path";
 // const
 const PETCARE_PRIMARY = "#853653";
 const PETCARE_PRIMARY_HOVER = "#6F2D45";
+
+function translateFieldError(
+  error: FieldError | undefined,
+  t: (key: string) => string
+): FieldError | undefined {
+  if (!error?.message) {
+    return error;
+  }
+
+  return {
+    ...error,
+    message: t(`validation.${error.message}`),
+  };
+}
 
 type LoginFormProps = {
   redirectOnSuccess?: boolean;
@@ -142,7 +156,7 @@ export default function LoginForm({
             {...register("email")}
           />
 
-          <ErrorInput inputError={errors.email} />
+          <ErrorInput inputError={translateFieldError(errors.email, t)} />
         </div>
 
         {/* pass */}
@@ -177,7 +191,9 @@ export default function LoginForm({
             </button>
           </div>
 
-          <ErrorInput inputError={errors.password} />
+          <ErrorInput
+            inputError={translateFieldError(errors.password, t)}
+          />
         </div>
 
         {/* login btn */}

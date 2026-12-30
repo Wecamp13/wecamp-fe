@@ -78,7 +78,7 @@ function RowActions({
   const pet = row.details.data?.pet?.name;
 
   return (
-    <div className="flex items-center justify-end gap-2">
+    <div className="flex items-center justify-end gap-1">
       {row.prescription.data === null && (
         <Button
           type="button"
@@ -99,9 +99,9 @@ function RowActions({
         aria-label={
           pet ? t("view", { pet, date }) : t("view_unnamed", { date })
         }
-        className="inline-flex size-11 items-center justify-center rounded-lg text-primary hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring dark:text-secondary-foreground dark:hover:bg-secondary/10"
+        className="inline-flex h-8 w-8 items-center justify-center rounded-md text-primary hover:bg-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-primary dark:hover:bg-primary/20"
       >
-        <Eye aria-hidden className="size-5" />
+        <Eye aria-hidden className="h-4 w-4" />
       </Link>
     </div>
   );
@@ -215,24 +215,26 @@ export function usePrescriptionItemColumns(
           <Button
             type="button"
             variant="ghost"
-            className="size-11 p-0 text-primary dark:text-secondary-foreground"
+            size="icon"
+            className="h-8 w-8 p-0 text-muted-foreground hover:bg-muted hover:text-foreground"
             aria-label={t("edit_medicine.action", {
               name: original.medication_name,
             })}
             onClick={() => actions.onEdit(original)}
           >
-            <Pencil aria-hidden className="size-5" />
+            <Pencil aria-hidden className="h-4 w-4" />
           </Button>
           <Button
             type="button"
             variant="ghost"
-            className="size-11 p-0 text-destructive"
+            size="icon"
+            className="h-8 w-8 p-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
             aria-label={t("remove_medicine.action", {
               name: original.medication_name,
             })}
             onClick={() => actions.onRemove(original)}
           >
-            <Trash2 aria-hidden className="size-5" />
+            <Trash2 aria-hidden className="h-4 w-4" />
           </Button>
         </div>
       ),
