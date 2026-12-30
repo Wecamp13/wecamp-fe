@@ -8,7 +8,13 @@ The reusable location picker that wraps this map is:
 
 - `features/clinics/components/clinic-register/ClinicLocationPicker.tsx`
 
-It is used by `/clinic-register`, the admin create clinic form, and the admin edit clinic form. Users select a point on the map; latitude and longitude are filled automatically and shown as read-only values. The edit form prefills the map from the clinic's saved coordinates.
+The read-only map on the public clinic page (`/clinics/[id]`) is:
+
+- `features/clinics/components/public/ClinicLocationMap.tsx`
+
+The tile URL and marker settings are shared in `features/clinics/constants/clinic-map.ts`.
+
+The location picker is used by `/clinic-register`, the admin create clinic form, and the admin edit clinic form. Users select a point on the map; latitude and longitude are filled automatically and shown as read-only values. The edit form prefills the map from the clinic's saved coordinates.
 
 The tile URL is built from `NEXT_PUBLIC_CARTO_API_KEY` and passed to `<TileLayer>`:
 
