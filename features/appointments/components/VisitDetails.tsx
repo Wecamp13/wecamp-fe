@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
-import { FileText } from "lucide-react";
+import { ArrowLeft, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/errors";
@@ -56,7 +56,7 @@ export function VisitDetails({
         action,
         action === "reject" || action === "cancel"
           ? reason.trim() || undefined
-          : undefined,
+          : undefined
       ),
     retry: false,
     onSuccess: async () => {
@@ -75,8 +75,12 @@ export function VisitDetails({
     },
   });
   const back = (
-    <Link className="text-sm font-medium underline" href={v.path}>
-      ← {t(v.staff ? "work" : "mine")}
+    <Link
+      href={v.path}
+      className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-primary hover:underline"
+    >
+      <ArrowLeft aria-hidden className="size-4" />
+      {t(v.staff ? "work" : "mine")}
     </Link>
   );
   if (
@@ -188,53 +192,53 @@ export function VisitDetails({
                       {value}
                     </dd>
                   </div>
-                ),
+                )
             )}
           </dl>
           <div className="mt-7 flex flex-wrap gap-3">
-          {completed && (
-            <>
-              {medRecord.isLoading ? (
-                isStaff ? (
-                  <Button disabled variant="outline" className="h-11">
-                    {t("medicalRecord")}
+            {completed && (
+              <>
+                {medRecord.isLoading ? (
+                  isStaff ? (
+                    <Button disabled variant="outline" className="h-11">
+                      {t("medicalRecord")}
+                    </Button>
+                  ) : null
+                ) : mrLookupFailed ? (
+                  <Button
+                    variant="outline"
+                    onClick={() => void medRecord.refetch()}
+                    className="h-11"
+                  >
+                    {t("retry")}
                   </Button>
-                ) : null
-              ) : mrLookupFailed ? (
-                <Button
-                  variant="outline"
-                  onClick={() => void medRecord.refetch()}
-                  className="h-11"
-                >
-                  {t("retry")}
-                </Button>
-              ) : mrNotFound ? (
-                isStaff ? (
+                ) : mrNotFound ? (
+                  isStaff ? (
+                    <Button
+                      onClick={() =>
+                        router.push(`${v.path}/${id}/medical-record`)
+                      }
+                      variant="default"
+                      className="h-11"
+                    >
+                      <FileText className="size-4 mr-2" aria-hidden="true" />
+                      {t("medicalRecordCreate")}
+                    </Button>
+                  ) : null
+                ) : mrHasRecord ? (
                   <Button
                     onClick={() =>
                       router.push(`${v.path}/${id}/medical-record`)
                     }
-                    variant="default"
+                    variant="outline"
                     className="h-11"
                   >
                     <FileText className="size-4 mr-2" aria-hidden="true" />
-                    {t("medicalRecordCreate")}
+                    {t("medicalRecord")}
                   </Button>
-                ) : null
-              ) : mrHasRecord ? (
-                <Button
-                  onClick={() =>
-                    router.push(`${v.path}/${id}/medical-record`)
-                  }
-                  variant="outline"
-                  className="h-11"
-                >
-                  <FileText className="size-4 mr-2" aria-hidden="true" />
-                  {t("medicalRecord")}
-                </Button>
-              ) : null}
-            </>
-          )}
+                ) : null}
+              </>
+            )}
             {owner && pending && (
               <Button onClick={() => setEditing(true)}>{t("edit")}</Button>
             )}

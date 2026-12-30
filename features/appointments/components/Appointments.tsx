@@ -151,7 +151,7 @@ function Worklist({ viewer: v }: { viewer: Viewer }) {
           </p>
         </div>
 
-        {!v.staff && (
+        {/* {!v.staff && (
           <Link
             href={v.path + "/new"}
             className={cn(
@@ -162,7 +162,7 @@ function Worklist({ viewer: v }: { viewer: Viewer }) {
             <Plus className="h-4 w-4" aria-hidden="true" />
             {t("new")}
           </Link>
-        )}
+        )} */}
       </header>
 
       {/* Filter section */}

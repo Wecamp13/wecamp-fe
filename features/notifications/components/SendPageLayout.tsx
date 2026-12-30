@@ -32,9 +32,9 @@ export function SendPageLayout({
       <header>
         <Link
           href={backHref}
-          className="mb-3 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground"
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-primary hover:underline"
         >
-          <ArrowLeft className="size-4" aria-hidden="true" />
+          <ArrowLeft aria-hidden className="size-4" />
           {t("back")}
         </Link>
         <h1 className="text-xl font-bold text-primary sm:text-2xl">{title}</h1>

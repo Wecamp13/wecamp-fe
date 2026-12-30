@@ -76,7 +76,7 @@ export default function AppointmentMedicalRecordDetail({
     <div className="w-full min-w-0 space-y-5">
       <Link
         href={backHref}
-        className="inline-flex min-h-11 items-center gap-2 rounded-lg font-medium text-primary hover:underline"
+        className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-primary hover:underline"
       >
         <ArrowLeft aria-hidden className="size-4" />
         {t("back")}
@@ -138,7 +138,7 @@ export default function AppointmentMedicalRecordDetail({
             <span className="text-sm">{t("empty_customer_text")}</span>
             <Link
               href={backHref}
-              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg font-medium text-primary hover:underline"
+              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-primary hover:underline"
             >
               <ArrowLeft aria-hidden className="size-4" />
               {t("back")}

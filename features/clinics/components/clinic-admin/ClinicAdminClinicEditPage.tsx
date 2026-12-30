@@ -24,9 +24,9 @@ export function ClinicAdminClinicEditPage({ clinicId }: { clinicId: string }) {
       <div>
         <Link
           href="/clinic-admin/clinics"
-          className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-primary hover:underline"
         >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <ArrowLeft aria-hidden className="size-4" />
           {t("back")}
         </Link>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ApiError } from "@/lib/errors";
@@ -16,7 +17,15 @@ import { AdminPetOwnerInfo } from "./AdminPetOwnerInfo";
 function BackToList() {
   const t = useTranslations("pets.admin");
   const suffix = adminPetListSuffix(useSearchParams().toString());
-  return <Link href={"/admin/pets" + suffix} className="inline-flex min-h-11 items-center underline">{t("back")}</Link>;
+  return (
+    <Link
+      href={"/admin/pets" + suffix}
+      className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-primary hover:underline"
+    >
+      <ArrowLeft aria-hidden className="size-4" />
+      {t("back")}
+    </Link>
+  );
 }
 
 export function AdminPetEditForm({ petId }: { petId: string }) {

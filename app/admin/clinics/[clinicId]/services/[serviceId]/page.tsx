@@ -25,9 +25,9 @@ export default async function ClinicServiceDetailsPage({
         <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-6">
           <Link
             href={`/admin/clinics/${encodeURIComponent(clinicId)}/services`}
-            className="inline-flex w-fit items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-primary hover:underline"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <ArrowLeft aria-hidden className="size-4" />
             {t("backToServices")}
           </Link>
           <header className="space-y-2">

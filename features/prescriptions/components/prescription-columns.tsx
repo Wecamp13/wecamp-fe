@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useLocale, useTranslations } from "next-intl";
-import { Eye, Pencil, Plus, Trash2 } from "lucide-react";
+import { Eye, FilePlus2, Pencil, Plus, Trash2 } from "lucide-react";
 
 import type { tableFeaturesConfig } from "@/components/table/config/table-features";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,8 @@ import type { PrescriptionRow } from "../hooks/use-prescriptions";
 import type { PrescriptionItem } from "../types/prescription.types";
 
 // The shared table keeps every cell on one line, so long text wraps here.
-const wrap = "block min-w-24 max-w-36 whitespace-normal sm:max-w-52 wrap-anywhere";
+const wrap =
+  "block min-w-24 max-w-36 whitespace-normal sm:max-w-52 wrap-anywhere";
 
 function NameCell({
   details,
@@ -39,7 +40,9 @@ function IssueDateCell({ row }: { row: PrescriptionRow }) {
       {prescription.isPending ? (
         <Skeleton className="h-4 w-28" />
       ) : prescription.data ? (
-        <span>{formatAppointmentDate(prescription.data.issued_at, locale)}</span>
+        <span>
+          {formatAppointmentDate(prescription.data.issued_at, locale)}
+        </span>
       ) : prescription.data === null ? (
         <span className="text-muted-foreground">{t("none")}</span>
       ) : null}
@@ -82,15 +85,16 @@ function RowActions({
       {row.prescription.data === null && (
         <Button
           type="button"
-          variant="outline"
-          className="h-11"
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8 text-primary hover:bg-secondary hover:text-primary"
           aria-label={
             pet ? t("create_for", { pet, date }) : t("create_unnamed", { date })
           }
+          title={t("form.title")}
           onClick={onCreate}
         >
-          <Plus aria-hidden />
-          {t("form.title")}
+          <FilePlus2 aria-hidden className="h-4 w-4" />
         </Button>
       )}
       <Link
@@ -109,7 +113,7 @@ function RowActions({
 
 export function usePrescriptionColumns(
   detailHref: (medicalRecordId: string) => string,
-  onCreate: (medicalRecordId: string) => void,
+  onCreate: (medicalRecordId: string) => void
 ): ColumnDef<typeof tableFeaturesConfig, PrescriptionRow>[] {
   const t = useTranslations("prescriptions.columns");
   const locale = useLocale();
@@ -161,12 +165,10 @@ export function usePrescriptionColumns(
 }
 
 // The table is read-only without actions.
-export function usePrescriptionItemColumns(
-  actions?: {
-    onEdit: (medicine: PrescriptionItem) => void;
-    onRemove: (medicine: PrescriptionItem) => void;
-  },
-): ColumnDef<typeof tableFeaturesConfig, PrescriptionItem>[] {
+export function usePrescriptionItemColumns(actions?: {
+  onEdit: (medicine: PrescriptionItem) => void;
+  onRemove: (medicine: PrescriptionItem) => void;
+}): ColumnDef<typeof tableFeaturesConfig, PrescriptionItem>[] {
   const t = useTranslations("prescriptions");
 
   const columns: ColumnDef<typeof tableFeaturesConfig, PrescriptionItem>[] = [
@@ -192,8 +194,7 @@ export function usePrescriptionItemColumns(
     {
       id: "duration",
       header: t("items.duration"),
-      cell: ({ row }) =>
-        t("items.days", { count: row.original.duration_days }),
+      cell: ({ row }) => t("items.days", { count: row.original.duration_days }),
     },
     {
       id: "instructions",

@@ -14,7 +14,7 @@ import { PetEditor } from "./PetEditor";
 
 function BackToPets() {
   const t = useTranslations("pets.details");
-  return <Link className="inline-flex min-h-11 items-center gap-2 text-sm text-primary hover:underline" href="/customer/pets">
+  return <Link className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-primary hover:underline" href="/customer/pets">
     <ArrowLeft aria-hidden className="size-4" />{t("back")}
   </Link>;
 }

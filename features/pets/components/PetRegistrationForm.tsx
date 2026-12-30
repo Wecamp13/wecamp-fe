@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ArrowLeft, LoaderCircle } from "lucide-react";
@@ -87,10 +88,12 @@ function Registration({ userId, checking }: { userId: string; checking: boolean 
 
   return (
     <div className="mx-auto max-w-[600px] space-y-5">
-      <button type="button" onClick={cancel} disabled={busy}
-        className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-primary hover:underline">
+      <Link
+        href="/customer/pets"
+        className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-primary hover:underline"
+      >
         <ArrowLeft aria-hidden className="size-4" />{t("back")}
-      </button>
+      </Link>
       <FormProvider {...form}>
         <form onSubmit={submit} noValidate aria-busy={busy}
           className="space-y-6 rounded-2xl border bg-card p-5 text-card-foreground sm:p-8">

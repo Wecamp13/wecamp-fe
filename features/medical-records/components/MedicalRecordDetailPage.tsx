@@ -25,7 +25,7 @@ function BackLink({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
-      className="inline-flex min-h-11 items-center gap-2 rounded-lg font-medium text-primary hover:underline"
+      className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-primary hover:underline"
     >
       <ArrowLeft aria-hidden className="size-4" />
       {label}
