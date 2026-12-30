@@ -1,18 +1,37 @@
 {
   "dashboard": {
     "title": "Bảng điều khiển",
-    "description": "Theo dõi số lượng và kết quả hiện tại của lịch hẹn trong phạm vi được phép.",
+    "description": {
+      "system": "Theo dõi hoạt động lịch hẹn trên toàn bộ phòng khám PetCare.",
+      "assignedClinics": "Theo dõi lịch hẹn tại các phòng khám được giao cho bạn."
+    },
+    "scope": {
+      "system": "Toàn hệ thống",
+      "assignedClinics": "Các phòng khám được giao"
+    },
     "period": "Khoảng thời gian",
     "periods": {
       "7d": "7 ngày gần nhất",
       "30d": "30 ngày gần nhất",
-      "90d": "90 ngày gần nhất"
+      "90d": "90 ngày gần nhất",
+      "custom": "Tùy chỉnh ngày"
+    },
+    "fromDate": "Từ ngày",
+    "toDate": "Đến ngày",
+    "applyRange": "Áp dụng khoảng ngày",
+    "customRangeErrors": {
+      "incomplete": "Chọn đủ ngày bắt đầu và ngày kết thúc.",
+      "invalid": "Nhập ngày hợp lệ trên lịch.",
+      "order": "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.",
+      "maximum": "Khoảng tùy chỉnh được phép tối đa 90 ngày."
     },
     "summary": "Tổng quan lịch hẹn",
     "total": "Tổng lịch hẹn",
     "pending": "Chờ xem xét",
     "confirmed": "Đã xác nhận",
     "completed": "Đã hoàn tất",
+    "rejected": "Bị từ chối",
+    "cancelled": "Đã hủy",
     "trendTitle": "Xu hướng lịch hẹn",
     "trendAccessibleLabel": "Số lịch hẹn theo từng kỳ báo cáo",
     "legend": "Chú giải trạng thái lịch hẹn",
@@ -33,8 +52,10 @@
     "error": "Không tải được dữ liệu bảng điều khiển.",
     "retry": "Thử lại",
     "empty": "Không có lịch hẹn trong khoảng thời gian này.",
-    "recentAppointments": "Lịch hẹn gần đây",
+    "recentAppointments": "Lịch hẹn mới tạo gần đây",
     "recentAppointmentsEmpty": "Chưa có lịch hẹn gần đây.",
+    "appointmentDate": "Ngày hẹn: {date}",
+    "createdAt": "Tạo lúc: {date}",
     "recentRecords": "Hồ sơ khám gần đây",
     "recentRecordsEmpty": "Chưa có hồ sơ khám gần đây.",
     "popularServices": "Dịch vụ được đặt nhiều",

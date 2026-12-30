@@ -26,13 +26,15 @@ describe("dashboard API", () => {
         appointments_pending: 2,
         appointments_confirmed: 3,
         appointments_completed: 6,
+        appointments_rejected: 4,
+        appointments_cancelled: 5,
       },
     };
     get.mockResolvedValue({
       data: { code: 200, message: "Success", data: overview },
     });
 
-    await expect(getDashboardOverview("30d", signal)).resolves.toEqual(overview);
+    await expect(getDashboardOverview({ period: "30d" }, signal)).resolves.toEqual(overview);
     expect(get).toHaveBeenCalledWith("/api/dashboard/overview", {
       params: { period: "30d" },
       signal,
@@ -60,9 +62,38 @@ describe("dashboard API", () => {
       data: { code: 200, message: "Success", data: statistics },
     });
 
-    await expect(getAppointmentStatistics("7d")).resolves.toEqual(statistics);
+    await expect(getAppointmentStatistics({ period: "7d" })).resolves.toEqual(statistics);
     expect(get).toHaveBeenCalledWith("/api/dashboard/appointments", {
       params: { period: "7d" },
+      signal: undefined,
+      skipErrorToast: true,
+    });
+  });
+
+  it("sends custom date bounds without a preset period", async () => {
+    const result = {
+      period: "custom" as const,
+      start_date: "2026-12-01",
+      end_date: "2026-12-14",
+      cards: {
+        appointments_total: 2,
+        appointments_pending: 1,
+        appointments_confirmed: 0,
+        appointments_completed: 1,
+        appointments_rejected: 0,
+        appointments_cancelled: 0,
+      },
+    };
+    get.mockResolvedValue({
+      data: { code: 200, message: "Success", data: result },
+    });
+
+    await expect(getDashboardOverview({
+      from_date: "2026-12-01",
+      to_date: "2026-12-14",
+    })).resolves.toEqual(result);
+    expect(get).toHaveBeenCalledWith("/api/dashboard/overview", {
+      params: { from_date: "2026-12-01", to_date: "2026-12-14" },
       signal: undefined,
       skipErrorToast: true,
     });
@@ -95,7 +126,7 @@ describe("dashboard API", () => {
     const result = { period: "90d" as const, start_date: "2026-09-28", end_date: "2026-12-26", items: [] };
     get.mockResolvedValue({ data: { code: 200, message: "Success", data: result } });
 
-    await expect(getDashboardPopularServices("90d")).resolves.toEqual(result);
+    await expect(getDashboardPopularServices({ period: "90d" })).resolves.toEqual(result);
     expect(get).toHaveBeenCalledWith("/api/dashboard/popular-services", {
       params: { period: "90d" },
       signal: undefined,
