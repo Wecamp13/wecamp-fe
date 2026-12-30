@@ -206,6 +206,14 @@ describe("DashboardOverview", () => {
     expect(screen.getByText("7 bookings")).toBeInTheDocument();
   });
 
+  it("explains that Clinic Admin sees assigned clinics", () => {
+    useDashboardMock.mockReturnValue(queryResult());
+    show("en", "assignedClinics");
+
+    expect(screen.getByText("Assigned clinics")).toBeInTheDocument();
+    expect(screen.getByText("Monitor appointment activity across clinics assigned to you.")).toBeInTheDocument();
+  });
+
   it("applies custom dates as an alternative to a preset", () => {
     useDashboardMock.mockReturnValue(queryResult());
     show();

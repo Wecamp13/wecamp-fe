@@ -188,7 +188,7 @@ export function DashboardOverview({ scope }: { scope: DashboardScope }) {
 
   return (
     <section className="mx-auto w-full min-w-0 max-w-7xl space-y-6 px-1 py-5 sm:px-6">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <header className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(24rem,2fr)] xl:items-end">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-primary sm:text-3xl">
             {t("title")}
@@ -200,75 +200,77 @@ export function DashboardOverview({ scope }: { scope: DashboardScope }) {
             {t(`scope.${scope}`)}
           </p>
         </div>
-        <label className="grid gap-1.5 text-sm font-medium">
-          <span>{t("period")}</span>
-          <select
-            className="h-11 min-w-40 rounded-lg border bg-background px-3 text-foreground shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            value={rangeOption}
-            onChange={(event) => {
-              const selected = event.currentTarget.value as DashboardRangeOption;
-              setRangeOption(selected);
-              setShowRangeError(false);
-              if (selected !== "custom") setRange({ period: selected });
-            }}
-          >
-            {dashboardRangeOptions.map((value) => (
-              <option key={value} value={value}>
-                {t(`periods.${value}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-        {rangeOption === "custom" && (
-          <div className="grid gap-3 sm:grid-cols-2 sm:items-end">
-            <label className="grid gap-1.5 text-sm font-medium">
-              <span>{t("fromDate")}</span>
-              <input
-                type="date"
-                value={fromDate}
-                onChange={(event) => {
-                  setFromDate(event.currentTarget.value);
-                  setShowRangeError(true);
-                }}
-                className="h-11 rounded-lg border bg-background px-3 text-foreground shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              />
-            </label>
-            <label className="grid gap-1.5 text-sm font-medium">
-              <span>{t("toDate")}</span>
-              <input
-                type="date"
-                value={toDate}
-                onChange={(event) => {
-                  setToDate(event.currentTarget.value);
-                  setShowRangeError(true);
-                }}
-                className="h-11 rounded-lg border bg-background px-3 text-foreground shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              />
-            </label>
-            <div className="sm:col-span-2">
-              {showRangeError && rangeError && (
-                <p role="alert" className="mb-2 text-sm text-destructive">
-                  {t(`customRangeErrors.${rangeError}`)}
-                </p>
-              )}
-              <button
-                type="button"
-                className="min-h-11 rounded-lg bg-primary px-4 font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
-                disabled={rangeError !== null}
-                onClick={() => {
-                  if (rangeError) {
+        <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+          <label className="grid gap-1.5 text-sm font-medium sm:col-span-2">
+            <span>{t("period")}</span>
+            <select
+              className="h-11 min-w-40 rounded-lg border bg-background px-3 text-foreground shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              value={rangeOption}
+              onChange={(event) => {
+                const selected = event.currentTarget.value as DashboardRangeOption;
+                setRangeOption(selected);
+                setShowRangeError(false);
+                if (selected !== "custom") setRange({ period: selected });
+              }}
+            >
+              {dashboardRangeOptions.map((value) => (
+                <option key={value} value={value}>
+                  {t(`periods.${value}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          {rangeOption === "custom" && (
+            <div className="grid gap-3 sm:col-span-2 sm:grid-cols-2 sm:items-end">
+              <label className="grid gap-1.5 text-sm font-medium">
+                <span>{t("fromDate")}</span>
+                <input
+                  type="date"
+                  value={fromDate}
+                  onChange={(event) => {
+                    setFromDate(event.currentTarget.value);
                     setShowRangeError(true);
-                    return;
-                  }
-                  setShowRangeError(false);
-                  setRange({ from_date: fromDate, to_date: toDate });
-                }}
-              >
-                {t("applyRange")}
-              </button>
+                  }}
+                  className="h-11 rounded-lg border bg-background px-3 text-foreground shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                />
+              </label>
+              <label className="grid gap-1.5 text-sm font-medium">
+                <span>{t("toDate")}</span>
+                <input
+                  type="date"
+                  value={toDate}
+                  onChange={(event) => {
+                    setToDate(event.currentTarget.value);
+                    setShowRangeError(true);
+                  }}
+                  className="h-11 rounded-lg border bg-background px-3 text-foreground shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                />
+              </label>
+              <div className="sm:col-span-2">
+                {showRangeError && rangeError && (
+                  <p role="alert" className="mb-2 text-sm text-destructive">
+                    {t(`customRangeErrors.${rangeError}`)}
+                  </p>
+                )}
+                <button
+                  type="button"
+                  className="min-h-11 rounded-lg bg-primary px-4 font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                  disabled={rangeError !== null}
+                  onClick={() => {
+                    if (rangeError) {
+                      setShowRangeError(true);
+                      return;
+                    }
+                    setShowRangeError(false);
+                    setRange({ from_date: fromDate, to_date: toDate });
+                  }}
+                >
+                  {t("applyRange")}
+                </button>
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </header>
 
       <div className="space-y-6">
