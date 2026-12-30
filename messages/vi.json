@@ -1008,6 +1008,60 @@
         },
         "back": "Quay lại phòng khám của tôi"
       }
+    },
+    "public": {
+      "eyebrow": "Chăm sóc bắt đầu từ phòng khám phù hợp",
+      "heading": "Tìm phòng khám thú y phù hợp cho sủng vật của bạn",
+      "description": "Khám phá các phòng khám thú y và tìm kiếm dịch vụ chăm sóc phù hợp cho sủng vật của bạn.",
+      "results": "{count, plural, one {# phòng khám} other {# phòng khám}} đã tìm thấy",
+      "search": {
+        "name": "Tên phòng khám",
+        "namePlaceholder": "Tìm theo tên phòng khám...",
+        "city": "Thành phố",
+        "cityPlaceholder": "Nhập tên thành phố...",
+        "submit": "Tìm phòng khám"
+      },
+      "filters": {
+        "title": "Bộ lọc",
+        "city": "Thành phố",
+        "cityPlaceholder": "Nhập tên thành phố...",
+        "price": "Khoảng giá dịch vụ",
+        "minPrice": "Tối thiểu (VNĐ)",
+        "maxPrice": "Tối đa (VNĐ)",
+        "apply": "Áp dụng bộ lọc",
+        "clear": "Xóa tất cả",
+        "hint": "Lọc phòng khám theo giá dịch vụ."
+      },
+      "validation": {
+        "minNonNegative": "Giá tối thiểu phải là số không âm.",
+        "maxNonNegative": "Giá tối đa phải là số không âm.",
+        "minMax": "Giá tối thiểu không được vượt quá giá tối đa."
+      },
+      "list": {
+        "heading": "Khám phá các phòng khám thú y",
+        "services": "Dịch vụ có sẵn",
+        "more": "+{count} khác",
+        "startingFrom": "Bắt đầu từ",
+        "view": "Xem chi tiết",
+        "viewNamed": "Xem chi tiết {name}",
+        "noLogo": "Chăm sóc thú y"
+      },
+      "sort": {
+        "label": "Sắp xếp theo",
+        "newest": "Mới nhất trước",
+        "oldest": "Cũ nhất trước",
+        "nameAsc": "Tên phòng khám (A–Z)",
+        "nameDesc": "Tên phòng khám (Z–A)"
+      },
+      "empty": {
+        "title": "Không tìm thấy phòng khám",
+        "hint": "Thay đổi tìm kiếm hoặc xóa một số bộ lọc.",
+        "clear": "Xóa bộ lọc"
+      },
+      "error": {
+        "title": "Chúng tôi không thể tải danh sách phòng khám. Vui lòng thử lại.",
+        "retry": "Thử lại"
+      }
     }
   },
   "clinicDetails": {

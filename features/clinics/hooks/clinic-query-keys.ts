@@ -1,3 +1,4 @@
+import { ClinicPublicQuery } from "../types/clinic-public.types";
 import type {
   ClinicAdminListParams,
   ClinicListParams,
@@ -6,6 +7,10 @@ import type {
 export const clinicQueryKeys = {
   list: (params: ClinicListParams, skipAuth = false) =>
     ["clinics", "list", params, skipAuth] as const,
+
+  publicList: (params: ClinicPublicQuery) =>
+    ["clinics", "public-list", params] as const,
+
   assigned: (params: ClinicListParams) =>
     ["clinics", "assigned", params] as const,
   detail: (id: string, skipAuth = false) =>
