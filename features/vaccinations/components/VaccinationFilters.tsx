@@ -1,19 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { format, parseISO } from "date-fns";
-import { enUS, vi } from "date-fns/locale";
-import { CalendarDays, Search, X } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { Search, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
+import { DatePickerField } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/calendar-popover";
 import {
   Select,
   SelectContent,
@@ -32,70 +24,28 @@ import { defaults, filterSchema } from "../schemas/vaccination-filter.schema";
 import type { Filters } from "../types/vaccination.types";
 
 function DateFilter({
+  id,
   label,
   value,
   change,
 }: {
+  id: string;
   label: string;
   value: string;
   change: (value: string) => void;
 }) {
-  const [open, setOpen] = useState(false);
-  const locale = useLocale() === "vi" ? vi : enUS;
   const t = useTranslations("vaccinations");
 
-  const selected = value ? parseISO(value) : undefined;
-
   return (
-    <div className="grid min-w-0 gap-1.5">
-      <span className="text-sm font-medium">{label}</span>
-
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger
-          render={
-            <Button
-              type="button"
-              variant="outline"
-              className="h-10 w-full justify-start gap-2 rounded-lg px-3 font-normal"
-            />
-          }
-        >
-          <CalendarDays
-            aria-hidden
-            className="size-4 shrink-0 text-muted-foreground"
-          />
-
-          <span className="truncate">
-            {selected ? format(selected, "P", { locale }) : t("chooseDate")}
-          </span>
-        </PopoverTrigger>
-
-        <PopoverContent className="w-auto rounded-lg p-2" align="start">
-          <Calendar
-            mode="single"
-            locale={locale}
-            selected={selected}
-            defaultMonth={selected}
-            onSelect={(day) => {
-              change(day ? format(day, "yyyy-MM-dd") : "");
-              setOpen(false);
-            }}
-          />
-
-          <Button
-            type="button"
-            variant="ghost"
-            className="h-9 w-full rounded-md text-sm"
-            onClick={() => {
-              change("");
-              setOpen(false);
-            }}
-          >
-            {t("clearDate")}
-          </Button>
-        </PopoverContent>
-      </Popover>
-    </div>
+    <DatePickerField
+      id={id}
+      label={label}
+      value={value}
+      onChange={change}
+      placeholder={t("chooseDate")}
+      clearable
+      clearLabel={t("clearDate")}
+    />
   );
 }
 
@@ -166,6 +116,7 @@ export function VaccinationFilters({ list }: { list: VaccinationListState }) {
             control={control}
             render={({ field }) => (
               <DateFilter
+                id={name}
                 label={t(name)}
                 value={field.value}
                 change={field.onChange}

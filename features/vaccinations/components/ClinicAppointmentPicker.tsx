@@ -1,6 +1,13 @@
 import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ApiError } from "@/lib/errors";
 import {
   type ClinicSelection, useCompletedVisits, useVaccinationClinics, useVisitRecord, visitLimit,
@@ -50,11 +57,20 @@ export function ClinicAppointmentPicker({ userId, preferredClinicId, onSelect }:
         ) : (
           <label className="grid gap-1.5 text-sm font-medium">
             {v("clinic")}
-            <select className="min-h-11 w-full rounded-lg border bg-background px-3" value={clinic?.id ?? ""}
-              onChange={event => { setChoice(event.target.value); reset(); }}>
-              <option value="">{t("create.chooseClinic")}</option>
-              {active.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-            </select>
+            <Select
+              value={clinic?.id ?? ""}
+              onValueChange={(id) => { setChoice(id ?? ""); reset(); }}
+            >
+              <SelectTrigger className="min-h-11 w-full">
+                <SelectValue placeholder={t("create.chooseClinic")}>
+                  {clinic?.name ?? t("create.chooseClinic")}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">{t("create.chooseClinic")}</SelectItem>
+                {active.map(item => <SelectItem key={item.id} value={item.id}>{item.name}</SelectItem>)}
+              </SelectContent>
+            </Select>
           </label>
         )
       )}

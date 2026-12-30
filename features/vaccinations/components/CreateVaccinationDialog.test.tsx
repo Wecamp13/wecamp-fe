@@ -142,7 +142,12 @@ it("confirms draft loss before changing pets and clears the previous medical rec
   fireEvent.click(await screen.findByText(dog.name));
   fireEvent.change(screen.getByLabelText(/Vaccine/), { target: { value: "DHPP" } });
   fireEvent.click(screen.getByRole("checkbox"));
-  fireEvent.change(await screen.findByRole("combobox"), { target: { value: record.id } });
+  fireEvent.click(await screen.findByRole("combobox"));
+  const recordOption = await screen.findByRole("option", {
+    name: new RegExp(record.id.slice(0, 8)),
+  });
+  fireEvent.pointerDown(recordOption);
+  fireEvent.click(recordOption);
   await screen.findByText(/Vet A/);
   fireEvent.click(screen.getByText(t.changePet));
   fireEvent.click(await screen.findByText(t.continue));
@@ -220,7 +225,12 @@ it("loads records only on demand and blocks a different pet's details", async ()
   await open();
   expect(get).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("checkbox"));
-  fireEvent.change(await screen.findByRole("combobox"), { target: { value: record.id } });
+  fireEvent.click(await screen.findByRole("combobox"));
+  const recordOption = await screen.findByRole("option", {
+    name: new RegExp(record.id.slice(0, 8)),
+  });
+  fireEvent.pointerDown(recordOption);
+  fireEvent.click(recordOption);
   expect(get).toHaveBeenCalledWith("/api/medical-records", { params: expect.objectContaining({ pet_id: pet.id }) });
   await screen.findByText(t.recordError);
   expect(screen.queryByText(/Other/)).toBeNull();
@@ -235,7 +245,12 @@ it("saves the selected record only once and refreshes the current user's lists",
   await fill();
   fireEvent.change(screen.getByLabelText(en.vaccinations.location), { target: { value: "Manual" } });
   fireEvent.click(screen.getByRole("checkbox"));
-  fireEvent.change(await screen.findByRole("combobox"), { target: { value: record.id } });
+  fireEvent.click(await screen.findByRole("combobox"));
+  const recordOption = await screen.findByRole("option", {
+    name: new RegExp(record.id.slice(0, 8)),
+  });
+  fireEvent.pointerDown(recordOption);
+  fireEvent.click(recordOption);
   await screen.findByText(/Happy Vet/);
   const response = {
     code: 201, data: {

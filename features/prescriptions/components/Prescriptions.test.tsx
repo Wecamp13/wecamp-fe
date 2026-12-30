@@ -395,7 +395,7 @@ describe("create", () => {
 
   it("creates with one medicine and shows it", async () => {
     await open();
-    expect(screen.getByLabelText(/^Issue date/)).toHaveValue(today());
+    expect(screen.getByLabelText(/^Issue date/)).toHaveTextContent(/\d{2}\/\d{2}\/\d{4}/);
     expect(screen.getByRole("button", { name: "Remove medicine 1" })).toBeDisabled();
 
     fillMedicine();
@@ -437,9 +437,8 @@ describe("create", () => {
     save();
     expect(await screen.findAllByText(form.required)).toHaveLength(4);
 
-    fireEvent.change(screen.getByLabelText(/^Issue date/), {
-      target: { value: "" },
-    });
+    fireEvent.click(screen.getByLabelText(/^Issue date/));
+    fireEvent.click(screen.getByText(form.clearDate));
     expect(await screen.findByText(form.date_invalid)).toBeVisible();
     expect(post).not.toHaveBeenCalled();
   });
@@ -756,6 +755,14 @@ describe("edit", () => {
     screen.getByRole("textbox", { name: form.general_instructions });
   const type = (field: HTMLElement, value: string) =>
     fireEvent.change(field, { target: { value } });
+  const setDate = (day: string) => {
+    fireEvent.click(date());
+    fireEvent.click(screen.getByText(day, { selector: "button[data-day]" }));
+  };
+  const clearDate = () => {
+    fireEvent.click(date());
+    fireEvent.click(screen.getByText(form.clearDate));
+  };
   const saveButton = () => screen.getByRole("button", { name: edit.submit });
   const save = () => fireEvent.click(saveButton());
   async function open(address = url) {
@@ -772,13 +779,13 @@ describe("edit", () => {
 
   it.each(["admin", "clinic-admin"])("opens with the current values in %s", async (area) => {
     await open(`/${area}/prescriptions/${FIRST}`);
-    expect(date()).toHaveValue("2026-12-24");
+    expect(date()).toHaveTextContent("24/12/2026");
     expect(instructions()).toHaveValue("Give after meals");
     expect(saveButton()).toBeDisabled();
   });
 
   it.each([
-    ["the date", () => type(date(), "2026-12-25"), { issued_at: "2026-12-25" }, "Dec 25, 2026"],
+    ["the date", () => setDate("25"), { issued_at: "2026-12-25" }, "Dec 25, 2026"],
     ["the instructions", () => type(instructions(), " Give at night "), { instructions: "Give at night" }, "Give at night"],
     ["cleared instructions", () => type(instructions(), "  "), { instructions: null }, labels.detail.no_instructions],
   ])("sends only %s and shows it", async (_name, change, body, shown) => {
@@ -800,7 +807,7 @@ describe("edit", () => {
 
   it("sends both fields when both changed", async () => {
     await open();
-    type(date(), "2026-12-25");
+    setDate("25");
     type(instructions(), "Give at night");
     save();
     await screen.findByText("Give at night");
@@ -815,15 +822,15 @@ describe("edit", () => {
     type(instructions(), " Give after meals ");
     expect(saveButton()).toBeDisabled();
 
-    type(date(), "2026-12-25");
+    setDate("25");
     expect(saveButton()).toBeEnabled();
-    type(date(), "2026-12-24");
+    setDate("24");
     expect(saveButton()).toBeDisabled();
   });
 
   it("refuses an empty date", async () => {
     await open();
-    type(date(), "");
+    clearDate();
     save();
     expect(await screen.findByText(form.date_invalid)).toBeVisible();
     expect(patch).not.toHaveBeenCalled();
@@ -838,7 +845,7 @@ describe("edit", () => {
     await act(() => queryClient.invalidateQueries());
     expect(await screen.findByText("Changed elsewhere")).toBeInTheDocument();
 
-    type(date(), "2026-12-25");
+    setDate("25");
     save();
     await waitFor(() => expect(patch).toHaveBeenCalledOnce());
     expect(patch.mock.calls[0][1]).toEqual({ issued_at: "2026-12-25" });
@@ -856,7 +863,7 @@ describe("edit", () => {
     let finish: (response: unknown) => void = () => {};
     patch.mockReturnValue(new Promise((resolve) => (finish = resolve)));
     await open();
-    type(date(), "2026-12-25");
+    setDate("25");
     save();
     save();
 
@@ -873,7 +880,7 @@ describe("edit", () => {
     await open();
     patch.mockRejectedValue(new ApiError("missing", 404));
     answers[prescriptionUrl(FIRST)] = null;
-    type(date(), "2026-12-25");
+    setDate("25");
     save();
 
     expect(await screen.findByText(labels.none)).toBeVisible();

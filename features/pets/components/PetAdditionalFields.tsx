@@ -2,6 +2,7 @@ import { ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Controller, useFormContext } from "react-hook-form";
 import { Field, FieldLabel, FieldError } from "@/components/ui/field";
+import { DatePickerField } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
@@ -53,10 +54,29 @@ export function PetField({ name, unit }: { name: keyof PetFormValues; unit?: str
         </div>
       ) : name === "notes" ? (
         <Textarea {...props} rows={3} {...register(name)} />
+      ) : name === "date_of_birth" ? (
+        <Controller
+          name={name}
+          control={control}
+          render={({ field }) => (
+            <DatePickerField
+              id={name}
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              inputRef={field.ref}
+              placeholder={t("chooseDate")}
+              ariaInvalid={!!message}
+              ariaDescribedBy={message ? name + "-error" : undefined}
+              maxDate={new Date().toISOString().slice(0, 10)}
+              clearable
+              clearLabel={t("clear")}
+              className="rounded-xl text-base"
+            />
+          )}
+        />
       ) : (
         <Input {...props} {...register(name)}
-          type={name === "date_of_birth" ? "date" : "text"}
-          max={name === "date_of_birth" ? new Date().toISOString().slice(0, 10) : undefined}
           inputMode={name === "weight" ? "decimal" : undefined}
           placeholder={name === "name" ? t("example") : undefined} />
       )}

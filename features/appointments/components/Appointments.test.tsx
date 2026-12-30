@@ -133,28 +133,44 @@ function mount(element: React.ReactNode, status = "PENDING") {
 }
 
 test("customer reviews before posting and is redirected to details", async () => {
-  mount(<Booking userId={id} initialClinic={clinic.id} />);
-  await screen.findByText(/Exam/);
-  const selects = screen.getAllByRole("combobox");
-  fireEvent.change(selects[0], { target: { value: pet.id } });
-  fireEvent.change(selects[2], { target: { value: service.id } });
-  fireEvent.change(screen.getByLabelText("Preferred date"), {
-    target: { value: visit.appointment_date },
-  });
-  fireEvent.click(screen.getByRole("button", { name: "Review your request" }));
-  fireEvent.click(await screen.findByText("Send request"));
-  await waitFor(() =>
-    expect(replace).toHaveBeenCalledWith(viewer.path + "/" + id),
-  );
-  expect(axios.post).toHaveBeenCalledExactlyOnceWith(
-    "/api/appointments",
-    expect.objectContaining({
-      pet_id: pet.id,
-      clinic_id: clinic.id,
-      clinic_service_id: service.id,
-      appointment_date: visit.appointment_date,
-    }),
-  );
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-15T12:00:00Z"));
+  try {
+    mount(<Booking userId={id} initialClinic={clinic.id} />);
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Review your request" }),
+      ).toBeEnabled(),
+    );
+    const choose = async (trigger: HTMLElement, name: RegExp) => {
+      fireEvent.click(trigger);
+      const option = await screen.findByRole("option", { name });
+      fireEvent.pointerDown(option);
+      fireEvent.click(option);
+    };
+    await choose(screen.getAllByRole("combobox")[0], /Mít · Cat/);
+    await choose(screen.getAllByRole("combobox")[2], /Exam/);
+    fireEvent.click(screen.getByLabelText(/^Preferred date/));
+    fireEvent.click(
+      await screen.findByRole("button", { name: /December 20th, 2026/ }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Review your request" }));
+    fireEvent.click(await screen.findByText("Send request"));
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith(viewer.path + "/" + id),
+    );
+    expect(axios.post).toHaveBeenCalledExactlyOnceWith(
+      "/api/appointments",
+      expect.objectContaining({
+        pet_id: pet.id,
+        clinic_id: clinic.id,
+        clinic_service_id: service.id,
+        appointment_date: "2026-12-20",
+      }),
+    );
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test("list uses status from URL and links to a visit", async () => {
