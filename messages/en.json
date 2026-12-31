@@ -128,7 +128,9 @@
     "confirm": "Confirm",
     "medicalRecord": "View medical record",
     "medicalRecordCreate": "Create medical record",
-    "search": "Search appointments"
+    "search": "Search appointments",
+    "chooseDate": "Choose date",
+    "clear": "Clear"
   },
   "booking": {
     "title": "Request an appointment",
@@ -151,6 +153,7 @@
     "noServices": "No active services at this clinic. Choose another clinic.",
     "service": "Service and estimated price",
     "date": "Preferred date",
+    "chooseDate": "Choose date",
     "symptoms": "Symptoms (optional)",
     "notes": "Notes (optional)",
     "invalid": "Choose a pet, clinic, service and a date from today onward.",
@@ -270,6 +273,8 @@
       "weight": "Weight (kg)",
       "color": "Color",
       "date_of_birth": "Date of birth",
+      "chooseDate": "Choose date",
+      "clear": "Clear",
       "notes": "Notes",
       "requiredName": "Enter your pet’s name.",
       "requiredSpecies": "Select a species.",
@@ -2183,6 +2188,7 @@
       "item_instructions_placeholder": "For example: Give after meals.",
       "required": "This field is required.",
       "date_invalid": "Choose a valid issue date.",
+        "clearDate": "Clear date",
       "duration_invalid": "Enter a whole number from 1 to {max}.",
       "cancel": "Cancel",
       "create": "Create",

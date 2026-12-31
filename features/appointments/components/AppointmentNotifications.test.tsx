@@ -143,9 +143,18 @@ async function confirmAction(label: string) {
   fireEvent.click(await screen.findByRole("button", { name: "Confirm" }));
 }
 
+async function chooseOption(trigger: HTMLElement, name: RegExp | string) {
+  fireEvent.click(trigger);
+  const option = await screen.findByRole("option", { name });
+  fireEvent.pointerDown(option);
+  fireEvent.click(option);
+}
+
 async function saveNotes(value: string) {
   fireEvent.click(await screen.findByRole("button", { name: "Edit request" }));
-  await screen.findByRole("option", { name: /Exam/ });
+  await waitFor(() =>
+    expect(screen.getByRole("button", { name: "Save changes" })).toBeEnabled(),
+  );
   fireEvent.change(screen.getByLabelText("Notes (optional)"), {
     target: { value },
   });
@@ -219,25 +228,33 @@ describe("refreshing notifications after an appointment changes", () => {
   );
 
   it("updates the bell after a booking", async () => {
-    mount(<Booking userId={userId} initialClinic={clinic.id} />, "CUSTOMER");
-    await findBell(1);
-    receiveNotification();
-    await screen.findByRole("option", { name: /Exam/ });
-    fireEvent.change(screen.getByLabelText("Pet"), {
-      target: { value: pet.id },
-    });
-    fireEvent.change(screen.getByLabelText("Service and estimated price"), {
-      target: { value: service.id },
-    });
-    fireEvent.change(screen.getByLabelText("Preferred date"), {
-      target: { value: "2099-03-12" },
-    });
-    fireEvent.click(
-      screen.getByRole("button", { name: "Review your request" }),
-    );
-    fireEvent.click(await screen.findByRole("button", { name: "Send request" }));
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-15T12:00:00Z"));
+    try {
+      mount(<Booking userId={userId} initialClinic={clinic.id} />, "CUSTOMER");
+      await findBell(1);
+      receiveNotification();
+      await waitFor(() =>
+        expect(
+          screen.getByRole("button", { name: "Review your request" }),
+        ).toBeEnabled(),
+      );
+      const comboboxes = screen.getAllByRole("combobox");
+      await chooseOption(comboboxes[0], /Mochi · Cat/);
+      await chooseOption(comboboxes[2], /Exam/);
+      fireEvent.click(screen.getByLabelText(/^Preferred date/));
+      fireEvent.click(
+        await screen.findByRole("button", { name: /December 20th, 2026/ }),
+      );
+      fireEvent.click(
+        screen.getByRole("button", { name: "Review your request" }),
+      );
+      fireEvent.click(await screen.findByRole("button", { name: "Send request" }));
 
-    expect(await findBell(2)).toBeInTheDocument();
+      expect(await findBell(2)).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("updates the bell when somebody else changed the appointment first", async () => {

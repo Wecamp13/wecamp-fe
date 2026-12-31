@@ -8,7 +8,7 @@ import {
 } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { Activity } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import axiosClient from "@/api/axios-client";
 import type {
@@ -125,18 +125,26 @@ function show({
 }
 
 async function fillAndReview() {
-  fireEvent.change(await screen.findByLabelText("Pet"), {
-    target: { value: pet.id },
-  });
-  fireEvent.change(screen.getByLabelText("Preferred date"), {
-    target: { value: "2099-03-12" },
-  });
+  fireEvent.click(await screen.findByRole("combobox"));
+  const option = await screen.findByRole("option", { name: /Milo · Dog/ });
+  fireEvent.pointerDown(option);
+  fireEvent.click(option);
+  fireEvent.click(screen.getByLabelText(/^Preferred date/));
+  fireEvent.click(
+    await screen.findByRole("button", { name: /December 20th, 2026/ }),
+  );
   fireEvent.click(screen.getByRole("button", { name: "Review your request" }));
   return screen.findByRole("button", { name: "Send request" });
 }
 
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-15T12:00:00Z"));
+});
+
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.resetAllMocks();
   search.value = "";
 });
@@ -170,7 +178,7 @@ describe("ClinicServicePage", () => {
         data: {
           id: appointmentId,
           status: "PENDING",
-          appointment_date: "2099-03-12",
+          appointment_date: "2026-12-20",
           service_name_snapshot: service.name,
         },
       },
@@ -192,14 +200,16 @@ describe("ClinicServicePage", () => {
         pet_id: pet.id,
         clinic_id: clinic.id,
         clinic_service_id: service.id,
-        appointment_date: "2099-03-12",
+        appointment_date: "2026-12-20",
       }),
     );
     // The clinic and service are fixed, so their lists are not needed.
     expect(get.mock.calls.map(([url]) => url)).not.toContain("/api/clinics");
 
     page.leaveAndReturn();
-    expect(await screen.findByLabelText("Preferred date")).toHaveValue("");
+    expect(await screen.findByLabelText(/^Preferred date/)).toHaveTextContent(
+      "Preferred date",
+    );
   });
 
   it.each([
@@ -212,7 +222,9 @@ describe("ClinicServicePage", () => {
     fireEvent.click(await fillAndReview());
 
     expect(await screen.findByText(text)).toBeInTheDocument();
-    expect(screen.getByLabelText("Preferred date")).toHaveValue("2099-03-12");
+    expect(screen.getByLabelText(/^Preferred date/)).toHaveTextContent(
+      "20/12/2026",
+    );
     expect(replace).not.toHaveBeenCalled();
   });
 
@@ -251,7 +263,7 @@ describe("ClinicServicePage", () => {
       "href",
       `/customer/pets/new?next=${encodeURIComponent(returnPath)}`,
     );
-    expect(screen.queryByLabelText("Preferred date")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/^Preferred date/)).not.toBeInTheDocument();
   });
 
   it.each([[["ADMIN"]], [["CLINIC_ADMIN"]], [["CUSTOMER", "ADMIN"]]] as [

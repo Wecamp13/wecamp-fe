@@ -128,7 +128,9 @@
     "confirm": "Xác nhận",
     "medicalRecord": "Xem hồ sơ bệnh án",
     "medicalRecordCreate": "Tạo hồ sơ bệnh án",
-    "search": "Tìm lịch hẹn"
+    "search": "Tìm lịch hẹn",
+    "chooseDate": "Chọn ngày",
+    "clear": "Xóa"
   },
   "booking": {
     "title": "Đặt lịch khám",
@@ -151,6 +153,7 @@
     "noServices": "Phòng khám này chưa có dịch vụ. Vui lòng chọn phòng khám khác.",
     "service": "Dịch vụ và giá tham khảo",
     "date": "Ngày khám mong muốn",
+    "chooseDate": "Chọn ngày",
     "symptoms": "Triệu chứng (không bắt buộc)",
     "notes": "Ghi chú (không bắt buộc)",
     "invalid": "Chọn thú cưng, phòng khám, dịch vụ và ngày khám từ hôm nay trở đi.",
@@ -270,6 +273,8 @@
       "weight": "Cân nặng (kg)",
       "color": "Màu sắc",
       "date_of_birth": "Ngày sinh",
+      "chooseDate": "Chọn ngày",
+      "clear": "Xóa",
       "notes": "Ghi chú",
       "requiredName": "Hãy nhập tên thú cưng.",
       "requiredSpecies": "Hãy chọn loài.",
@@ -2183,6 +2188,7 @@
       "item_instructions_placeholder": "Ví dụ: Cho uống sau khi ăn.",
       "required": "Vui lòng nhập thông tin này.",
       "date_invalid": "Vui lòng chọn ngày kê đơn hợp lệ.",
+        "clearDate": "Xóa ngày",
       "duration_invalid": "Vui lòng nhập số nguyên từ 1 đến {max}.",
       "cancel": "Hủy",
       "create": "Tạo đơn",
