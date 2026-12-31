@@ -19,6 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { formatClinicServicePrice } from "@/features/clinic-services/utils/format-clinic-service-price";
+import { withNextPath } from "@/features/auth/utils/get-redirect-path";
 import { useProfileIdentity } from "@/features/profile/hooks/use-profile-identity";
 import { ApiError } from "@/lib/errors";
 import { useBooking } from "../hooks/use-booking";
@@ -28,6 +29,7 @@ import {
   today,
   type AppointmentRequest,
 } from "../schemas/create-appointment.schema";
+import { visitRequestPath } from "../utils/visit-request-path";
 
 /** A clinic and service chosen before the form opens. */
 export type FixedBooking = {
@@ -59,12 +61,15 @@ export function Booking({
   userId,
   initialClinic = "",
   fixed,
+  initialPet,
   visit,
   onSaved,
 }: {
   userId: string;
   initialClinic?: string;
   fixed?: FixedBooking;
+  /** Selected once the pets are loaded, if it is one of them. */
+  initialPet?: string;
   visit?: Visit;
   onSaved?: () => void;
 }) {
@@ -90,6 +95,7 @@ export function Booking({
     register,
     control,
     handleSubmit,
+    getValues,
     setValue,
     reset,
     formState: { errors, isSubmitting },
@@ -121,6 +127,11 @@ export function Booking({
       reset();
     };
   }, [sent, resetCreate, reset]);
+  const petLoaded = pets.data?.some((pet) => pet.id === initialPet);
+  useEffect(() => {
+    if (initialPet && petLoaded && !getValues("pet_id"))
+      setValue("pet_id", initialPet);
+  }, [initialPet, petLoaded, getValues, setValue]);
   const clinicOptions = fixed ? [fixed.clinic] : clinics.data;
   const serviceOptions = fixed ? [fixed.service] : services.data;
   const busy = isSubmitting || create.isPending;
@@ -208,7 +219,10 @@ export function Booking({
                 })
               : "underline"
           }
-          href="/customer/pets/new"
+          href={withNextPath(
+            "/customer/pets/new",
+            fixed && visitRequestPath(fixed.clinic.id, fixed.service.id),
+          )}
         >
           {t("addPet")}
         </Link>
@@ -299,14 +313,6 @@ export function Booking({
                       </div>
                     ),
                 )}
-                <Button
-                  type="button"
-                  variant="outline"
-                  className={fixed ? "sm:col-span-2 sm:w-fit sm:px-8" : undefined}
-                  onClick={() => setReview(null)}
-                >
-                  {labels("back")}
-                </Button>
               </dl>
             )}
             <div
@@ -482,26 +488,44 @@ export function Booking({
                 {visit && status === 409 ? labels("conflict") : t(failure)}
               </p>
             )}
-            <Button
-              type="submit"
-              className={fixed ? "min-h-11 sm:w-fit sm:px-8" : "min-h-11"}
-              disabled={
-                busy ||
-                !available ||
-                (!fixed && services.isError) ||
-                !serviceOptions?.length ||
-                (!!review &&
-                  !serviceOptions.some((s) => s.id === review.clinic_service_id))
-              }
-            >
-              {busy
-                ? t("sending")
-                : visit
-                  ? labels("save")
-                  : review
-                    ? t("submit")
-                    : labels("review")}
-            </Button>
+            <div className="flex justify-between gap-3">
+              {review && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-11 sm:px-8"
+                  onClick={() => setReview(null)}
+                >
+                  {labels("back")}
+                </Button>
+              )}
+              <Button
+                type="submit"
+                className={
+                  review
+                    ? "min-h-11 sm:px-8"
+                    : fixed
+                      ? "min-h-11 flex-1 sm:flex-none sm:px-8"
+                      : "min-h-11 flex-1"
+                }
+                disabled={
+                  busy ||
+                  !available ||
+                  (!fixed && services.isError) ||
+                  !serviceOptions?.length ||
+                  (!!review &&
+                    !serviceOptions.some((s) => s.id === review.clinic_service_id))
+                }
+              >
+                {busy
+                  ? t("sending")
+                  : visit
+                    ? labels("save")
+                    : review
+                      ? t("submit")
+                      : labels("review")}
+              </Button>
+            </div>
           </fieldset>
         </form>
       )}

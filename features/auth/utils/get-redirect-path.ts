@@ -46,7 +46,10 @@ export function getRedirectPath(roles: readonly UserRole[]): string {
 export function getSafeNextPath(candidate?: string | null): string | null {
   if (!candidate) return null;
   if (!candidate.startsWith("/")) return null;
-  if (candidate.startsWith("//") || candidate.startsWith("/\\")) return null;
+  if (candidate.startsWith("//")) return null;
+  // Browsers read "\" as "/" and drop tabs and line breaks, so either could
+  // turn an internal path into another site.
+  if (/[\\\u0000-\u001f]/.test(candidate)) return null;
   return candidate;
 }
 
@@ -97,9 +100,12 @@ export function resolvePostLoginPath(
   return getRedirectPath(roles);
 }
 
-export function buildLoginRedirectUrl(pathname: string, search = ""): string {
-  const target = search ? `${pathname}?${search}` : pathname;
-  const next = getSafeNextPath(target);
+/** Adds the page to return to. An unsafe or missing one is left out. */
+export function withNextPath(path: string, next?: string | null): string {
+  const safeNext = getSafeNextPath(next);
+  return safeNext ? `${path}?next=${encodeURIComponent(safeNext)}` : path;
+}
 
-  return next ? `/login?next=${encodeURIComponent(next)}` : "/login";
+export function buildLoginRedirectUrl(pathname: string, search = ""): string {
+  return withNextPath("/login", search ? `${pathname}?${search}` : pathname);
 }

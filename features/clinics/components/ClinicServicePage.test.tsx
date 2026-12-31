@@ -21,9 +21,15 @@ import { useAuthStore } from "@/stores/use-auth-store";
 
 import ClinicServicePage from "./ClinicServicePage";
 
-const replace = vi.hoisted(() => vi.fn());
+const { replace, search } = vi.hoisted(() => ({
+  replace: vi.fn(),
+  search: { value: "" },
+}));
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace }),
+  useSearchParams: () => new URLSearchParams(search.value),
+}));
 vi.mock("@/api/axios-client", () => ({
   default: { get: vi.fn(), post: vi.fn() },
 }));
@@ -61,6 +67,7 @@ const pet = {
   notes: null,
   avatar_url: null,
 };
+const returnPath = `/clinics/${clinic.id}/services/${service.id}`;
 const appointmentId = "40000000-0000-4000-8000-000000000001";
 
 function show({
@@ -139,6 +146,7 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
   vi.resetAllMocks();
+  search.value = "";
 });
 
 describe("ClinicServicePage", () => {
@@ -153,7 +161,10 @@ describe("ClinicServicePage", () => {
     expect(screen.getByText("20 minutes")).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Request a visit" }),
-    ).toHaveAttribute("href", "/register");
+    ).toHaveAttribute(
+      "href",
+      `/register?next=${encodeURIComponent(returnPath)}`,
+    );
     expect(screen.queryByLabelText("Pet")).not.toBeInTheDocument();
     expect(get).toHaveBeenCalledWith(
       `/api/clinics/${clinic.id}/services/${service.id}`,
@@ -229,12 +240,29 @@ describe("ClinicServicePage", () => {
     ).toBeInTheDocument();
   });
 
+  it("selects the pet that was just added", async () => {
+    search.value = `pet=${pet.id}`;
+    show({ roles: ["CUSTOMER"] });
+
+    await waitFor(() => expect(screen.getByLabelText("Pet")).toHaveValue(pet.id));
+  });
+
+  it("ignores a pet that is not theirs", async () => {
+    search.value = "pet=30000000-0000-4000-8000-0000000000ff";
+    show({ roles: ["CUSTOMER"] });
+
+    expect(await screen.findByLabelText("Pet")).toHaveValue("");
+  });
+
   it("asks a customer without pets to add one first", async () => {
     show({ roles: ["CUSTOMER"], pets: [] });
 
     expect(
       await screen.findByRole("link", { name: "Add a pet before booking" }),
-    ).toHaveAttribute("href", "/customer/pets/new");
+    ).toHaveAttribute(
+      "href",
+      `/customer/pets/new?next=${encodeURIComponent(returnPath)}`,
+    );
     expect(screen.queryByLabelText(/^Preferred date/)).not.toBeInTheDocument();
   });
 

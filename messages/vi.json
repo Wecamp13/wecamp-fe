@@ -168,7 +168,9 @@
     "petNeeded": "Hãy thêm thú cưng trước khi chọn ngày. Phòng khám cần biết bạn sẽ đưa bé nào đến.",
     "ownersOnly": "Chỉ tài khoản chủ nuôi mới có thể gửi yêu cầu khám.",
     "reviewIntro": "Kiểm tra thông tin trước khi gửi. Phòng khám sẽ xác nhận lịch khám của bạn.",
-    "invalidRequest": "Chọn thú cưng và ngày khám từ hôm nay trở đi."
+    "invalidRequest": "Chọn thú cưng và ngày khám từ hôm nay trở đi.",
+    "continueFor": "Bạn đang yêu cầu khám cho dịch vụ {service}. Sau bước này, bạn sẽ quay lại yêu cầu đó.",
+    "continueRequest": "Bạn đang gửi yêu cầu khám. Sau bước này, bạn sẽ quay lại yêu cầu đó."
   },
   "pets": {
     "admin": {
@@ -246,6 +248,7 @@
       "first": "Thêm thú cưng đầu tiên",
       "description": "Điền các trường có dấu * để tạo hồ sơ cho bé.",
       "back": "Quay lại Thú cưng của tôi",
+      "backToRequest": "Quay lại yêu cầu khám",
       "photo": "Ảnh đại diện",
       "preview": "Ảnh đại diện đã chọn",
       "choose": "Chọn ảnh",
