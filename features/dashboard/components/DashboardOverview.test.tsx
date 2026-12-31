@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/messages/en.json";
 import viMessages from "@/messages/vi.json";
 import type { DashboardRange } from "../api/dashboard-api";
@@ -156,10 +156,25 @@ function show(locale: "en" | "vi" = "en", scope: "system" | "assignedClinics" = 
   );
 }
 
+beforeEach(() => {
+  vi.stubGlobal("matchMedia", () => ({
+    matches: false,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+});
+
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
   useDashboardMock.mockReset();
 });
+
+function freezeDate() {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-15T12:00:00Z"));
+}
 
 describe("DashboardOverview", () => {
   it("renders appointment cards, date range, trend and all status labels", () => {
@@ -190,9 +205,7 @@ describe("DashboardOverview", () => {
     useDashboardMock.mockReturnValue(queryResult());
     show();
 
-    fireEvent.change(screen.getByRole("combobox", { name: "Reporting period" }), {
-      target: { value: "7d" },
-    });
+    fireEvent.click(screen.getByRole("button", { name: "Last 7 days" }));
 
     expect(useDashboardMock).toHaveBeenLastCalledWith({ period: "7d" }, true);
   });
@@ -214,19 +227,18 @@ describe("DashboardOverview", () => {
     expect(screen.getByText("Monitor appointment activity across clinics assigned to you.")).toBeInTheDocument();
   });
 
-  it("applies custom dates as an alternative to a preset", () => {
+  it("applies custom dates as an alternative to a preset", async () => {
+    freezeDate();
     useDashboardMock.mockReturnValue(queryResult());
     show();
 
-    fireEvent.change(screen.getByRole("combobox", { name: "Reporting period" }), {
-      target: { value: "custom" },
-    });
-    fireEvent.change(screen.getByLabelText("From date"), {
-      target: { value: "2026-12-01" },
-    });
-    fireEvent.change(screen.getByLabelText("To date"), {
-      target: { value: "2026-12-14" },
-    });
+    fireEvent.click(screen.getByRole("button", { name: "Custom range" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: /December 1st, 2026/ }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: /December 14th, 2026/ }),
+    );
     fireEvent.click(screen.getByRole("button", { name: "Apply date range" }));
 
     expect(useDashboardMock).toHaveBeenLastCalledWith(
@@ -235,22 +247,27 @@ describe("DashboardOverview", () => {
     );
   });
 
-  it("rejects custom ranges longer than 90 days in the UI", () => {
+  it("rejects custom ranges longer than 90 days in the UI", async () => {
+    freezeDate();
     useDashboardMock.mockReturnValue(queryResult());
     show();
 
-    fireEvent.change(screen.getByRole("combobox", { name: "Reporting period" }), {
-      target: { value: "custom" },
-    });
-    fireEvent.change(screen.getByLabelText("From date"), {
-      target: { value: "2026-01-01" },
-    });
-    fireEvent.change(screen.getByLabelText("To date"), {
-      target: { value: "2026-04-01" },
-    });
+    fireEvent.click(screen.getByRole("button", { name: "Custom range" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: /December 1st, 2026/ }),
+    );
 
-    expect(screen.getByRole("alert")).toHaveTextContent("90 days");
-    expect(screen.getByRole("button", { name: "Apply date range" })).toBeDisabled();
+    expect(screen.getByText(/up to 90 days/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Apply date range" }),
+    ).toBeDisabled();
+    const next = screen.getByRole("button", { name: "Go to the Next Month" });
+    fireEvent.click(next);
+    fireEvent.click(next);
+    fireEvent.click(next);
+    expect(
+      await screen.findByRole("button", { name: /March 1st, 2027/ }),
+    ).toBeDisabled();
   });
 
   it("shows independent loading states for the Dashboard widgets", () => {
@@ -285,7 +302,10 @@ describe("DashboardOverview", () => {
 
     expect(screen.getByRole("heading", { name: "Bảng điều khiển" })).toBeInTheDocument();
     expect(screen.getByText("Không có lịch hẹn trong khoảng thời gian này.")).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "Khoảng thời gian" })).toHaveValue("30d");
+    const period = screen.getByRole("group", { name: "Khoảng thời gian" });
+    expect(
+      within(period).getByRole("button", { name: "30 ngày gần nhất" }),
+    ).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText("Chưa có lịch hẹn gần đây.")).toBeInTheDocument();
     expect(screen.getByText("Chưa có hồ sơ khám gần đây.")).toBeInTheDocument();
   });

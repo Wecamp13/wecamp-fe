@@ -175,6 +175,14 @@ async function openPicker(clinics = [assigned], preferredClinicId?: string) {
   expect(get).toHaveBeenCalledWith("/api/clinics/assigned", expect.anything());
 }
 
+async function chooseClinic(name: string) {
+  const trigger = await screen.findByRole("combobox", {}, { timeout: 5000 });
+  fireEvent.click(trigger);
+  const option = await screen.findByRole("option", { name });
+  fireEvent.pointerDown(option);
+  fireEvent.click(option);
+}
+
 async function pickVisit() {
   get.mockResolvedValueOnce(list([assigned])).mockResolvedValueOnce(list([visit]));
   show(<CreateVaccinationDialog area="clinic-admin" userId={profile.id} />);
@@ -220,29 +228,30 @@ it.each([
 });
 
 it("requires an assigned clinic and clears the selected appointment when switching clinics", async () => {
+  const v = { ...visit, clinic: assigned, clinic_id: assigned.id };
   await openPicker([assigned, second], crypto.randomUUID());
-  const select = await screen.findByRole("combobox");
   expect(get).toHaveBeenCalledOnce();
-  get.mockResolvedValueOnce(list([visit])).mockResolvedValueOnce(list([]));
-  fireEvent.change(select, { target: { value: clinic.id } });
+  get.mockResolvedValueOnce(list([v])).mockResolvedValueOnce(list([]));
+  await chooseClinic(assigned.name);
   fireEvent.click(await screen.findByRole("radio"));
   expect(screen.getByText(t.nextStep)).toBeEnabled();
-  fireEvent.change(select, { target: { value: second.id } });
+  await chooseClinic(second.name);
   await screen.findByText(en.visits.empty);
   expect(screen.getByText(t.nextStep)).toBeDisabled();
   expect(get).toHaveBeenLastCalledWith(expect.stringContaining("clinic_id=" + second.id), expect.anything());
 });
 
 it("uses the active clinic filter and clears selection on page change", async () => {
-  get.mockResolvedValue(list([visit], 6));
-  await openPicker([assigned, second], clinic.id);
+  const v = { ...visit, clinic: assigned, clinic_id: assigned.id };
+  get.mockResolvedValue(list([v], 6));
+  await openPicker([assigned, second], assigned.id);
   fireEvent.click(await screen.findByRole("radio"));
-  expect(screen.getByRole("combobox")).toHaveValue(clinic.id);
+  expect(screen.getByRole("combobox")).toHaveTextContent(assigned.name);
   fireEvent.click(screen.getByText(t.next));
   await screen.findByText("2 / 2");
   expect(screen.getByText(t.nextStep)).toBeDisabled();
   const params = new URL(get.mock.calls.at(-1)![0], location.href).searchParams;
-  expect(Object.fromEntries(params)).toMatchObject({ page: "2", limit: "5", clinic_id: clinic.id, status: "COMPLETED" });
+  expect(Object.fromEntries(params)).toMatchObject({ page: "2", limit: "5", clinic_id: assigned.id, status: "COMPLETED" });
 });
 
 it("does not load visits for inactive clinics", async () => {

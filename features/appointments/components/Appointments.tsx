@@ -7,7 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Inbox, Search, X } from "lucide-react";
 import { DataTable } from "@/components/table/DataTable";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DatePickerField } from "@/components/ui/date-picker";
 import {
   Select,
   SelectContent,
@@ -195,16 +195,17 @@ function Worklist({ viewer: v }: { viewer: Viewer }) {
 
           {/* Date range */}
           {(["from_date", "to_date"] as const).map((k) => (
-            <label key={k} className={label}>
-              {t(k)}
-
-              <Input
-                type="date"
-                className={control}
+            <div key={k} className={label}>
+              <DatePickerField
+                id={k}
+                label={t(k)}
                 value={params.get(k) || ""}
-                onChange={(event) => change(k, event.target.value)}
+                onChange={(value) => change(k, value)}
+                placeholder={t("chooseDate")}
+                clearable
+                clearLabel={t("clear")}
               />
-            </label>
+            </div>
           ))}
 
           {/* Sort order */}

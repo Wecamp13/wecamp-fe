@@ -3,9 +3,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { Plus, Trash2 } from "lucide-react";
-import { useFieldArray, useForm } from "react-hook-form";
+import { useFieldArray, useForm, Controller } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { DatePickerField } from "@/components/ui/date-picker";
 import { today } from "@/features/appointments/schemas/create-appointment.schema";
 import {
   createPrescriptionSchema,
@@ -27,6 +28,7 @@ export function CreatePrescriptionForm({
   onCancel: () => void;
 }) {
   const t = useTranslations("prescriptions");
+  const form = useTranslations("prescriptions.form");
   const {
     control,
     register,
@@ -49,12 +51,26 @@ export function CreatePrescriptionForm({
       className="min-w-0 space-y-5"
     >
       <fieldset disabled={isSaving} className="min-w-0 space-y-5">
-        <FormField
-          label={t("columns.issued_at")}
-          type="date"
-          required
-          registration={register("issued_at")}
-          error={errors.issued_at}
+        <Controller
+          name="issued_at"
+          control={control}
+          render={({ field }) => (
+            <DatePickerField
+              id="prescription-issued_at"
+              label={t("columns.issued_at")}
+              value={field.value}
+              onChange={field.onChange}
+              required
+              error={
+                errors.issued_at?.message
+                  ? form(errors.issued_at.message)
+                  : undefined
+              }
+              inputRef={field.ref}
+              clearable
+              clearLabel={form("clearDate")}
+            />
+          )}
         />
         <FormField
           label={t("form.general_instructions")}
