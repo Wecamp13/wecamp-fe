@@ -135,7 +135,7 @@ export function PublicHeader({
                   "h-8 px-2 text-xs sm:h-9 sm:px-3 sm:text-sm"
                 )}
               >
-                {tc("nav.login")}
+                {t("auth_login.title")}
               </Link>
 
               <Link
