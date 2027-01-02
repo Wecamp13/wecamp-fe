@@ -61,6 +61,48 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 | `pnpm start` | Start the production server  |
 | `pnpm lint`  | Run ESLint                   |
 
+## Docker
+
+The production image uses Next.js standalone output and runs as a non-root user on port `3000` (`0.0.0.0:3000`).
+
+### Build the Image
+
+`NEXT_PUBLIC_*` variables are embedded into the browser bundle during `next build`, so pass them as build arguments:
+
+```bash
+docker build \
+  --build-arg NEXT_PUBLIC_API_URL=http://localhost:3001 \
+  --build-arg NEXT_PUBLIC_CARTO_API_KEY=<your-carto-api-key> \
+  -t petcare-frontend:1.0.0 .
+```
+
+- `NEXT_PUBLIC_API_URL` must be reachable from the user's browser. For local Docker deployment use `http://localhost:3001`, not `http://backend:3001` (the `backend` hostname only resolves inside the Compose network).
+- `NEXT_PUBLIC_CARTO_API_KEY` is the public client-side basemap key described in [`docs/CARTO_MAP_SETUP.md`](docs/CARTO_MAP_SETUP.md).
+- Never put private secrets in `NEXT_PUBLIC_*` variables because they are exposed to the browser.
+- Because these values are inlined at build time, changing container runtime environment variables will not update the bundle. Rebuild the image to change them.
+
+### Run the Container
+
+```bash
+docker run --name petcare-frontend \
+  -p 3000:3000 \
+  -e NODE_ENV=production \
+  --restart unless-stopped \
+  petcare-frontend:1.0.0
+```
+
+Open [http://localhost:3000](http://localhost:3000). The full Docker Compose stack is maintained in the separate deployment repository.
+
+### Tag and Push to Docker Hub
+
+```bash
+docker login
+docker tag petcare-frontend:1.0.0 <dockerhub-username>/petcare-frontend:1.0.0
+docker push <dockerhub-username>/petcare-frontend:1.0.0
+```
+
+(Replace `<dockerhub-username>` with your Docker Hub username; credentials are never stored in this repository.)
+
 ## Project Structure
 
 ```text
