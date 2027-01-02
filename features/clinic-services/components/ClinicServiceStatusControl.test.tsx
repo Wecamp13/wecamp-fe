@@ -32,6 +32,7 @@ describe("ClinicServiceStatusControl", () => {
     clinic_id: clinicId,
     name: "Wellness check",
     description: null,
+    symptoms: null,
     price: 250000,
     duration_minutes: 30,
     is_active: isActive,

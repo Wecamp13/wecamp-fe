@@ -2,15 +2,44 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
+import { ArrowLeft, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/errors";
 import { colors, visits, type Action } from "../api/visits";
+import { useRefreshAppointments } from "../hooks/use-refresh-appointments";
+import useAppointmentMedRecord from "@/features/medical-records/hooks/use-appointment-med-record";
 import type { Viewer } from "./Appointments";
 import { Booking } from "./AppointmentForm";
+
+function actionButtonVariant(
+  op: Action
+): "default" | "outline" | "destructive" {
+  switch (op) {
+    case "approve":
+    case "complete":
+      return "default";
+    case "reject":
+      return "outline";
+    case "cancel":
+      return "destructive";
+  }
+}
+
+function actionButtonClassName(op: Action): string | undefined {
+  switch (op) {
+    case "approve":
+      return "bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-700 dark:hover:bg-emerald-800";
+    case "reject":
+      return "border-destructive text-destructive hover:bg-destructive/10 dark:border-destructive dark:text-destructive dark:hover:bg-destructive/20";
+    default:
+      return undefined;
+  }
+}
 
 export function VisitDetails({
   viewer: v,
@@ -21,7 +50,8 @@ export function VisitDetails({
 }) {
   const t = useTranslations("visits");
   const locale = useLocale();
-  const cache = useQueryClient();
+  const refresh = useRefreshAppointments(v.user);
+  const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const [action, setAction] = useState<Action>("approve");
   const [reason, setReason] = useState("");
@@ -40,8 +70,10 @@ export function VisitDetails({
     enabled: !!detail.data,
     retry: false,
   });
-  const refresh = () =>
-    cache.invalidateQueries({ queryKey: ["appointments", v.user] });
+  const { useAppointmentMedRecordDetail } = useAppointmentMedRecord();
+  const medRecord = useAppointmentMedRecordDetail(id, {
+    enabled: detail.data?.status === "COMPLETED",
+  });
   const mutation = useMutation({
     mutationFn: () =>
       visits.act(
@@ -49,13 +81,16 @@ export function VisitDetails({
         action,
         action === "reject" || action === "cancel"
           ? reason.trim() || undefined
-          : undefined,
+          : undefined
       ),
     retry: false,
     onSuccess: async () => {
       dialog.current?.close();
       toast.add({ type: "success", description: t("updated") });
       await refresh();
+      if (action === "complete") {
+        router.push(`${v.path}/${id}/medical-record`);
+      }
     },
     onError: async (error) => {
       if (error instanceof ApiError && error.statusCode === 409) {
@@ -65,8 +100,12 @@ export function VisitDetails({
     },
   });
   const back = (
-    <Link className="text-sm font-medium underline" href={v.path}>
-      ← {t(v.staff ? "work" : "mine")}
+    <Link
+      href={v.path}
+      className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-primary hover:underline"
+    >
+      <ArrowLeft aria-hidden className="size-4" />
+      {t(v.staff ? "work" : "mine")}
     </Link>
   );
   if (
@@ -91,6 +130,14 @@ export function VisitDetails({
   const owner = !v.staff && a.requested_by.id === v.user;
   const pending = a.status === "PENDING";
   const confirmed = a.status === "CONFIRMED";
+  const completed = a.status === "COMPLETED";
+  const isStaff = v.staff;
+  const mrError =
+    medRecord.error instanceof ApiError ? medRecord.error : undefined;
+  const mrStatusCode = mrError?.statusCode;
+  const mrNotFound = mrStatusCode === 404;
+  const mrHasRecord = !!medRecord.data;
+  const mrLookupFailed = !!mrError && !mrNotFound;
   const actions: Action[] = [];
   if (pending && v.staff) actions.push("approve", "reject");
   if ((pending && (owner || v.admin)) || (confirmed && (owner || v.staff)))
@@ -170,19 +217,61 @@ export function VisitDetails({
                       {value}
                     </dd>
                   </div>
-                ),
+                )
             )}
           </dl>
           <div className="mt-7 flex flex-wrap gap-3">
+            {completed && (
+              <>
+                {medRecord.isLoading ? (
+                  isStaff ? (
+                    <Button disabled variant="outline" className="h-11">
+                      {t("medicalRecord")}
+                    </Button>
+                  ) : null
+                ) : mrLookupFailed ? (
+                  <Button
+                    variant="outline"
+                    onClick={() => void medRecord.refetch()}
+                    className="h-11"
+                  >
+                    {t("retry")}
+                  </Button>
+                ) : mrNotFound ? (
+                  isStaff ? (
+                    <Button
+                      onClick={() =>
+                        router.push(`${v.path}/${id}/medical-record`)
+                      }
+                      variant="default"
+                      className="h-11"
+                    >
+                      <FileText className="size-4 mr-2" aria-hidden="true" />
+                      {t("medicalRecordCreate")}
+                    </Button>
+                  ) : null
+                ) : mrHasRecord ? (
+                  <Button
+                    onClick={() =>
+                      router.push(`${v.path}/${id}/medical-record`)
+                    }
+                    variant="outline"
+                    className="h-11 border-primary text-primary hover:bg-secondary hover:text-primary dark:border-primary dark:text-primary dark:hover:bg-primary/20"
+                  >
+                    <FileText className="size-4 mr-2" aria-hidden="true" />
+                    {t("medicalRecord")}
+                  </Button>
+                ) : null}
+              </>
+            )}
             {owner && pending && (
               <Button onClick={() => setEditing(true)}>{t("edit")}</Button>
             )}
             {actions.map((op) => (
               <Button
                 key={op}
-                variant={
-                  op === "cancel" || op === "reject" ? "outline" : "default"
-                }
+                variant={actionButtonVariant(op)}
+                className={actionButtonClassName(op)}
                 disabled={mutation.isPending || detail.isFetching}
                 onClick={() => {
                   mutation.reset();

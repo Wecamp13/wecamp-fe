@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type FieldError } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { Eye, EyeOff } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { Eye, EyeOff, Info } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,10 +17,29 @@ import useAuth from "../hooks/use-auth";
 import { AuthRegisterSchema } from "../schemas/auth.schemas";
 import type { AuthRegisterFormValues } from "../schemas/auth.schemas";
 import { toast } from "@/components/ui/toast";
+import { AuthService } from "@/api/auth-service";
+import { clearAuthSession, restoreSession } from "@/api/auth-session";
+import { useAuthStore } from "@/stores/use-auth-store";
+import { getSafeNextPath, withNextPath } from "../utils/get-redirect-path";
+import { VisitRequestNotice } from "@/features/appointments/components/VisitRequestNotice";
 
 // const
 const PETCARE_PRIMARY = "#853653";
 const PETCARE_PRIMARY_HOVER = "#6F2D45";
+
+function translateFieldError(
+  error: FieldError | undefined,
+  t: (key: string) => string
+): FieldError | undefined {
+  if (!error?.message) {
+    return error;
+  }
+
+  return {
+    ...error,
+    message: t(`validation.${error.message}`),
+  };
+}
 
 export default function RegisterForm() {
   const t = useTranslations("auth_register");
@@ -29,8 +48,12 @@ export default function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const { useAuthRegister } = useAuth();
-  const { mutate: registerUser, isPending } = useAuthRegister();
+  const next = getSafeNextPath(useSearchParams().get("next"));
+
+  const { useAuthRegister, useAuthLogin } = useAuth();
+  const { mutate: registerUser, isPending: isRegistering } = useAuthRegister();
+  const { mutateAsync: login, isPending: isSigningIn } = useAuthLogin();
+  const isPending = isRegistering || isSigningIn;
 
   const {
     register,
@@ -58,14 +81,36 @@ export default function RegisterForm() {
           description: t("success"),
           priority: "high",
         });
-        router.replace("/login");
+        if (next) void signIn(data);
+        else router.replace("/login");
       },
     });
+  };
+
+  // Someone in the middle of a task skips the login page. The register page
+  // sends them to `next` once the session is ready.
+  const signIn = async ({ email, password }: AuthRegisterFormValues) => {
+    try {
+      const { data } = await login({ email, password });
+
+      clearAuthSession();
+      useAuthStore.getState().setLoading();
+      AuthService.saveTokens(data.access_token, data.refresh_token);
+
+      if (await restoreSession()) return;
+    } catch {
+      // The account exists, so signing in by hand still works.
+    }
+    router.replace(withNextPath("/login", next));
   };
 
   return (
     <>
       <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
+
+      <div className="mt-4 empty:hidden">
+        <VisitRequestNotice />
+      </div>
 
       <form
         noValidate
@@ -86,7 +131,9 @@ export default function RegisterForm() {
             {...register("full_name")}
           />
 
-          <ErrorInput inputError={errors.full_name} />
+          <ErrorInput
+            inputError={translateFieldError(errors.full_name, t)}
+          />
         </div>
 
         {/* email */}
@@ -103,7 +150,7 @@ export default function RegisterForm() {
             {...register("email")}
           />
 
-          <ErrorInput inputError={errors.email} />
+          <ErrorInput inputError={translateFieldError(errors.email, t)} />
         </div>
 
         {/* phone */}
@@ -120,7 +167,7 @@ export default function RegisterForm() {
             {...register("phone")}
           />
 
-          <ErrorInput inputError={errors.phone} />
+          <ErrorInput inputError={translateFieldError(errors.phone, t)} />
         </div>
 
         {/* password */}
@@ -155,7 +202,9 @@ export default function RegisterForm() {
             </button>
           </div>
 
-          <ErrorInput inputError={errors.password} />
+          <ErrorInput
+            inputError={translateFieldError(errors.password, t)}
+          />
         </div>
 
         {/* confirm password */}
@@ -192,7 +241,23 @@ export default function RegisterForm() {
             </button>
           </div>
 
-          <ErrorInput inputError={errors.confirm_password} />
+          <ErrorInput
+            inputError={translateFieldError(errors.confirm_password, t)}
+          />
+        </div>
+
+        <div className="mt-3 rounded-lg border border-border bg-muted/50 p-3">
+          <div className="mb-2 flex items-center gap-2">
+            <Info className="size-4 text-primary" />
+            <p className="text-xs font-semibold text-foreground">
+              {t("password.securityTitle")}
+            </p>
+          </div>
+
+          <ul className="space-y-1.5 text-xs text-muted-foreground">
+            <li>• {t("password.securityTips.minLength")}</li>
+            <li>• {t("password.securityTips.complexity")}</li>
+          </ul>
         </div>
 
         {/* register btn */}
@@ -216,7 +281,7 @@ export default function RegisterForm() {
       <div className="mt-4 border-t border-border pt-4 text-center text-sm text-muted-foreground">
         {t("login.description")}{" "}
         <Link
-          href="/login"
+          href={withNextPath("/login", next)}
           className="font-semibold text-primary hover:underline"
         >
           {t("login.link")}

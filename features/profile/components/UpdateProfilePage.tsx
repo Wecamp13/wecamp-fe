@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type FieldError } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -35,6 +35,20 @@ import { MediaPurpose } from "@/features/media/types/media.types";
 
 const PETCARE_PRIMARY = "#853653";
 const PETCARE_PRIMARY_HOVER = "#6F2D45";
+
+function translateFieldError(
+  error: FieldError | undefined,
+  t: (key: string) => string
+): FieldError | undefined {
+  if (!error?.message) {
+    return error;
+  }
+
+  return {
+    ...error,
+    message: t(`validation.${error.message}`),
+  };
+}
 
 export default function UpdateProfilePage() {
   const t = useTranslations("profile");
@@ -147,18 +161,18 @@ export default function UpdateProfilePage() {
         <header className="mb-8">
           <Link
             href="/profile"
-            className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors mb-6"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-primary hover:underline mb-6"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <ArrowLeft aria-hidden className="size-4" />
             {t("back_to_profile")}
           </Link>
 
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-bold text-foreground">
+              <h1 className="text-xl font-bold text-primary sm:text-2xl">
                 {t("edit_profile_title")}
               </h1>
-              <p className="mt-2 text-muted-foreground">
+              <p className="mt-1 text-sm text-muted-foreground">
                 {t("edit_profile_description")}
               </p>
             </div>
@@ -315,7 +329,9 @@ export default function UpdateProfilePage() {
                       updateProfileMutation.isPending || isUploadingAvatar
                     }
                   />
-                  <ErrorInput inputError={errors.full_name} />
+                  <ErrorInput
+                    inputError={translateFieldError(errors.full_name, t)}
+                  />
                 </div>
 
                 <div className="space-y-1.5">
@@ -357,7 +373,9 @@ export default function UpdateProfilePage() {
                       updateProfileMutation.isPending || isUploadingAvatar
                     }
                   />
-                  <ErrorInput inputError={errors.phone} />
+                  <ErrorInput
+                    inputError={translateFieldError(errors.phone, t)}
+                  />
                 </div>
 
                 <div className="space-y-1.5">

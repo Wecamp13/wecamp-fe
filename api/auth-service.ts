@@ -1,5 +1,6 @@
 import Cookies from "js-cookie";
 import { clearAdminPetSearch } from "@/lib/admin-pet-search-session";
+import { vaccinationSearch } from "@/features/vaccinations/utils/vaccination-search-session";
 
 function getRoles(): string[] {
   const token = Cookies.get("accessToken");
@@ -48,6 +49,7 @@ export const AuthService = {
   },
   clearTokens: () => {
     clearAdminPetSearch();
+    vaccinationSearch.clear();
     Cookies.remove("accessToken");
     Cookies.remove("refreshToken");
   },

@@ -1,7 +1,76 @@
 {
+  "dashboard": {
+    "title": "Bảng điều khiển",
+    "description": {
+      "system": "Theo dõi hoạt động lịch hẹn trên toàn bộ phòng khám PetCare.",
+      "assignedClinics": "Theo dõi lịch hẹn tại các phòng khám của bạn."
+    },
+    "scope": {
+      "system": "Toàn hệ thống",
+      "assignedClinics": "Các phòng khám của bạn"
+    },
+    "period": "Khoảng thời gian",
+    "periods": {
+      "7d": "7 ngày gần nhất",
+      "30d": "30 ngày gần nhất",
+      "90d": "90 ngày gần nhất",
+      "custom": "Tùy chỉnh ngày"
+    },
+    "fromDate": "Từ ngày",
+    "toDate": "Đến ngày",
+    "applyRange": "Áp dụng khoảng ngày",
+    "customRangeErrors": {
+      "incomplete": "Chọn đủ ngày bắt đầu và ngày kết thúc.",
+      "invalid": "Nhập ngày hợp lệ trên lịch.",
+      "order": "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.",
+      "maximum": "Khoảng tùy chỉnh được phép tối đa 90 ngày."
+    },
+    "summary": "Tổng quan lịch hẹn",
+    "total": "Tổng lịch hẹn",
+    "pending": "Chờ xem xét",
+    "confirmed": "Đã xác nhận",
+    "completed": "Đã hoàn tất",
+    "rejected": "Bị từ chối",
+    "cancelled": "Đã hủy",
+    "trendTitle": "Xu hướng lịch hẹn",
+    "trendAccessibleLabel": "Số lịch hẹn theo từng kỳ báo cáo",
+    "legend": "Chú giải trạng thái lịch hẹn",
+    "cancel": "Hủy",
+    "selectedDays": "Đã chọn {count} ngày",
+    "pickEndDate": "Chọn khoảng tối đa {max} ngày",
+    "range": "{start} – {end}",
+    "groupBy": {
+      "day": "Nhóm theo ngày",
+      "week": "Nhóm theo tuần"
+    },
+    "statuses": {
+      "PENDING": "Đang chờ",
+      "CONFIRMED": "Đã xác nhận",
+      "REJECTED": "Bị từ chối",
+      "CANCELLED": "Đã hủy",
+      "COMPLETED": "Đã hoàn tất"
+    },
+    "bucketSummary": "{count} lịch hẹn vào {date}",
+    "loading": "Đang tải bảng điều khiển…",
+    "error": "Không tải được dữ liệu bảng điều khiển.",
+    "retry": "Thử lại",
+    "empty": "Không có lịch hẹn trong khoảng thời gian này.",
+    "recentAppointments": "Lịch hẹn mới tạo gần đây",
+    "recentAppointmentsEmpty": "Chưa có lịch hẹn gần đây.",
+    "appointmentDate": "Ngày hẹn: {date}",
+    "createdAt": "Tạo lúc: {date}",
+    "recentRecords": "Hồ sơ khám gần đây",
+    "recentRecordsEmpty": "Chưa có hồ sơ khám gần đây.",
+    "popularServices": "Dịch vụ được đặt nhiều",
+    "popularServicesDescription": "Xếp hạng theo số lịch hẹn trong kỳ; không tính lịch bị từ chối hoặc hủy.",
+    "popularServicesEmpty": "Chưa có lượt đặt dịch vụ phù hợp trong kỳ này.",
+    "serviceFallback": "Không có tên dịch vụ",
+    "rank": "Hạng {rank}",
+    "serviceBookings": "{count} lượt đặt"
+  },
   "visits": {
     "review": "Kiểm tra yêu cầu đặt hẹn",
-    "mine": "Lịch hẹn của tôi",
+    "mine": "Lịch hẹn",
     "work": "Danh sách yêu cầu hẹn",
     "staffHint": "Xem yêu cầu theo ngày khám mong muốn.",
     "hint": "Theo dõi phản hồi của phòng khám và những lần khám trước.",
@@ -20,6 +89,7 @@
     "service": "Dịch vụ",
     "date": "Ngày mong muốn",
     "status": "Trạng thái",
+    "action": "Thao tác",
     "view": "Xem yêu cầu",
     "all": "Tất cả trạng thái",
     "from_date": "Từ ngày",
@@ -31,6 +101,7 @@
     "range": "Ngày kết thúc không được trước ngày bắt đầu.",
     "retry": "Không tải được. Thử lại",
     "empty": "Không tìm thấy lịch hẹn.",
+    "error": "Không thể tải danh sách lịch hẹn.",
     "updated": "Đã cập nhật lịch hẹn",
     "notFound": "Không tìm thấy lịch hẹn.",
     "back": "Quay lại",
@@ -54,7 +125,12 @@
     "required": "Lý do (bắt buộc)",
     "optional": "Lý do (không bắt buộc)",
     "invalid": "Kiểm tra yêu cầu và thử lại.",
-    "confirm": "Xác nhận"
+    "confirm": "Xác nhận",
+    "medicalRecord": "Xem hồ sơ bệnh án",
+    "medicalRecordCreate": "Tạo hồ sơ bệnh án",
+    "search": "Tìm lịch hẹn",
+    "chooseDate": "Chọn ngày",
+    "clear": "Xóa"
   },
   "booking": {
     "title": "Đặt lịch khám",
@@ -77,6 +153,7 @@
     "noServices": "Phòng khám này chưa có dịch vụ. Vui lòng chọn phòng khám khác.",
     "service": "Dịch vụ và giá tham khảo",
     "date": "Ngày khám mong muốn",
+    "chooseDate": "Chọn ngày",
     "symptoms": "Triệu chứng (không bắt buộc)",
     "notes": "Ghi chú (không bắt buộc)",
     "invalid": "Chọn thú cưng, phòng khám, dịch vụ và ngày khám từ hôm nay trở đi.",
@@ -84,7 +161,16 @@
     "inactive": "Dịch vụ hoặc phòng khám hiện không khả dụng. Vui lòng chọn lại.",
     "failed": "Chưa xác minh được yêu cầu. Hãy kiểm tra với phòng khám trước khi gửi lại.",
     "sending": "Đang gửi…",
-    "submit": "Gửi yêu cầu"
+    "submit": "Gửi yêu cầu",
+    "requestTitle": "Yêu cầu khám",
+    "clinicAndService": "Phòng khám và dịch vụ",
+    "accountNeeded": "Bạn cần tài khoản PetCare để gửi yêu cầu. Hãy tạo tài khoản, hoặc đăng nhập nếu đã có.",
+    "petNeeded": "Hãy thêm thú cưng trước khi chọn ngày. Phòng khám cần biết bạn sẽ đưa bé nào đến.",
+    "ownersOnly": "Chỉ tài khoản chủ nuôi mới có thể gửi yêu cầu khám.",
+    "reviewIntro": "Kiểm tra thông tin trước khi gửi. Phòng khám sẽ xác nhận lịch khám của bạn.",
+    "invalidRequest": "Chọn thú cưng và ngày khám từ hôm nay trở đi.",
+    "continueFor": "Bạn đang yêu cầu khám cho dịch vụ {service}. Sau bước này, bạn sẽ quay lại yêu cầu đó.",
+    "continueRequest": "Bạn đang gửi yêu cầu khám. Sau bước này, bạn sẽ quay lại yêu cầu đó."
   },
   "pets": {
     "admin": {
@@ -116,7 +202,7 @@
       "otherSpecies": "Tên loài khác (không bắt buộc)",
       "filterOwner": "Lọc theo chủ nuôi {name}",
       "removeOwner": "Bỏ lọc theo chủ nuôi",
-      "search": "Tìm kiếm",
+      "search": "Tìm thú cưng",
       "hint": "Tên thú cưng, tên chủ, email hoặc số điện thoại",
       "clear": "Đặt lại bộ lọc",
       "all": "Tất cả",
@@ -162,6 +248,7 @@
       "first": "Thêm thú cưng đầu tiên",
       "description": "Điền các trường có dấu * để tạo hồ sơ cho bé.",
       "back": "Quay lại Thú cưng của tôi",
+      "backToRequest": "Quay lại yêu cầu khám",
       "photo": "Ảnh đại diện",
       "preview": "Ảnh đại diện đã chọn",
       "choose": "Chọn ảnh",
@@ -186,6 +273,8 @@
       "weight": "Cân nặng (kg)",
       "color": "Màu sắc",
       "date_of_birth": "Ngày sinh",
+      "chooseDate": "Chọn ngày",
+      "clear": "Xóa",
       "notes": "Ghi chú",
       "requiredName": "Hãy nhập tên thú cưng.",
       "requiredSpecies": "Hãy chọn loài.",
@@ -239,7 +328,7 @@
       }
     },
     "nav": "Thú cưng",
-    "title": "Thú cưng của tôi",
+    "title": "Thú cưng",
     "description": "Theo dõi thông tin của từng bé trong danh sách của bạn.",
     "loading": "Đang tải danh sách thú cưng…",
     "empty": "Bạn chưa có thú cưng nào",
@@ -267,6 +356,26 @@
       "clear": "Xóa tìm kiếm",
       "empty": "Không tìm thấy thú cưng phù hợp."
     },
+    "vaccinationHistory": {
+      "title": "Lịch sử tiêm chủng",
+      "loading": "Đang tải lịch sử tiêm chủng…",
+      "empty": "Chưa có mũi tiêm nào được ghi nhận cho bé.",
+      "error": "Không thể tải lịch sử tiêm chủng. Vui lòng thử lại.",
+      "invalid": "Dữ liệu lịch sử tiêm chủng không hợp lệ.",
+      "invalidRequest": "Yêu cầu xem lịch sử tiêm chủng không hợp lệ.",
+      "denied": "Bạn không có quyền xem lịch sử tiêm chủng này.",
+      "administered": "Ngày tiêm",
+      "next": "Ngày tiêm tiếp theo",
+      "location": "Nơi tiêm",
+      "source": "Nguồn ghi nhận",
+      "SELF_REPORTED": "Chủ nuôi tự khai",
+      "CLINIC_RECORDED": "Phòng khám",
+      "ADMIN_RECORDED": "Quản trị viên",
+      "pagination": {
+        "label": "Phân trang lịch sử tiêm chủng",
+        "range": "Hiển thị {from, number}–{to, number} trong {total, number} mũi tiêm"
+      }
+    },
     "pagination": {
       "label": "Phân trang thú cưng",
       "range": "Hiển thị {from}–{to} trong {total} thú cưng",
@@ -274,6 +383,161 @@
       "position": "Trang {page}/{pages}",
       "previous": "Trang trước",
       "next": "Trang sau"
+    }
+  },
+  "notifications": {
+    "title": "Thông báo",
+    "bell_unread": "Thông báo, {count} chưa đọc",
+    "unread": "Chưa đọc",
+    "view_all": "Xem tất cả thông báo",
+    "loading": "Đang tải thông báo…",
+    "empty": "Bạn chưa có thông báo nào.",
+    "load_error": "Không tải được thông báo.",
+    "retry": "Thử lại",
+    "mark_read": "Đánh dấu đã đọc",
+    "mark_read_label": "Đánh dấu đã đọc: {title}",
+    "mark_all_read": "Đánh dấu đã đọc tất cả",
+    "mark_read_error": "Không đánh dấu đã đọc được. Vui lòng thử lại.",
+    "reason": "Lý do: {reason}",
+    "details_loading": "Đang tải thông báo…",
+    "details_load_error": "Không tải được thông báo này.",
+    "not_found": "Không tìm thấy thông báo",
+    "not_found_hint": "Thông báo có thể đã bị xóa hoặc thuộc về tài khoản khác.",
+    "clinic": "Phòng khám",
+    "service": "Dịch vụ",
+    "received": "Nhận lúc",
+    "recipient": "Người nhận",
+    "view_appointment": "Xem lịch hẹn",
+    "center": {
+      "description": "Cập nhật lịch hẹn và các thông báo gửi cho bạn.",
+      "admin_description": "Toàn bộ thông báo trong hệ thống. Bạn chỉ đánh dấu đã đọc được những thông báo gửi cho mình.",
+      "column": "Thông báo",
+      "filter_label": "Lọc thông báo",
+      "all": "Tất cả",
+      "mark_mine_read": "Đánh dấu đã đọc thông báo của tôi",
+      "recipient_you": "{name} (bạn)",
+      "total": "{count} thông báo",
+      "empty_unread": "Bạn không có thông báo chưa đọc.",
+      "admin_empty": "Chưa có thông báo nào.",
+      "admin_empty_unread": "Không có thông báo nào chưa đọc.",
+      "admin_load_error": "Không tải được danh sách thông báo."
+    },
+    "send": {
+      "title": "Gửi thông báo",
+      "description": "Gửi cho những người bạn chọn, hoặc cho tất cả mọi người.",
+      "back": "Quay lại danh sách thông báo",
+      "fields": {
+        "title": "Tiêu đề",
+        "message": "Nội dung",
+        "audience": "Gửi cho"
+      },
+      "audience": {
+        "selected": "Người được chọn",
+        "selected_hint": "Bạn chọn từng người nhận.",
+        "everyone": "Tất cả mọi người",
+        "everyone_hint": "Mọi tài khoản đang hoạt động, gồm cả bạn."
+      },
+      "recipients": {
+        "legend": "Người nhận",
+        "search_name": "Tìm theo tên",
+        "search_email": "Tìm theo email",
+        "loading": "Đang tải danh sách người dùng…",
+        "load_error": "Không tải được danh sách người dùng.",
+        "empty": "Không có ai khớp với từ khóa.",
+        "list": "Người dùng",
+        "inactive": "Ngừng hoạt động",
+        "found": "Tìm thấy {count} người",
+        "page": "Trang {page}/{total}",
+        "previous": "Trước",
+        "next": "Sau",
+        "selected": "{count, plural, =0 {Chưa chọn ai} other {Đã chọn # người}}",
+        "remove": "Bỏ chọn {name} ({email})"
+      },
+      "submit": "Gửi",
+      "cancel": "Hủy",
+      "confirm": {
+        "selected_title": "Gửi cho {count} người?",
+        "everyone_title": "Gửi cho tất cả mọi người?",
+        "selected_description": "“{title}” sẽ được gửi cho {count} người bạn đã chọn. Thông báo đã gửi không sửa được.",
+        "everyone_description": "“{title}” sẽ được gửi cho mọi tài khoản đang hoạt động, gồm cả bạn. Thông báo đã gửi không sửa được.",
+        "submit": "Gửi ngay",
+        "sending": "Đang gửi…",
+        "back": "Sửa tiếp"
+      },
+      "success": "Đã gửi thông báo cho {count} người.",
+      "errors": {
+        "title": "Vui lòng nhập tiêu đề.",
+        "message": "Vui lòng nhập nội dung.",
+        "recipients": "Vui lòng chọn ít nhất một người nhận hợp lệ.",
+        "unavailable": "Chưa gửi cho ai, vì những người sau đã ngừng hoạt động hoặc bị xóa: {names}. Hãy bỏ chọn họ rồi gửi lại.",
+        "invalid_recipient": "Chưa gửi cho ai: có người bạn chọn đã ngừng hoạt động hoặc bị xóa. Hãy kiểm tra lại danh sách đã chọn rồi gửi lại.",
+        "forbidden": "Chưa gửi cho ai: tài khoản của bạn không có quyền gửi thông báo.",
+        "failed": "Thông báo chưa được gửi. Hãy kiểm tra lại rồi thử lại.",
+        "unknown": "Không xác nhận được thông báo đã gửi hay chưa. Hãy xem danh sách thông báo trước khi gửi lại."
+      }
+    },
+    "clinic_send": {
+      "title": "Gửi cho khách hàng",
+      "description": "Gửi thông báo cho tất cả khách hàng của phòng khám bạn quản lý.",
+      "clinic": {
+        "label": "Phòng khám",
+        "placeholder": "Chọn phòng khám",
+        "hint": "Thông báo được gửi cho tất cả khách hàng của phòng khám này.",
+        "inactive": "Ngừng hoạt động",
+        "loading": "Đang tải danh sách phòng khám…",
+        "load_error": "Không tải được danh sách phòng khám.",
+        "empty": "Bạn chưa được phân công phòng khám nào nên chưa có ai để gửi."
+      },
+      "confirm": {
+        "title": "Gửi cho tất cả khách hàng?",
+        "description": "“{title}” sẽ được gửi cho tất cả khách hàng của {clinic}. Thông báo đã gửi không sửa được."
+      },
+      "success": "Đã gửi thông báo cho {count} khách hàng của {clinic}. Danh sách của bạn chỉ hiện thông báo gửi cho chính bạn.",
+      "errors": {
+        "clinic": "Vui lòng chọn phòng khám.",
+        "clinic_inactive": "Phòng khám này đã ngừng hoạt động nên không thể gửi thông báo.",
+        "clinic_unavailable": "Chưa gửi cho ai: phòng khám này không còn tồn tại hoặc không còn được phân công cho bạn.",
+        "no_customers": "Chưa ai nhận được thông báo: phòng khám này chưa có khách hàng.",
+        "unknown": "Không xác nhận được thông báo đã gửi hay chưa. Khách hàng có thể đã nhận được, gửi lại có thể khiến họ nhận hai lần."
+      }
+    },
+    "delete": {
+      "label": "Xóa “{title}” gửi cho {recipient}",
+      "title": "Xóa thông báo này?",
+      "description": "“{title}” gửi cho {recipient} lúc {time} sẽ bị xóa vĩnh viễn và không khôi phục được.",
+      "unknown_recipient": "người nhận không xác định",
+      "submit": "Xóa",
+      "deleting": "Đang xóa…",
+      "cancel": "Hủy",
+      "success": "Đã xóa thông báo.",
+      "already_deleted": "Thông báo này đã bị xóa trước đó.",
+      "errors": {
+        "forbidden": "Chưa xóa thông báo: tài khoản của bạn không có quyền xóa thông báo.",
+        "failed": "Chưa xóa được thông báo. Vui lòng thử lại.",
+        "unknown": "Không xác nhận được thông báo đã bị xóa hay chưa. Hãy xem lại danh sách trước khi thử lại."
+      }
+    },
+    "types": {
+      "APPOINTMENT_CREATED": {
+        "title": "Yêu cầu đặt hẹn mới",
+        "message": "Có yêu cầu đặt hẹn mới cho {pet} tại {clinic} vào ngày {date}."
+      },
+      "APPOINTMENT_CONFIRMED": {
+        "title": "Lịch hẹn đã được xác nhận",
+        "message": "Lịch hẹn của {pet} tại {clinic} vào ngày {date} đã được xác nhận."
+      },
+      "APPOINTMENT_REJECTED": {
+        "title": "Lịch hẹn bị từ chối",
+        "message": "Lịch hẹn của {pet} tại {clinic} vào ngày {date} đã bị từ chối."
+      },
+      "APPOINTMENT_CANCELLED": {
+        "title": "Lịch hẹn đã bị hủy",
+        "message": "Lịch hẹn của {pet} tại {clinic} vào ngày {date} đã bị hủy."
+      },
+      "APPOINTMENT_COMPLETED": {
+        "title": "Lịch hẹn đã hoàn tất",
+        "message": "Lịch hẹn của {pet} tại {clinic} vào ngày {date} đã hoàn tất."
+      }
     }
   },
   "index": {
@@ -321,14 +585,42 @@
     "notifications": "Thông báo",
     "clinic_services": "Dịch vụ phòng khám",
     "clinic_service_details": "Chi tiết dịch vụ",
+    "sidebar": {
+      "admin_panel": "Bảng điều khiển Admin",
+      "clinic_admin_panel": "Bảng điều khiển Quản trị Phòng khám",
+      "overview": "Tổng quan",
+      "user_management": "Quản lý người dùng",
+      "clinic_management": "Quản lý phòng khám",
+      "pet_management": "Quản lý thú cưng",
+      "clinical_management": "Quản lý lâm sàng",
+      "system_management": "Quản lý hệ thống",
+      "dashboard": "Bảng điều khiển",
+      "users": "Người dùng",
+      "roles": "Vai trò",
+      "clinics": "Phòng khám",
+      "clinic_administrators": "Quản trị viên phòng khám",
+      "clinic_services": "Dịch vụ phòng khám",
+      "pets": "Thú cưng",
+      "appointments": "Lịch hẹn",
+      "medical_records": "Hồ sơ y tế",
+      "prescriptions": "Đơn thuốc",
+      "vaccinations": "Tiêm chủng",
+      "notifications": "Thông báo",
+      "avatar_alt": "Ảnh đại diện người dùng",
+      "account": "Tài khoản",
+      "profile": "Hồ sơ",
+      "change_password": "Đổi mật khẩu",
+      "logout": "Đăng xuất"
+    },
     "logout": "Đăng xuất",
     "logging_out": "Đang đăng xuất...",
     "cta": {
       "badge": "Mọi bé cưng đều xứng đáng được chăm sóc tốt nhất",
       "heading": "Sức khỏe của bé cưng bắt đầu từ sự chăm sóc thích hợp",
       "description": "Tìm kiếm phòng khám thú y uy tín và tiến hành bước tiếp theo để chăm sóc sức khỏe tốt hơn cho bạn đồng hành bốn chân yêu quý của bạn.",
-      "exploreClinics": "Khám phá phòng khám",
-      "createAccount": "Tạo tài khoản"
+      "exploreClinics": "Phòng khám",
+      "createAccount": "Tạo tài khoản",
+      "clinicRegister": "Đăng ký phòng khám"
     },
     "featuredClinics": {
       "badge": "Đối tác của chúng tôi",
@@ -336,8 +628,12 @@
       "description": "Khám phá các phòng khám thú y uy tín và tìm thấy sự chăm sóc phù hợp cho bé cưng yêu quý của bạn.",
       "viewAll": "Xem tất cả phòng khám",
       "verified": "Phòng khám đã xác thực",
-      "viewDetails": "Xem chi tiết phòng khám"
+      "viewDetails": "Xem chi tiết phòng khám",
+      "loadError": "Không thể tải các phòng khám nổi bật. Vui lòng thử lại.",
+      "retry": "Thử lại",
+      "empty": "Chưa có phòng khám nào."
     },
+
     "howItWorks": {
       "badge": "Quy trình đơn giản",
       "heading": "PetCare hoạt động như thế nào",
@@ -399,6 +695,14 @@
     "register": {
       "description": "Bạn chưa có tài khoản?",
       "link": "Tạo tài khoản"
+    },
+    "validation": {
+      "email": {
+        "invalid": "Địa chỉ email không hợp lệ."
+      },
+      "password": {
+        "minLength": "Mật khẩu phải có ít nhất 3 ký tự."
+      }
     }
   },
   "clinics": {
@@ -446,12 +750,23 @@
       "notFoundHint": "Phòng khám có thể không tồn tại, đã ngừng hoạt động, hoặc đường dẫn không đúng.",
       "loadError": "Không thể tải thông tin phòng khám. Vui lòng thử lại.",
       "retry": "Thử lại",
+      "clinics": "Phòng khám",
+      "breadcrumb": "Đường dẫn trang",
+      "chooseService": "Chọn dịch vụ để đặt khám",
+      "imageAlt": "Hình ảnh {name}",
+      "location": "Vị trí",
+      "mapLabel": "Bản đồ vị trí của {name}",
+      "mapUnavailable": "Không có bản đồ cho phòng khám này.",
+      "zoomIn": "Phóng to",
+      "zoomOut": "Thu nhỏ",
       "services": {
         "heading": "Dịch vụ",
+        "hint": "Mở một dịch vụ để xem chi tiết và gửi yêu cầu khám.",
         "loading": "Đang tải dịch vụ phòng khám…",
         "listLabel": "Dịch vụ phòng khám",
         "price": "Giá",
         "duration": "Thời lượng",
+        "symptomsLabel": "Triệu chứng phù hợp",
         "minutes": "{count} phút",
         "empty": "Phòng khám này hiện chưa có dịch vụ.",
         "emptyHint": "Các dịch vụ đang hoạt động sẽ hiện ở đây khi phòng khám công bố.",
@@ -463,6 +778,367 @@
           "next": "Trang sau",
           "position": "Trang {page}/{pages}"
         }
+      }
+    },
+    "servicePage": {
+      "loading": "Đang tải thông tin dịch vụ…",
+      "about": "Thông tin dịch vụ",
+      "offeredBy": "Cung cấp bởi",
+      "viewClinic": "Xem phòng khám",
+      "backToClinic": "Quay lại phòng khám",
+      "unavailable": "Dịch vụ này hiện không khả dụng.",
+      "unavailableHint": "Dịch vụ có thể đã bị gỡ hoặc phòng khám không còn cung cấp.",
+      "otherServices": "Xem dịch vụ khác của phòng khám",
+      "loadError": "Không thể tải thông tin dịch vụ. Vui lòng thử lại."
+    },
+    "admin": {
+      "title": "Quản lý phòng khám",
+      "description": "Xem toàn bộ phòng khám, kể cả phòng khám đang ngừng hoạt động. Tìm theo tên hoặc thành phố, hoặc tạo phòng khám mới.",
+      "createAction": "Tạo phòng khám",
+      "loading": "Đang tải danh sách phòng khám…",
+      "empty": "Chưa có phòng khám nào được tạo.",
+      "none": "Không tìm thấy phòng khám phù hợp với bộ lọc.",
+      "error": "Không thể tải danh sách phòng khám.",
+      "retry": "Thử lại",
+      "total": "{count, number} phòng khám",
+      "search": "Tìm phòng khám",
+      "clear": "Đặt lại bộ lọc",
+      "name": "Tên phòng khám",
+      "namePlaceholder": "Tìm theo tên phòng khám",
+      "city": "Thành phố",
+      "cityPlaceholder": "Tìm theo thành phố",
+      "sort": "Sắp xếp theo",
+      "order": "Thứ tự",
+      "asc": "Tăng dần",
+      "desc": "Giảm dần",
+      "created": "Ngày tạo",
+      "active": "Hoạt động",
+      "inactive": "Không hoạt động",
+      "notAvailable": "—",
+      "editNamed": "Sửa {name}",
+      "viewAdminsNamed": "Xem quản trị viên của {name}",
+      "activateNamed": "Kích hoạt {name}",
+      "deactivateNamed": "Ngừng hoạt động {name}",
+      "deleteNamed": "Xóa {name}",
+      "viewServicesNamed": "Quản lý dịch vụ của {name}",
+      "statusDialog": {
+        "cancel": "Hủy",
+        "pending": "Đang cập nhật...",
+        "errorTitle": "Cập nhật thất bại",
+        "errorDescription": "Không thể đổi trạng thái phòng khám. Vui lòng thử lại.",
+        "activate": {
+          "title": "Kích hoạt phòng khám",
+          "description": "{name} sẽ xuất hiện lại trong danh sách phòng khám công khai.",
+          "confirm": "Kích hoạt phòng khám",
+          "successTitle": "Đã kích hoạt phòng khám",
+          "successDescription": "{name} đang hoạt động và khách hàng có thể xem lại."
+        },
+        "deactivate": {
+          "title": "Ngừng hoạt động phòng khám",
+          "description": "{name} sẽ bị ẩn khỏi danh sách phòng khám công khai. Quản trị viên vẫn có thể quản lý phòng khám này.",
+          "confirm": "Ngừng hoạt động phòng khám",
+          "successTitle": "Đã ngừng hoạt động phòng khám",
+          "successDescription": "{name} đã ngừng hoạt động và bị ẩn với khách hàng."
+        }
+      },
+      "deleteDialog": {
+        "title": "Xóa phòng khám",
+        "description": "{name} sẽ bị ẩn khỏi danh sách phòng khám công khai và trang quản lý. Dịch vụ, phân công quản trị viên và lịch sử lịch hẹn vẫn được giữ.",
+        "cancel": "Hủy",
+        "confirm": "Xóa phòng khám",
+        "pending": "Đang xóa...",
+        "successTitle": "Đã xóa phòng khám",
+        "successDescription": "{name} đã được xóa và không còn được liệt kê.",
+        "errorTitle": "Xóa thất bại",
+        "errors": {
+          "invalid": "ID phòng khám không hợp lệ.",
+          "unauthorized": "Bạn chưa đăng nhập hoặc phiên đăng nhập không hợp lệ.",
+          "forbidden": "Chỉ tài khoản có vai trò ADMIN được xóa phòng khám.",
+          "notFound": "Không tìm thấy phòng khám này hoặc phòng khám đã bị xóa.",
+          "policy": "Không thể xóa phòng khám này vì chưa thỏa chính sách xóa.",
+          "generic": "Không thể xóa phòng khám. Vui lòng thử lại."
+        }
+      },
+      "create": {
+        "title": "Tạo phòng khám",
+        "description": "Thêm phòng khám để khách hàng có thể tìm thấy sau khi tạo.",
+        "back": "Quay lại danh sách phòng khám",
+        "optionalHint": "Tên phòng khám là bắt buộc. Các trường khác là tùy chọn.",
+        "success": "Tạo phòng khám thành công.",
+        "error": "Không thể tạo phòng khám. Vui lòng thử lại.",
+        "fields": {
+          "name": {
+            "label": "Tên phòng khám",
+            "placeholder": "Ví dụ: Phòng khám thú y Sunrise"
+          },
+          "phone": {
+            "label": "Điện thoại",
+            "placeholder": "Ví dụ: 0901 234 567"
+          },
+          "email": {
+            "label": "Email",
+            "placeholder": "contact@clinic.com"
+          },
+          "description": {
+            "label": "Mô tả",
+            "placeholder": "Mô tả phòng khám và các dịch vụ"
+          },
+          "address": {
+            "label": "Địa chỉ",
+            "placeholder": "Địa chỉ đường"
+          },
+          "city": {
+            "label": "Thành phố",
+            "placeholder": "Ví dụ: Thành phố Hồ Chí Minh"
+          },
+          "location": {
+            "label": "Vị trí phòng khám",
+            "description": "Chọn vị trí phòng khám trên bản đồ.",
+            "click_to_select": "Nhấp vào bản đồ để chọn vị trí phòng khám.",
+            "map_unavailable": "Bản đồ không khả dụng vì chưa cấu hình khóa API CARTO.",
+            "disabled": "Việc chọn vị trí bị tắt khi biểu mẫu đang được gửi.",
+            "latitude": "Vĩ độ",
+            "longitude": "Kinh độ"
+          }
+        },
+        "errors": {
+          "requiredName": "Nhập tên phòng khám.",
+          "invalidEmail": "Nhập địa chỉ email hợp lệ.",
+          "invalidLatitude": "Nhập vĩ độ từ -90 đến 90.",
+          "invalidLongitude": "Nhập kinh độ từ -180 đến 180."
+        },
+        "buttons": {
+          "cancel": "Hủy",
+          "create": "Tạo phòng khám",
+          "creating": "Đang tạo phòng khám..."
+        }
+      },
+      "edit": {
+        "title": "Sửa phòng khám",
+        "description": "Cập nhật hồ sơ phòng khám. Lưu biểu mẫu này không đổi trạng thái hoặc phân công quản trị viên.",
+        "back": "Quay lại danh sách phòng khám",
+        "optionalHint": "Tên phòng khám là bắt buộc. Xóa trường tùy chọn để gỡ giá trị đã lưu.",
+        "loading": "Đang tải phòng khám…",
+        "invalid": "Đường dẫn phòng khám không hợp lệ.",
+        "notFound": "Không tìm thấy phòng khám này.",
+        "loadError": "Không thể tải phòng khám. Vui lòng thử lại.",
+        "retry": "Thử lại",
+        "success": "Cập nhật phòng khám thành công.",
+        "error": "Không thể cập nhật phòng khám. Vui lòng thử lại.",
+        "fields": {
+          "name": {
+            "label": "Tên phòng khám",
+            "placeholder": "Ví dụ: Phòng khám thú y Sunrise"
+          },
+          "phone": {
+            "label": "Điện thoại",
+            "placeholder": "Ví dụ: 0901 234 567"
+          },
+          "email": {
+            "label": "Email",
+            "placeholder": "contact@clinic.com"
+          },
+          "description": {
+            "label": "Mô tả",
+            "placeholder": "Mô tả phòng khám và các dịch vụ"
+          },
+          "address": {
+            "label": "Địa chỉ",
+            "placeholder": "Địa chỉ đường"
+          },
+          "city": {
+            "label": "Thành phố",
+            "placeholder": "Ví dụ: Thành phố Hồ Chí Minh"
+          },
+          "location": {
+            "label": "Vị trí phòng khám",
+            "description": "Chọn vị trí phòng khám trên bản đồ.",
+            "click_to_select": "Nhấp vào bản đồ để chọn vị trí phòng khám.",
+            "map_unavailable": "Bản đồ không khả dụng vì chưa cấu hình khóa API CARTO.",
+            "disabled": "Việc chọn vị trí bị tắt khi biểu mẫu đang được gửi.",
+            "latitude": "Vĩ độ",
+            "longitude": "Kinh độ"
+          }
+        },
+        "errors": {
+          "requiredName": "Nhập tên phòng khám.",
+          "invalidEmail": "Nhập địa chỉ email hợp lệ.",
+          "invalidLatitude": "Nhập vĩ độ từ -90 đến 90.",
+          "invalidLongitude": "Nhập kinh độ từ -180 đến 180."
+        },
+        "buttons": {
+          "cancel": "Hủy",
+          "save": "Lưu thay đổi",
+          "saving": "Đang lưu phòng khám..."
+        }
+      },
+      "columns": {
+        "clinic": "Phòng khám",
+        "city": "Thành phố",
+        "phone": "Điện thoại",
+        "status": "Trạng thái",
+        "created_at": "Ngày tạo",
+        "actions": "Thao tác"
+      },
+      "assignDialog": {
+        "title": "Phân công quản trị viên",
+        "description": "Chọn một người dùng hiện có để quản lý {name}. Vai trò quản trị viên phòng khám sẽ được thêm nếu người dùng chưa có.",
+        "searchName": "Họ và tên",
+        "searchNamePlaceholder": "Tìm theo tên",
+        "searchEmail": "Email",
+        "searchEmailPlaceholder": "Tìm theo email",
+        "userLabel": "Người dùng",
+        "loadingUsers": "Đang tải người dùng…",
+        "usersError": "Không thể tải danh sách người dùng.",
+        "retry": "Thử lại",
+        "noUsers": "Không có người dùng nào phù hợp.",
+        "moreUsers": "Đang hiển thị {shown, number} trên {total, number} người dùng. Hãy tìm kiếm để thu hẹp danh sách.",
+        "inactiveUser": "Ngừng hoạt động",
+        "userRequired": "Vui lòng chọn người dùng để phân công.",
+        "cancel": "Hủy",
+        "assign": "Phân công",
+        "confirmDialog": {
+          "title": "Phân công quản trị viên này?",
+          "description": "{name} ({email}) sẽ có thể quản lý {clinic}.",
+          "back": "Quay lại",
+          "confirm": "Xác nhận"
+        },
+        "pending": "Đang phân công...",
+        "successTitle": "Đã phân công quản trị viên",
+        "successDescription": "{name} hiện có thể quản lý {clinic}.",
+        "errors": {
+          "invalid": "Mã phòng khám hoặc người dùng không hợp lệ.",
+          "unauthorized": "Bạn chưa đăng nhập hoặc phiên đăng nhập không hợp lệ.",
+          "forbidden": "Chỉ tài khoản có vai trò ADMIN mới được phân công quản trị viên phòng khám.",
+          "notFound": "Phòng khám hoặc người dùng này không còn tồn tại.",
+          "alreadyAssigned": "Người dùng này đã được phân công cho phòng khám này hoặc phòng khám khác.",
+          "generic": "Không thể phân công quản trị viên. Vui lòng thử lại."
+        }
+      },
+      "removeDialog": {
+        "title": "Gỡ quản trị viên này?",
+        "description": "{name} ({email}) sẽ không còn quản lý được {clinic}. Tài khoản người dùng và vai trò quản trị viên phòng khám vẫn được giữ.",
+        "cancel": "Hủy",
+        "close": "Đóng",
+        "confirm": "Gỡ",
+        "pending": "Đang gỡ...",
+        "successTitle": "Đã gỡ quản trị viên",
+        "successDescription": "{name} không còn quản lý {clinic}.",
+        "errors": {
+          "invalid": "Mã phòng khám hoặc người dùng không hợp lệ.",
+          "unauthorized": "Bạn chưa đăng nhập hoặc phiên đăng nhập không hợp lệ.",
+          "forbidden": "Chỉ tài khoản có vai trò ADMIN mới được gỡ quản trị viên phòng khám.",
+          "notFound": "Phân công này không còn tồn tại. Có thể phân công đã được gỡ trước đó.",
+          "generic": "Không thể gỡ quản trị viên. Vui lòng thử lại."
+        }
+      },
+      "admins": {
+        "title": "Quản trị viên phòng khám",
+        "assign": "Phân công quản trị viên",
+        "removeNamed": "Gỡ {name}",
+        "description": "Xem danh sách quản trị viên được phân công cho phòng khám này.",
+        "back": "Quay lại danh sách phòng khám",
+        "loadingClinic": "Đang tải phòng khám…",
+        "loading": "Đang tải danh sách quản trị viên phòng khám…",
+        "empty": "Phòng khám này chưa có quản trị viên được phân công.",
+        "error": "Không thể tải danh sách quản trị viên phòng khám.",
+        "clinicLoadError": "Không thể tải phòng khám. Vui lòng thử lại.",
+        "retry": "Thử lại",
+        "invalid": "Đường dẫn phòng khám không hợp lệ.",
+        "notFound": "Không tìm thấy phòng khám này.",
+        "forbidden": "Chỉ quản trị viên hệ thống mới được xem phân công quản trị viên phòng khám.",
+        "total": "{count, number} quản trị viên",
+        "notAvailable": "—",
+        "columns": {
+          "admin": "Quản trị viên",
+          "phone": "Điện thoại",
+          "joined_at": "Ngày phân công",
+          "actions": "Thao tác"
+        }
+      }
+    },
+    "clinicAdmin": {
+      "list": {
+        "title": "Phòng khám của tôi",
+        "description": "Các phòng khám bạn được phân công quản lý.",
+        "loading": "Đang tải phòng khám…",
+        "error": "Không thể tải phòng khám của bạn. Vui lòng thử lại.",
+        "retry": "Thử lại",
+        "empty": "Bạn chưa được phân công cho phòng khám nào. Hãy liên hệ quản trị viên hệ thống.",
+        "total": "{count} phòng khám",
+        "inactiveHint": "Không thể sửa khi ngừng hoạt động"
+      },
+      "edit": {
+        "title": "Sửa hồ sơ phòng khám",
+        "description": "Cập nhật hồ sơ công khai của phòng khám bạn được phân công.",
+        "notFound": "Không tìm thấy phòng khám này. Phòng khám có thể đã ngừng hoạt động hoặc không còn tồn tại.",
+        "discard": "Bỏ thay đổi",
+        "errors": {
+          "invalid": "Một số thông tin phòng khám không hợp lệ. Kiểm tra biểu mẫu và thử lại.",
+          "unauthorized": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+          "forbidden": "Bạn không được phân công cho phòng khám này nên không thể sửa.",
+          "notFound": "Phòng khám này không còn tồn tại.",
+          "generic": "Không thể cập nhật phòng khám. Vui lòng thử lại."
+        },
+        "back": "Quay lại phòng khám của tôi"
+      }
+    },
+    "public": {
+      "eyebrow": "Chăm sóc bắt đầu từ phòng khám phù hợp",
+      "heading": "Tìm phòng khám thú y phù hợp cho sủng vật của bạn",
+      "description": "Khám phá các phòng khám thú y và tìm kiếm dịch vụ chăm sóc phù hợp cho sủng vật của bạn.",
+      "results": "{count, plural, one {# phòng khám} other {# phòng khám}} đã tìm thấy",
+      "search": {
+        "name": "Tên phòng khám",
+        "namePlaceholder": "Tìm theo tên phòng khám...",
+        "city": "Thành phố",
+        "cityPlaceholder": "Nhập tên thành phố...",
+        "submit": "Tìm phòng khám"
+      },
+      "filters": {
+        "title": "Bộ lọc",
+        "serviceName": "Dịch vụ phòng khám",
+        "serviceNamePlaceholder": "Tìm kiếm theo tên dịch vụ",
+        "price": "Khoảng giá dịch vụ",
+        "minPrice": "Giá tối thiểu",
+        "maxPrice": "Giá tối đa",
+        "apply": "Áp dụng bộ lọc",
+        "clear": "Xóa tất cả",
+        "hint": "Lọc phòng khám theo giá dịch vụ."
+      },
+      "validation": {
+        "minNonNegative": "Giá tối thiểu phải là số không âm.",
+        "maxNonNegative": "Giá tối đa phải là số không âm.",
+        "minMax": "Giá tối thiểu không được vượt quá giá tối đa."
+      },
+      "list": {
+        "heading": "Khám phá các phòng khám thú y",
+        "services": "Dịch vụ có sẵn",
+        "more": "+{count} khác",
+        "startingFrom": "Bắt đầu từ",
+        "view": "Xem chi tiết",
+        "viewNamed": "Xem chi tiết {name}",
+        "noLogo": "Chăm sóc thú y"
+      },
+      "sort": {
+        "label": "Sắp xếp theo",
+        "newest": "Mới nhất trước",
+        "oldest": "Cũ nhất trước",
+        "nameAsc": "Tên phòng khám (A–Z)",
+        "nameDesc": "Tên phòng khám (Z–A)"
+      },
+      "empty": {
+        "title": "Không tìm thấy phòng khám",
+        "hint": "Thay đổi tìm kiếm hoặc xóa một số bộ lọc.",
+        "clear": "Xóa bộ lọc"
+      },
+      "error": {
+        "title": "Chúng tôi không thể tải danh sách phòng khám. Vui lòng thử lại.",
+        "retry": "Thử lại"
+      },
+      "hero": {
+        "title": "Tìm phòng khám thú y phù hợp cho thú cưng",
+        "description": "Khám phá và tìm kiếm các phòng khám thú y đáng tin cậy gần bạn"
       }
     }
   },
@@ -498,6 +1174,9 @@
     "detailLoading": "Đang tải chi tiết dịch vụ",
     "description": "Mô tả",
     "descriptionUnavailable": "Dịch vụ này chưa có mô tả.",
+    "symptoms": "Triệu chứng phù hợp",
+    "symptomsUnavailable": "Dịch vụ này chưa có thông tin triệu chứng phù hợp.",
+    "symptomsLine": "Triệu chứng phù hợp: {symptoms}",
     "inactive": "Ngưng hoạt động",
     "createdAt": "Ngày tạo",
     "updatedAt": "Cập nhật lần cuối",
@@ -505,6 +1184,13 @@
     "serviceUnavailable": "Không tìm thấy hoặc không thể xem dịch vụ này. Dịch vụ có thể không thuộc phòng khám hoặc đã ngưng hoạt động.",
     "detailLoadError": "Không thể tải chi tiết dịch vụ. Vui lòng thử lại.",
     "backToServices": "Quay lại danh sách dịch vụ",
+    "assignmentGate": {
+      "loading": "Đang kiểm tra quyền truy cập phòng khám…",
+      "error": "Không thể xác minh phân công phòng khám của bạn. Vui lòng thử lại.",
+      "retry": "Thử lại",
+      "notAssigned": "Bạn không được phân công cho phòng khám này nên không thể quản lý dịch vụ của phòng khám.",
+      "invalidClinic": "Đường dẫn phòng khám không hợp lệ."
+    },
     "loading": "Đang tải dịch vụ phòng khám",
     "price": "Giá",
     "duration": "Thời lượng",
@@ -526,6 +1212,10 @@
       "name": "Tên dịch vụ",
       "nameRequired": "Vui lòng nhập tên dịch vụ.",
       "descriptionLabel": "Mô tả",
+      "symptomsLabel": "Triệu chứng phù hợp",
+      "symptomsPlaceholder": "Ví dụ: sốt, nôn, tiêu chảy, bỏ ăn",
+      "symptomsHint": "Không bắt buộc, tối đa 1000 ký tự. Giúp trợ lý gợi ý dịch vụ phù hợp với triệu chứng của thú cưng.",
+      "symptomsTooLong": "Triệu chứng phù hợp tối đa 1000 ký tự.",
       "price": "Giá",
       "priceRequired": "Vui lòng nhập giá.",
       "priceInvalid": "Giá phải là số lớn hơn hoặc bằng 0.",
@@ -548,6 +1238,10 @@
       "name": "Tên dịch vụ",
       "nameRequired": "Vui lòng nhập tên dịch vụ.",
       "descriptionLabel": "Mô tả",
+      "symptomsLabel": "Triệu chứng phù hợp",
+      "symptomsPlaceholder": "Ví dụ: sốt, nôn, tiêu chảy, bỏ ăn",
+      "symptomsHint": "Không bắt buộc, tối đa 1000 ký tự. Giúp trợ lý gợi ý dịch vụ phù hợp với triệu chứng của thú cưng.",
+      "symptomsTooLong": "Triệu chứng phù hợp tối đa 1000 ký tự.",
       "price": "Giá",
       "priceInvalid": "Giá phải là số lớn hơn hoặc bằng 0.",
       "duration": "Thời lượng (phút)",
@@ -596,7 +1290,12 @@
       "label": "Mật khẩu",
       "placeholder": "Nhập mật khẩu của bạn",
       "show": "Hiện mật khẩu",
-      "hide": "Ẩn mật khẩu"
+      "hide": "Ẩn mật khẩu",
+      "securityTitle": "Lưu ý bảo mật mật khẩu",
+      "securityTips": {
+        "minLength": "Sử dụng ít nhất 8 ký tự.",
+        "complexity": "Kết hợp chữ hoa, chữ thường và chữ số."
+      }
     },
     "confirm_password": {
       "label": "Xác nhận mật khẩu",
@@ -610,7 +1309,30 @@
       "description": "Đã có tài khoản?",
       "link": "Đăng nhập"
     },
-    "success": "Tạo tài khoản thành công."
+    "success": "Tạo tài khoản thành công.",
+    "validation": {
+      "full_name": {
+        "required": "Vui lòng nhập họ và tên."
+      },
+      "email": {
+        "required": "Vui lòng nhập địa chỉ email.",
+        "invalid": "Địa chỉ email không hợp lệ."
+      },
+      "phone": {
+        "minLength": "Số điện thoại phải có ít nhất 10 ký tự.",
+        "maxLength": "Số điện thoại tối đa 20 ký tự."
+      },
+      "confirm_password": {
+        "minLength": "Mật khẩu xác nhận phải có ít nhất 8 ký tự."
+      },
+      "password": {
+        "minLength": "Mật khẩu phải có ít nhất 8 ký tự.",
+        "uppercase": "Mật khẩu phải có ít nhất một chữ hoa.",
+        "lowercase": "Mật khẩu phải có ít nhất một chữ thường.",
+        "number": "Mật khẩu phải có ít nhất một chữ số.",
+        "confirmMismatch": "Mật khẩu xác nhận không khớp."
+      }
+    }
   },
   "profile": {
     "title": "Hồ sơ của tôi",
@@ -681,7 +1403,25 @@
     "password_tip_different": "Chọn mật khẩu khác với mật khẩu hiện tại.",
     "changing_password": "Đang đổi mật khẩu...",
     "change_password_success": "Đổi mật khẩu thành công.",
-    "change_password_error": "Không thể đổi mật khẩu. Vui lòng thử lại."
+    "change_password_error": "Không thể đổi mật khẩu. Vui lòng thử lại.",
+    "validation": {
+      "full_name": {
+        "required": "Vui lòng nhập họ và tên."
+      },
+      "phone": {
+        "minLength": "Số điện thoại phải có ít nhất 10 ký tự.",
+        "maxLength": "Số điện thoại tối đa 12 ký tự."
+      },
+      "old_password": {
+        "required": "Vui lòng nhập mật khẩu hiện tại."
+      },
+      "new_password": {
+        "required": "Vui lòng nhập mật khẩu mới."
+      },
+      "confirm_password": {
+        "required": "Vui lòng nhập lại mật khẩu mới."
+      }
+    }
   },
   "roles": {
     "title": "Vai trò",
@@ -698,7 +1438,7 @@
     },
     "search": "Tìm vai trò",
     "search_placeholder": "Tìm theo tên vai trò...",
-    "clear": "Xóa",
+    "clear": "Đặt lại bộ lọc",
     "empty": "Không tìm thấy vai trò nào.",
     "empty_search": "Không có vai trò phù hợp với tìm kiếm.",
     "not_available": "Không có sẵn",
@@ -730,6 +1470,12 @@
       "save": "Lưu",
       "cancel": "Hủy",
       "saving": "Đang lưu..."
+    },
+    "name": "Tên vai trò",
+    "validation": {
+      "description": {
+        "required": "Vui lòng nhập mô tả."
+      }
     }
   },
   "users": {
@@ -767,14 +1513,17 @@
     "not_available": "Không có sẵn",
     "search": "Tìm người dùng",
     "search_placeholder": "Tìm theo tên hoặc email...",
-    "clear": "Xóa",
+    "clear": "Đặt lại bộ lọc",
     "filter": {
       "status": "Trạng thái",
       "all": "Tất cả",
       "active": "Hoạt động",
       "inactive": "Không hoạt động",
       "role": "Lọc theo vai trò",
-      "loading_roles": "Đang tải danh sách vai trò..."
+      "loading_roles": "Đang tải danh sách vai trò...",
+      "email": "Email",
+      "full_name": "Họ tên",
+      "phone": "Số điện thoại"
     },
     "empty": "Không tìm thấy người dùng nào.",
     "empty_search": "Không tìm thấy người dùng phù hợp.",
@@ -949,6 +1698,32 @@
         "success_title": "Đã tạm ngừng hoạt động người dùng",
         "success_description": "Người dùng không thể sử dụng hệ thống nữa."
       }
+    },
+    "create_action": "Tạo người dùng",
+    "validation": {
+      "email": {
+        "required": "Vui lòng nhập địa chỉ email.",
+        "invalid": "Địa chỉ email không hợp lệ."
+      },
+      "password": {
+        "minLength": "Mật khẩu phải có ít nhất 8 ký tự.",
+        "maxLength": "Mật khẩu tối đa 72 ký tự."
+      },
+      "full_name": {
+        "required": "Vui lòng nhập họ và tên.",
+        "maxLength": "Họ và tên tối đa 100 ký tự."
+      },
+      "phone": {
+        "required": "Vui lòng nhập số điện thoại.",
+        "maxLength": "Số điện thoại tối đa 20 ký tự."
+      },
+      "avatar_url": {
+        "invalid": "Địa chỉ ảnh đại diện phải là URL hợp lệ."
+      },
+      "role_ids": {
+        "required": "Vui lòng chọn ít nhất một vai trò.",
+        "invalid": "Vai trò không hợp lệ."
+      }
     }
   },
   "clinicRegister": {
@@ -1029,11 +1804,26 @@
           "longitude": "Kinh độ"
         }
       },
+      "errors": {
+        "requiredName": "Tên phòng khám là bắt buộc.",
+        "requiredPhone": "Số điện thoại là bắt buộc.",
+        "invalidPhone": "Số điện thoại phải có từ 10 đến 12 chữ số.",
+        "requiredEmail": "Email là bắt buộc.",
+        "invalidEmail": "Vui lòng nhập địa chỉ email hợp lệ.",
+        "requiredAddress": "Địa chỉ là bắt buộc.",
+        "requiredCity": "Thành phố là bắt buộc.",
+        "requiredLatitude": "Vĩ độ là bắt buộc.",
+        "invalidLatitudeRange": "Vĩ độ phải nằm trong khoảng -90 đến 90.",
+        "requiredLongitude": "Kinh độ là bắt buộc.",
+        "invalidLongitudeRange": "Kinh độ phải nằm trong khoảng -180 đến 180.",
+        "invalidLogoUrl": "URL logo phòng khám không hợp lệ."
+      },
       "submit": "Đăng ký phòng khám",
       "submitting": "Đang đăng ký phòng khám...",
       "confirmation": "Khi gửi biểu mẫu này, bạn xác nhận rằng thông tin phòng khám bạn cung cấp là chính xác.",
       "success": "Đăng ký phòng khám thành công. Phòng khám của bạn đã được liên kết với tài khoản.",
-      "error": "Không thể đăng ký phòng khám. Vui lòng kiểm tra thông tin và thử lại."
+      "error": "Không thể đăng ký phòng khám. Vui lòng kiểm tra thông tin và thử lại.",
+      "sessionSyncFailed": "Đã đăng ký phòng khám, nhưng không thể làm mới vai trò tài khoản. Vui lòng thử lại hoặc tải lại trang."
     },
     "access": {
       "loading": "Đang kiểm tra tài khoản của bạn...",
@@ -1044,9 +1834,627 @@
       "retry": "Thử lại"
     }
   },
+  "public_footer": {
+    "description": "Kết nối chủ nuôi với các phòng khám thú y uy tín và dịch vụ chăm sóc thú cưng tốt hơn.",
+    "explore": "Khám phá",
+    "nav_clinics": "Tìm phòng khám",
+    "nav_services": "Dịch vụ thú y",
+    "nav_register_clinic": "Đăng ký phòng khám",
+    "support": "Hỗ trợ",
+    "help_center": "Trung tâm hỗ trợ",
+    "contact_us": "Liên hệ",
+    "account": "Tài khoản",
+    "nav_my_pets": "Thú cưng của tôi",
+    "terms_of_service": "Điều khoản dịch vụ",
+    "privacy_policy": "Chính sách bảo mật"
+  },
+  "vaccinations": {
+    "edit": {
+      "action": "Chỉnh sửa",
+      "title": "Chỉnh sửa mũi tiêm của {name}",
+      "save": "Lưu thay đổi",
+      "reminder": "Bạn đã thay đổi ngày tiêm. Vui lòng kiểm tra lại ngày nhắc tiếp theo để đảm bảo lịch tiêm vẫn phù hợp.",
+      "invalid": "Vui lòng kiểm tra thông tin mũi tiêm và thử lại.",
+      "forbidden": "Bạn không còn quyền chỉnh sửa mũi tiêm này.",
+      "conflict": "Mũi tiêm có thể bị trùng hoặc bản ghi đã thay đổi. Hãy kiểm tra thông tin hoặc tải lại bản ghi.",
+      "failed": "Chưa thể xác nhận thay đổi đã được lưu. Hãy kiểm tra bản ghi trước khi thử lại.",
+      "reload": "Tải lại bản ghi",
+      "success": "Đã cập nhật mũi tiêm của {name}.",
+      "refreshError": "Đã lưu thay đổi nhưng chưa tải được thông tin mới nhất. Vui lòng tải lại bản ghi."
+    },
+    "create": {
+      "title": "Ghi nhận tiêm chủng",
+      "customerTitle": "Thêm mũi tiêm",
+      "clinicTitle": "Thêm mũi tiêm",
+      "chooseVisit": "Chọn lượt khám đã hoàn thành để liên kết với bệnh án.",
+      "chooseClinic": "Chọn phòng khám",
+      "changeVisit": "Đổi lượt khám",
+      "nextStep": "Tiếp tục",
+      "clinicsError": "Không thể tải danh sách phòng khám được phân công.",
+      "noActiveClinic": "Bạn chưa được phân công quản lý phòng khám nào đang hoạt động.",
+      "noVisitRecord": "Không tìm thấy bệnh án cho lượt khám này. Vui lòng tạo bệnh án trước khi ghi nhận mũi tiêm.",
+      "clinicContext": "{species} · {clinic} · Ngày khám {date}",
+      "clinicForbidden": "Bạn không có quyền ghi nhận mũi tiêm tại đây hoặc phòng khám đã ngừng hoạt động.",
+      "customerSuccess": "Đã thêm mũi tiêm cho {name}.",
+      "customerInvalid": "Kiểm tra thông tin mũi tiêm và thử lại.",
+      "customerMissing": "Không tìm thấy thú cưng hoặc bạn không có quyền truy cập.",
+      "choosePet": "Chọn thú cưng cần ghi nhận mũi tiêm.",
+      "changePet": "Đổi thú cưng",
+      "batch": "Số lô",
+      "notes": "Ghi chú",
+      "link": "Liên kết bệnh án",
+      "record": "Bệnh án",
+      "selectRecord": "Chọn bệnh án",
+      "recordError": "Không thể tải thông tin bệnh án.",
+      "loadingRecords": "Đang tải bệnh án…",
+      "noRecords": "Thú cưng chưa có bệnh án. Bỏ chọn liên kết để nhập nơi tiêm.",
+      "previous": "Trang trước",
+      "next": "Trang sau",
+      "site": "Nơi tiêm: {name}",
+      "cancel": "Hủy",
+      "save": "Lưu mũi tiêm",
+      "saving": "Đang lưu…",
+      "required": "Nhập tên vắc xin.",
+      "max255": "Nhập tối đa 255 ký tự.",
+      "max100": "Nhập tối đa 100 ký tự.",
+      "max2000": "Nhập tối đa 2.000 ký tự.",
+      "date": "Chọn ngày tiêm từ ngày sinh đến hôm nay.",
+      "due": "Ngày tiêm tiếp theo phải sau ngày tiêm.",
+      "invalid": "Kiểm tra thông tin mũi tiêm và bệnh án đã chọn.",
+      "forbidden": "Bạn không có quyền ghi nhận mũi tiêm này.",
+      "missing": "Không tìm thấy thú cưng hoặc bệnh án.",
+      "duplicate": "Thú cưng đã có mũi tiêm cùng loại vào ngày này.",
+      "failed": "Chưa thể xác nhận đã lưu mũi tiêm. Hãy kiểm tra danh sách trước khi thử lại.",
+      "success": "Đã ghi nhận mũi tiêm cho {name}.",
+      "view": "Xem danh sách tiêm chủng",
+      "discardTitle": "Bỏ thay đổi?",
+      "discardText": "Thông tin mũi tiêm chưa lưu của {name} sẽ bị mất.",
+      "continue": "Tiếp tục nhập",
+      "discard": "Bỏ thay đổi"
+    },
+    "title": "Tiêm chủng",
+    "details": {
+      "title": "Chi tiết tiêm chủng",
+      "view": "Xem chi tiết",
+      "open": "Xem mũi tiêm {vaccine} của {pet}, ngày {date}",
+      "back": "Quay lại danh sách tiêm chủng",
+      "backToPet": "Quay lại hồ sơ {name}",
+      "vaccination": "Thông tin tiêm chủng",
+      "record": "Thông tin ghi nhận",
+      "batch": "Số lô",
+      "medicalRecord": "Mã bệnh án liên kết",
+      "notes": "Ghi chú",
+      "updated": "Cập nhật lần cuối",
+      "missing": "Chưa cung cấp",
+      "loading": "Đang tải chi tiết tiêm chủng…",
+      "invalid": "Liên kết đến bản ghi tiêm chủng không hợp lệ.",
+      "forbidden": "Bạn không có quyền xem bản ghi tiêm chủng này.",
+      "notFound": "Không tìm thấy bản ghi tiêm chủng hoặc bạn không có quyền truy cập.",
+      "error": "Không thể tải chi tiết tiêm chủng."
+    },
+    "delete": {
+      "actions": "Thao tác",
+      "action": "Xóa mũi tiêm",
+      "trigger": "Xóa mũi tiêm {vaccine} của {pet}, ngày {date}",
+      "title": "Xóa mũi tiêm này?",
+      "description": "Mũi tiêm sẽ không còn hiển thị trong danh sách và lịch sử tiêm chủng của thú cưng.",
+      "cancel": "Hủy",
+      "pending": "Đang xóa…",
+      "success": "Đã xóa mũi tiêm {vaccine} của {pet}.",
+      "invalid": "Mã mũi tiêm hoặc yêu cầu xóa không hợp lệ.",
+      "forbidden": "Bạn không có quyền xóa mũi tiêm này.",
+      "unconfirmed": "Chưa thể xác nhận kết quả xóa. Hãy kiểm tra danh sách tiêm chủng trước khi thử lại."
+    },
+    "pet": "Thú cưng",
+    "clinic": "Phòng khám ghi nhận",
+    "location": "Nơi tiêm",
+    "vaccine_name": "Vắc xin",
+    "administered_at": "Ngày tiêm",
+    "next_due_at": "Ngày tiêm tiếp theo",
+    "created_at": "Ngày tạo",
+    "source": "Nguồn ghi nhận",
+    "SELF_REPORTED": "Chủ nuôi tự khai",
+    "CLINIC_RECORDED": "Phòng khám",
+    "ADMIN_RECORDED": "Quản trị viên",
+    "search": "Tên thú cưng hoặc vắc xin",
+    "from_date": "Tiêm từ ngày",
+    "to_date": "Đến ngày",
+    "chooseDate": "Chọn ngày",
+    "clearDate": "Xóa ngày",
+    "sort_by": "Sắp xếp theo",
+    "sort_order": "Thứ tự",
+    "ASC": "Tăng dần",
+    "DESC": "Giảm dần",
+    "all": "Tất cả nguồn",
+    "apply": "Áp dụng",
+    "reset": "Đặt lại",
+    "remove": "Bỏ bộ lọc",
+    "filterPet": "Lọc theo thú cưng {name}",
+    "filterClinic": "Lọc theo phòng khám ghi nhận {name}",
+    "invalidRange": "Ngày kết thúc phải từ ngày bắt đầu trở đi.",
+    "tooLong": "Nhập tối đa 100 ký tự.",
+    "loading": "Đang tải danh sách tiêm chủng…",
+    "empty": "Chưa có bản ghi tiêm chủng.",
+    "none": "Không có bản ghi tiêm chủng phù hợp với bộ lọc.",
+    "expiredSearch": "Không thể khôi phục từ khóa trước đó. Vui lòng nhập lại.",
+    "error": "Không thể tải danh sách tiêm chủng.",
+    "forbidden": "Bạn không có quyền xem danh sách tiêm chủng này.",
+    "expired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+    "retry": "Thử lại"
+  },
   "common": {
     "table": {
       "no_results": "Không có dữ liệu"
+    },
+    "nav": {
+      "home": "Trang chủ",
+      "login": "Đăng nhập",
+      "register": "Đăng ký",
+      "primary": "Điều hướng chính",
+      "menu": "Menu",
+      "open_menu": "Mở menu điều hướng",
+      "close_menu": "Đóng menu điều hướng"
+    },
+    "footer": {
+      "copyright": "© {year} PetCare. Bảo lưu mọi quyền."
+    },
+    "notFound": "Trang không tìm thấy.",
+    "notFoundTitle": "Ối! Không tìm thấy trang",
+    "notFoundDescription": "Có vẻ như trang bạn đang tìm kiếm đã đi lạc. Hãy quay lại để tiếp tục khám phá PetCare nhé!",
+    "goBack": "Quay lại",
+    "backToHome": "Về trang chủ",
+    "theme": {
+      "toggle": "Chuyển giao diện"
+    },
+    "language": {
+      "switch_to": "Chuyển sang {language}",
+      "vietnamese": "Tiếng Việt",
+      "english": "Tiếng Anh"
     }
+  },
+  "auth_menu": {
+    "account_menu": "Menu tài khoản",
+    "account": "Tài khoản",
+    "role_admin": "Quản trị viên",
+    "role_clinic_admin": "Quản lý phòng khám",
+    "role_customer": "Khách hàng"
+  },
+  "portal": {
+    "admin": "Cổng quản trị",
+    "clinic_admin": "Cổng quản lý phòng khám",
+    "customer": "Cổng khách hàng",
+    "switch": "Chuyển đổi khu vực",
+    "current": "Khu vực hiện tại",
+    "account": "Tài khoản",
+    "profile": "Hồ sơ",
+    "change_password": "Đổi mật khẩu",
+    "logout": "Đăng xuất",
+    "theme_toggle": "Chuyển giao diện",
+    "language_switch": "Chuyển ngôn ngữ"
+  },
+  "chatbot": {
+    "open": "Mở trợ lý phòng khám",
+    "close": "Đóng trợ lý phòng khám",
+    "title": "Trợ lý phòng khám",
+    "subtitle": "Hỏi về phòng khám, dịch vụ và giá",
+    "launcherLabel": "Trợ lý AI",
+    "online": "Trực tuyến",
+    "reset": "Cuộc trò chuyện mới",
+    "welcomeTitle": "Xin chào! Mình có thể giúp gì cho bé yêu nhà bạn?",
+    "welcome": "Mô tả triệu chứng hoặc hỏi về phòng khám, dịch vụ, giá cả — mình sẽ tra dữ liệu phòng khám thật để gợi ý cho bạn.",
+    "disclaimer": "Chỉ mang tính tham khảo, không thay thế bác sĩ thú y. Khi thú cưng có dấu hiệu khẩn cấp, hãy đưa bé đến phòng khám gần nhất ngay.",
+    "suggestionsLabel": "Gợi ý nhanh",
+    "suggestions": [
+      "Thú cưng của tôi bị nôn và tiêu chảy",
+      "Phòng khám nào có dịch vụ tiêm phòng?",
+      "Bảng giá khám tổng quát"
+    ],
+    "placeholder": "Nhập câu hỏi về phòng khám, dịch vụ...",
+    "inputLabel": "Tin nhắn của bạn",
+    "send": "Gửi tin nhắn",
+    "inputHint": "Enter để gửi, Shift + Enter để xuống dòng",
+    "thinking": "Đang soạn câu trả lời...",
+    "messagesLabel": "Nội dung cuộc trò chuyện",
+    "degraded": "Chế độ dự phòng",
+    "degradedHint": "Một phần xử lý tự động gặp sự cố, câu trả lời vẫn dựa trên dữ liệu phòng khám thật.",
+    "recommendations": "Phòng khám gợi ý",
+    "errors": {
+      "busy": "Tin nhắn trước đang được xử lý, vui lòng thử lại sau giây lát.",
+      "rateLimited": "Bạn gửi hơi nhanh rồi! Vui lòng chờ khoảng 1 phút rồi thử lại.",
+      "unavailable": "Trợ lý tạm thời chưa phản hồi được. Vui lòng thử lại sau ít phút.",
+      "invalid": "Tin nhắn không hợp lệ. Vui lòng nhập từ 1 đến 1000 ký tự.",
+      "generic": "Có lỗi xảy ra khi gửi tin nhắn. Vui lòng thử lại."
+    },
+    "clinicCard": {
+      "viewClinic": "Xem phòng khám",
+      "viewClinicNamed": "Xem phòng khám {name}",
+      "generalCheckup": "Khám tổng quát",
+      "duration": "{minutes} phút",
+      "symptoms": "Triệu chứng: {symptoms}",
+      "whyRecommended": "Vì sao phù hợp",
+      "matchingServices": "Dịch vụ phù hợp"
+    }
+  },
+  "prescriptions": {
+    "title": "Đơn thuốc",
+    "description": "Đơn thuốc của các lần khám đã có hồ sơ bệnh án.",
+    "loading": "Đang tải đơn thuốc...",
+    "empty": "Chưa có hồ sơ bệnh án nên chưa có đơn thuốc để hiển thị.",
+    "error": "Không thể tải đơn thuốc. Vui lòng thử lại.",
+    "retry": "Thử lại",
+    "row_error": "Không thể tải dòng này.",
+    "none": "Chưa có đơn thuốc",
+    "not_available": "—",
+    "columns": {
+      "pet": "Thú cưng",
+      "clinic": "Phòng khám",
+      "visit_date": "Ngày khám",
+      "issued_at": "Ngày kê đơn",
+      "action": "Thao tác"
+    },
+    "view": "Xem đơn thuốc của {pet}, ngày khám {date}",
+    "view_unnamed": "Xem đơn thuốc, ngày khám {date}",
+    "detail": {
+      "title": "Chi tiết đơn thuốc",
+      "description": "Xem đơn thuốc của lần khám này và các loại thuốc.",
+      "back": "Quay lại Đơn thuốc",
+      "loading": "Đang tải đơn thuốc...",
+      "not_found": "Không tìm thấy đơn thuốc.",
+      "not_found_hint": "Đơn thuốc có thể đã bị xóa hoặc đường dẫn không hợp lệ.",
+      "error": "Không thể tải đơn thuốc. Vui lòng thử lại.",
+      "visit": "Thông tin lần khám",
+      "prescription": "Đơn thuốc",
+      "examiner": "Người khám",
+      "instructions": "Hướng dẫn",
+      "no_instructions": "Không có hướng dẫn."
+    },
+    "items": {
+      "title": "Thuốc",
+      "loading": "Đang tải thuốc...",
+      "empty": "Đơn thuốc này không có thuốc",
+      "error": "Không thể tải thuốc. Vui lòng thử lại.",
+      "medication_name": "Tên thuốc",
+      "dosage": "Liều lượng",
+      "frequency": "Tần suất",
+      "duration": "Thời gian dùng",
+      "instructions": "Hướng dẫn",
+      "days": "{count} ngày"
+    },
+    "add_medicine": {
+      "title": "Thêm thuốc",
+      "description": "Thêm một loại thuốc vào đơn thuốc này.",
+      "submit": "Thêm",
+      "success": "Đã thêm thuốc. Danh sách được sắp xếp theo tên nên thuốc có thể nằm ở trang khác.",
+      "not_found": "Đơn thuốc này không còn tồn tại nên thuốc chưa được lưu.",
+      "error": "Không thể thêm thuốc. Vui lòng thử lại."
+    },
+    "edit_medicine": {
+      "title": "Chỉnh sửa thuốc",
+      "description": "Thay đổi thông tin của thuốc này. Các loại thuốc khác được giữ nguyên.",
+      "action": "Chỉnh sửa {name}",
+      "submit": "Lưu thay đổi",
+      "success": "Đã cập nhật thuốc.",
+      "success_renamed": "Đã cập nhật thuốc. Danh sách được sắp xếp theo tên nên thuốc có thể nằm ở trang khác.",
+      "not_found": "Thuốc này không còn tồn tại nên thay đổi chưa được lưu.",
+      "error": "Không thể cập nhật thuốc. Vui lòng thử lại."
+    },
+    "remove_medicine": {
+      "title": "Xóa thuốc",
+      "description": "Xóa {name} khỏi đơn thuốc này? Thao tác này không thể hoàn tác.",
+      "last": "Đây là thuốc cuối cùng. Đơn thuốc vẫn được giữ lại và không còn thuốc nào.",
+      "action": "Xóa {name}",
+      "cancel": "Hủy",
+      "submit": "Xóa",
+      "pending": "Đang xóa...",
+      "success": "Đã xóa thuốc.",
+      "not_found": "Thuốc này đã được xóa trước đó.",
+      "error": "Không thể xóa thuốc. Vui lòng thử lại."
+    },
+    "edit": {
+      "title": "Chỉnh sửa đơn thuốc",
+      "description": "Thay đổi ngày kê đơn và hướng dẫn chung. Các loại thuốc không thay đổi ở đây.",
+      "submit": "Lưu thay đổi",
+      "success": "Đã cập nhật đơn thuốc.",
+      "not_found": "Đơn thuốc này không còn tồn tại nên thay đổi chưa được lưu.",
+      "error": "Không thể cập nhật đơn thuốc. Vui lòng thử lại."
+    },
+    "delete": {
+      "title": "Xóa đơn thuốc",
+      "remove_first": "Hãy xóa hết thuốc trước",
+      "description": "Xóa đơn thuốc này? Thao tác này không thể hoàn tác. Hồ sơ bệnh án vẫn được giữ lại.",
+      "cancel": "Hủy",
+      "submit": "Xóa",
+      "pending": "Đang xóa...",
+      "success": "Đã xóa đơn thuốc.",
+      "has_medicines": "Có người vừa thêm thuốc nên đơn thuốc chưa được xóa.",
+      "not_found": "Đơn thuốc này đã được xóa trước đó.",
+      "error": "Không thể xóa đơn thuốc. Vui lòng thử lại."
+    },
+    "create_for": "Tạo đơn thuốc cho {pet}, ngày khám {date}",
+    "create_unnamed": "Tạo đơn thuốc, ngày khám {date}",
+    "form": {
+      "title": "Tạo đơn thuốc",
+      "description": "Thêm các loại thuốc đầu tiên. Đơn thuốc cần ít nhất một loại thuốc.",
+      "general_instructions": "Hướng dẫn chung",
+      "general_instructions_placeholder": "Ví dụ: Cho uống cùng thức ăn.",
+      "medicine": "Thuốc {number}",
+      "add_medicine": "Thêm thuốc khác",
+      "remove": "Xóa thuốc {number}",
+      "medication_name_placeholder": "Ví dụ: Amoxicillin",
+      "dosage_placeholder": "Ví dụ: 250mg",
+      "frequency_placeholder": "Ví dụ: 2 lần mỗi ngày",
+      "duration_days": "Thời gian dùng (ngày)",
+      "duration_days_placeholder": "Ví dụ: 7",
+      "item_instructions_placeholder": "Ví dụ: Cho uống sau khi ăn.",
+      "required": "Vui lòng nhập thông tin này.",
+      "date_invalid": "Vui lòng chọn ngày kê đơn hợp lệ.",
+        "clearDate": "Xóa ngày",
+      "duration_invalid": "Vui lòng nhập số nguyên từ 1 đến {max}.",
+      "cancel": "Hủy",
+      "create": "Tạo đơn",
+      "saving": "Đang lưu...",
+      "success": "Đã tạo đơn thuốc.",
+      "already_exists": "Lần khám này đã có đơn thuốc nên không lưu thêm.",
+      "error": "Không thể tạo đơn thuốc. Vui lòng thử lại."
+    }
+  },
+  "medical_records": {
+    "title": "Hồ sơ bệnh án",
+    "description": "Xem hồ sơ bệnh án, thông tin khám, chẩn đoán và ghi chú điều trị.",
+    "sort_by": "Sắp xếp theo",
+    "sort_order": "Thứ tự sắp xếp",
+    "sort_options": {
+      "appointment_date": "Ngày hẹn",
+      "examined_at": "Thời điểm khám",
+      "created_at": "Ngày tạo",
+      "updated_at": "Ngày cập nhật",
+      "ASC": "Tăng dần",
+      "DESC": "Giảm dần"
+    },
+    "filter": {
+      "clinic": "Phòng khám",
+      "all_clinics": "Tất cả phòng khám",
+      "loading_clinics": "Đang tải phòng khám..."
+    },
+    "search": "Tìm hồ sơ",
+    "clear": "Đặt lại bộ lọc",
+    "loading": "Đang tải hồ sơ bệnh án...",
+    "empty": "Không tìm thấy hồ sơ bệnh án nào.",
+    "empty_search": "Không tìm thấy hồ sơ bệnh án phù hợp.",
+    "error": "Không thể tải danh sách hồ sơ bệnh án. Vui lòng thử lại.",
+    "retry": "Thử lại",
+    "not_available": "Không có sẵn",
+    "columns": {
+      "appointment": "Lịch hẹn",
+      "examined_at": "Thời điểm khám",
+      "examination_notes": "Ghi chú khám",
+      "treatment_notes": "Ghi chú điều trị",
+      "created_at": "Ngày tạo",
+      "action": "Thao tác"
+    },
+    "statuses": {
+      "PENDING": "Đang chờ",
+      "CONFIRMED": "Đã xác nhận",
+      "REJECTED": "Bị từ chối",
+      "COMPLETED": "Đã hoàn tất",
+      "CANCELLED": "Đã hủy"
+    },
+    "detail": {
+      "title": "Chi tiết hồ sơ bệnh án",
+      "description": "Xem thông tin khám, chẩn đoán và điều trị của hồ sơ bệnh án này.",
+      "back": "Quay lại Hồ sơ bệnh án",
+      "loading": "Đang tải hồ sơ bệnh án...",
+      "not_found": "Không tìm thấy hồ sơ bệnh án.",
+      "not_found_hint": "Hồ sơ có thể đã bị xóa hoặc liên kết không hợp lệ.",
+      "forbidden": "Bạn không có quyền xem hồ sơ bệnh án này.",
+      "error": "Không thể tải hồ sơ bệnh án. Vui lòng thử lại.",
+      "retry": "Thử lại",
+      "missing_value": "Không được cung cấp",
+      "sections": {
+        "overview": "Tổng quan hồ sơ bệnh án",
+        "pet": "Thông tin thú cưng",
+        "appointment": "Thông tin lịch hẹn",
+        "clinic": "Thông tin phòng khám",
+        "examination": "Thông tin khám",
+        "diagnosis": "Chẩn đoán",
+        "treatment": "Điều trị / Đơn thuốc",
+        "timestamps": "Thời gian hồ sơ"
+      },
+      "fields": {
+        "record_id": "Mã hồ sơ",
+        "pet_name": "Tên thú cưng",
+        "species": "Loài",
+        "pet_id": "Mã thú cưng",
+        "appointment_date": "Ngày hẹn",
+        "appointment_id": "Mã lịch hẹn",
+        "appointment_status": "Trạng thái lịch hẹn",
+        "clinic_name": "Phòng khám",
+        "clinic_id": "Mã phòng khám",
+        "examined_by": "Người khám",
+        "examined_at": "Thời điểm khám",
+        "examination_notes": "Ghi chú khám",
+        "treatment_notes": "Ghi chú điều trị",
+        "diagnosis_name": "Chẩn đoán",
+        "diagnosis_description": "Mô tả",
+        "diagnosis_severity": "Mức độ",
+        "created_at": "Ngày tạo",
+        "updated_at": "Ngày cập nhật"
+      },
+      "no_examination_notes": "Không có ghi chú khám bệnh.",
+      "no_treatment_notes": "Không có ghi chú điều trị hoặc đơn thuốc.",
+      "no_diagnoses": "Không có chẩn đoán nào được ghi nhận cho lần khám này.",
+      "diagnosis_fallback": "Chẩn đoán {index}"
+    },
+    "appointment": {
+      "title": "Hồ sơ bệnh án của lịch hẹn",
+      "description": "Xem hồ sơ bệnh án liên quan đến lịch hẹn này.",
+      "back": "Quay lại lịch hẹn",
+      "loading": "Đang tải hồ sơ bệnh án...",
+      "empty_customer_title": "Chưa có hồ sơ khám bệnh",
+      "empty_customer_text": "Phòng khám chưa tạo hồ sơ khám bệnh cho lịch hẹn này. Vui lòng quay lại sau để xem hồ sơ.",
+      "empty_staff_title": "Chưa có hồ sơ bệnh án cho lịch hẹn này",
+      "empty_staff_text": "Lịch hẹn này chưa có hồ sơ bệnh án.",
+      "forbidden": "Bạn không có quyền xem hồ sơ bệnh án này.",
+      "error": "Không thể tải hồ sơ bệnh án. Vui lòng thử lại.",
+      "retry": "Thử lại",
+      "not_found": "Không tìm thấy hồ sơ bệnh án.",
+      "not_found_hint": "Hồ sơ có thể đã bị xóa hoặc liên kết không hợp lệ.",
+      "create": {
+        "title": "Tạo hồ sơ bệnh án",
+        "description": "Ghi lại thông tin khám, chẩn đoán và điều trị cho lịch hẹn này.",
+        "back": "Quay lại lịch hẹn",
+        "load_error": "Không thể tải lịch hẹn.",
+        "load_error_description": "Không thể lấy thông tin lịch hẹn. Vui lòng thử lại.",
+        "pet_info": "Thông tin thú cưng",
+        "pet_name": "Tên thú cưng",
+        "clinic_name": "Phòng khám",
+        "appointment_date": "Ngày hẹn",
+        "appointment_status": "Trạng thái lịch hẹn",
+        "not_available": "Không được cung cấp",
+        "examination_section": "Thông tin khám",
+        "examination_description": "Ghi lại chi tiết khám và điều trị cho lần khám này.",
+        "examination_notes": "Ghi chú khám",
+        "examination_notes_placeholder": "Nhập ghi chú khám",
+        "treatment_notes": "Ghi chú điều trị",
+        "treatment_notes_placeholder": "Nhập ghi chú điều trị",
+        "diagnoses": "Chẩn đoán",
+        "diagnosis_name": "Tên chẩn đoán",
+        "diagnosis_name_placeholder": "Nhập tên chẩn đoán",
+        "diagnosis_description": "Mô tả",
+        "diagnosis_description_placeholder": "Nhập mô tả",
+        "diagnosis_severity": "Mức độ",
+        "severity_select": "Chọn mức độ",
+        "severity_mild": "Nhẹ",
+        "severity_moderate": "Trung bình",
+        "severity_severe": "Nặng",
+        "add_diagnosis": "Thêm chẩn đoán",
+        "remove_diagnosis": "Bỏ chẩn đoán",
+        "no_diagnoses_hint": "Chưa có chẩn đoán nào được thêm.",
+        "save": "Lưu hồ sơ bệnh án",
+        "saving": "Đang lưu...",
+        "save_success": "Tạo hồ sơ bệnh án thành công.",
+        "save_error": "Không thể tạo hồ sơ bệnh án. Vui lòng thử lại.",
+        "cancel": "Hủy",
+        "follow_up_actions": "Tiêm chủng & Đơn thuốc",
+        "follow_up_description": "Có sẵn sau khi hồ sơ bệnh án được lưu.",
+        "vaccination": "Tiêm chủng",
+        "prescription": "Đơn thuốc",
+        "vaccination_unavailable": "Hồ sơ tiêm chủng chưa có sẵn.",
+        "prescription_unavailable": "Đơn thuốc chưa có sẵn.",
+        "save_first_hint": "Lưu hồ sơ bệnh án trước khi kích hoạt các chức năng tiêm chủng và đơn thuốc.",
+        "validation": {
+          "diagnosis_name": {
+            "required": "Vui lòng nhập tên chẩn đoán."
+          }
+        }
+      },
+      "edit": "Chỉnh sửa"
+    },
+    "actions": {
+      "edit": "Chỉnh sửa",
+      "view": "Xem hồ sơ bệnh án"
+    },
+    "dialog": {
+      "title": "Chỉnh sửa hồ sơ bệnh án",
+      "description": "Cập nhật ghi chú khám và ghi chú điều trị bên dưới.",
+      "success_title": "Hồ sơ bệnh án đã được cập nhật.",
+      "success_description": "Hồ sơ bệnh án đã được cập nhật thành công.",
+      "error_title": "Cập nhật thất bại.",
+      "error_description": "Không thể cập nhật hồ sơ bệnh án. Vui lòng thử lại."
+    },
+    "fields": {
+      "examination_notes": "Ghi chú khám",
+      "examination_notes_placeholder": "Nhập ghi chú khám",
+      "treatment_notes": "Ghi chú điều trị",
+      "treatment_notes_placeholder": "Nhập ghi chú điều trị"
+    },
+    "buttons": {
+      "save": "Lưu",
+      "save_changes": "Lưu thay đổi",
+      "saving": "Đang lưu...",
+      "cancel": "Hủy"
+    }
+  },
+  "diagnoses": {
+    "title": "Chẩn đoán",
+    "description": "Xem các chẩn đoán được ghi nhận cho hồ sơ bệnh án này.",
+    "back": {
+      "medical_record": "Quay lại Hồ sơ bệnh án",
+      "appointment": "Quay lại Hồ sơ bệnh án của lịch hẹn"
+    },
+    "breadcrumb": {
+      "dashboard": "Trang chủ",
+      "medical_records": "Hồ sơ y tế",
+      "medical_record": "Hồ sơ bệnh án",
+      "appointments": "Lịch hẹn",
+      "appointment_medical_record": "Hồ sơ bệnh án của lịch hẹn",
+      "diagnoses": "Chẩn đoán"
+    },
+    "actions": {
+      "view_all": "Xem tất cả chẩn đoán",
+      "add": "Thêm chẩn đoán",
+      "edit": "Sửa",
+      "delete": "Xóa"
+    },
+    "list": {
+      "loading": "Đang tải chẩn đoán...",
+      "empty": "Hồ sơ bệnh án này chưa ghi nhận chẩn đoán nào.",
+      "error": "Không thể tải chẩn đoán. Vui lòng thử lại.",
+      "forbidden": "Bạn không có quyền xem chẩn đoán của hồ sơ bệnh án này.",
+      "retry": "Thử lại",
+      "name": "Chẩn đoán",
+      "description": "Mô tả",
+      "fallback_name": "Chẩn đoán {index}",
+      "no_description": "Không có mô tả."
+    },
+    "severity": {
+      "mild": "Nhẹ",
+      "moderate": "Trung bình",
+      "severe": "Nặng",
+      "not_specified": "Không xác định"
+    },
+    "form": {
+      "create_title": "Tạo chẩn đoán",
+      "create_description": "Thêm chẩn đoán mới vào hồ sơ bệnh án này.",
+      "update_title": "Cập nhật chẩn đoán",
+      "update_description": "Chỉnh sửa chẩn đoán đã chọn.",
+      "name": "Tên",
+      "name_placeholder": "Nhập tên chẩn đoán",
+      "description": "Mô tả",
+      "description_placeholder": "Nhập mô tả (tùy chọn)",
+      "severity": "Mức độ",
+      "severity_placeholder": "Chọn mức độ (tùy chọn)",
+      "cancel": "Hủy",
+      "create": "Tạo",
+      "update": "Cập nhật",
+      "saving": "Đang lưu...",
+      "create_success_title": "Đã tạo chẩn đoán",
+      "create_success_description": "Chẩn đoán đã được tạo thành công.",
+      "create_error_title": "Không thể tạo chẩn đoán",
+      "create_error_description": "Vui lòng thử lại.",
+      "update_success_title": "Đã cập nhật chẩn đoán",
+      "update_success_description": "Chẩn đoán đã được cập nhật thành công.",
+      "update_error_title": "Không thể cập nhật chẩn đoán",
+      "update_error_description": "Vui lòng thử lại."
+    },
+    "delete": {
+      "title": "Xóa chẩn đoán",
+      "description": "Bạn có chắc chắn muốn xóa vĩnh viễn \"{name}\"?",
+      "cancel": "Hủy",
+      "confirm": "Xóa",
+      "deleting": "Đang xóa...",
+      "success_title": "Đã xóa chẩn đoán",
+      "success_description": "Chẩn đoán đã được xóa thành công.",
+      "error_title": "Không thể xóa chẩn đoán",
+      "error_description": "Vui lòng thử lại."
+    },
+    "validation": {
+      "name": {
+        "required": "Vui lòng nhập tên chẩn đoán."
+      }
+    }
+  },
+  "clinic_register": {
+    "title": "Đăng ký phòng khám"
   }
 }

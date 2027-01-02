@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ArrowLeft, LoaderCircle } from "lucide-react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
@@ -13,6 +14,8 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { ApiError } from "@/lib/errors";
+import { VisitRequestNotice } from "@/features/appointments/components/VisitRequestNotice";
+import { parseVisitRequestPath, visitRequestPath } from "@/features/appointments/utils/visit-request-path";
 import { useCreatePet } from "../hooks/use-create-pet";
 import { createPetSchema, type PetFormValues, type CreatePetPayload } from "../schemas/create-pet.schema";
 import { PetAvatarUpload } from "./PetAvatarUpload";
@@ -32,6 +35,7 @@ export function PetRegistrationForm() {
 function Registration({ userId, checking }: { userId: string; checking: boolean }) {
   const t = useTranslations("pets.create");
   const router = useRouter();
+  const request = parseVisitRequestPath(useSearchParams().get("next"));
   const form = useForm<PetFormValues, unknown, CreatePetPayload>({
     resolver: zodResolver(createPetSchema),
     defaultValues: {
@@ -50,8 +54,13 @@ function Registration({ userId, checking }: { userId: string; checking: boolean 
   const error = status === 401 ? "expired" : status === 403 ? "denied"
     : uploading ? "uploadFailed" : status === 400 ? "invalid" : "failed";
 
+  // Someone who came from a visit request goes back to it.
+  function returnPath(petId?: string) {
+    return request ? visitRequestPath(request.clinicId, request.serviceId, petId) : "/customer/pets";
+  }
+
   function leave() {
-    router.replace("/customer/pets");
+    router.replace(returnPath());
   }
 
   function cancel() {
@@ -63,7 +72,7 @@ function Registration({ userId, checking }: { userId: string; checking: boolean 
     try {
       const pet = await mutation.mutateAsync({ values, file });
       toast.add({ title: t("success", { name: pet.name }), type: "success" });
-      leave();
+      router.replace(returnPath(pet.id));
     } catch {
       // Keep the draft and show the mutation error next to the save action.
     }
@@ -87,16 +96,19 @@ function Registration({ userId, checking }: { userId: string; checking: boolean 
 
   return (
     <div className="mx-auto max-w-[600px] space-y-5">
-      <button type="button" onClick={cancel} disabled={busy}
-        className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-primary hover:underline">
-        <ArrowLeft aria-hidden className="size-4" />{t("back")}
-      </button>
+      <Link
+        href={returnPath()}
+        className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-primary hover:underline"
+      >
+        <ArrowLeft aria-hidden className="size-4" />{t(request ? "backToRequest" : "back")}
+      </Link>
+      <VisitRequestNotice />
       <FormProvider {...form}>
         <form onSubmit={submit} noValidate aria-busy={busy}
           className="space-y-6 rounded-2xl border bg-card p-5 text-card-foreground sm:p-8">
           <div className="space-y-2">
-            <h1 className="text-[2rem] leading-10 font-bold">{t("title")}</h1>
-            <p className="text-sm leading-[21px] text-muted-foreground">{t("description")}</p>
+            <h1 className="text-xl font-bold text-primary sm:text-2xl">{t("title")}</h1>
+            <p className="mt-1 text-sm text-muted-foreground">{t("description")}</p>
           </div>
           <fieldset disabled={busy} className="min-w-0 space-y-5">
             <PetAvatarUpload name={name.trim()} file={file} error={photoError}

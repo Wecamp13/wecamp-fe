@@ -43,6 +43,7 @@ const service: ClinicService = {
   clinic_id: clinicId,
   name: "Khám tổng quát",
   description: "Đánh giá sức khỏe toàn diện",
+  symptoms: "Sốt, nôn",
   price: 250_000,
   duration_minutes: 30,
   is_active: true,
@@ -130,6 +131,9 @@ describe("EditClinicServiceForm", () => {
       screen.getByLabelText(messages.clinicServices.editForm.descriptionLabel),
     ).toHaveValue(service.description);
     expect(
+      screen.getByLabelText(messages.clinicServices.editForm.symptomsLabel),
+    ).toHaveValue(service.symptoms);
+    expect(
       screen.getByLabelText(messages.clinicServices.editForm.price),
     ).toHaveValue(service.price);
     expect(
@@ -196,10 +200,57 @@ describe("EditClinicServiceForm", () => {
     expect(updateClinicServiceMock).not.toHaveBeenCalled();
   });
 
-  it("sends null when clearing a description without changing service status", async () => {
+  it("blocks symptoms longer than 1000 characters", async () => {
+    renderEditForm();
+    await openForm();
+    fireEvent.change(
+      screen.getByLabelText(messages.clinicServices.editForm.symptomsLabel),
+      { target: { value: "a".repeat(1001) } },
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: messages.clinicServices.editForm.submit,
+      }),
+    );
+
+    expect(
+      screen.getByText(messages.clinicServices.editForm.symptomsTooLong),
+    ).toBeInTheDocument();
+    expect(updateClinicServiceMock).not.toHaveBeenCalled();
+  });
+
+  it("sends trimmed symptoms when updating the relevant symptoms", async () => {
+    updateClinicServiceMock.mockResolvedValue({
+      ...serviceDetails,
+      symptoms: "Tiêu chảy, bỏ ăn",
+    });
+
+    renderEditForm();
+    await openForm();
+    fireEvent.change(
+      screen.getByLabelText(messages.clinicServices.editForm.symptomsLabel),
+      { target: { value: "  Tiêu chảy, bỏ ăn  " } },
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: messages.clinicServices.editForm.submit,
+      }),
+    );
+
+    await waitFor(() => {
+      expect(updateClinicServiceMock).toHaveBeenCalledWith(
+        clinicId,
+        service.id,
+        { symptoms: "Tiêu chảy, bỏ ăn" },
+      );
+    });
+  });
+
+  it("sends null when clearing the description and symptoms without changing service status", async () => {
     updateClinicServiceMock.mockResolvedValue({
       ...serviceDetails,
       description: null,
+      symptoms: null,
     });
 
     render(
@@ -225,6 +276,10 @@ describe("EditClinicServiceForm", () => {
       screen.getByLabelText(messages.clinicServices.editForm.descriptionLabel),
       { target: { value: "" } },
     );
+    fireEvent.change(
+      screen.getByLabelText(messages.clinicServices.editForm.symptomsLabel),
+      { target: { value: "   " } },
+    );
     fireEvent.click(
       screen.getByRole("button", {
         name: messages.clinicServices.editForm.submit,
@@ -235,7 +290,7 @@ describe("EditClinicServiceForm", () => {
       expect(updateClinicServiceMock).toHaveBeenCalledWith(
         clinicId,
         service.id,
-        { description: null },
+        { description: null, symptoms: null },
       );
     });
   });

@@ -1,11 +1,7 @@
 "use client";
 
-import {
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type FormEvent,
-} from "react";
+import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { AuthService } from "@/api/auth-service";
 import { Button } from "@/components/ui/button";
@@ -26,10 +22,13 @@ import type {
   UpdateClinicServiceRequest,
 } from "../api/clinic-services-api";
 import { useUpdateClinicService } from "../hooks/use-clinic-services";
+import {
+  editClinicServiceFormSchema,
+  toClinicServiceFieldErrors,
+  type ClinicServiceFormField,
+} from "../schemas/clinic-service.schema";
 
-type FieldErrors = Partial<
-  Record<"name" | "price" | "durationMinutes", string>
->;
+type FieldErrors = Partial<Record<ClinicServiceFormField, string>>;
 
 const SERVICE_MANAGER_ROLES = ["ADMIN", "CLINIC_ADMIN"] as const;
 
@@ -44,22 +43,25 @@ function getCanManageServices() {
 export function EditClinicServiceForm({
   clinicId,
   service,
+  iconOnly = false,
 }: {
   clinicId: string;
   service: ClinicService;
+  iconOnly?: boolean;
 }) {
   const t = useTranslations("clinicServices.editForm");
   const canManageServices = useSyncExternalStore(
     subscribeToAuthChanges,
     getCanManageServices,
-    () => false,
+    () => false
   );
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(service.name);
   const [description, setDescription] = useState(service.description ?? "");
+  const [symptoms, setSymptoms] = useState(service.symptoms ?? "");
   const [price, setPrice] = useState(String(service.price));
   const [durationMinutes, setDurationMinutes] = useState(
-    String(service.duration_minutes),
+    String(service.duration_minutes)
   );
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -89,39 +91,39 @@ export function EditClinicServiceForm({
       return;
     }
 
-    const errors: FieldErrors = {};
-    const parsedPrice = Number(price);
-    const parsedDuration = Number(durationMinutes);
+    const result = editClinicServiceFormSchema.safeParse({
+      name,
+      description,
+      symptoms,
+      price,
+      durationMinutes,
+    });
 
-    if (!name.trim()) {
-      errors.name = t("nameRequired");
-    }
-    if (!price.trim() || !Number.isFinite(parsedPrice) || parsedPrice < 0) {
-      errors.price = t("priceInvalid");
-    }
-    if (
-      !durationMinutes.trim() ||
-      !Number.isInteger(parsedDuration) ||
-      parsedDuration <= 0
-    ) {
-      errors.durationMinutes = t("durationInvalid");
-    }
-
-    setFieldErrors(errors);
     setSubmitError(null);
 
-    if (Object.keys(errors).length > 0) {
+    if (!result.success) {
+      setFieldErrors(
+        toClinicServiceFieldErrors(result.error.issues, (key) => t(key))
+      );
       return;
     }
 
+    setFieldErrors({});
+    const parsedPrice = Number(result.data.price);
+    const parsedDuration = Number(result.data.durationMinutes);
     const request: UpdateClinicServiceRequest = {};
-    if (name.trim() !== service.name) {
-      request.name = name.trim();
+    if (result.data.name !== service.name) {
+      request.name = result.data.name;
     }
 
-    const nextDescription = description.trim() || null;
+    const nextDescription = result.data.description || null;
     if (nextDescription !== service.description) {
       request.description = nextDescription;
+    }
+
+    const nextSymptoms = result.data.symptoms;
+    if (nextSymptoms !== service.symptoms) {
+      request.symptoms = nextSymptoms;
     }
     if (parsedPrice !== service.price) {
       request.price = parsedPrice;
@@ -158,6 +160,7 @@ export function EditClinicServiceForm({
       setFieldErrors({});
       setName(service.name);
       setDescription(service.description ?? "");
+      setSymptoms(service.symptoms ?? "");
       setPrice(String(service.price));
       setDurationMinutes(String(service.duration_minutes));
     }
@@ -168,17 +171,28 @@ export function EditClinicServiceForm({
   }
 
   return (
-    <div className="flex flex-col items-start gap-2">
+    <div className={iconOnly ? "contents" : "flex flex-col items-start gap-2"}>
       <Button
         type="button"
-        variant="outline"
-        className="border-input text-foreground hover:bg-secondary hover:text-secondary-foreground"
+        variant={iconOnly ? "ghost" : "outline"}
+        size={iconOnly ? "icon" : "default"}
+        className={
+          iconOnly
+            ? "h-8 w-8 text-muted-foreground hover:bg-muted hover:text-foreground"
+            : "border-input text-foreground hover:bg-secondary hover:text-secondary-foreground"
+        }
+        aria-label={iconOnly ? t("openButton") : undefined}
+        title={iconOnly ? t("openButton") : undefined}
         onClick={() => handleOpenChange(true)}
       >
-        {t("openButton")}
+        {iconOnly ? (
+          <Pencil aria-hidden className="h-4 w-4" />
+        ) : (
+          t("openButton")
+        )}
       </Button>
       <Dialog open={open} onOpenChange={handleOpenChange}>
-        <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto rounded-2xl border border-[#E8DEE4] bg-white p-6 text-[#291F2B] dark:border-border dark:bg-card dark:text-card-foreground">
+        <DialogContent className="max-h-[90vh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl border border-[#E8DEE4] bg-white p-6 sm:p-7 lg:max-w-3xl lg:p-8 text-[#291F2B] dark:border-border dark:bg-card dark:text-card-foreground">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold text-[#291F2B] dark:text-foreground">
               {t("title")}
@@ -231,6 +245,40 @@ export function EditClinicServiceForm({
                 rows={4}
                 className="min-h-24"
               />
+            </div>
+
+            <div className="space-y-2">
+              <label
+                htmlFor={`clinic-service-${service.id}-symptoms`}
+                className="text-sm font-medium text-[#291F2B] dark:text-foreground"
+              >
+                {t("symptomsLabel")}
+              </label>
+              <Textarea
+                id={`clinic-service-${service.id}-symptoms`}
+                value={symptoms}
+                onChange={(event) => setSymptoms(event.target.value)}
+                // placeholder={t("symptomsPlaceholder")}
+                maxLength={1000}
+                rows={3}
+                className="min-h-20"
+                aria-invalid={Boolean(fieldErrors.symptoms)}
+                aria-describedby={`clinic-service-${service.id}-symptoms-hint`}
+              />
+              <p
+                id={`clinic-service-${service.id}-symptoms-hint`}
+                className="text-xs leading-5 text-[#665B66] dark:text-muted-foreground"
+              >
+                {t("symptomsHint")}
+              </p>
+              {fieldErrors.symptoms ? (
+                <p
+                  id={`clinic-service-${service.id}-symptoms-error`}
+                  className="text-sm text-destructive"
+                >
+                  {fieldErrors.symptoms}
+                </p>
+              ) : null}
             </div>
 
             <div className="grid gap-5 sm:grid-cols-2">

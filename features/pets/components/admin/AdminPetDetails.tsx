@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { CreateVaccinationDialog } from "@/features/vaccinations/components/CreateVaccinationDialog";
 import { useFormatter, useTranslations } from "next-intl";
 import { useAdminDeletePet } from "../../hooks/use-admin-delete-pet";
 import { DeletePetDialog } from "../DeletePetDialog";
@@ -25,7 +26,7 @@ export function AdminPetDetails({ petId }: { petId: string }) {
     <div className="w-full min-w-0 space-y-5 p-3">
       <Link
         href={"/admin/pets" + adminPetListSuffix(params.toString())}
-        className="inline-flex min-h-11 items-center gap-2 rounded-lg font-medium text-primary hover:underline"
+        className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-primary hover:underline"
       >
         <ArrowLeft aria-hidden className="size-4" />
         {t("admin.back")}
@@ -67,9 +68,10 @@ function PetProfile({ userId, pet }: { userId: string; pet: AdminPetProfile }) {
         <PetAvatar pet={pet} large />
         <div className="min-w-0 flex-1">
           <h1 className="text-xl font-bold text-primary sm:text-2xl">{pet.name}</h1>
-          <p className="text-sm text-muted-foreground">{summary.identity}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{summary.identity}</p>
         </div>
         <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+          <CreateVaccinationDialog userId={userId} pet={pet} identity={summary.identity} />
           <Link
             href={`/admin/pets/${pet.id}/edit${suffix}`}
             className={buttonVariants({ variant: "outline", className: "min-h-11" })}

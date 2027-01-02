@@ -5,9 +5,16 @@ import {
   listServices,
   requestAppointment,
 } from "../api/appointments";
+import { useRefreshAppointments } from "./use-refresh-appointments";
 
-export function useBooking(userId: string, clinicId: string) {
+export function useBooking(
+  userId: string,
+  clinicId: string,
+  /** `false` when the clinic and service are already known. */
+  loadOptions = true,
+) {
   const cache = useQueryClient();
+  const refresh = useRefreshAppointments(userId);
   const pets = useQuery({
     queryKey: ["booking-pets", userId],
     queryFn: ({ signal }) => listPets(signal),
@@ -16,19 +23,20 @@ export function useBooking(userId: string, clinicId: string) {
   const clinics = useQuery({
     queryKey: ["booking-clinics", userId],
     queryFn: ({ signal }) => listClinics(signal),
+    enabled: loadOptions,
   });
   const knownClinic = clinics.data?.some((item) => item.id === clinicId);
   const services = useQuery({
     queryKey: ["booking-services", userId, clinicId],
     queryFn: ({ signal }) => listServices(clinicId, signal),
-    enabled: Boolean(knownClinic),
+    enabled: loadOptions && Boolean(knownClinic),
     retry: false,
   });
   const create = useMutation({
     mutationFn: requestAppointment,
     retry: false,
     onSuccess: (appointment) => {
-      void cache.invalidateQueries({ queryKey: ["appointments"] });
+      void refresh();
       cache.setQueryData(["appointments", userId, appointment.id], appointment);
     },
   });

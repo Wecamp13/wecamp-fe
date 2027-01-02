@@ -40,6 +40,7 @@ const createdService: ClinicServiceDetails = {
   clinic_id: clinicId,
   name: "Khám tổng quát",
   description: "Kiểm tra sức khỏe",
+  symptoms: "Sốt, nôn",
   price: 250_000,
   duration_minutes: 30,
   is_active: true,
@@ -93,6 +94,10 @@ function fillValidForm() {
   fireEvent.change(
     screen.getByLabelText(messages.clinicServices.createForm.descriptionLabel),
     { target: { value: "Kiểm tra sức khỏe" } },
+  );
+  fireEvent.change(
+    screen.getByLabelText(messages.clinicServices.createForm.symptomsLabel),
+    { target: { value: "  Sốt, nôn  " } },
   );
   fireEvent.change(
     screen.getByLabelText(messages.clinicServices.createForm.price),
@@ -230,6 +235,7 @@ describe("CreateClinicServiceForm", () => {
       expect(createClinicServiceMock).toHaveBeenCalledWith(clinicId, {
         name: "Khám tổng quát",
         description: "Kiểm tra sức khỏe",
+        symptoms: "Sốt, nôn",
         price: 250_000,
         duration_minutes: 30,
         is_active: true,
@@ -246,6 +252,56 @@ describe("CreateClinicServiceForm", () => {
     ).not.toBeInTheDocument();
     await waitFor(() => {
       expect(fetchClinicServicesMock.mock.calls.length).toBeGreaterThan(1);
+    });
+  });
+
+  it("blocks symptoms longer than 1000 characters", async () => {
+    renderForm();
+    await openForm();
+    fillValidForm();
+    fireEvent.change(
+      screen.getByLabelText(messages.clinicServices.createForm.symptomsLabel),
+      { target: { value: "a".repeat(1001) } },
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: messages.clinicServices.createForm.submit,
+      }),
+    );
+
+    expect(
+      screen.getByText(messages.clinicServices.createForm.symptomsTooLong),
+    ).toBeInTheDocument();
+    expect(createClinicServiceMock).not.toHaveBeenCalled();
+  });
+
+  it("omits blank optional symptoms when creating a service", async () => {
+    createClinicServiceMock.mockResolvedValue({
+      ...createdService,
+      symptoms: null,
+    });
+
+    renderForm();
+    await openForm();
+    fillValidForm();
+    fireEvent.change(
+      screen.getByLabelText(messages.clinicServices.createForm.symptomsLabel),
+      { target: { value: "   " } },
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: messages.clinicServices.createForm.submit,
+      }),
+    );
+
+    await waitFor(() => {
+      expect(createClinicServiceMock).toHaveBeenCalledWith(clinicId, {
+        name: "Khám tổng quát",
+        description: "Kiểm tra sức khỏe",
+        price: 250_000,
+        duration_minutes: 30,
+        is_active: true,
+      });
     });
   });
 

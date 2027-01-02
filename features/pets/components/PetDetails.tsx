@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/components/ui/toast";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import type { PetDetails as Profile } from "../types/pet.types";
 import { PetAccessGuard, PetRequestError } from "./PetAccessGuard";
 import { PetAvatar } from "./PetAvatar";
 import { PetDetailsSkeleton } from "./PetDetailsSkeleton";
+import { PetVaccinationHistory } from "./PetVaccinationHistory";
 
 export function PetDetails({ petId }: { petId: string }) {
   const t = useTranslations("pets.details");
@@ -36,9 +37,25 @@ function PetDetailsQuery({ userId, petId, checking }: { userId: string; petId: s
   const query = usePetDetails(userId, petId);
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [historyPage, setHistoryPage] = useState(1);
+  const [addingVaccination, setAddingVaccination] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const deletion = useDeletePet(userId, petId);
   const t = useTranslations("pets.delete");
+  const checkedAnchor = useRef(false);
+
+  useEffect(() => {
+    if (checkedAnchor.current || !query.isSuccess || query.isFetching || checking) return;
+    if (window.location.hash !== "#vaccination-history") return;
+    const frame = requestAnimationFrame(() => {
+      checkedAnchor.current = true;
+      setHistoryOpen(true);
+      document.getElementById("vaccination-history")?.scrollIntoView({ block: "start" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [checking, query.isFetching, query.isSuccess]);
+
   const status = deletion.error instanceof ApiError ? deletion.error.statusCode : undefined;
   if (status && deletion.error) {
     if (status === 403) return <p role="alert">{t("denied")}</p>;
@@ -46,7 +63,8 @@ function PetDetailsQuery({ userId, petId, checking }: { userId: string; petId: s
       return <PetRequestError view="details" error={deletion.error} retry={() => deletion.reset()} />;
     }
   }
-  if (deletion.isSuccess || query.isPending || ((checking || query.isFetching) && !deletion.isPending)) {
+  const refreshing = checking || query.isFetching;
+  if (deletion.isSuccess || query.isPending || (refreshing && !deletion.isPending && !addingVaccination)) {
     return <PetDetailsSkeleton />;
   }
   if (query.isError) {
@@ -69,6 +87,17 @@ function PetDetailsQuery({ userId, petId, checking }: { userId: string; petId: s
   return (
     <div className="space-y-8 [overflow-wrap:anywhere]">
       <PetProfile pet={query.data} />
+      <PetVaccinationHistory
+        userId={userId}
+        pet={query.data}
+        checking={refreshing}
+        creating={addingVaccination}
+        onCreatingChange={setAddingVaccination}
+        open={historyOpen}
+        onOpenChange={setHistoryOpen}
+        page={historyPage}
+        onPageChange={setHistoryPage}
+      />
       <section className="flex flex-col gap-4 border-t pt-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 space-y-1">
           <h2 className="text-lg font-semibold">{t("heading")}</h2>
@@ -139,8 +168,8 @@ function PetProfile({ pet }: { pet: Profile }) {
       <header className="flex flex-wrap items-center gap-4 sm:gap-6">
         <PetAvatar pet={pet} large />
         <div className="min-w-0 flex-1 space-y-1">
-          <h1 className="text-[2rem] leading-10 font-bold">{pet.name}</h1>
-          <p className="leading-[25px] text-muted-foreground">{identity}</p>
+          <h1 className="text-xl font-bold text-primary sm:text-2xl">{pet.name}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{identity}</p>
         </div>
         <Link href={`/customer/pets/${pet.id}/edit`}
           className={buttonVariants({ className: "min-h-11 w-full rounded-xl px-5 hover:bg-(--pet-hover) sm:w-auto" })}>

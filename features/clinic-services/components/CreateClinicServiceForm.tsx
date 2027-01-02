@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type FormEvent,
-} from "react";
+import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { AuthService } from "@/api/auth-service";
 import { Button } from "@/components/ui/button";
@@ -22,10 +17,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useCreateClinicService } from "../hooks/use-clinic-services";
+import {
+  createClinicServiceFormSchema,
+  toClinicServiceFieldErrors,
+  type ClinicServiceFormField,
+} from "../schemas/clinic-service.schema";
 
-type FieldErrors = Partial<
-  Record<"name" | "price" | "durationMinutes", string>
->;
+type FieldErrors = Partial<Record<ClinicServiceFormField, string>>;
 
 const SERVICE_MANAGER_ROLES = ["ADMIN", "CLINIC_ADMIN"] as const;
 
@@ -42,11 +40,12 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
   const canManageServices = useSyncExternalStore(
     subscribeToAuthChanges,
     getCanManageServices,
-    () => false,
+    () => false
   );
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [symptoms, setSymptoms] = useState("");
   const [price, setPrice] = useState("");
   const [durationMinutes, setDurationMinutes] = useState("");
   const [isActive, setIsActive] = useState(true);
@@ -58,6 +57,7 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
   function resetForm() {
     setName("");
     setDescription("");
+    setSymptoms("");
     setPrice("");
     setDurationMinutes("");
     setIsActive(true);
@@ -100,41 +100,35 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
       return;
     }
 
-    const errors: FieldErrors = {};
-    const parsedPrice = Number(price);
-    const parsedDuration = Number(durationMinutes);
+    const result = createClinicServiceFormSchema.safeParse({
+      name,
+      description,
+      symptoms,
+      price,
+      durationMinutes,
+    });
 
-    if (!name.trim()) {
-      errors.name = t("nameRequired");
-    }
-    if (!price.trim()) {
-      errors.price = t("priceRequired");
-    } else if (!Number.isFinite(parsedPrice) || parsedPrice < 0) {
-      errors.price = t("priceInvalid");
-    }
-    if (
-      !durationMinutes.trim() ||
-      !Number.isInteger(parsedDuration) ||
-      parsedDuration <= 0
-    ) {
-      errors.durationMinutes = t("durationInvalid");
-    }
-
-    setFieldErrors(errors);
     setSubmitError(null);
 
-    if (Object.keys(errors).length > 0) {
+    if (!result.success) {
+      setFieldErrors(
+        toClinicServiceFieldErrors(result.error.issues, (key) => t(key))
+      );
       return;
     }
 
+    setFieldErrors({});
     submitLock.current = true;
 
     try {
       await createMutation.mutateAsync({
-        name: name.trim(),
-        ...(description.trim() ? { description: description.trim() } : {}),
-        price: parsedPrice,
-        duration_minutes: parsedDuration,
+        name: result.data.name,
+        ...(result.data.description
+          ? { description: result.data.description }
+          : {}),
+        ...(result.data.symptoms ? { symptoms: result.data.symptoms } : {}),
+        price: Number(result.data.price),
+        duration_minutes: Number(result.data.durationMinutes),
         is_active: isActive,
       });
 
@@ -162,7 +156,7 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
         {t("openButton")}
       </Button>
       <Dialog open={open} onOpenChange={handleOpenChange}>
-        <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto rounded-2xl border border-[#E8DEE4] bg-white p-6 text-[#291F2B] dark:border-border dark:bg-card dark:text-card-foreground">
+        <DialogContent className="max-h-[90vh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl border border-[#E8DEE4] bg-white p-6 sm:p-7 lg:max-w-3xl lg:p-8 text-[#291F2B] dark:border-border dark:bg-card dark:text-card-foreground">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold text-[#291F2B] dark:text-foreground">
               {t("title")}
@@ -215,6 +209,37 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
               />
             </div>
 
+            <div className="space-y-2">
+              <label
+                htmlFor="clinic-service-symptoms"
+                className="text-sm font-medium text-[#291F2B] dark:text-foreground"
+              >
+                {t("symptomsLabel")}
+              </label>
+              <Textarea
+                id="clinic-service-symptoms"
+                value={symptoms}
+                onChange={(event) => setSymptoms(event.target.value)}
+                // placeholder={t("symptomsPlaceholder")}
+                maxLength={1000}
+                rows={3}
+                className="min-h-20"
+                aria-invalid={Boolean(fieldErrors.symptoms)}
+                aria-describedby="clinic-service-symptoms-hint"
+              />
+              <p
+                id="clinic-service-symptoms-hint"
+                className="text-xs leading-5 text-[#665B66] dark:text-muted-foreground"
+              >
+                {t("symptomsHint")}
+              </p>
+              {fieldErrors.symptoms ? (
+                <p className="text-sm text-destructive">
+                  {fieldErrors.symptoms}
+                </p>
+              ) : null}
+            </div>
+
             <div className="grid gap-5 sm:grid-cols-2">
               <div className="space-y-2">
                 <label
@@ -259,9 +284,7 @@ export function CreateClinicServiceForm({ clinicId }: { clinicId: string }) {
                   inputMode="numeric"
                   step="1"
                   value={durationMinutes}
-                  onChange={(event) =>
-                    setDurationMinutes(event.target.value)
-                  }
+                  onChange={(event) => setDurationMinutes(event.target.value)}
                   aria-required="true"
                   aria-invalid={Boolean(fieldErrors.durationMinutes)}
                   aria-describedby={

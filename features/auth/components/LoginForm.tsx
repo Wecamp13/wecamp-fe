@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type FieldError } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { Eye, EyeOff } from "lucide-react";
@@ -19,15 +19,41 @@ import useAuth from "../hooks/use-auth";
 import { AuthLoginSchema } from "../schemas/auth.schemas";
 import type { AuthLoginFormValues } from "../schemas/auth.schemas";
 import { AuthService } from "@/api/auth-service";
+import { clearAuthSession, restoreSession } from "@/api/auth-session";
+import { useAuthStore } from "@/stores/use-auth-store";
+import { resolvePostLoginPath, withNextPath } from "../utils/get-redirect-path";
+import { saveOAuthNextPath, takeOAuthNextPath } from "../utils/oauth-next-path";
+import { VisitRequestNotice } from "@/features/appointments/components/VisitRequestNotice";
 
 // const
 const PETCARE_PRIMARY = "#853653";
 const PETCARE_PRIMARY_HOVER = "#6F2D45";
 
-export default function LoginForm() {
+function translateFieldError(
+  error: FieldError | undefined,
+  t: (key: string) => string
+): FieldError | undefined {
+  if (!error?.message) {
+    return error;
+  }
+
+  return {
+    ...error,
+    message: t(`validation.${error.message}`),
+  };
+}
+
+type LoginFormProps = {
+  redirectOnSuccess?: boolean;
+};
+
+export default function LoginForm({
+  redirectOnSuccess = true,
+}: LoginFormProps) {
   const t = useTranslations("auth_login");
   const router = useRouter();
   const searchParams = useSearchParams();
+  const next = searchParams.get("next");
   const oauthNotified = useRef(false);
 
   const [showPassword, setShowPassword] = useState(false);
@@ -48,8 +74,12 @@ export default function LoginForm() {
       priority: "high",
     });
 
-    window.history.replaceState(null, "", window.location.pathname);
-  }, [searchParams, t]);
+    window.history.replaceState(
+      null,
+      "",
+      withNextPath(window.location.pathname, next ?? takeOAuthNextPath())
+    );
+  }, [searchParams, next, t]);
 
   // google
   const handleGoogleLogin = () => {
@@ -64,10 +94,12 @@ export default function LoginForm() {
       return;
     }
 
-    // The backend is a separate origin, so a full browser navigation
-    // (not a router push) is required.
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.assign(`${backendUrl}/api/auth/google`);
+    // The OAuth flow leaves the app for the backend, so a full page navigation
+    // is required. Build an absolute URL so the destination is explicit.
+    const googleAuthUrl = new URL("/api/auth/google", backendUrl).toString();
+
+    saveOAuthNextPath(next);
+    window.location.assign(googleAuthUrl);
   };
 
   const {
@@ -86,11 +118,21 @@ export default function LoginForm() {
   // login
   const onSubmit = (data: AuthLoginFormValues) => {
     login(data, {
-      onSuccess: (response) => {
+      onSuccess: async (response) => {
         const { access_token, refresh_token } = response.data;
+
+        clearAuthSession();
+        useAuthStore.getState().setLoading();
         AuthService.saveTokens(access_token, refresh_token);
+
+        const session = await restoreSession();
         reset();
-        router.replace("/");
+
+        if (!session) return;
+
+        if (redirectOnSuccess) {
+          router.replace(resolvePostLoginPath(session.roles, next));
+        }
       },
     });
   };
@@ -100,6 +142,10 @@ export default function LoginForm() {
       <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
 
       <p className="mt-1 text-sm text-muted-foreground">{t("description")}</p>
+
+      <div className="mt-4 empty:hidden">
+        <VisitRequestNotice />
+      </div>
 
       <form
         noValidate
@@ -120,7 +166,7 @@ export default function LoginForm() {
             {...register("email")}
           />
 
-          <ErrorInput inputError={errors.email} />
+          <ErrorInput inputError={translateFieldError(errors.email, t)} />
         </div>
 
         {/* pass */}
@@ -155,7 +201,9 @@ export default function LoginForm() {
             </button>
           </div>
 
-          <ErrorInput inputError={errors.password} />
+          <ErrorInput
+            inputError={translateFieldError(errors.password, t)}
+          />
         </div>
 
         {/* login btn */}
@@ -204,7 +252,7 @@ export default function LoginForm() {
       <div className="mt-4 border-t border-border pt-4 text-center text-sm text-muted-foreground">
         {t("register.description")}{" "}
         <Link
-          href="/register"
+          href={withNextPath("/register", next)}
           className="font-semibold text-primary hover:underline"
         >
           {t("register.link")}

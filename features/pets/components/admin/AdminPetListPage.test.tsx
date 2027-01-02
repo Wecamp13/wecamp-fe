@@ -7,6 +7,7 @@ import axiosClient from "@/api/axios-client";
 import { ApiError } from "@/lib/errors";
 import en from "@/messages/en.json";
 import viMessages from "@/messages/vi.json";
+import Cookies from "js-cookie";
 import { petListSchema } from "../../schemas/pet-list.schema";
 import { PetDetails } from "../PetDetails";
 import { AdminPetDetails } from "./AdminPetDetails";
@@ -40,6 +41,14 @@ vi.mock("next/navigation", async () => {
 vi.mock("@/api/axios-client", () => ({ default: { get: vi.fn(), delete: vi.fn() } }));
 const get = vi.mocked(axiosClient.get);
 const remove = vi.mocked(axiosClient.delete);
+function tokenWithRoles(roles: string[]) {
+  const bytes = new TextEncoder().encode(JSON.stringify({ roles }));
+  const payload = btoa(String.fromCharCode(...bytes))
+    .replace(/-/g, "+")
+    .replace(/_/g, "/")
+    .replace(/=/g, "");
+  return `header.${payload}.signature`;
+}
 const owner = { id: "10000000-0000-4000-8000-000000000001", full_name: "An" };
 const pet = {
   id: "20000000-0000-4000-8000-000000000002", name: "Mít", species: "Dog",
@@ -55,6 +64,7 @@ const empty = {
 };
 
 function show(roles = ["ADMIN"], locale = "en") {
+  Cookies.set("accessToken", tokenWithRoles(roles));
   const client = new QueryClient();
   get.mockResolvedValueOnce({ data: { data: { id: "viewer", roles } } });
   render(
@@ -69,6 +79,7 @@ afterEach(() => {
   cleanup();
   window.history.replaceState(null, "", "/admin/pets");
   sessionStorage.clear();
+  Cookies.remove("accessToken");
   get.mockReset();
   remove.mockReset();
 });
@@ -78,7 +89,7 @@ describe("Admin pet management", () => {
     get.mockResolvedValue({ data: response });
     show();
     const input = await screen.findByRole("searchbox");
-    const submit = screen.getByRole("button", { name: "Search" });
+    const submit = screen.getByRole("button", { name: en.pets.admin.search });
     fireEvent.change(input, { target: { value: "An" } });
     fireEvent.click(submit);
     await waitFor(() => expect(window.location.search).toContain("searchKey="));
@@ -101,6 +112,7 @@ describe("Admin pet management", () => {
     show();
     fireEvent.click(await screen.findByRole("button", { name: "Filter by owner An" }));
     expect(window.location.search).toBe("?owner_user_id=" + owner.id);
+    expect(screen.getByRole("button", { name: en.pets.admin.clear })).toBeEnabled();
     cleanup();
     sessionStorage.clear();
     show();
@@ -110,6 +122,7 @@ describe("Admin pet management", () => {
   });
 
   it("reports invalid pet IDs for a details API 400", async () => {
+    Cookies.set("accessToken", tokenWithRoles(["ADMIN"]));
     get.mockResolvedValueOnce({ data: { data: { id: "viewer", roles: ["ADMIN"] } } })
       .mockRejectedValueOnce(new ApiError("invalid", 400));
     render(
@@ -127,7 +140,7 @@ describe("Admin pet management", () => {
     show();
     await screen.findByText("Mít");
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "owner@example.com" } });
-    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    fireEvent.click(screen.getByRole("button", { name: en.pets.admin.search }));
     await waitFor(() => expect(get.mock.lastCall?.[1]?.params).toMatchObject({ search: "owner@example.com" }));
     fireEvent.click(await screen.findByRole("button", { name: "Go to next page" }));
     await waitFor(() => expect(get.mock.lastCall?.[1]?.params).toMatchObject({ page: 2 }));
@@ -176,6 +189,7 @@ describe("Admin pet management", () => {
   });
 
   it("hydrates the loading state even when the sidebar has already cached the profile", async () => {
+    Cookies.set("accessToken", tokenWithRoles(["ADMIN"]));
     const client = new QueryClient();
     const app = (
       <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
@@ -189,7 +203,12 @@ describe("Admin pet management", () => {
 
     const identity = { id: "viewer", roles: ["ADMIN"] };
     client.setQueryData(["profile", "identity"], identity);
-    get.mockResolvedValueOnce({ data: { data: identity } }).mockResolvedValue({ data: empty });
+    get.mockImplementation(async (url: string) => {
+      if (url === "/api/profile") {
+        return { data: { data: identity } };
+      }
+      return { data: empty };
+    });
     const onRecoverableError = vi.fn();
     render(app, { container, hydrate: true, onRecoverableError });
     await screen.findByText(en.pets.admin.empty);
@@ -225,22 +244,32 @@ describe("Admin pet management", () => {
     const defaults = { page: 1, limit: 10, sort_by: "created_at", sort_order: "DESC" };
     await check({ ...defaults, page: 2 });
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: " An " } });
-    fireEvent.change(screen.getByRole("combobox", { name: "Gender" }), { target: { value: "Male" } });
-    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    fireEvent.click(screen.getByRole("combobox", { name: en.pets.details.fields.gender }));
+    const genderOption = await screen.findByRole("option", { name: en.pets.details.gender.Male });
+    fireEvent.pointerDown(genderOption);
+    fireEvent.click(genderOption);
+    fireEvent.click(screen.getByRole("button", { name: en.pets.admin.search }));
     await check({ ...defaults, gender: "Male", search: "An" });
+    expect(screen.getByRole("button", { name: en.pets.admin.clear })).toBeEnabled();
     fireEvent.click(await screen.findByRole("button", { name: "Filter by owner An" }));
     await check({ ...defaults, gender: "Male", owner_user_id: owner.id });
     expect(screen.getByRole("searchbox")).toHaveValue("");
-    fireEvent.click(screen.getByRole("button", { name: "Reset filters" }));
+    const clear = screen.getByRole("button", { name: en.pets.admin.clear });
+    expect(clear).toBeEnabled();
+    fireEvent.click(clear);
     await check(defaults);
+    await waitFor(() => expect(clear).toBeDisabled());
   });
 
   it("filters all other species or a specific name and distinguishes empty states", async () => {
     get.mockResolvedValue({ data: empty });
     show();
     await screen.findByText(en.pets.admin.empty);
-    fireEvent.change(screen.getByRole("combobox", { name: "Species" }), { target: { value: "Other" } });
-    const submit = screen.getByRole("button", { name: "Search" });
+    fireEvent.click(screen.getByRole("combobox", { name: en.pets.details.fields.species }));
+    const speciesOption = await screen.findByRole("option", { name: en.pets.create.Other });
+    fireEvent.pointerDown(speciesOption);
+    fireEvent.click(speciesOption);
+    const submit = screen.getByRole("button", { name: en.pets.admin.search });
     fireEvent.click(submit);
     await screen.findByText(en.pets.admin.none);
     expect(get.mock.lastCall?.[1]?.params).toMatchObject({ species: "Other" });
@@ -295,6 +324,7 @@ describe("Admin pet management", () => {
 
 describe("Pet deletion", () => {
   function showDetails(customer = false) {
+    Cookies.set("accessToken", tokenWithRoles([customer ? "CUSTOMER" : "ADMIN"]));
     get.mockResolvedValueOnce({ data: { data: { id: "viewer", roles: [customer ? "CUSTOMER" : "ADMIN"] } } });
     get.mockResolvedValue({ data: { code: 200, message: "OK", data: {
       ...pet, owner: customer ? undefined : { ...owner, email: null, phone: null },

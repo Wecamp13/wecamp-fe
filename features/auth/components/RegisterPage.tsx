@@ -58,7 +58,7 @@ export default function RegisterPage() {
 
       {/* footer */}
       <footer className="px-4 pb-3 text-center text-xs text-white/80">
-        Copyright ©2027 PetCare. All rights reserved.
+        © {new Date().getFullYear()} PetCare. All rights reserved.
       </footer>
     </div>
   );

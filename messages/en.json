@@ -1,7 +1,76 @@
 {
+  "dashboard": {
+    "title": "Dashboard",
+    "description": {
+      "system": "Monitor appointment activity across all PetCare clinics.",
+      "assignedClinics": "Monitor appointment activity across clinics assigned to you."
+    },
+    "scope": {
+      "system": "All clinics",
+      "assignedClinics": "Assigned clinics"
+    },
+    "period": "Reporting period",
+    "periods": {
+      "7d": "Last 7 days",
+      "30d": "Last 30 days",
+      "90d": "Last 90 days",
+      "custom": "Custom range"
+    },
+    "fromDate": "From date",
+    "toDate": "To date",
+    "applyRange": "Apply date range",
+    "customRangeErrors": {
+      "incomplete": "Choose both a start and end date.",
+      "invalid": "Enter valid calendar dates.",
+      "order": "The start date must be on or before the end date.",
+      "maximum": "Custom ranges can include up to 90 days."
+    },
+    "summary": "Appointment summary",
+    "total": "Total appointments",
+    "pending": "Awaiting review",
+    "confirmed": "Confirmed",
+    "completed": "Completed",
+    "rejected": "Rejected",
+    "cancelled": "Cancelled",
+    "trendTitle": "Appointment trend",
+    "trendAccessibleLabel": "Appointment counts by reporting period",
+    "legend": "Appointment status legend",
+    "range": "{start} – {end}",
+    "cancel": "Cancel",
+    "selectedDays": "{count, plural, one {# day} other {# days}} selected",
+    "pickEndDate": "Select a range of up to {max} days",
+    "groupBy": {
+      "day": "Grouped by day",
+      "week": "Grouped by week"
+    },
+    "statuses": {
+      "PENDING": "Pending",
+      "CONFIRMED": "Confirmed",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled",
+      "COMPLETED": "Completed"
+    },
+    "bucketSummary": "{count} appointments on {date}",
+    "loading": "Loading dashboard…",
+    "error": "We couldn’t load the dashboard data.",
+    "retry": "Try again",
+    "empty": "No appointments in this period.",
+    "recentAppointments": "Recently created appointments",
+    "recentAppointmentsEmpty": "No recent appointments.",
+    "appointmentDate": "Appointment date: {date}",
+    "createdAt": "Created: {date}",
+    "recentRecords": "Recent medical records",
+    "recentRecordsEmpty": "No recent medical records.",
+    "popularServices": "Popular services",
+    "popularServicesDescription": "Ranked by appointments in this period; rejected and cancelled bookings are excluded.",
+    "popularServicesEmpty": "No eligible service bookings in this period.",
+    "serviceFallback": "Service name unavailable",
+    "rank": "Rank {rank}",
+    "serviceBookings": "{count} bookings"
+  },
   "visits": {
     "review": "Review your request",
-    "mine": "My appointments",
+    "mine": "Appointments",
     "work": "Appointment requests",
     "staffHint": "Review requests by preferred visit date.",
     "hint": "Track clinic responses and past visits.",
@@ -20,6 +89,7 @@
     "service": "Service",
     "date": "Preferred date",
     "status": "Status",
+    "action": "Actions",
     "view": "View request",
     "all": "All statuses",
     "from_date": "From",
@@ -31,6 +101,7 @@
     "range": "End date must be on or after start date.",
     "retry": "Couldn’t load. Try again",
     "empty": "No appointments found.",
+    "error": "Could not load appointments.",
     "updated": "Appointment updated",
     "notFound": "Appointment not found.",
     "back": "Go back",
@@ -54,7 +125,12 @@
     "required": "Reason (required)",
     "optional": "Reason (optional)",
     "invalid": "Check the request and try again.",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "medicalRecord": "View medical record",
+    "medicalRecordCreate": "Create medical record",
+    "search": "Search appointments",
+    "chooseDate": "Choose date",
+    "clear": "Clear"
   },
   "booking": {
     "title": "Request an appointment",
@@ -77,6 +153,7 @@
     "noServices": "No active services at this clinic. Choose another clinic.",
     "service": "Service and estimated price",
     "date": "Preferred date",
+    "chooseDate": "Choose date",
     "symptoms": "Symptoms (optional)",
     "notes": "Notes (optional)",
     "invalid": "Choose a pet, clinic, service and a date from today onward.",
@@ -84,7 +161,16 @@
     "inactive": "This service or clinic is unavailable. Choose another option.",
     "failed": "We couldn’t verify the request. Check with the clinic before resubmitting.",
     "sending": "Sending…",
-    "submit": "Send request"
+    "submit": "Send request",
+    "requestTitle": "Request a visit",
+    "clinicAndService": "Clinic and service",
+    "accountNeeded": "You need a PetCare account to send a request. Create one, or sign in if you already have one.",
+    "petNeeded": "Add your pet before you choose a date. The clinic needs to know who is coming.",
+    "ownersOnly": "Only pet owner accounts can request a visit.",
+    "reviewIntro": "Check the details before sending. The clinic will confirm your visit.",
+    "invalidRequest": "Choose a pet and a date from today onward.",
+    "continueFor": "You are requesting a visit for {service}. We’ll take you back to it afterwards.",
+    "continueRequest": "You are requesting a visit. We’ll take you back to it afterwards."
   },
   "pets": {
     "admin": {
@@ -116,9 +202,9 @@
       "otherSpecies": "Other species name (optional)",
       "filterOwner": "Filter by owner {name}",
       "removeOwner": "Remove owner filter",
-      "search": "Search",
+      "search": "Search pets",
       "hint": "Pet name, owner name, email or phone",
-      "clear": "Reset filters",
+      "clear": "Reset filter",
       "all": "All",
       "sort": "Sort by",
       "created": "Date added",
@@ -162,6 +248,7 @@
       "first": "Add your first pet",
       "description": "Complete the fields marked * to create a pet profile.",
       "back": "Back to My Pets",
+      "backToRequest": "Back to your request",
       "photo": "Profile photo",
       "preview": "Selected pet photo",
       "choose": "Choose photo",
@@ -186,6 +273,8 @@
       "weight": "Weight (kg)",
       "color": "Color",
       "date_of_birth": "Date of birth",
+      "chooseDate": "Choose date",
+      "clear": "Clear",
       "notes": "Notes",
       "requiredName": "Enter your pet’s name.",
       "requiredSpecies": "Select a species.",
@@ -239,7 +328,7 @@
       }
     },
     "nav": "Pets",
-    "title": "My Pets",
+    "title": "Pets",
     "description": "Check each pet’s details at a glance.",
     "loading": "Loading your pets…",
     "empty": "You don’t have any pets yet",
@@ -267,6 +356,26 @@
       "clear": "Clear search",
       "empty": "No pets match your search."
     },
+    "vaccinationHistory": {
+      "title": "Vaccination history",
+      "loading": "Loading vaccination history…",
+      "empty": "No vaccinations have been recorded for this pet yet.",
+      "error": "We couldn’t load the vaccination history. Please try again.",
+      "invalid": "The vaccination history data is invalid.",
+      "invalidRequest": "The vaccination history request is invalid.",
+      "denied": "You don’t have permission to view this vaccination history.",
+      "administered": "Vaccination date",
+      "next": "Next dose due",
+      "location": "Vaccination site",
+      "source": "Recorded by",
+      "SELF_REPORTED": "Pet owner",
+      "CLINIC_RECORDED": "Clinic",
+      "ADMIN_RECORDED": "Administrator",
+      "pagination": {
+        "label": "Vaccination history pages",
+        "range": "Showing {from, number}–{to, number} of {total, number} vaccinations"
+      }
+    },
     "pagination": {
       "label": "Pet list pages",
       "range": "Showing {from}–{to} of {total} pets",
@@ -274,6 +383,161 @@
       "position": "Page {page}/{pages}",
       "previous": "Previous page",
       "next": "Next page"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "bell_unread": "Notifications, {count} unread",
+    "unread": "Unread",
+    "view_all": "View all notifications",
+    "loading": "Loading notifications…",
+    "empty": "You have no notifications yet.",
+    "load_error": "Couldn’t load your notifications.",
+    "retry": "Try again",
+    "mark_read": "Mark as read",
+    "mark_read_label": "Mark as read: {title}",
+    "mark_all_read": "Mark all as read",
+    "mark_read_error": "Couldn’t mark as read. Please try again.",
+    "reason": "Reason: {reason}",
+    "details_loading": "Loading notification…",
+    "details_load_error": "Couldn’t load this notification.",
+    "not_found": "Notification not found",
+    "not_found_hint": "It may have been deleted, or it belongs to another account.",
+    "clinic": "Clinic",
+    "service": "Service",
+    "received": "Received",
+    "recipient": "Sent to",
+    "view_appointment": "View appointment",
+    "center": {
+      "description": "Appointment updates and announcements sent to you.",
+      "admin_description": "Every notification in the system. You can only mark the ones sent to you as read.",
+      "column": "Notification",
+      "filter_label": "Filter notifications",
+      "all": "All",
+      "mark_mine_read": "Mark all of mine as read",
+      "recipient_you": "{name} (you)",
+      "total": "{count, plural, one {# notification} other {# notifications}}",
+      "empty_unread": "You have no unread notifications.",
+      "admin_empty": "There are no notifications yet.",
+      "admin_empty_unread": "There are no unread notifications.",
+      "admin_load_error": "Couldn’t load the notifications."
+    },
+    "send": {
+      "title": "Send notification",
+      "description": "Notify the people you choose, or everyone at once.",
+      "back": "Back to notifications",
+      "fields": {
+        "title": "Title",
+        "message": "Message",
+        "audience": "Send to"
+      },
+      "audience": {
+        "selected": "Selected people",
+        "selected_hint": "Choose who receives it.",
+        "everyone": "Everyone",
+        "everyone_hint": "Every active account, including yours."
+      },
+      "recipients": {
+        "legend": "Recipients",
+        "search_name": "Search by name",
+        "search_email": "Search by email",
+        "loading": "Loading people…",
+        "load_error": "Couldn’t load the list of people.",
+        "empty": "No one matches this search.",
+        "list": "People",
+        "inactive": "Inactive",
+        "found": "{count, plural, one {# person found} other {# people found}}",
+        "page": "Page {page} of {total}",
+        "previous": "Previous",
+        "next": "Next",
+        "selected": "{count, plural, =0 {No one selected yet} one {# person selected} other {# people selected}}",
+        "remove": "Remove {name} ({email})"
+      },
+      "submit": "Send",
+      "cancel": "Cancel",
+      "confirm": {
+        "selected_title": "{count, plural, one {Send to # person?} other {Send to # people?}}",
+        "everyone_title": "Send to everyone?",
+        "selected_description": "“{title}” will be sent to the {count, plural, one {person} other {# people}} you selected. A sent notification can’t be edited.",
+        "everyone_description": "“{title}” will be sent to every active account, including yours. A sent notification can’t be edited.",
+        "submit": "Send now",
+        "sending": "Sending…",
+        "back": "Keep editing"
+      },
+      "success": "{count, plural, one {Notification sent to # person.} other {Notification sent to # people.}}",
+      "errors": {
+        "title": "Enter a title.",
+        "message": "Enter a message.",
+        "recipients": "Select at least one valid recipient.",
+        "unavailable": "Nothing was sent, because these people have been deactivated or deleted: {names}. Remove them and send again.",
+        "invalid_recipient": "Nothing was sent: someone you selected has been deactivated or deleted. Check the selection and send again.",
+        "forbidden": "Nothing was sent: your account isn’t allowed to send notifications.",
+        "failed": "The notification wasn’t sent. Check the form and try again.",
+        "unknown": "We couldn’t confirm whether the notification was sent. Check the notification list before sending it again."
+      }
+    },
+    "clinic_send": {
+      "title": "Notify customers",
+      "description": "Send a notification to all customers of a clinic you manage.",
+      "clinic": {
+        "label": "Clinic",
+        "placeholder": "Choose a clinic",
+        "hint": "The notification goes to all customers of this clinic.",
+        "inactive": "Inactive",
+        "loading": "Loading your clinics…",
+        "load_error": "Couldn’t load your clinics.",
+        "empty": "No clinic is assigned to you, so there is no one to notify."
+      },
+      "confirm": {
+        "title": "Send to all customers?",
+        "description": "“{title}” will be sent to all customers of {clinic}. A sent notification can’t be edited."
+      },
+      "success": "{count, plural, one {Notification sent to # customer of {clinic}.} other {Notification sent to # customers of {clinic}.}} Your own list only shows notifications sent to you.",
+      "errors": {
+        "clinic": "Choose a clinic.",
+        "clinic_inactive": "This clinic is inactive, so it can’t send notifications.",
+        "clinic_unavailable": "Nothing was sent: this clinic no longer exists or is no longer assigned to you.",
+        "no_customers": "No one was notified: this clinic has no customers yet.",
+        "unknown": "We couldn’t confirm whether the notification was sent. Your customers may already have it, and sending it again could notify them twice."
+      }
+    },
+    "delete": {
+      "label": "Delete “{title}” sent to {recipient}",
+      "title": "Delete this notification?",
+      "description": "“{title}”, sent to {recipient} on {time}, will be permanently deleted. This can’t be undone.",
+      "unknown_recipient": "an unknown recipient",
+      "submit": "Delete",
+      "deleting": "Deleting…",
+      "cancel": "Cancel",
+      "success": "The notification was deleted.",
+      "already_deleted": "This notification had already been deleted.",
+      "errors": {
+        "forbidden": "The notification wasn’t deleted: your account isn’t allowed to delete notifications.",
+        "failed": "The notification wasn’t deleted. Please try again.",
+        "unknown": "We couldn’t confirm whether the notification was deleted. Check the list before trying again."
+      }
+    },
+    "types": {
+      "APPOINTMENT_CREATED": {
+        "title": "New appointment request",
+        "message": "New request for {pet} at {clinic} on {date}."
+      },
+      "APPOINTMENT_CONFIRMED": {
+        "title": "Appointment confirmed",
+        "message": "The appointment for {pet} at {clinic} on {date} has been confirmed."
+      },
+      "APPOINTMENT_REJECTED": {
+        "title": "Appointment declined",
+        "message": "The appointment for {pet} at {clinic} on {date} has been declined."
+      },
+      "APPOINTMENT_CANCELLED": {
+        "title": "Appointment cancelled",
+        "message": "The appointment for {pet} at {clinic} on {date} has been cancelled."
+      },
+      "APPOINTMENT_COMPLETED": {
+        "title": "Appointment completed",
+        "message": "The appointment for {pet} at {clinic} on {date} has been completed."
+      }
     }
   },
   "index": {
@@ -321,14 +585,42 @@
     "notifications": "Notifications",
     "clinic_services": "Clinic Services",
     "clinic_service_details": "Service Details",
+    "sidebar": {
+      "admin_panel": "Admin Panel",
+      "clinic_admin_panel": "Clinic Admin Panel",
+      "overview": "Overview",
+      "user_management": "User Management",
+      "clinic_management": "Clinic Management",
+      "pet_management": "Pet Management",
+      "clinical_management": "Clinical Management",
+      "system_management": "System Management",
+      "dashboard": "Dashboard",
+      "users": "Users",
+      "roles": "Roles",
+      "clinics": "Clinics",
+      "clinic_administrators": "Clinic Administrators",
+      "clinic_services": "Clinic Services",
+      "pets": "Pets",
+      "appointments": "Appointments",
+      "medical_records": "Medical Records",
+      "prescriptions": "Prescriptions",
+      "vaccinations": "Vaccinations",
+      "notifications": "Notifications",
+      "avatar_alt": "User avatar",
+      "account": "Account",
+      "profile": "Profile",
+      "change_password": "Change Password",
+      "logout": "Log out"
+    },
     "logout": "Log out",
     "logging_out": "Logging out...",
     "cta": {
       "badge": "Because every pet deserves the best care",
       "heading": "Your Pet's Health Starts with the Right Care",
       "description": "Find trusted veterinary clinics and take the next step toward better healthcare for your beloved companion.",
-      "exploreClinics": "Explore Clinics",
-      "createAccount": "Create an Account"
+      "exploreClinics": "Clinics",
+      "createAccount": "Create an Account",
+      "clinicRegister": "Register a Clinic"
     },
     "featuredClinics": {
       "badge": "Our Partners",
@@ -336,8 +628,12 @@
       "description": "Discover trusted veterinary clinics and find the right care for your beloved pets.",
       "viewAll": "View all clinics",
       "verified": "Verified Clinic",
-      "viewDetails": "View clinic details"
+      "viewDetails": "View clinic details",
+      "loadError": "We couldn’t load the featured clinics. Please try again.",
+      "retry": "Try again",
+      "empty": "No clinics are available yet."
     },
+
     "howItWorks": {
       "badge": "Simple Process",
       "heading": "How PetCare Works",
@@ -399,6 +695,14 @@
     "register": {
       "description": "Don't have an account?",
       "link": "Create one"
+    },
+    "validation": {
+      "email": {
+        "invalid": "Enter a valid email address."
+      },
+      "password": {
+        "minLength": "Password must contain at least 3 characters."
+      }
     }
   },
   "clinics": {
@@ -446,12 +750,23 @@
       "notFoundHint": "It may not exist, may no longer be active, or the link may be invalid.",
       "loadError": "We couldn’t load this clinic. Please try again.",
       "retry": "Try again",
+      "clinics": "Clinics",
+      "breadcrumb": "Breadcrumb",
+      "chooseService": "Choose a service to visit",
+      "imageAlt": "Photo of {name}",
+      "location": "Location",
+      "mapLabel": "Map showing the location of {name}",
+      "mapUnavailable": "The map is not available for this clinic.",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
       "services": {
         "heading": "Services",
+        "hint": "Open a service to see its details and request a visit.",
         "loading": "Loading clinic services…",
         "listLabel": "Clinic services",
         "price": "Price",
         "duration": "Duration",
+        "symptomsLabel": "Relevant symptoms",
         "minutes": "{count} minutes",
         "empty": "This clinic has no services available yet.",
         "emptyHint": "Active services will appear here when this clinic lists them.",
@@ -463,6 +778,367 @@
           "next": "Next page",
           "position": "Page {page}/{pages}"
         }
+      }
+    },
+    "servicePage": {
+      "loading": "Loading service details…",
+      "about": "About this service",
+      "offeredBy": "Offered by",
+      "viewClinic": "View clinic",
+      "backToClinic": "Back to clinic",
+      "unavailable": "This service is not available.",
+      "unavailableHint": "It may have been removed or is no longer offered by this clinic.",
+      "otherServices": "View other services at this clinic",
+      "loadError": "We couldn’t load this service. Please try again."
+    },
+    "admin": {
+      "title": "Clinic Management",
+      "description": "Review every clinic, including inactive locations. Search by name or city, or create a clinic.",
+      "createAction": "Create clinic",
+      "loading": "Loading clinics…",
+      "empty": "No clinics have been created yet.",
+      "none": "No clinics match the current filters.",
+      "error": "Could not load the clinic list.",
+      "retry": "Try again",
+      "total": "{count, plural, one {# clinic} other {# clinics}}",
+      "search": "Search clinics",
+      "clear": "Reset filters",
+      "name": "Clinic name",
+      "namePlaceholder": "Search by clinic name",
+      "city": "City",
+      "cityPlaceholder": "Search by city",
+      "sort": "Sort by",
+      "order": "Order",
+      "asc": "Ascending",
+      "desc": "Descending",
+      "created": "Date added",
+      "active": "Active",
+      "inactive": "Inactive",
+      "notAvailable": "—",
+      "editNamed": "Edit {name}",
+      "viewAdminsNamed": "View administrators for {name}",
+      "activateNamed": "Activate {name}",
+      "deactivateNamed": "Deactivate {name}",
+      "deleteNamed": "Delete {name}",
+      "viewServicesNamed": "Manage services of {name}",
+      "statusDialog": {
+        "cancel": "Cancel",
+        "pending": "Updating...",
+        "errorTitle": "Update failed",
+        "errorDescription": "Could not change the clinic status. Please try again.",
+        "activate": {
+          "title": "Activate clinic",
+          "description": "{name} will appear in clinic discovery again.",
+          "confirm": "Activate clinic",
+          "successTitle": "Clinic activated",
+          "successDescription": "{name} is active and visible to customers again."
+        },
+        "deactivate": {
+          "title": "Deactivate clinic",
+          "description": "{name} will be hidden from clinic discovery. Administrators can still manage it.",
+          "confirm": "Deactivate clinic",
+          "successTitle": "Clinic deactivated",
+          "successDescription": "{name} is inactive and hidden from customers."
+        }
+      },
+      "deleteDialog": {
+        "title": "Delete clinic",
+        "description": "{name} will be hidden from clinic discovery and clinic management. Services, administrator assignments, and appointment history are kept.",
+        "cancel": "Cancel",
+        "confirm": "Delete clinic",
+        "pending": "Deleting...",
+        "successTitle": "Clinic deleted",
+        "successDescription": "{name} has been deleted and is no longer listed.",
+        "errorTitle": "Delete failed",
+        "errors": {
+          "invalid": "The clinic ID is invalid.",
+          "unauthorized": "You are not signed in or your session is invalid.",
+          "forbidden": "Only accounts with the ADMIN role can delete a clinic.",
+          "notFound": "This clinic was not found or has already been deleted.",
+          "policy": "This clinic cannot be deleted because the deletion policy was not met.",
+          "generic": "Could not delete the clinic. Please try again."
+        }
+      },
+      "create": {
+        "title": "Create clinic",
+        "description": "Add a clinic that customers can discover after it is created.",
+        "back": "Back to clinic list",
+        "optionalHint": "Clinic name is required. All other fields are optional.",
+        "success": "Clinic created successfully.",
+        "error": "Could not create the clinic. Please try again.",
+        "fields": {
+          "name": {
+            "label": "Clinic name",
+            "placeholder": "For example, Sunrise Pet Clinic"
+          },
+          "phone": {
+            "label": "Phone",
+            "placeholder": "For example, 0901 234 567"
+          },
+          "email": {
+            "label": "Email",
+            "placeholder": "contact@clinic.com"
+          },
+          "description": {
+            "label": "Description",
+            "placeholder": "Describe the clinic and its services"
+          },
+          "address": {
+            "label": "Address",
+            "placeholder": "Street address"
+          },
+          "city": {
+            "label": "City",
+            "placeholder": "For example, Ho Chi Minh City"
+          },
+          "location": {
+            "label": "Clinic location",
+            "description": "Select the clinic location on the map.",
+            "click_to_select": "Click on the map to select the clinic location.",
+            "map_unavailable": "Map is unavailable because the CARTO API key is not configured.",
+            "disabled": "Location selection is disabled while the form is being submitted.",
+            "latitude": "Latitude",
+            "longitude": "Longitude"
+          }
+        },
+        "errors": {
+          "requiredName": "Enter the clinic name.",
+          "invalidEmail": "Enter a valid email address.",
+          "invalidLatitude": "Enter a latitude between -90 and 90.",
+          "invalidLongitude": "Enter a longitude between -180 and 180."
+        },
+        "buttons": {
+          "cancel": "Cancel",
+          "create": "Create clinic",
+          "creating": "Creating clinic..."
+        }
+      },
+      "edit": {
+        "title": "Edit clinic",
+        "description": "Update the clinic profile. Saving this form does not change status or administrator assignment.",
+        "back": "Back to clinic list",
+        "optionalHint": "Clinic name is required. Clear an optional field to remove its saved value.",
+        "loading": "Loading clinic…",
+        "invalid": "This clinic link is invalid.",
+        "notFound": "This clinic is not available.",
+        "loadError": "Could not load the clinic. Please try again.",
+        "retry": "Try again",
+        "success": "Clinic updated successfully.",
+        "error": "Could not update the clinic. Please try again.",
+        "fields": {
+          "name": {
+            "label": "Clinic name",
+            "placeholder": "For example, Sunrise Pet Clinic"
+          },
+          "phone": {
+            "label": "Phone",
+            "placeholder": "For example, 0901 234 567"
+          },
+          "email": {
+            "label": "Email",
+            "placeholder": "contact@clinic.com"
+          },
+          "description": {
+            "label": "Description",
+            "placeholder": "Describe the clinic and its services"
+          },
+          "address": {
+            "label": "Address",
+            "placeholder": "Street address"
+          },
+          "city": {
+            "label": "City",
+            "placeholder": "For example, Ho Chi Minh City"
+          },
+          "location": {
+            "label": "Clinic location",
+            "description": "Select the clinic location on the map.",
+            "click_to_select": "Click on the map to select the clinic location.",
+            "map_unavailable": "Map is unavailable because the CARTO API key is not configured.",
+            "disabled": "Location selection is disabled while the form is being submitted.",
+            "latitude": "Latitude",
+            "longitude": "Longitude"
+          }
+        },
+        "errors": {
+          "requiredName": "Enter the clinic name.",
+          "invalidEmail": "Enter a valid email address.",
+          "invalidLatitude": "Enter a latitude between -90 and 90.",
+          "invalidLongitude": "Enter a longitude between -180 and 180."
+        },
+        "buttons": {
+          "cancel": "Cancel",
+          "save": "Save changes",
+          "saving": "Saving clinic..."
+        }
+      },
+      "columns": {
+        "clinic": "Clinic",
+        "city": "City",
+        "phone": "Phone",
+        "status": "Status",
+        "created_at": "Created at",
+        "actions": "Actions"
+      },
+      "assignDialog": {
+        "title": "Assign administrator",
+        "description": "Choose an existing user to manage {name}. The Clinic Admin role is added if the user does not have it yet.",
+        "searchName": "Full name",
+        "searchNamePlaceholder": "Search by name",
+        "searchEmail": "Email",
+        "searchEmailPlaceholder": "Search by email",
+        "userLabel": "Users",
+        "loadingUsers": "Loading users…",
+        "usersError": "Could not load users.",
+        "retry": "Try again",
+        "noUsers": "No users match your search.",
+        "moreUsers": "Showing {shown, number} of {total, number} users. Search to narrow the list.",
+        "inactiveUser": "Inactive",
+        "userRequired": "Select a user to assign.",
+        "cancel": "Cancel",
+        "assign": "Assign",
+        "confirmDialog": {
+          "title": "Assign this administrator?",
+          "description": "{name} ({email}) will be able to manage {clinic}.",
+          "back": "Go back",
+          "confirm": "Confirm"
+        },
+        "pending": "Assigning...",
+        "successTitle": "Administrator assigned",
+        "successDescription": "{name} can now manage {clinic}.",
+        "errors": {
+          "invalid": "The clinic or user ID is invalid.",
+          "unauthorized": "You are not signed in or your session is invalid.",
+          "forbidden": "Only accounts with the ADMIN role can assign clinic administrators.",
+          "notFound": "This clinic or user no longer exists.",
+          "alreadyAssigned": "This user is already assigned to this clinic or another clinic.",
+          "generic": "Could not assign the administrator. Please try again."
+        }
+      },
+      "removeDialog": {
+        "title": "Remove this administrator?",
+        "description": "{name} ({email}) will no longer be able to manage {clinic}. The user account and the Clinic Admin role are kept.",
+        "cancel": "Cancel",
+        "close": "Close",
+        "confirm": "Remove",
+        "pending": "Removing...",
+        "successTitle": "Administrator removed",
+        "successDescription": "{name} can no longer manage {clinic}.",
+        "errors": {
+          "invalid": "The clinic or user ID is invalid.",
+          "unauthorized": "You are not signed in or your session is invalid.",
+          "forbidden": "Only accounts with the ADMIN role can remove clinic administrators.",
+          "notFound": "This assignment no longer exists. It may have already been removed.",
+          "generic": "Could not remove the administrator. Please try again."
+        }
+      },
+      "admins": {
+        "title": "Clinic administrators",
+        "assign": "Assign administrator",
+        "removeNamed": "Remove {name}",
+        "description": "Review the administrators assigned to this clinic.",
+        "back": "Back to clinic list",
+        "loadingClinic": "Loading clinic…",
+        "loading": "Loading clinic administrators…",
+        "empty": "This clinic has no assigned administrators.",
+        "error": "Could not load clinic administrators.",
+        "clinicLoadError": "Could not load the clinic. Please try again.",
+        "retry": "Try again",
+        "invalid": "This clinic link is invalid.",
+        "notFound": "This clinic is not available.",
+        "forbidden": "Only administrators can view clinic administrator assignments.",
+        "total": "{count, plural, one {# administrator} other {# administrators}}",
+        "notAvailable": "—",
+        "columns": {
+          "admin": "Administrator",
+          "phone": "Phone",
+          "joined_at": "Assigned at",
+          "actions": "Actions"
+        }
+      }
+    },
+    "clinicAdmin": {
+      "list": {
+        "title": "My clinics",
+        "description": "Clinics you are assigned to manage.",
+        "loading": "Loading clinics…",
+        "error": "Could not load your clinics. Please try again.",
+        "retry": "Try again",
+        "empty": "You are not assigned to any clinic yet. Contact a system administrator.",
+        "total": "{count, plural, one {# clinic} other {# clinics}}",
+        "inactiveHint": "Cannot be edited while inactive"
+      },
+      "edit": {
+        "title": "Edit clinic profile",
+        "description": "Update the public profile of a clinic you are assigned to.",
+        "notFound": "This clinic is not available. It may be inactive or no longer exist.",
+        "discard": "Discard changes",
+        "errors": {
+          "invalid": "Some clinic details are not valid. Check the form and try again.",
+          "unauthorized": "Your session has expired. Please sign in again.",
+          "forbidden": "You are not assigned to this clinic, so you cannot edit it.",
+          "notFound": "This clinic no longer exists.",
+          "generic": "Could not update the clinic. Please try again."
+        },
+        "back": "Back to my clinics"
+      }
+    },
+    "public": {
+      "eyebrow": "Care starts with the right clinic",
+      "heading": "Find the Right Veterinary Clinic for Your Pet",
+      "description": "Discover veterinary clinics and find the care your pet deserves.",
+      "results": "{count, plural, one {# clinic} other {# clinics}} found",
+      "search": {
+        "name": "Clinic name",
+        "namePlaceholder": "Search clinic name...",
+        "city": "City",
+        "cityPlaceholder": "Enter a city...",
+        "submit": "Search clinics"
+      },
+      "filters": {
+        "title": "Filters",
+        "serviceName": "Clinic service",
+        "serviceNamePlaceholder": "Search by service name",
+        "price": "Service price range",
+        "minPrice": "Minimum price",
+        "maxPrice": "Maximum price",
+        "apply": "Apply filters",
+        "clear": "Clear all",
+        "hint": "Filter clinics by their service prices."
+      },
+      "validation": {
+        "minNonNegative": "Minimum price must be a non-negative number.",
+        "maxNonNegative": "Maximum price must be a non-negative number.",
+        "minMax": "Minimum price must not exceed maximum price."
+      },
+      "list": {
+        "heading": "Explore veterinary clinics",
+        "services": "Available services",
+        "more": "+{count} more",
+        "startingFrom": "Starting from",
+        "view": "View details",
+        "viewNamed": "View details for {name}",
+        "noLogo": "Veterinary care"
+      },
+      "sort": {
+        "label": "Sort by",
+        "newest": "Newest first",
+        "oldest": "Oldest first",
+        "nameAsc": "Clinic name (A–Z)",
+        "nameDesc": "Clinic name (Z–A)"
+      },
+      "empty": {
+        "title": "No clinics found",
+        "hint": "Try changing your search or clearing some filters.",
+        "clear": "Clear filters"
+      },
+      "error": {
+        "title": "We couldn’t load the clinics. Please try again.",
+        "retry": "Retry"
+      },
+      "hero": {
+        "title": "Find the right veterinary clinic for your pet",
+        "description": "Discover and explore trusted veterinary clinics for your beloved pets"
       }
     }
   },
@@ -498,6 +1174,9 @@
     "detailLoading": "Loading service details",
     "description": "Description",
     "descriptionUnavailable": "No description is available for this service.",
+    "symptoms": "Relevant symptoms",
+    "symptomsUnavailable": "No relevant symptom information is available for this service.",
+    "symptomsLine": "Relevant symptoms: {symptoms}",
     "inactive": "Inactive",
     "createdAt": "Created",
     "updatedAt": "Last updated",
@@ -505,6 +1184,13 @@
     "serviceUnavailable": "This service is unavailable. It may not exist, belong to this clinic, or may no longer be active.",
     "detailLoadError": "We couldn't load this service. Please try again.",
     "backToServices": "Back to clinic services",
+    "assignmentGate": {
+      "loading": "Checking clinic access…",
+      "error": "We couldn't verify your clinic assignment. Please try again.",
+      "retry": "Try again",
+      "notAssigned": "You are not assigned to this clinic, so you cannot manage its services.",
+      "invalidClinic": "This clinic link is invalid."
+    },
     "loading": "Loading clinic services",
     "price": "Price",
     "duration": "Duration",
@@ -526,6 +1212,10 @@
       "name": "Service name",
       "nameRequired": "Enter a service name.",
       "descriptionLabel": "Description",
+      "symptomsLabel": "Relevant symptoms",
+      "symptomsPlaceholder": "e.g. fever, vomiting, diarrhea, loss of appetite",
+      "symptomsHint": "Optional, up to 1000 characters. Helps the assistant match this service with pet symptoms.",
+      "symptomsTooLong": "Relevant symptoms must be 1000 characters or fewer.",
       "price": "Price",
       "priceRequired": "Enter a price.",
       "priceInvalid": "Price must be a number greater than or equal to zero.",
@@ -548,6 +1238,10 @@
       "name": "Service name",
       "nameRequired": "Enter a service name.",
       "descriptionLabel": "Description",
+      "symptomsLabel": "Relevant symptoms",
+      "symptomsPlaceholder": "e.g. fever, vomiting, diarrhea, loss of appetite",
+      "symptomsHint": "Optional, up to 1000 characters. Helps the assistant match this service with pet symptoms.",
+      "symptomsTooLong": "Relevant symptoms must be 1000 characters or fewer.",
       "price": "Price",
       "priceInvalid": "Price must be a number greater than or equal to zero.",
       "duration": "Duration (minutes)",
@@ -596,7 +1290,12 @@
       "label": "Password",
       "placeholder": "Enter your password",
       "show": "Show password",
-      "hide": "Hide password"
+      "hide": "Hide password",
+      "securityTitle": "Password Security Tips",
+      "securityTips": {
+        "minLength": "Use at least 8 characters.",
+        "complexity": "Combine uppercase letters, lowercase letters, and numbers."
+      }
     },
     "confirm_password": {
       "label": "Confirm password",
@@ -610,7 +1309,30 @@
       "description": "Already have an account?",
       "link": "Sign in"
     },
-    "success": "Your account has been created successfully."
+    "success": "Your account has been created successfully.",
+    "validation": {
+      "full_name": {
+        "required": "Enter your full name."
+      },
+      "email": {
+        "required": "Enter your email address.",
+        "invalid": "Enter a valid email address."
+      },
+      "phone": {
+        "minLength": "Phone number must contain at least 10 characters.",
+        "maxLength": "Phone number must contain at most 20 characters."
+      },
+      "confirm_password": {
+        "minLength": "Confirm password must contain at least 8 characters."
+      },
+      "password": {
+        "minLength": "Password must contain at least 8 characters.",
+        "uppercase": "Password must contain an uppercase letter.",
+        "lowercase": "Password must contain a lowercase letter.",
+        "number": "Password must contain a number.",
+        "confirmMismatch": "Passwords do not match."
+      }
+    }
   },
   "profile": {
     "title": "My Profile",
@@ -681,7 +1403,25 @@
     "password_tip_different": "Choose a password different from your current password.",
     "changing_password": "Changing Password...",
     "change_password_success": "Password changed successfully.",
-    "change_password_error": "Failed to change password. Please try again."
+    "change_password_error": "Failed to change password. Please try again.",
+    "validation": {
+      "full_name": {
+        "required": "Enter your full name."
+      },
+      "phone": {
+        "minLength": "Phone number must contain at least 10 characters.",
+        "maxLength": "Phone number must contain at most 12 characters."
+      },
+      "old_password": {
+        "required": "Enter your current password."
+      },
+      "new_password": {
+        "required": "Enter a new password."
+      },
+      "confirm_password": {
+        "required": "Enter your new password again."
+      }
+    }
   },
   "roles": {
     "title": "Roles",
@@ -698,7 +1438,7 @@
     },
     "search": "Search roles",
     "search_placeholder": "Search by role name...",
-    "clear": "Clear",
+    "clear": "Reset filter",
     "empty": "No roles found.",
     "empty_search": "No roles match your search.",
     "not_available": "Not available",
@@ -730,6 +1470,12 @@
       "save": "Save",
       "cancel": "Cancel",
       "saving": "Saving..."
+    },
+    "name": "Role name",
+    "validation": {
+      "description": {
+        "required": "Enter a description."
+      }
     }
   },
   "users": {
@@ -767,14 +1513,17 @@
     "not_available": "Not available",
     "search": "Search users",
     "search_placeholder": "Search by name or email...",
-    "clear": "Clear",
+    "clear": "Reset filter",
     "filter": {
       "status": "Status",
       "all": "All",
       "active": "Active",
       "inactive": "Inactive",
       "role": "Filter by role",
-      "loading_roles": "Loading roles..."
+      "loading_roles": "Loading roles...",
+      "email": "Email",
+      "full_name": "Full name",
+      "phone": "Phone number"
     },
     "empty": "No users found.",
     "empty_search": "No users match your search.",
@@ -949,6 +1698,32 @@
         "success_title": "User deactivated",
         "success_description": "The user can no longer use the system."
       }
+    },
+    "create_action": "Create user",
+    "validation": {
+      "email": {
+        "required": "Enter your email address.",
+        "invalid": "Enter a valid email address."
+      },
+      "password": {
+        "minLength": "Password must contain at least 8 characters.",
+        "maxLength": "Password must contain at most 72 characters."
+      },
+      "full_name": {
+        "required": "Enter your full name.",
+        "maxLength": "Full name must contain at most 100 characters."
+      },
+      "phone": {
+        "required": "Enter your phone number.",
+        "maxLength": "Phone number must contain at most 20 characters."
+      },
+      "avatar_url": {
+        "invalid": "Avatar URL must be a valid URL."
+      },
+      "role_ids": {
+        "required": "Select at least one role.",
+        "invalid": "Select a valid role."
+      }
     }
   },
   "clinicRegister": {
@@ -1029,11 +1804,26 @@
           "longitude": "Longitude"
         }
       },
+      "errors": {
+        "requiredName": "Clinic name is required.",
+        "requiredPhone": "Phone number is required.",
+        "invalidPhone": "Phone number must contain 10 to 12 digits.",
+        "requiredEmail": "Email is required.",
+        "invalidEmail": "Enter a valid email address.",
+        "requiredAddress": "Address is required.",
+        "requiredCity": "City is required.",
+        "requiredLatitude": "Latitude is required.",
+        "invalidLatitudeRange": "Latitude must be between -90 and 90.",
+        "requiredLongitude": "Longitude is required.",
+        "invalidLongitudeRange": "Longitude must be between -180 and 180.",
+        "invalidLogoUrl": "Clinic logo URL is invalid."
+      },
       "submit": "Register Clinic",
       "submitting": "Registering clinic...",
       "confirmation": "By submitting this form, you confirm that the clinic information you provided is accurate.",
       "success": "Clinic registered successfully. Your clinic is now linked to your account.",
-      "error": "Could not register the clinic. Check the information and try again."
+      "error": "Could not register the clinic. Check the information and try again.",
+      "sessionSyncFailed": "Clinic registered, but we could not refresh your account roles. Please try again or reload the page."
     },
     "access": {
       "loading": "Checking your account...",
@@ -1044,9 +1834,627 @@
       "retry": "Try again"
     }
   },
+  "public_footer": {
+    "description": "Connecting pet owners with trusted veterinary clinics and better pet care services.",
+    "explore": "Explore",
+    "nav_clinics": "Find Clinics",
+    "nav_services": "Veterinary Services",
+    "nav_register_clinic": "Register Your Clinic",
+    "support": "Support",
+    "help_center": "Help Center",
+    "contact_us": "Contact Us",
+    "account": "Account",
+    "nav_my_pets": "My Pets",
+    "terms_of_service": "Terms of Service",
+    "privacy_policy": "Privacy Policy"
+  },
+  "vaccinations": {
+    "edit": {
+      "action": "Edit",
+      "title": "Edit vaccination for {name}",
+      "save": "Save changes",
+      "reminder": "The vaccination date changed. Check that the next due date is still correct.",
+      "invalid": "Check the vaccination details and try again.",
+      "forbidden": "You no longer have permission to edit this vaccination.",
+      "conflict": "This vaccination may be a duplicate or the record has changed. Check the details or reload the record.",
+      "failed": "Could not confirm the update. Check the record before trying again.",
+      "reload": "Reload record",
+      "success": "Saved vaccination changes for {name}.",
+      "refreshError": "Changes saved, but the latest details could not be loaded. Please reload the record."
+    },
+    "create": {
+      "title": "Record vaccination",
+      "customerTitle": "Add vaccination",
+      "clinicTitle": "Add vaccination",
+      "chooseVisit": "Choose a completed appointment to link its medical record.",
+      "chooseClinic": "Choose a clinic",
+      "changeVisit": "Change appointment",
+      "nextStep": "Continue",
+      "clinicsError": "Could not load your assigned clinics.",
+      "noActiveClinic": "You have no active clinics assigned.",
+      "noVisitRecord": "No medical record was found for this appointment. Create one before recording a vaccination.",
+      "clinicContext": "{species} · {clinic} · Examined on {date}",
+      "clinicForbidden": "You do not have permission to record vaccinations here or the clinic is inactive.",
+      "customerSuccess": "Added a vaccination for {name}.",
+      "customerInvalid": "Check the vaccination details and try again.",
+      "customerMissing": "This pet could not be found or is outside your access.",
+      "choosePet": "Choose a pet to record a vaccination.",
+      "changePet": "Change pet",
+      "batch": "Batch number",
+      "notes": "Notes",
+      "link": "Link a medical record",
+      "record": "Medical record",
+      "selectRecord": "Choose a medical record",
+      "recordError": "Couldn’t load the medical record information.",
+      "loadingRecords": "Loading medical records…",
+      "noRecords": "No records found for this pet. Uncheck the link option to enter the site manually.",
+      "previous": "Previous",
+      "next": "Next",
+      "site": "Vaccination site: {name}",
+      "cancel": "Cancel",
+      "save": "Save vaccination",
+      "saving": "Saving…",
+      "required": "Enter a vaccine name.",
+      "max255": "Enter up to 255 characters.",
+      "max100": "Enter up to 100 characters.",
+      "max2000": "Enter up to 2,000 characters.",
+      "date": "Choose a date on or after birth and no later than today.",
+      "due": "Choose a date after the vaccination date.",
+      "invalid": "Check the vaccination details and selected medical record.",
+      "forbidden": "You don’t have permission to record this vaccination.",
+      "missing": "The pet or medical record could not be found.",
+      "duplicate": "This vaccine has already been recorded for this pet on that date.",
+      "failed": "Couldn’t confirm that the vaccination was saved. Check the list before trying again.",
+      "success": "Vaccination recorded for {name}.",
+      "view": "View vaccinations",
+      "discardTitle": "Discard changes?",
+      "discardText": "Unsaved vaccination details for {name} will be lost.",
+      "continue": "Keep editing",
+      "discard": "Discard"
+    },
+    "title": "Vaccinations",
+    "details": {
+      "title": "Vaccination details",
+      "view": "View details",
+      "open": "View {vaccine} for {pet}, {date}",
+      "back": "Back to vaccinations",
+      "backToPet": "Back to {name}’s profile",
+      "vaccination": "Vaccination information",
+      "record": "Record information",
+      "batch": "Batch number",
+      "medicalRecord": "Medical record ID",
+      "notes": "Notes",
+      "updated": "Last updated",
+      "missing": "Not provided",
+      "loading": "Loading vaccination details…",
+      "invalid": "This vaccination link is invalid.",
+      "forbidden": "You don’t have permission to view this vaccination.",
+      "notFound": "This vaccination could not be found or is outside your access.",
+      "error": "We couldn’t load the vaccination details."
+    },
+    "delete": {
+      "actions": "Actions",
+      "action": "Delete vaccination",
+      "trigger": "Delete {vaccine} for {pet}, {date}",
+      "title": "Delete this vaccination?",
+      "description": "This dose will no longer appear in the vaccination list or the pet’s vaccination history.",
+      "cancel": "Cancel",
+      "pending": "Deleting…",
+      "success": "Deleted the {vaccine} vaccination for {pet}.",
+      "invalid": "The vaccination ID or request is invalid.",
+      "forbidden": "You don’t have permission to delete this vaccination.",
+      "unconfirmed": "Couldn’t confirm the deletion. Check the vaccination list before trying again."
+    },
+    "pet": "Pet",
+    "clinic": "Recording clinic",
+    "location": "Vaccination site",
+    "vaccine_name": "Vaccine",
+    "administered_at": "Vaccination date",
+    "next_due_at": "Next dose due",
+    "created_at": "Date added",
+    "source": "Record source",
+    "SELF_REPORTED": "Pet owner",
+    "CLINIC_RECORDED": "Clinic",
+    "ADMIN_RECORDED": "Administrator",
+    "search": "Pet or vaccine name",
+    "from_date": "Vaccinated from",
+    "to_date": "Vaccinated through",
+    "chooseDate": "Choose date",
+    "clearDate": "Clear date",
+    "sort_by": "Sort by",
+    "sort_order": "Order",
+    "ASC": "Ascending",
+    "DESC": "Descending",
+    "all": "All sources",
+    "apply": "Apply filters",
+    "reset": "Reset",
+    "remove": "Remove filter",
+    "filterPet": "Filter by pet {name}",
+    "filterClinic": "Filter by recording clinic {name}",
+    "invalidRange": "The end date must be on or after the start date.",
+    "tooLong": "Enter up to 100 characters.",
+    "loading": "Loading vaccinations…",
+    "empty": "No vaccinations recorded yet.",
+    "none": "No vaccinations match your filters.",
+    "expiredSearch": "Your previous search is unavailable. Enter the search again.",
+    "error": "Couldn’t load vaccinations.",
+    "forbidden": "You don’t have access to these vaccinations.",
+    "expired": "Your session has expired. Sign in again.",
+    "retry": "Try again"
+  },
   "common": {
     "table": {
       "no_results": "No results"
+    },
+    "nav": {
+      "home": "Home",
+      "login": "Login",
+      "register": "Register",
+      "primary": "Main navigation",
+      "menu": "Menu",
+      "open_menu": "Open navigation menu",
+      "close_menu": "Close navigation menu"
+    },
+    "footer": {
+      "copyright": "© {year} PetCare. All rights reserved."
+    },
+    "notFound": "Page not found.",
+    "notFoundTitle": "Oops! Page not found",
+    "notFoundDescription": "It looks like the page you're looking for has wandered off. Head back and keep exploring PetCare!",
+    "goBack": "Go back",
+    "backToHome": "Back to home",
+    "theme": {
+      "toggle": "Toggle theme"
+    },
+    "language": {
+      "switch_to": "Switch to {language}",
+      "vietnamese": "Tiếng Việt",
+      "english": "Tiếng Anh"
     }
+  },
+  "auth_menu": {
+    "account_menu": "Account menu",
+    "account": "Account",
+    "role_admin": "Admin",
+    "role_clinic_admin": "Clinic Admin",
+    "role_customer": "Customer"
+  },
+  "portal": {
+    "admin": "Admin Portal",
+    "clinic_admin": "Clinic Admin Portal",
+    "customer": "Customer Portal",
+    "switch": "Switch Portal",
+    "current": "Current Portal",
+    "account": "Account",
+    "profile": "Profile",
+    "change_password": "Change Password",
+    "logout": "Logout",
+    "theme_toggle": "Toggle theme",
+    "language_switch": "Switch language"
+  },
+  "chatbot": {
+    "open": "Open clinic assistant",
+    "close": "Close clinic assistant",
+    "title": "Clinic Assistant",
+    "subtitle": "Ask about clinics, services & prices",
+    "launcherLabel": "AI Assistant",
+    "online": "Online",
+    "reset": "New conversation",
+    "welcomeTitle": "Hi there! How can I help your furry friend?",
+    "welcome": "Describe symptoms or ask about clinics, services, and prices — I'll look up real clinic data to help.",
+    "disclaimer": "For reference only; not a substitute for a veterinarian. If your pet has emergency signs, take them to the nearest clinic right away.",
+    "suggestionsLabel": "Quick prompts",
+    "suggestions": [
+      "My pet is vomiting and has diarrhea",
+      "Which clinics offer vaccination?",
+      "General check-up price list"
+    ],
+    "placeholder": "Ask about clinics, services...",
+    "inputLabel": "Your message",
+    "send": "Send message",
+    "inputHint": "Enter to send, Shift + Enter for a new line",
+    "thinking": "Writing a reply...",
+    "messagesLabel": "Conversation",
+    "degraded": "Fallback mode",
+    "degradedHint": "Part of the automated processing failed; the answer is still based on real clinic data.",
+    "recommendations": "Suggested clinics",
+    "errors": {
+      "busy": "Your previous message is still being processed. Please try again in a moment.",
+      "rateLimited": "You're sending messages too quickly! Please wait about a minute and try again.",
+      "unavailable": "The assistant is temporarily unavailable. Please try again in a few minutes.",
+      "invalid": "Invalid message. Please enter 1 to 1000 characters.",
+      "generic": "Something went wrong while sending your message. Please try again."
+    },
+    "clinicCard": {
+      "viewClinic": "View clinic",
+      "viewClinicNamed": "View clinic {name}",
+      "generalCheckup": "General check-up",
+      "duration": "{minutes} min",
+      "symptoms": "Symptoms: {symptoms}",
+      "whyRecommended": "Why it matches",
+      "matchingServices": "Matching services"
+    }
+  },
+  "prescriptions": {
+    "title": "Prescriptions",
+    "description": "Prescriptions of every visit that has a medical record.",
+    "loading": "Loading prescriptions...",
+    "empty": "No medical records yet, so there are no prescriptions to show.",
+    "error": "Failed to load prescriptions. Please try again.",
+    "retry": "Try again",
+    "row_error": "Could not load this row.",
+    "none": "No prescription yet",
+    "not_available": "—",
+    "columns": {
+      "pet": "Pet",
+      "clinic": "Clinic",
+      "visit_date": "Visit date",
+      "issued_at": "Issue date",
+      "action": "Actions"
+    },
+    "view": "View prescription of {pet}, visit on {date}",
+    "view_unnamed": "View prescription, visit on {date}",
+    "detail": {
+      "title": "Prescription Details",
+      "description": "View the prescription of this visit and its medicines.",
+      "back": "Back to Prescriptions",
+      "loading": "Loading prescription...",
+      "not_found": "Prescription not found.",
+      "not_found_hint": "It may have been removed, or the link may be invalid.",
+      "error": "Failed to load the prescription. Please try again.",
+      "visit": "Visit Information",
+      "prescription": "Prescription",
+      "examiner": "Examined by",
+      "instructions": "Instructions",
+      "no_instructions": "No instructions were provided."
+    },
+    "items": {
+      "title": "Medicines",
+      "loading": "Loading medicines...",
+      "empty": "No medicines in this prescription",
+      "error": "Failed to load medicines. Please try again.",
+      "medication_name": "Medicine",
+      "dosage": "Dosage",
+      "frequency": "Frequency",
+      "duration": "Duration",
+      "instructions": "Instructions",
+      "days": "{count, plural, one {# day} other {# days}}"
+    },
+    "add_medicine": {
+      "title": "Add medicine",
+      "description": "Add one medicine to this prescription.",
+      "submit": "Add",
+      "success": "Medicine added. The list is sorted by name, so it may be on another page.",
+      "not_found": "This prescription no longer exists, so the medicine was not saved.",
+      "error": "Could not add the medicine. Please try again."
+    },
+    "edit_medicine": {
+      "title": "Edit medicine",
+      "description": "Change this medicine. The other medicines stay the same.",
+      "action": "Edit {name}",
+      "submit": "Save changes",
+      "success": "Medicine updated.",
+      "success_renamed": "Medicine updated. The list is sorted by name, so it may be on another page.",
+      "not_found": "This medicine no longer exists, so your changes were not saved.",
+      "error": "Could not update the medicine. Please try again."
+    },
+    "remove_medicine": {
+      "title": "Remove medicine",
+      "description": "Remove {name} from this prescription? This cannot be undone.",
+      "last": "This is the last medicine. The prescription will stay, with no medicines.",
+      "action": "Remove {name}",
+      "cancel": "Cancel",
+      "submit": "Remove",
+      "pending": "Removing...",
+      "success": "Medicine removed.",
+      "not_found": "This medicine was already removed.",
+      "error": "Could not remove the medicine. Please try again."
+    },
+    "edit": {
+      "title": "Edit prescription",
+      "description": "Change the issue date and the general instructions. Medicines are not changed here.",
+      "submit": "Save changes",
+      "success": "Prescription updated.",
+      "not_found": "This prescription no longer exists, so your changes were not saved.",
+      "error": "Could not update the prescription. Please try again."
+    },
+    "delete": {
+      "title": "Delete prescription",
+      "remove_first": "Remove all medicines first",
+      "description": "Delete this prescription? This cannot be undone. The medical record stays.",
+      "cancel": "Cancel",
+      "submit": "Delete",
+      "pending": "Deleting...",
+      "success": "Prescription deleted.",
+      "has_medicines": "Someone added a medicine meanwhile, so the prescription was not deleted.",
+      "not_found": "This prescription was already deleted.",
+      "error": "Could not delete the prescription. Please try again."
+    },
+    "create_for": "Create prescription for {pet}, visit on {date}",
+    "create_unnamed": "Create prescription, visit on {date}",
+    "form": {
+      "title": "Create prescription",
+      "description": "Add the first medicines now. A prescription needs at least one.",
+      "general_instructions": "General instructions",
+      "general_instructions_placeholder": "For example: Give with food.",
+      "medicine": "Medicine {number}",
+      "add_medicine": "Add another medicine",
+      "remove": "Remove medicine {number}",
+      "medication_name_placeholder": "For example: Amoxicillin",
+      "dosage_placeholder": "For example: 250mg",
+      "frequency_placeholder": "For example: twice daily",
+      "duration_days": "Duration (days)",
+      "duration_days_placeholder": "For example: 7",
+      "item_instructions_placeholder": "For example: Give after meals.",
+      "required": "This field is required.",
+      "date_invalid": "Choose a valid issue date.",
+        "clearDate": "Clear date",
+      "duration_invalid": "Enter a whole number from 1 to {max}.",
+      "cancel": "Cancel",
+      "create": "Create",
+      "saving": "Saving...",
+      "success": "Prescription created.",
+      "already_exists": "This visit already has a prescription, so nothing new was saved.",
+      "error": "Could not create the prescription. Please try again."
+    }
+  },
+  "medical_records": {
+    "title": "Medical Records",
+    "description": "Review medical records, examinations, diagnoses, and treatment notes.",
+    "sort_by": "Sort by",
+    "sort_order": "Sort order",
+    "sort_options": {
+      "appointment_date": "Appointment date",
+      "examined_at": "Examined at",
+      "created_at": "Created at",
+      "updated_at": "Updated at",
+      "ASC": "Ascending",
+      "DESC": "Descending"
+    },
+    "filter": {
+      "clinic": "Clinic",
+      "all_clinics": "All clinics",
+      "loading_clinics": "Loading clinics..."
+    },
+    "search": "Search records",
+    "clear": "Reset filter",
+    "loading": "Loading medical records...",
+    "empty": "No medical records found.",
+    "empty_search": "No medical records match your search.",
+    "error": "Failed to load medical records. Please try again.",
+    "retry": "Try again",
+    "not_available": "Not available",
+    "columns": {
+      "appointment": "Appointment",
+      "examined_at": "Examined at",
+      "examination_notes": "Examination notes",
+      "treatment_notes": "Treatment notes",
+      "created_at": "Created at",
+      "action": "Actions"
+    },
+    "statuses": {
+      "PENDING": "Pending",
+      "CONFIRMED": "Confirmed",
+      "REJECTED": "Rejected",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    },
+    "detail": {
+      "title": "Medical Record Detail",
+      "description": "View the examination, diagnosis, and treatment information for this medical record.",
+      "back": "Back to Medical Records",
+      "loading": "Loading medical record...",
+      "not_found": "Medical record not found.",
+      "not_found_hint": "It may have been removed, or the link may be invalid.",
+      "forbidden": "You do not have permission to view this medical record.",
+      "error": "Failed to load the medical record. Please try again.",
+      "retry": "Try again",
+      "missing_value": "Not provided",
+      "sections": {
+        "overview": "Medical Record Overview",
+        "pet": "Pet Information",
+        "appointment": "Appointment Information",
+        "clinic": "Clinic Information",
+        "examination": "Examination Information",
+        "diagnosis": "Diagnosis",
+        "treatment": "Treatment / Prescription",
+        "timestamps": "Record Timestamps"
+      },
+      "fields": {
+        "record_id": "Record ID",
+        "pet_name": "Pet name",
+        "species": "Species",
+        "pet_id": "Pet ID",
+        "appointment_date": "Appointment date",
+        "appointment_id": "Appointment ID",
+        "appointment_status": "Appointment status",
+        "clinic_name": "Clinic",
+        "clinic_id": "Clinic ID",
+        "examined_by": "Examined by",
+        "examined_at": "Examined at",
+        "examination_notes": "Examination notes",
+        "treatment_notes": "Treatment notes",
+        "diagnosis_name": "Diagnosis",
+        "diagnosis_description": "Description",
+        "diagnosis_severity": "Severity",
+        "created_at": "Created at",
+        "updated_at": "Updated at"
+      },
+      "no_examination_notes": "No examination notes were provided.",
+      "no_treatment_notes": "No treatment or prescription notes were provided.",
+      "no_diagnoses": "No diagnoses were recorded for this visit.",
+      "diagnosis_fallback": "Diagnosis {index}"
+    },
+    "appointment": {
+      "title": "Medical Record for Appointment",
+      "description": "View the medical record linked to this appointment.",
+      "back": "Back to appointment",
+      "loading": "Loading medical record...",
+      "empty_customer_title": "Medical record not available yet",
+      "empty_customer_text": "The clinic has not created a medical record for this appointment yet. Please come back later to view it.",
+      "empty_staff_title": "No medical record for this appointment",
+      "empty_staff_text": "This appointment does not have a medical record yet.",
+      "forbidden": "You do not have permission to view this medical record.",
+      "error": "Failed to load the medical record. Please try again.",
+      "retry": "Try again",
+      "not_found": "Medical record not found.",
+      "not_found_hint": "It may have been removed, or the link may be invalid.",
+      "create": {
+        "title": "Create Medical Record",
+        "description": "Record the examination, diagnosis, and treatment for this appointment.",
+        "back": "Back to appointment",
+        "load_error": "Failed to load appointment.",
+        "load_error_description": "Unable to retrieve the appointment details. Please try again.",
+        "pet_info": "Pet Information",
+        "pet_name": "Pet name",
+        "clinic_name": "Clinic",
+        "appointment_date": "Appointment date",
+        "appointment_status": "Appointment status",
+        "not_available": "Not provided",
+        "examination_section": "Examination",
+        "examination_description": "Record the examination and treatment details for this visit.",
+        "examination_notes": "Examination notes",
+        "examination_notes_placeholder": "Enter examination notes",
+        "treatment_notes": "Treatment notes",
+        "treatment_notes_placeholder": "Enter treatment notes",
+        "diagnoses": "Diagnoses",
+        "diagnosis_name": "Diagnosis name",
+        "diagnosis_name_placeholder": "Enter diagnosis name",
+        "diagnosis_description": "Description",
+        "diagnosis_description_placeholder": "Enter description",
+        "diagnosis_severity": "Severity",
+        "severity_select": "Select severity",
+        "severity_mild": "Mild",
+        "severity_moderate": "Moderate",
+        "severity_severe": "Severe",
+        "add_diagnosis": "Add diagnosis",
+        "remove_diagnosis": "Remove diagnosis",
+        "no_diagnoses_hint": "No diagnoses added yet.",
+        "save": "Save Medical Record",
+        "saving": "Saving...",
+        "save_success": "Medical record created successfully.",
+        "save_error": "Failed to create medical record. Please try again.",
+        "cancel": "Cancel",
+        "follow_up_actions": "Vaccination & Prescription",
+        "follow_up_description": "Available after the medical record is saved.",
+        "vaccination": "Vaccination",
+        "prescription": "Prescription",
+        "vaccination_unavailable": "Vaccination records are not available yet.",
+        "prescription_unavailable": "Prescriptions are not available yet.",
+        "save_first_hint": "Save the medical record first to enable vaccination and prescription actions.",
+        "validation": {
+          "diagnosis_name": {
+            "required": "Enter a diagnosis name."
+          }
+        }
+      },
+      "edit": "Edit"
+    },
+    "actions": {
+      "edit": "Edit",
+      "view": "View medical record"
+    },
+    "dialog": {
+      "title": "Edit Medical Record",
+      "description": "Update the examination and treatment notes below.",
+      "success_title": "Medical record updated.",
+      "success_description": "The medical record has been updated successfully.",
+      "error_title": "Update failed.",
+      "error_description": "Failed to update the medical record. Please try again."
+    },
+    "fields": {
+      "examination_notes": "Examination Notes",
+      "examination_notes_placeholder": "Enter examination notes",
+      "treatment_notes": "Treatment Notes",
+      "treatment_notes_placeholder": "Enter treatment notes"
+    },
+    "buttons": {
+      "save": "Save",
+      "save_changes": "Save Changes",
+      "saving": "Saving...",
+      "cancel": "Cancel"
+    }
+  },
+  "diagnoses": {
+    "title": "Diagnoses",
+    "description": "Review the diagnoses recorded for this medical record.",
+    "back": {
+      "medical_record": "Back to Medical Record",
+      "appointment": "Back to Appointment Medical Record"
+    },
+    "breadcrumb": {
+      "dashboard": "Dashboard",
+      "medical_records": "Medical Records",
+      "medical_record": "Medical Record",
+      "appointments": "Appointments",
+      "appointment_medical_record": "Appointment Medical Record",
+      "diagnoses": "Diagnoses"
+    },
+    "actions": {
+      "view_all": "View All Diagnoses",
+      "add": "Add Diagnosis",
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "list": {
+      "loading": "Loading diagnoses...",
+      "empty": "No diagnoses were recorded for this medical record.",
+      "error": "Failed to load diagnoses. Please try again.",
+      "forbidden": "You do not have permission to view diagnoses for this medical record.",
+      "retry": "Try again",
+      "name": "Diagnosis",
+      "description": "Description",
+      "fallback_name": "Diagnosis {index}",
+      "no_description": "No description was provided."
+    },
+    "severity": {
+      "mild": "Mild",
+      "moderate": "Moderate",
+      "severe": "Severe",
+      "not_specified": "Not specified"
+    },
+    "form": {
+      "create_title": "Create Diagnosis",
+      "create_description": "Add a new diagnosis to this medical record.",
+      "update_title": "Update Diagnosis",
+      "update_description": "Edit the selected diagnosis.",
+      "name": "Name",
+      "name_placeholder": "Enter diagnosis name",
+      "description": "Description",
+      "description_placeholder": "Enter description (optional)",
+      "severity": "Severity",
+      "severity_placeholder": "Select severity (optional)",
+      "cancel": "Cancel",
+      "create": "Create",
+      "update": "Update",
+      "saving": "Saving...",
+      "create_success_title": "Diagnosis created",
+      "create_success_description": "The diagnosis was created successfully.",
+      "create_error_title": "Failed to create diagnosis",
+      "create_error_description": "Please try again.",
+      "update_success_title": "Diagnosis updated",
+      "update_success_description": "The diagnosis was updated successfully.",
+      "update_error_title": "Failed to update diagnosis",
+      "update_error_description": "Please try again."
+    },
+    "delete": {
+      "title": "Delete Diagnosis",
+      "description": "Are you sure you want to permanently delete \"{name}\"?",
+      "cancel": "Cancel",
+      "confirm": "Delete",
+      "deleting": "Deleting...",
+      "success_title": "Diagnosis deleted",
+      "success_description": "The diagnosis was deleted successfully.",
+      "error_title": "Failed to delete diagnosis",
+      "error_description": "Please try again."
+    },
+    "validation": {
+      "name": {
+        "required": "Enter a diagnosis name."
+      }
+    }
+  },
+  "clinic_register": {
+    "title": "Clinic register"
   }
 }

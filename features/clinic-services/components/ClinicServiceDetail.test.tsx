@@ -22,6 +22,7 @@ const service: ClinicServiceDetails = {
   clinic_id: clinicId,
   name: "Khám tổng quát",
   description: "Đánh giá sức khỏe toàn diện.\nTư vấn chăm sóc sau khám.",
+  symptoms: "Sốt, nôn, bỏ ăn",
   price: 250_000,
   duration_minutes: 30,
   is_active: true,
@@ -32,6 +33,7 @@ const service: ClinicServiceDetails = {
 function renderServiceDetail(
   requestedClinicId = clinicId,
   requestedServiceId = serviceId,
+  routeBase?: string,
 ) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -47,6 +49,7 @@ function renderServiceDetail(
         <ClinicServiceDetail
           clinicId={requestedClinicId}
           serviceId={requestedServiceId}
+          routeBase={routeBase}
         />
       </QueryClientProvider>
     </NextIntlClientProvider>,
@@ -75,6 +78,14 @@ describe("ClinicServiceDetail", () => {
         (_, node) => node?.textContent === service.description,
       ),
     ).toHaveClass("whitespace-pre-wrap");
+    expect(
+      screen.getByRole("heading", {
+        name: messages.clinicServices.symptoms,
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Sốt, nôn, bỏ ăn")).toHaveClass(
+      "whitespace-pre-wrap",
+    );
     expect(screen.getByText(/250\.000.*₫/)).toBeInTheDocument();
     expect(screen.getByText("30 phút")).toBeInTheDocument();
     expect(screen.getByText(messages.clinicServices.active)).toBeInTheDocument();
@@ -94,12 +105,16 @@ describe("ClinicServiceDetail", () => {
     fetchClinicServiceDetailsMock.mockResolvedValue({
       ...service,
       description: null,
+      symptoms: null,
     });
 
     renderServiceDetail();
 
     expect(
       await screen.findByText(messages.clinicServices.descriptionUnavailable),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(messages.clinicServices.symptomsUnavailable),
     ).toBeInTheDocument();
   });
 
@@ -174,5 +189,19 @@ describe("ClinicServiceDetail", () => {
       messages.clinicServices.invalidServiceRequest,
     );
     expect(fetchClinicServiceDetailsMock).not.toHaveBeenCalled();
+  });
+
+  it("uses the provided route base for back navigation", async () => {
+    fetchClinicServiceDetailsMock.mockRejectedValue(
+      new ApiError("Service is not available", 404),
+    );
+
+    renderServiceDetail(clinicId, serviceId, "/clinic-admin/clinics");
+
+    expect(
+      await screen.findByRole("link", {
+        name: messages.clinicServices.backToServices,
+      }),
+    ).toHaveAttribute("href", `/clinic-admin/clinics/${clinicId}/services`);
   });
 });

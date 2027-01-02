@@ -12,6 +12,7 @@ import {
   CardContent,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { clearAuthSession } from "@/api/auth-session";
 import { AuthService } from "@/api/auth-service";
 import { toast } from "@/components/ui/toast";
 import useAuth from "@/features/auth/hooks/use-auth";
@@ -25,10 +26,8 @@ export default function ProfileLogout() {
   const { mutate: logout, isPending: isLoggingOut } = useAuthLogout();
 
   const handleLogout = () => {
-    const refreshToken = AuthService.getRefreshToken();
-
     const redirectToLogin = () => {
-      AuthService.clearTokens();
+      clearAuthSession();
 
       toast.add({
         type: "info",
@@ -39,13 +38,12 @@ export default function ProfileLogout() {
       router.replace("/login");
     };
 
-    if (!refreshToken) {
-      redirectToLogin();
-      return;
-    }
+    // Call the backend logout endpoint when possible. Always clear local
+    // session on success or error so a stale session never persists.
+    const refreshToken = AuthService.getRefreshToken();
 
     logout(
-      { refresh_token: refreshToken },
+      { refresh_token: refreshToken ?? "" },
       {
         onSuccess: redirectToLogin,
         onError: redirectToLogin,

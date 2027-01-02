@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import LoginForm from "./LoginForm";
 import { PawPrint } from "lucide-react";
@@ -52,13 +54,13 @@ export default function LoginPage() {
       {/* content */}
       <main className="flex flex-1 items-center justify-center px-4 py-4">
         <div className="w-full max-w-[400px] bg-card p-6 rounded-sm shadow-[0_8px_32px_rgba(0,0,0,0.2)]">
-          <LoginForm />
+          <LoginForm redirectOnSuccess={false} />
         </div>
       </main>
 
       {/* footer */}
       <footer className="px-4 pb-3 text-center text-xs text-white/80">
-        Copyright ©2027 PetCare. All rights reserved.
+        © {new Date().getFullYear()} PetCare. All rights reserved.
       </footer>
     </div>
   );

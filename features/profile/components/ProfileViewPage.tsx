@@ -29,9 +29,9 @@ export default function ProfileViewPage() {
     <div className="customer-shell min-h-screen bg-background">
       <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
         <header className="mb-8">
-          <h1 className="text-3xl font-bold text-foreground">{t("title")}</h1>
+          <h1 className="text-xl font-bold text-primary sm:text-2xl">{t("title")}</h1>
 
-          <p className="mt-2 text-muted-foreground">{t("subtitle")}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
         </header>
 
         <div className="space-y-6">

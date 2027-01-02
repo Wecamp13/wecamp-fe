@@ -31,6 +31,7 @@ const services: ClinicService[] = [
     clinic_id: clinicId,
     name: "Khám tổng quát",
     description: "Kiểm tra sức khỏe ban đầu",
+    symptoms: "Sốt, nôn",
     price: 150_000,
     duration_minutes: 30,
     is_active: true,
@@ -40,13 +41,17 @@ const services: ClinicService[] = [
     clinic_id: clinicId,
     name: "Tiêm phòng",
     description: null,
+    symptoms: null,
     price: 89_000,
     duration_minutes: 15,
     is_active: true,
   },
 ];
 
-function renderServiceList(requestedClinicId = clinicId) {
+function renderServiceList(
+  requestedClinicId = clinicId,
+  routeBase?: string,
+) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -58,7 +63,10 @@ function renderServiceList(requestedClinicId = clinicId) {
       timeZone="Asia/Ho_Chi_Minh"
     >
       <QueryClientProvider client={queryClient}>
-        <ClinicServiceList clinicId={requestedClinicId} />
+        <ClinicServiceList
+          clinicId={requestedClinicId}
+          routeBase={routeBase}
+        />
       </QueryClientProvider>
     </NextIntlClientProvider>,
   );
@@ -83,11 +91,15 @@ describe("ClinicServiceList", () => {
     renderServiceList();
 
     expect(await screen.findByText("Khám tổng quát")).toBeInTheDocument();
-    expect(screen.getByRole("table")).toBeInTheDocument();
+    expect(screen.getAllByRole("article")).toHaveLength(2);
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
     expect(
       screen.getAllByText(messages.clinicServices.active),
     ).toHaveLength(2);
     expect(screen.getByText("Kiểm tra sức khỏe ban đầu")).toBeInTheDocument();
+    expect(
+      screen.getByText("Triệu chứng phù hợp: Sốt, nôn"),
+    ).toBeInTheDocument();
     expect(screen.getByText("Tiêm phòng")).toBeInTheDocument();
     expect(screen.getByText("30 phút")).toBeInTheDocument();
     expect(screen.getByText("15 phút")).toBeInTheDocument();
@@ -105,7 +117,7 @@ describe("ClinicServiceList", () => {
     expect(fetchClinicServicesMock).toHaveBeenCalledWith(clinicId, 1, 10);
   });
 
-  it("places the status control in Actions and keeps the badge in Status", async () => {
+  it("shows the status badge and compact action controls in each card", async () => {
     const payload = btoa(JSON.stringify({ roles: ["ADMIN"] }));
     Cookies.set("accessToken", `header.${payload}.signature`);
     fetchClinicServicesMock.mockResolvedValue({
@@ -115,20 +127,52 @@ describe("ClinicServiceList", () => {
 
     renderServiceList();
 
-    await screen.findByText("Khám tổng quát");
-    const row = screen.getAllByRole("row")[1];
-    const cells = within(row).getAllByRole("cell");
+    const heading = await screen.findByRole("heading", {
+      name: "Khám tổng quát",
+    });
+    const card = heading.closest("article");
+    expect(card).not.toBeNull();
+    const cardQueries = within(card as HTMLElement);
 
-    expect(within(cells[3]).getByText(messages.clinicServices.active)).toBeInTheDocument();
-    expect(within(cells[3]).queryByRole("button")).not.toBeInTheDocument();
     expect(
-      within(cells[4]).getByRole("button", {
+      cardQueries.getByText(messages.clinicServices.active),
+    ).toBeInTheDocument();
+    expect(
+      cardQueries.getByRole("button", {
         name: messages.clinicServices.statusControl.deactivateService.replace(
           "{name}",
           services[0].name,
         ),
       }),
     ).toBeInTheDocument();
+    expect(
+      cardQueries.getByRole("button", {
+        name: messages.clinicServices.editForm.openButton,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      cardQueries.getByRole("button", {
+        name: messages.clinicServices.deleteModal.openButton,
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("uses the provided route base for service detail links", async () => {
+    fetchClinicServicesMock.mockResolvedValue({
+      items: [services[0]],
+      meta: { page: 1, limit: 10, total: 1, total_pages: 1 },
+    });
+
+    renderServiceList(clinicId, "/clinic-admin/clinics");
+
+    expect(
+      await screen.findByRole("link", {
+        name: messages.clinicServices.details,
+      }),
+    ).toHaveAttribute(
+      "href",
+      `/clinic-admin/clinics/${clinicId}/services/${services[0].id}`,
+    );
   });
 
   it("loads another page and provides previous/next controls", async () => {

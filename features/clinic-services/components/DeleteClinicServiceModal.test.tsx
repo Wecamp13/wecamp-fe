@@ -42,6 +42,7 @@ const service: ClinicService = {
   clinic_id: clinicId,
   name: "Khám tổng quát",
   description: "Đánh giá sức khỏe toàn diện",
+  symptoms: "Sốt, nôn",
   price: 250_000,
   duration_minutes: 30,
   is_active: true,

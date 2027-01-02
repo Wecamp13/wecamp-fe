@@ -81,8 +81,8 @@ export function PetEditor({ pet, checking, update, leave, admin = false, sidebar
   return (
     <div className={admin ? "space-y-5 p-3 wrap-anywhere" : "mx-auto max-w-[640px] space-y-5 wrap-anywhere"}>
       <button type="button" disabled={busy} onClick={cancel}
-        className={`inline-flex min-h-11 items-center gap-2 rounded-xl text-left text-sm font-medium hover:underline text-primary`}>
-        <ArrowLeft aria-hidden className="size-4 shrink-0" />{t("back", title)}
+        className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-primary hover:underline">
+        <ArrowLeft aria-hidden className="size-4" />{t("back", title)}
       </button>
       <div className={sidebar ? "grid items-start gap-5 lg:grid-cols-[2fr_1fr]" : undefined}>
         {sidebar && <aside className="min-w-0 lg:col-start-2 lg:row-start-1">{sidebar}</aside>}
@@ -92,8 +92,8 @@ export function PetEditor({ pet, checking, update, leave, admin = false, sidebar
               ? "min-w-0 space-y-6 rounded-lg border border-border/30 bg-card p-4 shadow-sm lg:col-start-1 lg:row-start-1 sm:p-6 dark:border-border dark:bg-card"
               : "space-y-6 rounded-2xl border bg-card p-5 text-card-foreground sm:p-8"}>
             <div className="space-y-2">
-              <h1 className={admin ? "text-xl font-bold text-primary sm:text-2xl" : "text-[2rem] leading-10 font-bold"}>{t("title", title)}</h1>
-              <p className="text-sm leading-5 text-muted-foreground">{t("description")}</p>
+              <h1 className="text-xl font-bold text-primary sm:text-2xl">{t("title", title)}</h1>
+              <p className="mt-1 text-sm text-muted-foreground">{t("description")}</p>
             </div>
             <fieldset disabled={busy} className="min-w-0 space-y-5">
               <PetAvatarUpload name={current.name.trim()} file={file} error={photoError}

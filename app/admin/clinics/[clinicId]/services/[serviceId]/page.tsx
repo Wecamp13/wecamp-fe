@@ -1,5 +1,8 @@
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import BreadCrumb from "@/components/BreadCrumb";
+import { ServerPageGuard } from "@/components/auth/server-page-guard";
+import { ADMIN_ROLES } from "@/features/auth/constants/route-roles";
 import { ClinicServiceDetail } from "@/features/clinic-services/components/ClinicServiceDetail";
 
 type ClinicServiceDetailsPageProps = {
@@ -17,25 +20,29 @@ export default async function ClinicServiceDetailsPage({
   ]);
 
   return (
-    <div className="customer-shell -mx-4 -my-4 min-h-full bg-background px-4 py-8 text-foreground md:-mx-6 md:-my-6 md:px-8 md:py-12">
-      <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-6">
-        <BreadCrumb
-          items={[
-            {
-              text: "clinic_services",
-              uri: `/admin/clinics/${encodeURIComponent(clinicId)}/services`,
-            },
-            { text: "clinic_service_details" },
-          ]}
-        />
-        <header className="space-y-2">
-          <p className="text-sm text-muted-foreground">{t("detailEyebrow")}</p>
-          <h1 className="text-2xl font-bold leading-10 text-foreground md:text-[32px]">
-            {t("detailTitle")}
-          </h1>
-        </header>
-        <ClinicServiceDetail clinicId={clinicId} serviceId={serviceId} />
+    <ServerPageGuard requiredRoles={ADMIN_ROLES}>
+      <div className="customer-shell -mx-4 -my-4 min-h-full bg-background px-4 py-8 text-foreground md:-mx-6 md:-my-6 md:px-8 md:py-12">
+        <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-6">
+          <Link
+            href={`/admin/clinics/${encodeURIComponent(clinicId)}/services`}
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-primary hover:underline"
+          >
+            <ArrowLeft aria-hidden className="size-4" />
+            {t("backToServices")}
+          </Link>
+          <header className="space-y-2">
+            <p className="text-sm text-muted-foreground">{t("detailEyebrow")}</p>
+            <h1 className="text-2xl font-bold leading-10 text-foreground md:text-[32px]">
+              {t("detailTitle")}
+            </h1>
+          </header>
+          <ClinicServiceDetail
+            clinicId={clinicId}
+            serviceId={serviceId}
+            routeBase="/admin/clinics"
+          />
+        </div>
       </div>
-    </div>
+    </ServerPageGuard>
   );
 }
